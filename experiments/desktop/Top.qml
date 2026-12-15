@@ -1,0 +1,95 @@
+import QtQuick
+import QtQuick.Controls.Basic as C
+Item {
+    id: root
+    readonly property int rightWidth: status.width
+    width: Screen.width
+    height: 56
+    readonly property int extra: (sessionSettings.twelveHour ? 30 : 0) + (sessionSettings.seconds ? 24 : 0)
+    property date now: new Date()
+    Timer {
+        interval: sessionSettings.seconds ? 1000 : Math.max(1000, (60 - parent.now.getSeconds()) * 1000)
+        running: true
+        repeat: true
+        onTriggered: parent.now = new Date()
+    }
+    component Strip: Rectangle {
+        y: 10
+        height: 36
+        radius: 12
+        color: "#e0142235"
+        border.color: "#4855708b"
+    }
+    Strip {
+        x: 16
+        width: sessionSettings.numbered ? 128 : 96
+        Canvas {
+            x: 14; y: 8; width: 24; height: 20
+            onPaint: {
+                const c = getContext("2d")
+                c.fillStyle = "#ffdab0"
+                c.beginPath(); c.arc(12,11,8,Math.PI,2*Math.PI); c.fill()
+                c.fillStyle = "#a8c9e2"
+                c.fillRect(0,12,24,1.5); c.fillRect(5,16,14,1.5)
+            }
+        }
+        Text { x: 47; anchors.verticalCenter: parent.verticalCenter; text: sessionSettings.numbered ? "Sora · " + sessionSettings.number : "Sora"; font.family: "Inter"; font.weight: Font.DemiBold; font.pixelSize: 14; color: "#e9edf2" }
+        HoverHandler { cursorShape: Qt.PointingHandCursor }
+        TapHandler { onTapped: { apps.close(); desktop.overview() } }
+    }
+    Strip {
+        id: status
+        anchors.right: parent.right; anchors.rightMargin: 16
+        width: row.width + 20
+        component Key: C.ToolButton {
+            id: key
+            property string description
+            width: 34; height: 32
+            property string glyph: ""
+            icon.source: glyph ? "symbols/" + glyph + ".png" : ""
+            icon.width: 17; icon.height: 17; icon.color: "#dfebfe"
+            Accessible.name: description
+            C.ToolTip.visible: hovered
+            C.ToolTip.delay: 450
+            C.ToolTip.text: description
+            background: Rectangle { radius: 9; color: key.hovered || key.visualFocus ? "#405a77" : "transparent" }
+            property bool connections: false
+            onClicked: {
+                apps.close()
+                if (connections) {
+                    if (desktop.sessionOpen()) desktop.toggleSession()
+                    sessionSettings.openMusubi("connections")
+                } else desktop.toggleSession()
+            }
+        }
+        Row {
+            id: row
+            anchors.centerIn: parent
+            Text {
+                anchors.verticalCenter: parent.verticalCenter
+                text: (root.width > 660 ? Qt.locale("fr_FR").toString(root.now,"ddd d MMM") + "    " : "") +
+                    Qt.formatTime(root.now, "hh:mm" + (sessionSettings.seconds ? ":ss" : "") + (sessionSettings.twelveHour ? " AP" : ""))
+                font.family: "Inter"; font.pixelSize: 13; color: "#deebfa"
+                leftPadding: 6; rightPadding: 13
+            }
+            Rectangle { anchors.verticalCenter: parent.verticalCenter; width: 1; height: 16; color: "#496078" }
+            Key {
+                glyph: quickStatus.networkIcon
+                connections: true
+                description: quickStatus.network + " · Connexions"
+            }
+            Key {
+                glyph: quickStatus.muted || quickStatus.volume <= 0 ? "audio-volume-muted-symbolic" : "audio-volume-high-symbolic"
+                description: quickStatus.sound + " · Molette pour régler le volume"
+                WheelHandler { onWheel: event => quickStatus.adjust(event.angleDelta.y > 0 ? 1 : -1) }
+            }
+            Text {
+                visible: quickStatus.battery.length > 0
+                anchors.verticalCenter: parent.verticalCenter
+                color: "#eaf3ff"; font.pixelSize: 12; text: quickStatus.battery
+            }
+            Key { glyph: "avatar-default-symbolic"; description: quickStatus.user ? "Session de " + quickStatus.user : "Session Sora" }
+            Key { glyph: "system-shutdown-symbolic"; description: "Verrouiller, se déconnecter, redémarrer ou éteindre"; icon.color: "#ffcdaf" }
+        }
+    }
+}

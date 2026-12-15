@@ -1,0 +1,182 @@
+#include <gio/gdesktopappinfo.h>
+#ifdef SORA_PIXBUF
+#include <gdk-pixbuf/gdk-pixbuf.h>
+#endif
+#include <QStandardPaths>
+#include "applications.h"
+#include <QIcon>
+#include <QUrl>
+#include <QFileInfo>
+#include <QPainter>
+#include <QRegularExpression>
+#include <algorithm>
+
+namespace {
+QString normalized(QString text) {
+    static const QRegularExpression accents("\\p{M}+");
+    return text.normalized(QString::NormalizationForm_D).remove(accents).toCaseFolded();
+}
+
+class AppIcons : public QQuickImageProvider {
+public:
+    AppIcons() : QQuickImageProvider(Image) {}
+    QImage requestImage(const QString &key, QSize *size, const QSize &requested) override {
+        const auto side = qBound(16, requested.width(), 128);
+        const auto name = QUrl::fromPercentEncoding(key.toUtf8());
+        const auto icon = name.startsWith('/') ? QIcon(name) : QIcon::fromTheme(name);
+        auto image = icon.pixmap(side).toImage();
+#ifdef SORA_PIXBUF
+        // Minimal Qt installations may lack the SVG image plugin.
+        if (image.isNull()) {
+            auto path = name.startsWith('/') ? name : QStandardPaths::locate(QStandardPaths::GenericDataLocation,
+                            "icons/hicolor/scalable/apps/" + name + ".svg");
+            if (!path.isEmpty()) {
+                auto pixels = gdk_pixbuf_new_from_file_at_scale(QFile::encodeName(path).constData(), side, side, true, nullptr);
+                if (pixels) {
+                    image = QImage(gdk_pixbuf_get_pixels(pixels), gdk_pixbuf_get_width(pixels),
+                                   gdk_pixbuf_get_height(pixels), gdk_pixbuf_get_rowstride(pixels),
+                                   gdk_pixbuf_get_has_alpha(pixels) ? QImage::Format_RGBA8888 : QImage::Format_RGB888).copy();
+                    g_object_unref(pixels);
+                }
+            }
+        }
+#endif
+        if (image.isNull()) {
+            image = QImage(side, side, QImage::Format_ARGB32_Premultiplied);
+            image.fill(Qt::transparent);
+            QPainter p(&image);
+            p.setRenderHint(QPainter::Antialiasing);
+            p.setWindow(0,0,48,48);
+            p.setPen(Qt::NoPen);
+            p.setBrush(QColor("#547497"));
+            p.drawRoundedRect(1,1,46,46,12,12);
+            p.setBrush(QColor("#dceefa"));
+            p.drawRoundedRect(9,12,30,24,3,3);
+            p.setBrush(QColor("#547497"));
+            p.drawRect(12,18,24,15);
+        }
+        if (size) *size = image.size();
+        return image;
+    }
+};
+}
+
+QQuickImageProvider *Applications::icons() { return new AppIcons; }
+
+Applications::Applications() {
+    pins = settings.value("pinned").toStringList();
+    pins.removeDuplicates();
+    reload();
+}
+
+void Applications::reload() {
+    QVariantList next;
+    GList *all = g_app_info_get_all();
+    for (auto *it = all; it; it = it->next) {
+        auto app = G_APP_INFO(it->data);
+        if (!G_IS_DESKTOP_APP_INFO(app) || !g_app_info_should_show(app)) continue;
+        auto entry = G_DESKTOP_APP_INFO(app);
+        QString id = QString::fromUtf8(g_app_info_get_id(app));
+        QString name = QString::fromUtf8(g_app_info_get_name(app));
+        if (id.isEmpty() || name.isEmpty()) continue;
+        QString icon;
+        auto *gicon = g_app_info_get_icon(app);
+        if (G_IS_THEMED_ICON(gicon)) icon = QString::fromUtf8(g_themed_icon_get_names(G_THEMED_ICON(gicon))[0]);
+        else if (G_IS_FILE_ICON(gicon)) {
+            auto path = g_file_get_path(g_file_icon_get_file(G_FILE_ICON(gicon)));
+            icon = QString::fromUtf8(path);
+            g_free(path);
+        }
+        const QString wm = QString::fromUtf8(g_desktop_app_info_get_startup_wm_class(entry));
+        QString words = name + " " + QString::fromUtf8(g_app_info_get_display_name(app)) + " " + id + " " + QString::fromUtf8(g_desktop_app_info_get_generic_name(entry));
+        for (auto keys = g_desktop_app_info_get_keywords(entry); keys && *keys; ++keys)
+            words += " " + QString::fromUtf8(*keys);
+        next.append(QVariantMap{{"id",id}, {"name",name}, {"wm",wm.toLower()},
+                                {"icon","image://apps/" + QString::fromLatin1(QUrl::toPercentEncoding(icon.isEmpty() ? "application-x-executable" : icon))},
+                                {"words",normalized(words)}});
+    }
+    g_list_free_full(all, g_object_unref);
+    std::sort(next.begin(), next.end(), [](const QVariant &a, const QVariant &b) {
+        return a.toMap()["name"].toString().localeAwareCompare(b.toMap()["name"].toString()) < 0;
+    });
+    if (catalog != next) {
+        catalog = next;
+        emit resultsChanged();
+        emit pinsChanged();
+    }
+}
+
+QVariantMap Applications::lookup(const QString &id) const {
+    for (const auto &item : catalog) if (item.toMap()["id"] == id) return item.toMap();
+    return {};
+}
+QVariantList Applications::results() const {
+    const auto term = normalized(filter.trimmed());
+    if (term.isEmpty()) return catalog;
+    QVariantList rows;
+    for (const auto &item : catalog)
+        if (item.toMap()["words"].toString().contains(term)) rows << item;
+    return rows;
+}
+QVariantList Applications::pinned() const {
+    QVariantList rows;
+    for (const auto &id : pins) {
+        auto item = lookup(id);
+        if (!item.isEmpty()) rows.append(item);
+    }
+    return rows;
+}
+void Applications::report(QString text) {
+    problem = text;
+    emit errorChanged();
+}
+void Applications::search(QString text) {
+    if (filter == text) return;
+    filter = text;
+    report({});
+    emit resultsChanged();
+}
+void Applications::pin(QString id) {
+    if (lookup(id).isEmpty()) return;
+    report({});
+    if (!pins.removeAll(id)) {
+        if (pinned().size() >= 6) return report("Le dock est plein. Retirez un raccourci pour en ajouter un autre.");
+        pins << id;
+    }
+    settings.setValue("pinned", pins);
+    settings.sync();
+    emit pinsChanged();
+    if (settings.status() != QSettings::NoError) report("Impossible d’enregistrer les raccourcis dans ce profil.");
+}
+void Applications::close() {
+    if (!showing) return;
+    showing = false;
+    emit openedChanged();
+}
+void Applications::toggle() {
+    if (showing) return close();
+    reload();
+    search({});
+    report({});
+    showing = true;
+    emit openedChanged();
+}
+bool Applications::start(QString id) {
+    if (lookup(id).isEmpty()) return false;
+    auto entry = g_desktop_app_info_new(id.toUtf8().constData());
+    auto context = g_app_launch_context_new();
+    g_app_launch_context_unsetenv(context, "QT_WAYLAND_SHELL_INTEGRATION");
+    g_app_launch_context_unsetenv(context, "SORA_SAMPLE_HOME");
+    GError *error = nullptr;
+    const bool ok = entry && g_app_info_should_show(G_APP_INFO(entry)) &&
+                    g_app_info_launch(G_APP_INFO(entry), nullptr, context, &error);
+    if (entry) g_object_unref(entry);
+    g_object_unref(context);
+    if (ok) close();
+    else {
+        if (!showing) toggle();
+        report("Ouverture impossible. Vérifiez que l’application et ses dépendances sont installées.");
+    }
+    g_clear_error(&error);
+    return ok;
+}

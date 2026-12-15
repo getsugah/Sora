@@ -1,0 +1,5 @@
+{
+  "KPackageStructure": "KWin/Effect",
+  "KPlugin": {"Id":"soraoverview","Name":"Sora Overview Probe","EnabledByDefault":false},
+  "X-Plasma-API":"declarativescript"
+}

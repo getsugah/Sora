@@ -1,0 +1,44 @@
+#pragma once
+#include <QObject>
+#include <QSettings>
+#include <QVariant>
+#include <QQuickImageProvider>
+
+class Applications : public QObject {
+    Q_OBJECT
+    Q_CLASSINFO("D-Bus Interface", "org.sora.Applications")
+    Q_PROPERTY(QVariantList results READ results NOTIFY resultsChanged)
+    Q_PROPERTY(QVariantList pinned READ pinned NOTIFY pinsChanged)
+    Q_PROPERTY(bool opened READ opened NOTIFY openedChanged)
+    Q_PROPERTY(QString query READ query NOTIFY resultsChanged)
+    Q_PROPERTY(QString error READ error NOTIFY errorChanged)
+public:
+    Applications();
+    QVariantList results() const;
+    QVariantList pinned() const;
+    bool opened() const { return showing; }
+    QString query() const { return filter; }
+    QString error() const { return problem; }
+    Q_INVOKABLE int matchCount() const { return results().size(); }
+    Q_INVOKABLE void search(QString text);
+    Q_INVOKABLE void pin(QString id);
+    Q_INVOKABLE bool start(QString id);
+    Q_INVOKABLE void close();
+    QQuickImageProvider *icons();
+public slots:
+    void toggle();
+signals:
+    void resultsChanged();
+    void pinsChanged();
+    void openedChanged();
+    void errorChanged();
+private:
+    void reload();
+    void report(QString text);
+    QVariantMap lookup(const QString &id) const;
+    QVariantList catalog;
+    QStringList pins;
+    QSettings settings{"Sora", "Minato"};
+    QString filter, problem;
+    bool showing = false;
+};

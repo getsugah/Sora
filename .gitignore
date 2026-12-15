@@ -1,0 +1,9 @@
+# Livrables générés (images KVM, paquets) : reconstruits par scripts/kvm
+/dist/
+# Répertoires de compilation éventuels dans l'arbre
+build/
+target/
+node_modules/
+__pycache__/
+*.qcow2
+*.deb

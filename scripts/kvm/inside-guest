@@ -1,0 +1,53 @@
+#!/bin/bash
+set -euo pipefail
+export PATH=/usr/sbin:/usr/bin:/sbin:/bin LC_ALL=C DEBIAN_FRONTEND=noninteractive
+# Only valid in the guestfish appliance, never on a development host.
+test -f /sora-image-build && test "$(blkid -s LABEL -o value /dev/sda3)" = SORA || exit 91
+printf 'sora-vm\n' >/etc/hostname
+printf '127.0.0.1 localhost\n127.0.1.1 sora-vm\n::1 localhost ip6-localhost\n' >/etc/hosts
+: >/etc/resolv.conf
+: >/etc/machine-id
+ln -sf /etc/machine-id /var/lib/dbus/machine-id
+echo 'fr_FR.UTF-8 UTF-8' >/etc/locale.gen
+locale-gen
+echo LANG=fr_FR.UTF-8 >/etc/default/locale
+ln -sf /usr/share/zoneinfo/Europe/Paris /etc/localtime
+sed -i 's/^XKBLAYOUT=.*/XKBLAYOUT="fr"/' /etc/default/keyboard
+setupcon --save-only
+useradd -m -s /bin/bash -G sudo,video,render,audio,plugdev,netdev sora
+install -d -o sora -g sora /home/sora/.config
+printf '[Layout]\nUse=true\nLayoutList=fr\n' >/home/sora/.config/kxkbrc
+chown sora:sora /home/sora/.config/kxkbrc
+dpkg -i /var/tmp/musubi.deb /var/tmp/sora-session.deb
+for binary in /usr/lib/sora/{sora-probe,sora-sample,musubi}; do
+    if ldd "$binary" | grep 'not found'; then exit 8; fi
+done
+mkdir -p /etc/systemd/system/greetd.service.d
+cat >/etc/greetd/config.toml <<'EOT'
+[terminal]
+vt = 7
+[default_session]
+command = "/usr/sbin/agreety --cmd /usr/bin/sora-session"
+user = "_greetd"
+EOT
+cat >/etc/systemd/system/greetd.service.d/sora.conf <<'EOT'
+[Service]
+ExecStartPre=/usr/bin/cp /etc/greetd/config.toml /run/sora-greetd.toml
+ExecStartPre=/usr/bin/openvt -f -s -w -c 7 -- /usr/lib/sora/first-login
+ExecStart=
+ExecStart=/usr/sbin/greetd --config /run/sora-greetd.toml
+TimeoutStartSec=infinity
+EOT
+chmod 755 /usr/lib/sora/first-login
+systemctl enable greetd NetworkManager
+systemctl set-default graphical.target
+grub-install --target=i386-pc --no-floppy /dev/sda
+grub-install --target=x86_64-efi --efi-directory=/boot/efi --removable --no-nvram
+cat >/etc/default/grub <<'EOT'
+GRUB_DEFAULT=0
+GRUB_TIMEOUT=1
+GRUB_CMDLINE_LINUX_DEFAULT="quiet"
+GRUB_DISABLE_OS_PROBER=true
+EOT
+update-grub
+grep -q 'vmlinuz' /boot/grub/grub.cfg

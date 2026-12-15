@@ -1,0 +1,202 @@
+# Reprendre le développement de Sora
+
+Lire ce fichier à chaque reprise. Ajouter une entrée après chaque étape avec date, objectif, méthode, fichiers, commandes, résultat, limites et point de reprise. Conserver les échecs utiles. Un journal ne sauvegarde pas les fichiers eux-mêmes.
+
+## Environnement au 15 décembre 2026
+
+Debian invité, sous /home/kaji/Dev. Sora est un répertoire sans Git. Musubi est le worktree voisin musubi-sora sur sora-integration. Conserver les deux arbres, les fichiers non suivis et les caches. Vérifier les consignes AGENTS.md et MIGRATION_ENVIRONMENT.md. Aucun déploiement système nécessaire pour le prototype.
+
+## Historique initial
+
+Les notes suivantes reprennent STATUS.md au début de cette étape. Les décisions ultérieures remplacent les anciennes. Les essais de design ne constituent pas des fonctions livrées.
+
+Phase 0 en cours — Codex, 14 décembre 2026. Aucune branche ni commit, Git non initialisé.
+
+- Ajout de docs/KWIN.md et scripts/check-kwin.sh avec scripts/check-windows.js. Installation Debian détaillée dans le bilan. Aucune compilation.
+- bash -n scripts/check-kwin.sh puis bash scripts/check-kwin.sh. Deux passages réussis sur sortie virtuelle avec OpenGL Radeon, XWayland, énumération, focus vers Wayland et cycle Overview sans plasmashell.
+- Limites et incidents dans docs/KWIN.md. Pas encore de session physique ni de validation du verrouillage.
+- Prototype experiments/panel ajouté, compilation CMake/Ninja ciblée et installation de trois paquets Layer Shell. Commandes et résultats dans docs/KWIN.md.
+- Trois essais du panneau réussis, suivi des deux clients, activation X11 → Wayland → X11 confirmée, fermeture détectée. Test Overview rejoué avec succès.
+- Géométrie et reprise — experiments/panel/check.sh, geometry.js et main.cpp. Compilation CMake/Ninja et bash -n, trois passages réussis de check.sh dont deux sur compilation neuve. Maximisation X11 à 1280 × 656, plein écran à 1280 × 720 devant le panneau, retour correct. Relances pilotées après sortie Qt et SIGKILL avec mêmes clients et focus bidirectionnel. Overview rejoué avec succès. Détails et commandes dans docs/KWIN.md.
+- Extension experiments/panel — client.cpp, supervise.sh, CMakeLists.txt, main.cpp, geometry.js et check.sh. Compilation CMake/Ninja neuve, bash -n sur les deux scripts, deux passages réussis du scénario étendu et nouveau passage de scripts/check-kwin.sh. Aucun processus de test restant. Résultats et limites dans docs/KWIN.md.
+- Phase 0 — géométrie Wayland native, relance supervisée sur bus privé, déplacement interbureaux via KWin et trois réglages Overview validés. Suite proposée — vérifier la faisabilité du sélecteur de mosaïque dans Overview et le maintien du dock. Aucune intégration systemd ou session physique à ce stade.
+- Overview Sora — ajout de experiments/overview/ (paquet QML, pilote et test). bash -n puis deux passages de bash experiments/overview/check.sh /tmp/tmp.gEWF9DZ2oA réussis. Effet distinct, deux dispositions, restauration et interpolation vérifiées. Overview intégré toujours utilisable. Installation de kde-spectacle et 26 dépendances Debian pour la capture, refusée dans le bus isolé. Détails et reproduction dans docs/KWIN.md.
+- Suite proposée — contrôle visuel sur affichage de test, actualisation des miniatures, dock et commandes physiques. L'effet reste expérimental et temporaire. Aucun commit.
+- Contrôle visuel — experiments/overview/check.sh et nest.sh, experiments/panel/client.cpp, docs/KWIN.md et six PNG dans docs/captures/overview/. Compilation incrémentale, bash -n, scénarios Overview --visual et standard puis test panneau réussis. Dock visible, deux miniatures actualisées, décalage ponctuel au redimensionnement. Aucun paquet ajouté. Suite proposée — synchroniser les aperçus et vérifier les commandes physiques. Aucun commit.
+- Aperçu différé et interactions ajoutés dans experiments/overview et experiments/panel. Tests standard, --visual et panneau réussis. Six captures dans docs/captures/preview. Aucune entrée physique vérifiée, absence de session graphique hôte. Mode --interactive documenté dans docs/KWIN.md.
+- Trois propositions QML dans design/maquettes, rendues par bash design/maquettes/render.sh et vérifiées en 2560 × 1440. Détails dans design/MAQUETTES.md. Aucune installation ni dépôt Git. Suite proposée — essai physique des commandes et avis de Getsugah sur les maquettes avant de retenir la direction visuelle.
+- Maquettes V2 dans design/maquettes, documentation design/MAQUETTES.md. Titres affinés, groupes supérieurs détachés, aperçu comparatif et réglages du dock. bash render.sh et node preview.mjs réussis. Vérification du PNG Fenêtres et de 18 combinaisons par test de logique Node, sans test de pointeur. V1 conservée. Aucun changement de session ou de shell natif. Avis sur la V2 attendu.
+
+- V2 — numéros optionnels dans design/maquettes, masqués par défaut. Rendu QML et génération HTML réussis, six états vérifiés par Node. Préférence consignée dans design/INTERACTIONS.md.
+- 14 décembre 2026 — Codex. Options consignées dans docs/DECISIONS.md et design/OPTIONS.md. Démo design/maquettes/Atelier.html, sources experiments/atelier, captures docs/captures/atelier. node build.mjs et node check.mjs réussis depuis experiments/atelier. Rendus Chromium hors écran. Deux passages de bash experiments/kioku/check.sh /tmp/tmp.gEWF9DZ2oA réussis avec vérifications Kioku et Shoji. Aucun paquet ajouté ou service persistant. Aucune localisation envoyée. Essai manuel de Kioku à venir, météo réelle et interactions physiques non testées. Aucune intégration permanente dans le shell.
+- 14 décembre 2026 — Overview et dock dynamiques dans experiments/overview et experiments/panel. Recompilation ciblée de sora-client. node experiments/overview/check-layout.mjs, scénarios standard, --dynamic, --dynamic-visual et tests du panneau réussis. Six captures dans docs/captures/dynamic. Effectifs 0 à 5, mosaïque à 3 et 4, fenêtre isolée sur un deuxième bureau, reprise du panneau. Lancement --interactive 4 observé sous Cage, attente manuelle interrompue au délai du banc. Sortie vérifiée séparément via déchargement D-Bus dans une copie temporaire. Pas d'essai physique. Aucun paquet installé, aucun commit. Suite proposée — permettre de choisir la fenêtre principale et réordonner les zones.
+- 14 décembre 2026 — Réorganisation interactive ajoutée au prototype experiments/overview. Sources main.qml, Layout.js, check-layout.mjs, dynamic.qml.in, dynamic.sh et check.sh. Captures dans docs/captures/reorder et commandes dans docs/KWIN.md. bash -n, node experiments/overview/check-layout.mjs et bash experiments/overview/check.sh /tmp/tmp.gEWF9DZ2oA en modes standard, --dynamic et --dynamic-visual réussis. Échange et annulation de l'aperçu, choix de la principale et géométries natives vérifiés via les fonctions QML. Pas de test physique du glisser-déposer ou du clavier. Aucun paquet installé ni commit. Suite proposée — vérifier les commandes en session graphique et rapprocher l'habillage de la V2.
+- 14 décembre 2026 — Codex. Intégration native V2 dans experiments/desktop, experiments/panel, experiments/overview et design/maquettes/Landscape.qml. Compilation CMake/Ninja neuve, bash experiments/desktop/check.sh, node experiments/overview/check-layout.mjs, scénarios Overview standard et --dynamic, panneau et Kioku réussis. Sept captures et galerie dans docs/captures/desktop-v2. Commandes dans experiments/desktop/README.md. Pas de paquet ajouté, de session permanente ni de commit. Suite proposée — essai physique de Minato et du déplacement des fenêtres, puis intégration des lanceurs XDG.
+- 14 décembre 2026 — Codex. Hako navigable en lecture seule dans experiments/desktop, historique, adresse, zoom, volumes et partages montés, compteur et espace libre. cmake --build /tmp/tmp.gEWF9DZ2oA -j2, ctest --test-dir /tmp/tmp.gEWF9DZ2oA --output-on-failure (1/1), bash experiments/desktop/check.sh /tmp/tmp.gEWF9DZ2oA réussis. Captures KWin dans docs/captures/hako. Aucun commit, Git non initialisé. Suite — essais physiques Ctrl+molette et clavier, validation avec disque amovible et partage réseau monté.
+- 15 décembre 2026 — Codex. Hako distingue les téléphones MTP des partages GVfs. Tests hors écran sur les fonctions QML de zoom et de navigation, dossiers GVfs temporaires SMB et MTP. Cache QML du test isolé après un rafraîchissement parasite. cmake --build /tmp/tmp.gEWF9DZ2oA -j2, ctest --test-dir /tmp/tmp.gEWF9DZ2oA --repeat until-fail:5 et bash experiments/desktop/check.sh /tmp/tmp.gEWF9DZ2oA réussis. Git non initialisé. Suite — essais physiques dès qu’une session Wayland, un périphérique et un partage sont disponibles.
+- 15 décembre 2026 — Codex. Opérations de fichiers dans experiments/desktop/Hako.qml et hako.cpp, sélection, menu, vue liste, ouverture par Qt, copie, déplacement sur un même volume, renommage, création et corbeille. cmake --build /tmp/tmp.gEWF9DZ2oA -j2 et ctest --test-dir /tmp/tmp.gEWF9DZ2oA --repeat until-fail:5 réussis après création du dossier de données manquant pour la corbeille. Tests sur dossiers temporaires, interception de l’URL sans lancement externe. bash experiments/desktop/check.sh /tmp/tmp.gEWF9DZ2oA réussi en grille et sur copie temporaire initialisée en liste. Captures docs/captures/hako/{grille,liste}.png. Git non initialisé. Suite — validation physique des raccourcis, menus, presse-papiers Wayland et associations de fichiers dans un profil de test. Opérations réelles, conserver les essais dans l’accueil temporaire.
+- 15 décembre 2026 — Codex. HakoWorkspace.qml, onglets par panneau, F3, vignettes asynchrones, Ctrl+F dans le dossier courant et presse-papiers commun. cmake --build /tmp/tmp.gEWF9DZ2oA -j2 et ctest --test-dir /tmp/tmp.gEWF9DZ2oA --repeat until-fail:5 réussis, dont historiques séparés et déplacement entre modèles. bash experiments/desktop/check.sh /tmp/tmp.gEWF9DZ2oA réussi en mode normal et avec une copie temporaire initialisée en double panneau avec trois PNG locaux. Captures docs/captures/hako/onglets.png et panneaux.png. Git non initialisé. Suite — essais physiques du focus clavier et des raccourcis Wayland. Recherche limitée au dossier actif.
+- 15 décembre 2026 — Codex. Glisser-déposer interne avec choix copie ou déplacement, favoris Qt partagés, propriétés et aperçu dans experiments/desktop. cmake --build /tmp/tmp.gEWF9DZ2oA -j2 et ctest --test-dir /tmp/tmp.gEWF9DZ2oA --repeat until-fail:5 réussis, avec transferts, conflits, favoris, propriétés et texte tronqué. bash check.sh /tmp/tmp.gEWF9DZ2oA sur copies temporaires initialisées en aperçu et propriétés sous KWin réussi. PNG dans docs/captures/hako. Git non initialisé. Suite — essais physiques du geste de dépôt, du menu de transfert et des raccourcis en session Wayland. Profil de test temporaire.
+- 15 décembre 2026 — Codex. Prise en main par les débutants inscrite dans design/DESIGN_SYSTEM.md pour tout Sora. Reprise différée du volet Propriétés de Hako consignée dans docs/APPLICATIONS.md. Relecture documentaire uniquement, interface inchangée. Git non initialisé. Prochaine vérification lors de la reprise du volet — compréhension des droits sans connaître les codes Unix.
+- 15 décembre 2026 — Codex. Personnalisation de Minato dans experiments/desktop et experiments/panel, distinction des surfaces dans Overview. Trois tailles, fond opaque, repères, réinitialisation, infobulles et QSettings par profil. cmake --build /tmp/tmp.gEWF9DZ2oA -j2, ctest --test-dir /tmp/tmp.gEWF9DZ2oA, bash experiments/desktop/check.sh /tmp/tmp.gEWF9DZ2oA, node experiments/overview/check-layout.mjs et bash experiments/overview/check.sh /tmp/tmp.gEWF9DZ2oA réussis. Vérification du fichier de préférences temporaire et captures dans docs/captures/minato. Git non initialisé. Suite — essais physiques du survol et de la navigation clavier, puis lanceurs XDG.
+- 15 décembre 2026 — Codex. Lanceur XDG via GIO dans experiments/panel, grille et recherche dans experiments/desktop, épinglage Minato et adaptation de la géométrie dans experiments/overview. cmake --build /tmp/tmp.gEWF9DZ2oA -j2, ctest --test-dir /tmp/tmp.gEWF9DZ2oA, node experiments/overview/check-layout.mjs, bash experiments/overview/check.sh /tmp/tmp.gEWF9DZ2oA et bash experiments/desktop/check.sh /tmp/tmp.gEWF9DZ2oA réussis. Fiche témoin lancée dans le HOME temporaire, fiche NoDisplay exclue, recherche sans accents et épinglage vérifiés. Overview avec dock de 463 puis 400 px. node experiments/desktop/gallery.mjs /tmp/tmp.0SoA6ZS7HA, galerie et PNG dans docs/captures/applications. Git non initialisé. Aucun paquet ajouté. Suite — essais physiques de Super+A, ouverture et rappel d’applications graphiques réelles, notamment celles nécessitant un terminal. Limite de six épingles supplémentaires dans ce prototype.
+- 15 décembre 2026 — Codex. Intégration de Musubi existant au panneau Réglages de Sora, six modules et accueil, numéro du bureau facultatif, retour GTK par D-Bus. Sora sans dépôt Git. Worktree Git indépendant ../musubi-sora sur sora-integration, base locale github/main ec6d773 (0.5.3), aucun commit ni push. Paquet Debian 0.5.2-1 inchangé. cmake --build /tmp/tmp.gEWF9DZ2oA -j2 et CTest réussis. cargo build/test --offline --locked -p musubi-gtk avec CARGO_PROFILE_DEV_DEBUG=0 réussis (7 tests et 1 test de session exécuté séparément). bash experiments/desktop/check.sh avec SORA_MUSUBI_BIN et SORA_MUSUBI_TEST réussi après correction du préfixe des modules Debian. Captures dans docs/captures/musubi. Aucun test de modification système ou de volume réel. Suite — essais physiques, Wi-Fi, Bluetooth, affichage et périphériques de saisie selon docs/INTEGRATION.md.
+- 15 décembre 2026 — Codex. Style Sora pour Musubi dans ../musubi-sora, variantes claire et sombre, état Indisponible en l’absence de choix. Réglages Fond et horloge, trois fonds, photo depuis Hako, format 12/24 h et secondes. cmake --build /tmp/tmp.gEWF9DZ2oA -j2 et CTest réussis. cargo build/test --offline --locked -p musubi-gtk avec CARGO_PROFILE_DEV_DEBUG=0, 8 tests réussis et test D-Bus séparé réussi. bash experiments/desktop/check.sh avec SORA_MUSUBI_BIN et SORA_MUSUBI_TEST réussi, contrôle des valeurs et du refus d’un fichier non image. Captures GTK supplémentaires KWin virtuel pour palette claire et session hors Sora. PNG dans docs/captures/apparence. Paquet système inchangé. Aucun commit. Suite — essais physiques du menu de Hako et périphériques de saisie dans une vraie session.
+- 15 décembre 2026 — Codex. Panneau Matériel et connexions, accès réseau depuis Tsunagu dans ../musubi-sora. Installation Debian libkscreen-bin et libkf6screen8. cmake --build /tmp/tmp.gEWF9DZ2oA -j2 et CTest réussis. bash experiments/panel/test-devices.sh /tmp/tmp.gEWF9DZ2oA réussi après correction de la relecture des états, écran virtuel 100 → 125 → 100 % en 15,08 s après démarrage du compte à rebours. Cargo build/test musubi-gtk --offline --locked réussis, 8 tests et test D-Bus intégré à bash experiments/desktop/check.sh avec SORA_MUSUBI_BIN et SORA_MUSUBI_TEST réussi. Captures docs/captures/materiel. Ethernet actif. Pas de matériel Wi-Fi, Bluetooth, pavé tactile ou souris configurable dans cette session. Un seul mode écran et une seule disposition clavier. Aucun commit ni publication. Suite — essais matériels, gestion des nouveaux réseaux et de l’association initiale, disposition multi-écrans.
+
+## 15 décembre 2026 — Réglages intégrés dans Musubi
+
+Le client GTK du worktree voisin musubi-sora porte les quatre pages de session, la navigation et la recherche. La barre ouvre Musubi et Minato ouvre Bureau et dock. Les anciennes vues sont conservées dans experiments/desktop/legacy-settings hors du lancement. Le prototype détecte le binaire de développement local. Aucun changement du paquet Debian.
+
+Validations réussies sur Debian invité avec compilation ciblée du prototype, ctest (Hako), cargo build et cargo test --offline --locked -p musubi-gtk (8 tests, le neuvième exécuté sur le bus privé), git diff --check dans musubi-sora, bash experiments/desktop/check.sh avec SORA_MUSUBI_BIN et SORA_MUSUBI_TEST (voir README du prototype), bash experiments/panel/test-devices.sh (125 % puis 100 % après 15 s). Captures dans docs/captures/musubi-centre. Les ouvertures ont été vérifiées par les méthodes de session, sans simulation de clic. Restent à vérifier sur matériel réel le Wi-Fi, le Bluetooth, les périphériques de pointage et les écrans multiples. Les captures utilisent des instances GTK isolées.
+
+## 15 décembre 2026 — Diagnostic des écrans
+
+KWin virtuel lancé avec --output-count 2. Vérification avec kscreen-doctor -j et -o. Le JSON expose modes, coordonnées et priorité. Cette version ne renseigne VRR, HDR et gamut que dans la sortie texte. Les deux sorties virtuelles annoncent ces technologies indisponibles. L'essai de position et de priorité fonctionne. Étape suivante, retirer le choix du niveau dans le client GTK.
+
+## 15 décembre 2026 — Interface commune
+
+Dans ../musubi-sora/crates/musubi-gtk/src, app.rs et pages/welcome.rs retirent les choix de niveau, y compris au premier démarrage et dans les modules autonomes. Les anciennes préférences sont ignorées et préservées sur disque. sidebar.rs affiche les fonctions en premier. pages/overview.rs regroupe résumé, accès rapides et tableau de bord. pages/rich_module.rs garde les réglages techniques dans leur rubrique. pages/search.rs supprime les renvois vers un changement de mode. Les éléments internes Hidden restent invisibles.
+
+CARGO_PROFILE_DEV_DEBUG=0 cargo build puis cargo test avec --offline --locked -p musubi-gtk -j4. Compilation réussie, huit tests réussis, test de bus privé réservé à l’intégration. Avertissement remove_key inutilisé à corriger. Suite, gestion des sorties dans experiments/panel.
+
+## 15 décembre 2026 — Moteur des écrans
+
+experiments/panel/displayoptions.h lit les états VRR, HDR et gamut par connecteur et prépare des rangées ou colonnes. devices.cpp et devices.h appliquent des options autorisées par kscreen-doctor, relisent les valeurs et réutilisent la minuterie de 15 s. settings.h reçoit screenOption. La rotation modifie déjà la taille JSON, tandis que le zoom impose de diviser cette taille par l’échelle. À 125 %, 1280 pixels deviennent 1024 unités de placement. Première compilation arrêtée sur le conflit entre QObject::property et la fonction auxiliaire, corrigé en qualifiant DisplayOptions::property. devices-test.cpp et test-devices.sh passent à deux sorties virtuelles. Validation en cours.
+
+## 15 décembre 2026 — Test multi-écran et page GTK
+
+Compilation incrémentale réussie. bash experiments/panel/test-devices.sh /tmp/tmp.gEWF9DZ2oA a validé sur deux sorties KWin la disposition verticale, la priorité et la rotation, chacune suivie d’une restauration, puis le retour de 125 % à 100 % en 15,118 secondes. Le test vérifie les capacités sur du texte synthétique et le refus du VRR et du HDR sur sorties incompatibles. Pas de dalle physique compatible dans la VM.
+
+Dans ../musubi-sora/crates/musubi-gtk/src/sora.rs, les options sont générées par sortie selon les états reconnus. Disposition en ligne ou colonne, priorité et coordonnées pour plusieurs écrans actifs. Recherche enrichie. README.md du client actualisé et méthode remove_key devenue inutile retirée. Étape suivante, vérification de l’intégration GTK et des captures.
+
+## 15 décembre 2026 — Validation et point de reprise
+
+Le nouveau scénario --screens-test de experiments/desktop/check.sh démarre deux écrans virtuels et capture Musubi sans interaction simulée. Contrôle visuel effectué dans docs/captures/musubi-centre/deux-ecrans.png et un-ecran.png. Lancement de l’accueil réussi en consultation seule avec le bus système neutralisé pour le test. GTK signale sur l’accueil des hauteurs naturelles inférieures de deux pixels aux hauteurs minimales. Aucun blocage observé. Le scénario complet du bureau avec le client de développement a réussi, y compris le neuvième test Rust sur le bus de session privé. CTest Hako et git diff --check dans le worktree réussis. Aucun commit ni déploiement.
+
+### Commandes de reprise
+
+Depuis Sora, utiliser le répertoire de compilation existant s’il est toujours présent. Les dépendances sont décrites dans docs/KWIN.md et experiments/desktop/README.md. Les commandes suivantes compilent uniquement le prototype et le client Musubi.
+
+```bash
+cd /home/kaji/Dev/Sora
+build=/tmp/tmp.gEWF9DZ2oA
+if [[ ! -f "$build/build.ninja" ]]; then
+    build=$(mktemp -d)
+    cmake -S experiments/panel -B "$build" -G Ninja
+fi
+cmake --build "$build" -j2
+ctest --test-dir "$build" --output-on-failure
+bash experiments/panel/test-devices.sh "$build"
+m=$(realpath ../musubi-sora)
+git -C "$m" status -sb
+git -C "$m" diff --check
+export CARGO_PROFILE_DEV_DEBUG=0
+(cd "$m" && cargo build --offline --locked -p musubi-gtk -j4 && cargo test --offline --locked -p musubi-gtk -j4)
+test_bin=$(cd "$m" && cargo test --locked --offline -p musubi-gtk --no-run --message-format=json | python3 -c 'import json,sys; print(next(x["executable"] for x in map(json.loads,sys.stdin) if x.get("executable") and x["target"]["name"] == "musubi"))')
+SORA_MUSUBI_BIN="$m/target/debug/musubi" SORA_MUSUBI_TEST="$test_bin" bash experiments/desktop/check.sh "$build"
+bash experiments/desktop/check.sh "$build" --screens-test
+```
+
+Le test matériel virtuel ne garantit pas les changements VRR, HDR ou gamut sur des dalles physiques. Sur matériel compatible, vérifier les états de kscreen-doctor -o, la confirmation et la restauration. Le prototype aligne les écrans déjà actifs, sans duplication, placement libre ni activation de sortie désactivée. Actualiser après branchement. Le client de développement et les modifications locales de Sora doivent être conservés ensemble. Voir AGENTS.md pour la mise à jour de ce journal à chaque étape.
+
+## 15 décembre 2026 — Préparation de la VM Fedora
+
+Vérification avec readelf -n des binaires sora-probe, sora-sample et musubi. Tous annoncent x86-64-baseline. GCC utilise -march=x86-64 et -mtune=generic. À la demande de Getsugah, priorité à une image QCOW2 Debian 13 pour GNOME Machines. scripts/kvm/base.sh construit une racine neuve avec mmdebstrap en espace de noms utilisateur, paquets Debian signés, noyau amd64, Mesa, VirtIO, KWin et outils invités. Aucune copie du système personnel. Répertoire de fabrication temporaire indiqué dans /tmp/sora-kvm-workdir.
+
+## 15 décembre 2026 — Racine Debian et session installable
+
+La racine mmdebstrap a été créée en 102 secondes. scripts/kvm/package.sh assemble le paquet sora-session.deb avec Sora et son client GTK privé, sans écraser /usr/bin/musubi. scripts/kvm/sora-session démarre KWin DRM et XWayland. start-desktop charge les scripts KWin, le panneau, mako, l’agent Polkit et l’agent SPICE. Vérification des trois ELF baseline réussie après strip sur copies. scripts/kvm/disk.sh prépare un fichier sparse GPT de 32 Gio avec partition BIOS, EFI et ext4 par libguestfs. Les périphériques /dev/sda mentionnés dans guestfish sont internes à son appliance uniquement.
+
+## 15 décembre 2026 — Installation et premier démarrage
+
+scripts/kvm/configure.sh crée un disque différentiel lié au fichier brut de Debian. inside-guest est exécuté exclusivement par guestfish, qui installe musubi_0.5.3-1_amd64.deb et sora-session.deb, crée le compte sora, prépare greetd, le clavier français et GRUB BIOS/EFI. Les deux installations GRUB et la vérification des bibliothèques dynamiques ont réussi. Premier test BIOS avec scripts/kvm/boot-test.sh sur une surcouche jetable hors ligne. Le noyau démarre, mais greetd échoue avant la demande de mot de passe. Le script first-login utilisait clear sans TERM assuré. Remplacement par des séquences de console Linux. scripts/kvm/check-session.sh prépare une surcouche de test distincte pour démarrer la session sans saisir de mot de passe. Ne jamais distribuer cette surcouche.
+
+## 15 décembre 2026 — Rendu KVM et menu de session
+
+Le premier démarrage BIOS demande désormais le mot de passe local. KWin et le bureau complet sont visibles en UEFI avec virtio-vga sans accélération. Le module QEMU OpenGL et libvirglrenderer1 ont été extraits des paquets Debian dans le répertoire de travail sans installation sur le système de développement. Le moniteur de QEMU en EGL sans écran ne produisant pas de capture, contrôle du moteur via glxinfo -B et supportInformation de KWin dans le journal d’une surcouche hors ligne. Résultats « Accelerated: yes », « Compositing Type: OpenGL » et VirGL sur Radeon RX 6700 XT. Le service ScreenSaver répond à l’introspection.
+
+SessionMenu.qml, Minato.qml, desktop.h et main.cpp ajoutent verrouillage, déconnexion, redémarrage et extinction avec confirmation des sorties. Seule la session installée --session les active. La démo conserve sa sortie isolée. scripts/kvm/package.sh et sora-session donnent priorité au lanceur Musubi intégré dans Sora.
+
+## 15 décembre 2026 — Livraison QCOW2
+
+Le paquet Musubi de ../musubi-livraisons/0.5.3 a la même empreinte que la copie testée. Deuxième assemblage avec menu de session, chemins des modules et lanceur privé Musubi. CTest Hako, tests du bureau et du bus Musubi réussis. scripts/kvm/export.sh compresse et aplatit exclusivement final.qcow2. Fichier autonome dist/kvm/Sora-Debian13-amd64.qcow2 de 778764288 octets, capacité 32 Gio, SHA-256 bb9074c1c66dd5bb0de3bb6cca4512e9f0106b9402b15d6b9e04b8fdfd8634d6. qemu-img check, contrôle sans backing file et sha256sum -c réussis. Démarrage UEFI du QCOW2 final sur surcouche hors ligne sans GL confirmé par docs/captures/kvm/bureau.png. Guide docs/KVM.md et script de secours scripts/kvm/lancer-sora inclus dans dist/kvm. Aucun test depuis l’hôte Fedora, aucune saisie de mot de passe ni action destructive simulée.
+
+### Reconstruire dans un nouveau répertoire
+
+Le répertoire original /var/tmp/sora-kvm.eA3WlNtY contient les étapes intermédiaires et journaux. Réutiliser la compilation ciblée décrite plus haut. Vérifier la capacité libre avant de recommencer. Prérequis de construction locaux utilisés sur Debian 13 : mmdebstrap, uidmap, gdisk, libguestfs-tools, qemu-utils, qemu-system-x86, ovmf, socat, imagemagick, binutils. Les tests KVM sont séquentiels.
+
+```bash
+cd /home/kaji/Dev/Sora
+w=$(mktemp -d /var/tmp/sora-kvm.XXXXXXXX)
+bash scripts/kvm/base.sh "$w"
+bash scripts/kvm/disk.sh "$w"
+bash scripts/kvm/package.sh "$build" "$w"
+(cd ../musubi-livraisons/0.5.3 && sha256sum -c SHA256SUMS)
+bash scripts/kvm/configure.sh "$w" ../musubi-livraisons/0.5.3/musubi_0.5.3-1_amd64.deb final
+bash scripts/kvm/export.sh "$w" "$w/livraison"
+cp scripts/kvm/lancer-sora "$w/livraison/"
+cp docs/KVM.md "$w/livraison/LIRE-MOI.md"
+image="$w/livraison/Sora-Debian13-amd64.qcow2"
+bash scripts/kvm/boot-test.sh "$w" "$image" bios
+bash scripts/kvm/check-session.sh "$w" "$image"
+SORA_TEST_RENDER_NODE=/dev/dri/renderD128 bash scripts/kvm/check-session.sh "$w" "$image"
+```
+
+Le dernier scénario nécessite les modules OpenGL de QEMU et VirGL. Lors de cette fabrication, LD_LIBRARY_PATH pointait sur le sous-dossier gl/usr/lib/x86_64-linux-gnu du répertoire de travail et QEMU_MODULE_DIR sur son sous-dossier qemu. Le test écrit le chemin de sa copie. Après arrêt, extraire /var/log/journal via guestfish --ro et contrôler les entrées sora-renderer et sora-musubi. Ne jamais exécuter inside-guest directement, ni exporter les images de tests. Les seuls fichiers à transférer sont ceux de dist/kvm.
+
+## 15 décembre 2026 — Accessibilité et vérification de Musubi dans l’image
+
+Un premier lancement GTK accéléré a signalé l’absence du bus d’accessibilité. Ajout de at-spi2-core dans scripts/kvm/base.sh et installation du paquet Debian 2.56.2-1+deb13u2 dans une copie autonome de l’image, a11y/image.qcow2. Contrôle qemu-img check réussi. Journal de la copie de test, org.a11y.Bus activé et musubid démarré avec 13 modules. Le PNG produit par le rendu hors écran de GTK sous VirGL est transparent, d’où un essai du rendu de capture Cairo sans modifier le moteur du compositeur.
+
+## 15 décembre 2026 — Image livrée avec AT-SPI
+
+La capture de contrôle GTK avec GSK_RENDERER=cairo affiche bien la page Écrans (docs/captures/kvm/musubi.png). Ce changement concerne le test de capture uniquement. Le journal de la VM confirme encore VirGL, Accelerated: yes et OpenGL pour KWin. Le rendu GTK interactif reste à vérifier chez l’utilisateur. Le sélecteur de fréquence affiche trop de décimales sur la sortie virtuelle. En cas de fenêtre vide, utiliser GSK_RENDERER=cairo /usr/lib/sora/musubi après fermeture de Musubi.
+
+La copie a11y/image.qcow2 a remplacé la première livraison. **Empreinte définitive** d28ab7b8ee2a6968d4c1c7fcd16a21f1bbfa53aaa34b3f29eaa66e2813045b32, 783417344 octets. L’ancienne empreinte ne s’applique plus. Vérifications finales sur dist/kvm avec qemu-img check, absence de disque parent, sha256sum -c, compte sora verrouillé avant configuration et identifiant machine vide. Pas d’installation ni publication côté hôte.
+
+## 15 décembre 2026 — Premier retour sur la VM, accueil Musubi
+
+Dans ../musubi-sora/crates/musubi-gtk/src, app.rs ouvre un accueil léger sans assistant automatique. pages/overview.rs propose les rubriques principales et conserve les diagnostics sur la route Dashboard, chargée à la demande. sidebar.rs indique Accueil. Présentation toujours disponible dans le menu. Cargo build et test --offline --locked -p musubi-gtk -j4 avec CARGO_PROFILE_DEV_DEBUG=0 réussis (8 + test privé réservé au scénario intégré).
+
+## 15 décembre 2026 — Clic droit de Hako
+
+experiments/desktop/Hako.qml reprend les contrôles Menu de Qt Quick avec palette Sora, icônes, repères clavier et groupes. Actions conditionnelles selon zone vide, fichier, dossier ou sélection multiple. Le choix après glisser-déposer utilise les mêmes composants. La corbeille reste soumise au dialogue existant.
+
+## 15 décembre 2026 — Accès rapides
+
+Suppression du bouton Réglages en double dans Top.qml. Le réseau ouvre Connexions, le son, le compte et le bouton marche/arrêt ouvrent SessionMenu.qml en haut à droite avec accès à Musubi et commandes de session. experiments/panel/status.h utilise les interfaces réseau, la batterie si présente et wpctl en tâche asynchrone pour le volume. Actions d’alimentation réservées à la session native. CMakeLists.txt, desktop.h et main.cpp mettent en place ces contrôles. Après correction du nom de la variable et des drapeaux LayerShell, compilation réussie. CTest Hako passé. Capture de l’accueil GTK avec --screens-test vérifiée.
+
+## 15 décembre 2026 — Rendu des menus
+
+Le premier rendu avec le thème système laissait des boutons vides, car le module SVG Qt est absent de la machine de développement. Les pictogrammes sont désormais fournis dans experiments/desktop/symbols et régénérables par python3 experiments/desktop/render-icons.py avec rsvg-convert. Utilisation de glyph indépendant du nom de thème après détection d’une boucle de liaison icon.source. Vérification avec bash experiments/desktop/check.sh "$build" --menus-test, sur des données de démonstration isolées sans clic simulé. Les vues de la barre, du panneau de session et du menu Hako sont dans docs/captures/preview2. Son indisponible dans cette session isolée. scripts/kvm/package.sh inclut les pictogrammes et prépare 0.1~preview2.
+
+## 15 décembre 2026 — ARRÊT demandé par Getsugah à 4 % de quota
+
+Ne pas relancer le développement avant sa demande. Les commandes de test sont terminées. Aucun push, aucune installation sur Fedora ou sur la VM personnelle de Getsugah.
+
+### Résumé du premier retour utilisateur et des modifications
+
+- Musubi était trop chargé. Accueil allégé à six accès courants dans le client GTK voisin ../musubi-sora. État détaillé, cartes et alertes conservés sur une page séparée. Le guide de bienvenue reste dans le menu.
+- Barre du haut de Sora. Le bouton Réglages était un raccourci de prototype. Remplacé par réseau, son, compte et alimentation. Connexions ouvre Musubi. Le panneau supérieur droit affiche le compte, le réseau, le volume, Musubi et les commandes de session. Batterie si détectée. Verrouillage, déconnexion, redémarrage et extinction sont désormais visibles. Confirmation pour les sorties. Le dock donne aussi accès au panneau.
+- Hako. Menu contextuel sombre adapté à la sélection et à la zone vide, groupes, icônes embarquées, raccourcis et corbeille distincte. Menu de transfert harmonisé.
+- Voir les entrées précédentes pour les sources et méthodes. Captures vérifiées dans docs/captures/preview2/{accueil,desktop,hako-menu,session-rapide}.png. Le menu y est présenté dans le profil isolé, sans audio et sans actions système réelles.
+
+### Livrables locaux et validation
+
+- Mise à jour pour conserver la VM existante : /home/kaji/Dev/Sora/dist/preview2/sora-session.deb (environ 3 Mo, version 0.1~preview2). SHA256SUMS dans le même dossier. Après transfert dans la VM Debian uniquement, sudo apt install ./sora-session.deb, puis fermer et rouvrir la session. Cette installation a été réalisée sur une copie de la première image seulement.
+- Image neuve séparée : /home/kaji/Dev/Sora/dist/preview2/kvm/Sora-Debian13-amd64.qcow2 avec SHA256SUMS et lancer-sora. L’image initiale dist/kvm reste intacte. scripts/kvm/update-image.sh a installé le paquet sous guestfish dans la copie, dpkg --audit sans anomalie, wpctl présent, qemu-img check et SHA-256 réussis.
+- Compilation incrémentale CMake /tmp/tmp.gEWF9DZ2oA, CTest Hako, Cargo build/test GTK hors ligne, test de bus privé et scénario complet experiments/desktop/check.sh réussis. Captures statiques --screens-test et --menus-test. git diff --check Musubi réussi. Aucun commit.
+- Dernier essai KVM preview2 terminé au moment de la demande d’arrêt. Résultat final NON contrôlé. Dossier /var/tmp/sora-p2.xVvK16lR (voir /tmp/sorap2wd), log, session.log, boot.C7oXWY/ et captures 1.png à 3.png si présentes. Ne pas confondre avec les validations de la première image.
+
+### À la prochaine reprise, si demandé
+
+Consulter les résultats existants avant de relancer. Vérifier le rendu et le fonctionnement réel des actions rapides, du volume et des commandes de session dans la VM. Compléter le guide de mise à jour et corriger les mentions obsolètes du bouton Réglages dans docs/KVM.md et experiments/desktop/README.md. Les compléments de la feuille de route écrans, périphériques et effets restent ouverts. Préserver les deux arbres de sources et les images.
+
+## 15 décembre 2026 — Claude Code, document d'évolutions
+
+Document de Getsugah ajouté tel quel dans docs/EVOLUTIONS.md, référencé dans README.md et résumé dans docs/DECISIONS.md. Aucune modification de code, aucune compilation ni test. Divergence signalée : modes Simple/Avancé de Musubi demandés mais retirés dans ../musubi-sora. Maquettes claires de référence absentes du dépôt. L'arrêt de développement demandé reste en vigueur jusqu'à nouvelle demande.
+
+## 15 décembre 2026 — Claude Code, arbitrages thèmes et Musubi
+
+Getsugah retient le thème sombre par défaut et le thème clair en option. Il abandonne les modes Simple/Avancé de Musubi, ce qui confirme l'état actuel de ../musubi-sora. Mises à jour de docs/DECISIONS.md, docs/EVOLUTIONS.md et design/DESIGN_SYSTEM.md. Documentation uniquement, aucun test.

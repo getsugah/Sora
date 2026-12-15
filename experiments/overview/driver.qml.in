@@ -1,0 +1,38 @@
+        // Only the test harness commits intermediate layouts to measure them.
+        Timer {
+            id: commit
+            interval: cycle.interval * 0.65
+            onTriggered: {
+                const gap = cards.itemAt(1).x - cards.itemAt(0).x - cards.itemAt(0).width
+                if (Math.abs(gap - 24) > 0.01 || cycle.before !== cycle.geometry())
+                    console.error("SORA_PREVIEW_FAILED")
+                else console.log("SORA_PREVIEW_OK", scene.choice)
+                scene.applyLayout()
+            }
+        }
+        Timer {
+            id: cycle
+            interval: 450
+            running: scene.ready
+            repeat: true
+            property int step: 0
+            property string before
+            function geometry() {
+                return scene.clients.map(w => {
+                    const r = w.frameGeometry
+                    return [r.x, r.y, r.width, r.height].join(",")
+                }).join(" ")
+            }
+            onTriggered: {
+                before = geometry()
+                console.log("SORA_STEP", step, before, cards.itemAt(0).width)
+                if (step === 3) {
+                    console.log("SORA_INTERMEDIATE", scene.intermediateWidths)
+                    stop()
+                    effect.visible = false
+                    return
+                }
+                scene.choice = [1, 2, 0][step++]
+                commit.start()
+            }
+        }

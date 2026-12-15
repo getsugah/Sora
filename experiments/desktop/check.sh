@@ -1,0 +1,278 @@
+#!/bin/bash
+set -euo pipefail
+if [[ ${1:-} != --client ]]; then
+    root=$(mktemp -d)
+    echo "Diagnostics $root"
+    here=$(dirname "$0")
+    dest="$root/.local/share/kwin/effects/soraoverview"
+    mkdir -p "$dest"
+    mkdir -p "$root/home"/{Bureau,Documents/"Notes de voyage",Images,Musique,Projets,Public,Téléchargements,Vidéos}
+    touch "$root/home/Documents/Lire ici.txt"
+    cp -r "$here"/symbols "$root/"
+    cp -r "$here"/../overview/{metadata.json,contents} "$dest/"
+    cp "$dest/contents/ui/DockLayout.js" "$root/"
+    cp "$here"/*.qml "$here"/launcher.js "$here"/check.sh "$here"/../panel/windows.js "$here"/../../design/maquettes/Landscape.qml \
+       "${1:?Indiquer le répertoire de compilation}"/{sora-probe,sora-sample} "$root/"
+    local_musubi="$here/../../../musubi-sora/target/debug/musubi"
+    if [[ -z ${SORA_MUSUBI_BIN+x} && -x "$local_musubi" ]]; then
+        SORA_MUSUBI_BIN="$local_musubi"
+    fi
+    if [[ -n ${SORA_MUSUBI_BIN:-} ]]; then
+        test -x "$SORA_MUSUBI_BIN"
+        mkdir -p "$root/bin" "$root/.local/share/applications"
+        ln -s "$(realpath "$SORA_MUSUBI_BIN")" "$root/bin/musubi"
+        sed "s|^Exec=.*|Exec=$root/bin/musubi %U|" /usr/share/applications/org.musubi.Musubi.desktop > "$root/.local/share/applications/org.musubi.Musubi.desktop"
+    fi
+    if [[ -n ${SORA_MUSUBI_TEST:-} ]]; then
+        test -x "$SORA_MUSUBI_TEST"
+        ln -s "$(realpath "$SORA_MUSUBI_TEST")" "$root/musubi-test"
+    fi
+    if [[ ${2:-} == --screens-test ]]; then
+        test -x "$root/bin/musubi"
+        env -i HOME="$root" XDG_RUNTIME_DIR="$root" PATH=/usr/bin:/bin LANG=C.UTF-8 \
+            timeout -k 3 25 dbus-run-session -- kwin_wayland --virtual --output-count 2 \
+            --width 1440 --height 1000 --exit-with-session "/bin/bash $root/check.sh --client screens" 2>"$root/log"
+    elif [[ ${2:-} == --interactive ]]; then
+        host=${WAYLAND_DISPLAY:?Lancer depuis une session Wayland}
+        [[ $host = /* ]] || host="$XDG_RUNTIME_DIR/$host"
+        test -S "$host"
+        env -i HOME="$root" XDG_RUNTIME_DIR="$root" PATH=/usr/bin:/bin LANG=C.UTF-8 \
+            dbus-run-session -- kwin_wayland --wayland-display "$host" --socket child \
+            --width 1280 --height 720 --exit-with-session "/bin/bash $root/check.sh --client manual" 2>"$root/log"
+    else
+        if [[ ${2:-} == --menus-test ]]; then
+            # Static fixture in the isolated copy. No keyboard or mouse events.
+            touch "$root/menu-fixture"
+            sed -i '/^    id: root$/a\    Timer { running: true; interval: 380; onTriggered: { if (root.entries.length) root.selected = [root.entries[0].target]; menu.popup(310, 32) } }' "$root/Hako.qml"
+        fi
+        sed -i "/TEST_DRIVER/r $here/driver.qml.in" "$dest/contents/ui/main.qml"
+        env -i HOME="$root" XDG_RUNTIME_DIR="$root" PATH=/usr/bin:/bin LANG=C.UTF-8 \
+            WLR_BACKENDS=headless WLR_RENDERER=gles2 WLR_RENDER_DRM_DEVICE=/dev/dri/renderD128 WLR_LIBINPUT_NO_DEVICES=1 \
+            timeout -k 3 60 dbus-run-session -- cage -- bash -c '
+                cd "$HOME"
+                echo "$WAYLAND_DISPLAY" >parent
+                exec kwin_wayland --wayland-display "$WAYLAND_DISPLAY" --socket child --width 1280 --height 720 --exit-with-session "/bin/bash $HOME/check.sh --client"
+            ' 2>"$root/log"
+    fi
+    test -f "$root/success"
+    exit
+fi
+cd "$HOME"
+export SORA_SAMPLE_HOME="$HOME/home"
+export QT_QPA_PLATFORM=wayland
+export XDG_CURRENT_DESKTOP=Sora
+if [[ -x "$HOME/bin/musubi" ]]; then
+    export PATH="$HOME/bin:$PATH"
+    export MUSUBI_DATA_DIR=/usr/share/musubi MUSUBI_LIBEXEC_DIR=/usr/libexec/musubi
+fi
+args=(--desktop)
+if [[ ${2:-} != manual ]]; then
+    args+=(--selftest)
+    mkdir -p .local/share/applications
+    cat >.local/share/applications/sora-test.desktop <<EOF
+[Desktop Entry]
+Type=Application
+Name=Zéphyr Sora
+Exec=/usr/bin/touch "$HOME/Lancement réussi"
+Icon=folder
+Terminal=false
+EOF
+    sed 's/Name=Zéphyr Sora/Name=Zéphyr masqué\nNoDisplay=true/' .local/share/applications/sora-test.desktop >.local/share/applications/sora-hidden.desktop
+fi
+if [[ -x "$HOME/bin/musubi" && ${2:-} != manual ]]; then
+    cat > "$HOME/capture-musubi" <<'EOF'
+#!/bin/bash
+set -eu
+if [[ $# == 0 ]]; then
+    export MUSUBI_CAPTURE="$HOME/musubi-centre.png" MUSUBI_CAPTURE_ROUTE=profils
+elif [[ $# == 2 && $1 == --sora && $2 =~ ^(desktop|connections|screens|input)$ ]]; then
+    export MUSUBI_CAPTURE="$HOME/musubi-$2.png"
+else
+    exit 1
+fi
+export DBUS_SYSTEM_BUS_ADDRESS="unix:path=$HOME/missing-system-bus"
+export MUSUBI_CAPTURE_THEME=dark MUSUBI_CAPTURE_DELAY=1500
+exec "$HOME/bin/musubi" "$@"
+EOF
+    mkdir -p test-bin
+    chmod +x capture-musubi
+    ln -s "$HOME/capture-musubi" test-bin/musubi
+    export PATH="$HOME/test-bin:$PATH"
+fi
+LANGUAGE=fr ./sora-probe "${args[@]}" &
+panel=$!
+cleanup() {
+    if kill -0 "$panel" 2>/dev/null; then
+        qdbus6 org.sora.Probe /Panel org.sora.Probe.shutdown 2>/dev/null || kill "$panel" || true
+        wait "$panel" || true
+    fi
+}
+trap cleanup EXIT
+script() {
+    local id
+    id=$(qdbus6 org.kde.KWin /Scripting org.kde.kwin.Scripting.loadScript "$HOME/$1.js" "$1")
+    qdbus6 org.kde.KWin "/Scripting/Script$id" org.kde.kwin.Script.run
+}
+for i in {1..50}; do
+    if qdbus6 org.sora.Probe /Panel >/dev/null 2>&1; then break; fi
+    sleep .1
+done
+if [[ ${2:-} == screens ]]; then
+    musubi --sora screens
+    test -s musubi-screens.png
+    DBUS_SYSTEM_BUS_ADDRESS="unix:path=$HOME/missing-system-bus" MUSUBI_CAPTURE="$HOME/accueil.png" \
+        MUSUBI_CAPTURE_THEME=dark MUSUBI_CAPTURE_ROUTE=accueil "$HOME/bin/musubi"
+    test -s accueil.png
+    touch success
+    exit
+fi
+script windows
+script launcher
+if [[ ${2:-} == manual ]]; then
+    wait "$panel"
+    touch success
+    exit
+fi
+capture() {
+    sleep .65
+    kill -0 "$panel"
+    WAYLAND_DISPLAY=$(cat parent) grim "$1.png"
+}
+control() { qdbus6 org.sora.Probe /Test "org.sora.DesktopTest.$@"; }
+capture desktop
+control toggleSession
+capture session-rapide
+control toggleSession
+if [[ -f menu-fixture ]]; then
+    control launch 0
+    sleep .8
+    capture hako-menu
+    if grep -E 'TypeError|ReferenceError|\.qml:[0-9]+:' log; then exit 1; fi
+    touch success
+    exit
+fi
+settings() { qdbus6 org.sora.Settings1 /SettingsTest "org.sora.Settings1.$@"; }
+setting_value() {
+    qdbus6 org.sora.Settings1 /SettingsTest org.freedesktop.DBus.Properties.Get org.sora.Settings1 "$1"
+}
+if [[ -x ./musubi-test ]]; then
+    ./musubi-test --ignored --exact sora::tests::settings_in_private_session
+fi
+setting_value numbered | grep -qx false
+settings setNumbered true
+setting_value numbered | grep -qx true
+settings setNumbered false
+wallpaper() { qdbus6 org.sora.Settings1 /org/sora/Settings org.sora.Settings1.SetWallpaper "$1"; }
+settings clockFormat true true
+setting_value twelveHour | grep -qx true
+setting_value seconds | grep -qx true
+wallpaper dawn | grep -qx true
+capture aube
+wallpaper "$HOME/check.sh" | grep -qx false
+setting_value wallpaper | grep -qx dawn
+wallpaper "$HOME/desktop.png" | grep -qx true
+setting_value wallpaper | grep -Fxq "$HOME/desktop.png"
+wallpaper slate | grep -qx true
+settings defaults
+setting_value wallpaper | grep -qx night
+setting_value seconds | grep -qx false
+setting_value twelveHour | grep -qx false
+settings openMusubi inconnu | grep -qx false
+if [[ -x "$HOME/bin/musubi" ]]; then
+    for page in desktop connections screens input ""; do
+        settings openMusubi "$page" | grep -qx true
+        if [[ $page == desktop ]]; then sleep .45; capture musubi-bureau; fi
+        file="musubi-${page:-centre}.png"
+        for i in {1..100}; do test -s "$file" && break; sleep .1; done
+        test -s "$file"
+        sleep .2
+    done
+fi
+apps() { qdbus6 org.sora.Probe /AppTest "org.sora.Applications.$@"; }
+toggle() { qdbus6 org.sora.Probe /Applications org.sora.Applications.toggle; }
+toggle
+apps search zePhYr
+apps matchCount | grep -qx 1
+apps start sora-hidden.desktop | grep -qx false
+test ! -e "Lancement réussi"
+apps start sora-test.desktop | grep -qx true
+for i in {1..30}; do test -e "Lancement réussi" && break; sleep .1; done
+test -e "Lancement réussi"
+mv .local/share/applications/sora-test.desktop sora-test.fixture
+toggle
+apps search motintrouvablexyz
+apps matchCount | grep -qx 0
+toggle
+toggle
+for item in firefox-esr org.inkscape.Inkscape; do
+    if test -f "/usr/share/applications/$item.desktop"; then apps pin "$item.desktop"; fi
+done
+capture applications
+if test -f /usr/share/applications/firefox-esr.desktop; then
+    grep -q 'pinned=.*firefox-esr.desktop' .config/Sora/Minato.conf
+    apps search firefox
+    capture recherche
+fi
+apps close
+for item in firefox-esr org.inkscape.Inkscape; do
+    if test -f "/usr/share/applications/$item.desktop"; then apps pin "$item.desktop"; fi
+done
+if grep -q '^pinned=.*firefox-esr.desktop' .config/Sora/Minato.conf; then exit 1; fi
+control showHint "Musubi · Bureau et dock"
+capture dock-hint
+control customize 0 false false
+grep -qx 'indicators=false' .config/Sora/Minato.conf
+capture compact
+control customize 2 true true
+grep -qx 'size=2' .config/Sora/Minato.conf
+grep -qx 'solid=true' .config/Sora/Minato.conf
+control resetDock
+grep -qx 'size=1' .config/Sora/Minato.conf
+grep -qx 'solid=false' .config/Sora/Minato.conf
+grep -qx 'indicators=true' .config/Sora/Minato.conf
+control launch 0
+capture hako
+control launch 1
+sleep .5
+cat >place.js <<'JS'
+for (const w of workspace.stackingOrder) {
+    print("SORA_SURFACE", w.resourceClass, w.caption, w.skipTaskbar, w.x, w.y, w.width,w.height)
+    if (w.caption === "Hako") w.frameGeometry = {x: 118,y: 102,width: 632,height: 410}
+    if (w.caption === "Kagami") w.frameGeometry = {x: 628,y: 247,width: 548,height: 350}
+}
+JS
+script place
+capture windows
+grep -F "SORA_SURFACE sora-probe  true 0 0 1280 56" log
+grep -F "SORA_SURFACE sora-probe  true 440 636 400 84" log
+dockWidth=400
+if test -f /usr/share/applications/firefox-esr.desktop; then
+    apps pin firefox-esr.desktop
+    dockWidth=463
+    sleep .25
+fi
+control overview
+capture overview
+grep -F "SORA_VIEW 1280 720 2 $dockWidth 84" log
+qdbus6 org.kde.KWin /Effects org.kde.kwin.Effects.activeEffects | grep -qx soraoverview
+sleep .55
+capture preview
+for i in {1..70}; do grep -q SORA_APPLIED log && break; sleep .1; done
+capture applied
+grep -F "SORA_APPLIED 0,56,853,580 853,56,427,580" log
+if [[ $dockWidth != 400 ]]; then apps pin firefox-esr.desktop; fi
+control launch 2
+sleep .55
+qdbus6 org.sora.Probe /Panel org.freedesktop.DBus.Properties.Get org.sora.Probe snapshot > snapshot.json
+for name in Hako Kagami Fude; do grep -q "$name" snapshot.json; done
+control overview
+capture three
+grep -F 'SORA_VIEW 1280 720 3 400 84' log
+qdbus6 org.kde.KWin /Effects org.kde.kwin.Effects.unloadEffect soraoverview
+qdbus6 org.sora.Probe /Panel org.sora.Probe.finish
+sleep .1
+control leave
+wait "$panel"
+trap - EXIT
+if grep -E 'TypeError|ReferenceError|\.qml:[0-9]+:' log; then exit 1; fi
+touch success

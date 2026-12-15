@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+# Lancement de secours sous Fedora, sans modifier l’image d'origine.
+set -euo pipefail
+cd "$(dirname "$(realpath "$0")")"
+base=$PWD/Sora-Debian13-amd64.qcow2
+case "${1:-}" in
+    --sans-3d) video=(-device virtio-vga -display gtk,gl=off) ;;
+    "") video=(-device virtio-vga-gl -display gtk,gl=on) ;;
+    *) echo "Usage : bash lancer-sora [--sans-3d]" >&2; exit 2 ;;
+esac
+for tool in qemu-img qemu-system-x86_64; do
+    command -v "$tool" >/dev/null || { echo "Commande manquante : $tool" >&2; exit 1; }
+done
+[[ -r /dev/kvm && -w /dev/kvm ]] || { echo "Accès à /dev/kvm indisponible" >&2; exit 1; }
+sha256sum -c SHA256SUMS
+if [[ ! -e Sora-personnel.qcow2 ]]; then
+    qemu-img create -f qcow2 -F qcow2 -b "$base" Sora-personnel.qcow2
+fi
+exec qemu-system-x86_64 -name Sora -machine q35,accel=kvm -cpu host -smp 4 -m 4096 \
+    -drive file=Sora-personnel.qcow2,if=virtio,format=qcow2 -nic user,model=virtio-net-pci \
+    -device virtio-rng-pci -device qemu-xhci -device usb-tablet -vga none "${video[@]}"

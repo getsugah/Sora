@@ -1,0 +1,173 @@
+#include <QQuickItem>
+#include "status.h"
+#include "desktop.h"
+#include "settings.h"
+#include "devices.h"
+#include "applications.h"
+#include <QQmlEngine>
+#include <QIcon>
+#include <QScreen>
+#include <LayerShellQt/Shell>
+#include <LayerShellQt/Window>
+#include <QtDBus>
+#include <QGuiApplication>
+#include <QQmlContext>
+#include <QQuickView>
+
+class Bridge : public QObject, protected QDBusContext {
+    Q_OBJECT
+    Q_CLASSINFO("D-Bus Interface", "org.sora.Probe")
+    Q_PROPERTY(QString snapshot READ snapshot NOTIFY changed)
+    QDBusMessage pending;
+    QTimer expiry;
+    QString data = "[]";
+    QString queued;
+public:
+    Bridge() {
+        expiry.setSingleShot(true);
+        connect(&expiry, &QTimer::timeout, this, [this]{ activate({}); });
+    }
+    QString snapshot() const { return data; }
+    Q_INVOKABLE void activate(QString id) {
+        if (!expiry.isActive()) {
+            queued = id;
+            return;
+        }
+        expiry.stop();
+        QDBusConnection::sessionBus().send(pending.createReply(QVariant(id)));
+    }
+signals:
+    void changed();
+public slots:
+    void finish() { activate("stop"); }
+    void shutdown() { QTimer::singleShot(0, qApp, &QCoreApplication::quit); }
+    void publish(QString json) {
+        if (json == data) return;
+        data = json;
+        emit changed();
+    }
+    // KWin scripts initiate D-Bus calls. Reply when the panel has a request.
+    QString next() {
+        if (!queued.isEmpty()) return std::exchange(queued, QString());
+        setDelayedReply(true);
+        pending = message();
+        expiry.start(15000);
+        return {};
+    }
+};
+
+int main(int argc, char **argv) {
+    LayerShellQt::Shell::useLayerShell();
+    QGuiApplication app(argc, argv);
+    if (argc < 2) return 2;
+    Bridge bridge;
+    auto bus = QDBusConnection::sessionBus();
+    if (!bus.registerObject("/Panel", &bridge, QDBusConnection::ExportAllSlots | QDBusConnection::ExportAllProperties)
+        || !bus.registerService("org.sora.Probe")) return 3;
+    if (app.arguments().contains("--desktop")) {
+        using W = LayerShellQt::Window;
+        Desktop desktop;
+        Applications apps;
+        Devices devices;
+        SessionSettings settings(desktop, devices);
+        if (!bus.registerService("org.sora.Settings1") ||
+            !bus.registerObject("/org/sora/Settings", &settings, QDBusConnection::ExportAllSlots)) return 5;
+        if (app.arguments().contains("--selftest") &&
+            !bus.registerObject("/SettingsTest", &settings, QDBusConnection::ExportAllInvokables | QDBusConnection::ExportAllProperties)) return 5;
+        if (app.arguments().contains("--selftest") &&
+            !bus.registerObject("/DeviceTest", &devices, QDBusConnection::ExportAllProperties)) return 5;
+        QIcon::setFallbackThemeName("Adwaita");
+        if (!bus.registerObject("/Applications", &apps, QDBusConnection::ExportAllSlots)) return 5;
+        if (app.arguments().contains("--selftest") &&
+            !bus.registerObject("/AppTest", &apps, QDBusConnection::ExportAllInvokables | QDBusConnection::ExportAllProperties)) return 5;
+        if (app.arguments().contains("--selftest") &&
+            !bus.registerObject("/Test", &desktop, QDBusConnection::ExportAllInvokables)) return 5;
+        QuickStatus status(desktop.nativeSession());
+        QQuickView background, top, dock, hint, launcher;
+        for (auto *view : {&dock, &launcher}) {
+            view->rootContext()->setContextProperty("apps", &apps);
+            view->engine()->addImageProvider("apps", apps.icons());
+        }
+        top.rootContext()->setContextProperty("quickStatus", &status);
+        top.rootContext()->setContextProperty("apps", &apps);
+        top.rootContext()->setContextProperty("sessionSettings", &settings);
+        dock.rootContext()->setContextProperty("sessionSettings", &settings);
+        QObject::connect(&settings, &SessionSettings::errorChanged, &desktop, [&] {
+            if (settings.error().isEmpty()) return;
+            desktop.showHint(settings.error());
+            QTimer::singleShot(3500, &desktop, [&] { desktop.showHint({}); });
+        });
+        background.rootContext()->setContextProperty("sessionSettings", &settings);
+        const QString path = QCoreApplication::applicationDirPath() + "/";
+        const auto all = W::Anchors(W::AnchorTop) | W::AnchorBottom | W::AnchorLeft | W::AnchorRight;
+        if (!surface(background, desktop, bridge, path+"Background.qml", "sora-wallpaper",
+                     W::LayerBackground, all, -1) ||
+            !surface(top, desktop, bridge, path+"Top.qml", "sora-top",
+                     W::LayerTop, W::Anchors(W::AnchorTop) | W::AnchorLeft | W::AnchorRight, 56) ||
+            !surface(dock, desktop, bridge, path+"Minato.qml", "sora-minato",
+                     W::LayerTop, W::AnchorBottom, 84)) return 4;
+        auto aboveDock = [&](QQuickView &view, const QString &name, const QString &file,
+                             W::KeyboardInteractivity keyboard) {
+            view.rootContext()->setContextProperty("desktop", &desktop);
+            view.setColor(Qt::transparent);
+            auto popup = W::get(&view);
+            popup->setScope(name);
+            popup->setLayer(W::LayerTop);
+            const bool upper = name == "sora-session";
+            popup->setAnchors(upper ? W::Anchors(W::AnchorTop) | W::AnchorRight : W::Anchors(W::AnchorBottom));
+            popup->setExclusiveZone(0);
+            popup->setMargins(upper ? QMargins(0, 0, 16, 0) : QMargins(0, 0, 0, 8));
+            popup->setKeyboardInteractivity(keyboard);
+            view.setSource(QUrl::fromLocalFile(path + file));
+            return view.status() == QQuickView::Ready;
+        };
+        if (!aboveDock(launcher, "sora-applications", "Launcher.qml", W::KeyboardInteractivityExclusive)) return 4;
+        QObject::connect(&apps, &Applications::openedChanged, &launcher, [&] {
+            if (apps.opened()) desktop.showHint({});
+            launcher.setVisible(apps.opened());
+        });
+        QQuickView menu;
+        menu.rootContext()->setContextProperty("quickStatus", &status);
+        menu.rootContext()->setContextProperty("sessionSettings", &settings);
+        if (!aboveDock(menu, "sora-session", "SessionMenu.qml", W::KeyboardInteractivityExclusive)) return 4;
+        QObject::connect(&desktop, &Desktop::sessionChanged, &menu, [&] {
+            if (desktop.sessionOpen()) apps.close();
+            menu.setVisible(desktop.sessionOpen());
+        });
+        QObject::connect(&apps, &Applications::openedChanged, &menu, [&] {
+            if (apps.opened() && desktop.sessionOpen()) desktop.toggleSession();
+        });
+        hint.setFlag(Qt::WindowTransparentForInput);
+        if (!aboveDock(hint, "sora-minato-hint", "DockHint.qml", W::KeyboardInteractivityNone)) return 4;
+        QObject::connect(&desktop, &Desktop::hintChanged, &hint, [&] {
+            hint.setVisible(!desktop.hint().isEmpty());
+        });
+        auto updateMask = [&] {
+            const int width = top.rootObject()->property("rightWidth").toInt();
+            top.setMask(QRegion(16, 10, settings.numbered() ? 128 : 96, 36) |
+                        QRegion(top.width()-16-width, 10, width, 36));
+        };
+        QObject::connect(&settings, &SessionSettings::appearanceChanged, &top, updateMask);
+        QObject::connect(&settings, &SessionSettings::numberChanged, &top, updateMask);
+        QObject::connect(&top, &QWindow::widthChanged, &top, updateMask);
+        QObject::connect(&status, &QuickStatus::changed, &top, updateMask);
+        updateMask();
+        return app.exec();
+    }
+    QQuickView view;
+    view.rootContext()->setContextProperty("bridge", &bridge);
+    view.rootContext()->setContextProperty("testing", app.arguments().contains("--test"));
+    view.setColor(Qt::transparent);
+    using Layer = LayerShellQt::Window;
+    auto panel = Layer::get(&view);
+    panel->setScope("sora-probe");
+    panel->setAnchors(Layer::AnchorBottom);
+    panel->setLayer(Layer::LayerTop);
+    panel->setKeyboardInteractivity(Layer::KeyboardInteractivityNone);
+    panel->setExclusiveZone(64);
+    view.setSource(QUrl::fromLocalFile(argv[1]));
+    if (view.status() != QQuickView::Ready) return 4;
+    view.show();
+    return app.exec();
+}
+#include "main.moc"

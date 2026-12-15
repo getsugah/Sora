@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sora · Atelier</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101a27;color:#edf4fa;font:14px Inter,system-ui,sans-serif;--sky:#abd1eb;--paper:url('@desk@');height:100dvh;display:flex;flex-direction:column}
+button,input,select{font:inherit;color:inherit;background:#25394f;border:1px solid #ffffff16;border-radius:10px;padding:9px 13px}button,select{cursor:pointer}button:hover{background:#38566f}button:disabled,select:disabled{opacity:.42;cursor:default}
+button[aria-pressed=true],.primary{background:var(--sky);color:#102338}button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #f7cf9f}
+nav,footer,.line{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+nav{padding:12px 16px}nav strong{font-size:13px;letter-spacing:3px;margin-right:8px}
+.grow{flex:1}footer{min-height:44px;background:#142234;color:#c5d6e5;justify-content:center;text-align:center;padding:8px}
+main{position:relative;overflow:hidden;flex:1;min-height:280px;isolation:isolate;container-type:size;background:#223649}
+#sky,#zen{position:absolute;inset:0;background:#182c46;overflow:hidden}
+#sky:after,#zen:after{content:"";position:absolute;inset:-12%;background:var(--paper) center / cover;z-index:-1}
+#sky{z-index:-3;transition:filter 1s}
+[data-sky=sun] #sky{filter:brightness(1.23) sepia(.24)}
+[data-sky=cloud] #sky{filter:grayscale(.68) brightness(.83)}
+[data-sky=rain] #sky{filter:brightness(.68) saturate(.7)}
+[data-sky=snow] #sky{filter:brightness(1.28) saturate(.42)}
+#weather{position:absolute;inset:0;pointer-events:none;z-index:-2}
+[data-sky=rain] #weather{background:repeating-linear-gradient(105deg,transparent 0 16px,#c9e8ff40 17px,transparent 18px 39px);mask-image:repeating-linear-gradient(#0000 0 18px,#000 22px,#0000 51px);animation:rain .7s linear infinite}
+[data-sky=snow] #weather{background:radial-gradient(circle,#fff 1px,transparent 2px) 0 0/71px 63px,radial-gradient(circle,#ffffffa0 1.5px,transparent 2px) 0 0/116px 115px;animation:snow 12s linear infinite}
+@keyframes rain{to{background-position:0 151px}}@keyframes snow{to{background-position:71px 315px,116px 345px}}
+#stamp{position:absolute;right:14px;top:10px;padding:7px 12px;border-radius:10px;background:#152535d9}
+#dock{position:absolute;bottom:2%;left:50%;transform:translateX(-50%);width:min(360px,46%);border-radius:5.2% /31%;pointer-events:none}
+.win{position:absolute;display:flex;flex-direction:column;overflow:hidden;border-radius:14px;border:1px solid #ffffff26;background:#1a293b;box-shadow:0 18px 44px #08142165;transition:left .26s,top .26s,width .26s,height .26s,transform .28s,opacity .12s}
+.win.moving{transition:none}.fade .moving{opacity:.88}
+.win header{display:flex;justify-content:space-between;align-items:center;height:36px;padding:0 14px;cursor:grab;user-select:none;touch-action:none;font-size:13px;background:#142234}
+.win header:active{cursor:grabbing}.win header:after{content:"━  □  ×";font-size:11px;opacity:.65}
+.content{padding:16px;flex:1;min-height:0;overflow:auto}
+.folders{display:grid;grid-template-columns:repeat(auto-fit,minmax(80px,1fr));gap:22px;text-align:center;font-size:12px}
+.folders span:before{content:"";display:block;width:48px;height:34px;background:linear-gradient(#b8dff7,#619ccc);border-radius:5px;margin:9px auto;box-shadow:0 -4px #7bb3de}
+.photo,#file span{background:var(--paper) center bottom / cover}
+.photo{filter:sepia(.38);height:100%;display:grid;align-items:end;padding:12px;font-size:13px}
+textarea{background:#edf1f4;color:#203043;border:none;padding:20px;resize:none;flex:1;min-height:0;font:16px/1.7 Georgia,serif}
+.grip{position:absolute;right:0;bottom:0;color:#78a1be;cursor:nwse-resize;touch-action:none;padding:0 3px 2px 10px;user-select:none;font-size:18px}
+#file{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);background:#102132cf;text-align:center}
+#file span{display:block;width:98px;height:62px;border-radius:6px;margin-bottom:8px;filter:sepia(.55)}
+#file{touch-action:none;user-select:none;cursor:grab}
+#file:focus-visible,#file.carry{z-index:50}
+#file.carry{opacity:.8;cursor:grabbing}
+.dropTarget{outline:2px solid #ffdcad}
+.open .win{pointer-events:none}
+.open .win:nth-of-type(1){transform:translateX(calc(-100% - var(--left) + 32px))}
+.open .win:nth-of-type(2){transform:translateX(calc(100cqw - var(--left) - 32px))}
+.open .win:nth-of-type(3){transform:translateY(calc(-100% - var(--top) + 24px))}
+dialog{width:min(470px,94vw);background:#172536;color:inherit;border:1px solid #53697c;border-radius:18px;padding:24px}
+dialog::backdrop{background:#081524a8}dialog h2{margin:0;font-size:19px}
+label{display:flex;gap:8px;align-items:center;margin:15px 0}
+input[type=checkbox]{accent-color:var(--sky);width:18px;height:18px}
+input[type=number]{width:46%;min-width:0}fieldset{border:0;border-left:2px solid #394f67;margin:0;padding:0 0 0 14px}a{color:var(--sky)}
+small{display:block;line-height:1.55;color:#bbcbd8;margin:8px 0}
+#zen{position:fixed;z-index:100;cursor:none;overflow:hidden}
+#zen:before{content:"";position:absolute;inset:0;background:linear-gradient(#10172b5c,transparent 55%,#0a1a2c83)}
+#zen svg{position:absolute;bottom:14%;left:52%;height:28%;width:30%;color:#442c31}
+#zen time{position:absolute;left:13%;top:20%;font-size:clamp(34px,6vw,120px);font-weight:200;letter-spacing:.07em;color:#fffbef;animation:breathe 12s ease-in-out infinite alternate}
+@keyframes breathe{to{opacity:.55;transform:translateY(12px)}}
+#zen i{position:absolute;top:-7%;background:#ffdfdc;border-radius:90% 5%;height:14px;width:9px;animation:fall 22s linear infinite}
+@keyframes fall{to{transform:translate(24vw,118vh) rotate(600deg)}}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(max-width:720px){body{font-size:12px}nav{gap:4px;padding:6px}button,select{padding:7px}nav strong{display:none}.win header{padding:0 8px}.win header:after{display:none}.content{padding:7px}textarea{padding:10px;font-size:14px}}
+</style>
+<nav aria-label="Atelier Sora">
+<strong>SORA</strong>
+<select id="slot" aria-label="Configuration Kioku"><option>Atelier</option><option>Lecture</option></select>
+<button id="save">Mémoriser</button><button class="primary" id="restore">Restaurer</button><button id="undo" disabled>Annuler</button>
+<span class="grow"></span>
+<button id="shoji" aria-pressed="false">Shoji</button><button id="zenBtn">Zen</button>
+<button id="settings">Options</button><button id="full">Plein écran</button>
+</nav>
+<main id="desk" class="fade" aria-label="Bureau de démonstration">
+<div id="sky"></div><div id="weather"></div><div id="stamp">Sora · Démonstration</div>
+<button id="file"><span></span>Lac.png</button>
+<article class="win"><header>Hako</header><div class="content"><p>Dossier personnel</p><div class="folders"><span>Bureau</span><span>Documents</span><span>Images</span><span>Projets</span><span>Musique</span><span>Vidéos</span></div></div></article>
+<article class="win"><header>Kagami</header><div class="photo">Aube.png</div></article>
+<article class="win"><header>Fude</header><textarea aria-label="Texte de démonstration" spellcheck="false">Au bord du lac
+
+Les montagnes prennent la couleur du soir.
+
+空   Sora</textarea></article>
+<img id="dock" src="@active@" alt="">
+</main>
+<footer id="info" role="status">Déplace les fenêtres par leur titre puis choisis « Restaurer ». Maintiens Espace pour essayer Shoji.</footer>
+<dialog id="options"><div class="line"><h2>Options de la démo</h2><span class="grow"></span><button id="close">Fermer</button></div>
+<label><input type="checkbox" id="kioku" checked>Kioku · mémoire des fenêtres</label>
+<label><input type="checkbox" id="reveal" checked>Shoji · écarter les fenêtres</label>
+<label><input type="checkbox" id="fade" checked>Transparence pendant le déplacement</label>
+<label><input type="checkbox" id="calm" checked>Zen · écran de veille japonais</label>
+<fieldset id="zenOptions"><select id="delay" aria-label="Délai avant Zen"><option value="0">Seulement à la demande</option><option value="30">Après 30 secondes</option><option value="180">Après 3 minutes</option><option value="600">Après 10 minutes</option></select><small>La veille est limitée à cet aperçu. Elle ne verrouille pas le système.</small></fieldset>
+<label><input type="checkbox" id="atmos">Atmosphère · météo locale</label>
+<fieldset id="meteo" disabled>
+<select id="weatherType" aria-label="Ambiance"><option value="sun">Soleil</option><option value="cloud">Brume</option><option value="rain">Pluie</option><option value="snow">Neige</option><option value="local">Météo réelle</option></select>
+<div id="local" hidden>
+<small>Indique les coordonnées approximatives d’une ville. Actualiser les envoie une fois à <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo</a>. Aucune géolocalisation automatique.</small>
+<div class="line"><input id="lat" aria-label="Latitude" type="number" step="any" min="-90" max="90" placeholder="Latitude" required><input id="lon" aria-label="Longitude" type="number" step="any" min="-180" max="180" placeholder="Longitude" required></div>
+<button id="refresh">Actualiser</button><small id="status" role="status"></small></div></fieldset>
+<small>Les réglages et les configurations restent en mémoire jusqu’à la fermeture ou au rechargement de la page.</small>
+</dialog>
+<div id="zen" hidden><time></time><svg viewBox="0 0 320 240" aria-hidden="true"><path fill="currentColor" d="M66 232L83 39H103L91 232ZM229 232L217 39H237L254 232ZM40 88H280V101H40ZM148 43H172V92H148Z"/><path fill="#8b4540" d="M20 20Q160 46 300 20L290 44Q160 65 30 44Z"/><path fill="#192132" d="M10 10Q160 38 310 10L300 26Q160 51 20 26Z"/></svg></div>
+<script>
+'use strict'
+/* LOGIC */
+const $=id=>document.getElementById(id)
+const desk=$('desk'), wins=[...document.querySelectorAll('.win')]
+const say=text=>$('info').textContent=text
+const presets=[
+ [[4,10,37,55,1],[46,12,48,53,2],[22,49,38,38,3]],
+ [[4,10,30,38,1],[37,10,59,76,3],[4,50,30,36,2]]
+]
+let frame=clone(presets[0]),backup=null,moving=null,held=false,zenTimer,clock,request
+function paint(){
+ wins.forEach((w,i)=>{
+  const [x,y,width,height,z]=frame[i]
+  Object.assign(w.style,{left:x+'%',top:y+'%',width:width+'%',height:height+'%',zIndex:z})
+  w.style.setProperty('--left',x+'cqw')
+  w.style.setProperty('--top',y+'cqh')
+ })
+}
+function raise(i){
+ frame[i][4]=Math.max(...frame.map(r=>r[4]))+1
+ paint()
+}
+function reveal(open){
+ open=!!open && $('reveal').checked && moving===null
+ desk.classList.toggle('open',open)
+ $('shoji').setAttribute('aria-pressed',String(open))
+ if(open) say('Glisse Lac.png sur Kagami ou clique sur la photo. Relâche Espace pour revenir.')
+ else if(held || $('info').textContent.startsWith('Sélectionne')) say('Les fenêtres ont retrouvé leur place.')
+}
+function stopMove(){
+ if(!moving)return
+ wins[moving.index].classList.remove('moving')
+ moving=null
+}
+wins.forEach((w,index)=>{
+ const grip=document.createElement('span')
+ grip.className='grip';grip.textContent='◢';w.append(grip)
+ w.onpointerdown=e=>{
+  if(e.button!==0||moving)return
+  raise(index)
+  if(e.target!==grip&&e.target!==w.firstElementChild)return
+  e.preventDefault()
+  document.activeElement?.blur()
+  moving={index,x:e.clientX,y:e.clientY,origin:frame[index].slice(),resize:e.target===grip}
+  w.setPointerCapture(e.pointerId)
+  w.classList.add('moving')
+ }
+ w.onpointermove=e=>{
+  if(!moving||moving.index!==index||!w.hasPointerCapture(e.pointerId))return
+  const dx=(e.clientX-moving.x)*100/desk.clientWidth,dy=(e.clientY-moving.y)*100/desk.clientHeight
+  const [x,y,width,height]=moving.origin,row=frame[index]
+  if(moving.resize){
+   row[2]=clamp(width+dx,22,100-x)
+   row[3]=clamp(height+dy,22,100-y)
+  }else{
+   row[0]=clamp(x+dx,0,100-width)
+   row[1]=clamp(y+dy,0,100-height)
+  }
+  paint()
+ }
+ w.onlostpointercapture=stopMove
+})
+function restore(rows){
+ stopMove(); reveal(false)
+ backup=clone(frame);frame=clone(rows);paint();$('undo').disabled=false
+}
+$('restore').onclick=()=>{
+ restore(presets[$('slot').selectedIndex])
+ say('Kioku · '+$('slot').value+' restaurée. Annuler revient à la disposition précédente.')
+}
+$('save').onclick=()=>{
+ presets[$('slot').selectedIndex]=clone(frame)
+ say('Kioku · Disposition mémorisée dans « '+$('slot').value+' ». Déplace les fenêtres puis restaure.')
+}
+$('undo').onclick=()=>{
+ if(!backup)return
+ restore(backup);backup=null;$('undo').disabled=true;say('Restauration annulée.')
+}
+$('shoji').onclick=()=>reveal(!desk.classList.contains('open'))
+let carry=null,dragged=false
+const file=$('file')
+file.onpointerdown=e=>{
+ if(e.button!==0)return
+ dragged=false
+ carry={x:e.clientX,y:e.clientY}
+ file.setPointerCapture(e.pointerId)
+}
+function overPhoto(e){
+ const r=wins[1].getBoundingClientRect()
+ return e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom
+}
+file.onpointermove=e=>{
+ if(!carry || !file.hasPointerCapture(e.pointerId))return
+ if(!dragged && Math.hypot(e.clientX-carry.x,e.clientY-carry.y)<6)return
+ if(!dragged){
+  dragged=true;held=false;reveal(false);raise(1)
+  file.classList.add('carry')
+  say('Dépose la photo dans la fenêtre Kagami.')
+ }
+ const r=desk.getBoundingClientRect()
+ file.style.left=(e.clientX-r.left)+'px'
+ file.style.top=(e.clientY-r.top)+'px'
+ wins[1].classList.toggle('dropTarget',overPhoto(e))
+}
+function endCarry(){
+ carry=null
+ file.classList.remove('carry')
+ file.style.left=file.style.top=''
+ wins[1].classList.remove('dropTarget')
+}
+file.onpointerup=e=>{
+ if(dragged&&carry){
+  if(overPhoto(e))openPhoto()
+  else say('Dépôt annulé. La photo est restée sur le bureau.')
+ }
+ endCarry()
+}
+file.onlostpointercapture=endCarry
+file.onclick=e=>{if(!dragged||e.detail===0)openPhoto()}
+function openPhoto(){
+ const image=document.querySelector('.photo')
+ image.style.filter='none';image.textContent='Lac.png'
+ reveal(false);raise(1);say('Shoji · Lac.png ouvert dans Kagami. Les autres fenêtres restent en place.')
+}
+$('full').onclick=async()=>{
+ try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}
+ catch{say('Le navigateur ne permet pas le plein écran ici.')}
+}
+$('settings').onclick=()=>{reveal(false);$('options').showModal()}
+$('close').onclick=()=>$('options').close()
+$('options').onclose=arm
+function arm(){
+ clearTimeout(zenTimer)
+ if($('calm').checked && +$('delay').value && $('zen').hidden && !$('options').open && !document.hidden)
+  zenTimer=setTimeout(zen,+$('delay').value*1000)
+}
+for(let i=0;i<30;i++){
+ const leaf=document.createElement('i')
+ leaf.style.cssText='left:'+(-25+Math.random()*125)+'%;animation-delay:-'+Math.random()*25+'s;animation-duration:'+(16+Math.random()*12)+'s;opacity:'+(0.25+Math.random()*.65)
+ $('zen').append(leaf)
+}
+function zen(){
+ if(!$('calm').checked||moving||carry||held||$('options').open){arm();return}
+ clearTimeout(zenTimer);reveal(false);$('zen').hidden=false
+ desk.inert=true;document.querySelector('nav').inert=true
+ const tick=()=>document.querySelector('time').textContent=new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})
+ tick();clock=setInterval(tick,10000)
+}
+function wake(){
+ if($('zen').hidden)return
+ clearInterval(clock);$('zen').hidden=true
+ desk.inert=false;document.querySelector('nav').inert=false;arm()
+}
+$('zenBtn').onclick=zen
+$('zen').onclick=wake
+$('zen').onpointermove=wake
+for(const type of ['pointermove','pointerdown','wheel'])document.addEventListener(type,arm,{passive:true})
+document.onkeydown=e=>{
+ if(!$('zen').hidden){e.preventDefault();wake();return}
+ arm()
+ if($('options').open||e.target.matches('input,textarea,select'))return
+ if(e.key==='Escape'){held=false;reveal(false)}
+ if(e.code==='Space'&&!e.repeat&&!moving&&$('reveal').checked&&!e.target.matches('button:focus-visible')){
+  e.preventDefault();held=true;reveal(true)
+ }
+}
+function release(){if(held){reveal(false);held=false}}
+document.onkeyup=e=>{if(e.code==='Space')release()}
+window.onblur=()=>{release();stopMove();endCarry()}
+document.onvisibilitychange=()=>{release();arm()}
+function sky(mode,label){
+ desk.dataset.sky=mode
+ $('stamp').textContent=label
+}
+function atmosphere(){
+ request?.abort()
+ request=null
+ $('status').textContent=''
+ const enabled=$('atmos').checked,type=$('weatherType')
+ $('meteo').disabled=!enabled
+ $('local').hidden=type.value!=='local'
+ if(!enabled||type.value==='local')sky('','Sora · Démonstration')
+ else sky(type.value,type.selectedOptions[0].text+' · Simulation')
+}
+$('refresh').onclick=async()=>{
+ if(!$('lat').reportValidity()||!$('lon').reportValidity())return
+ request?.abort()
+ const controller=request=new AbortController()
+ const time=setTimeout(()=>controller.abort(),10000)
+ const params=new URLSearchParams({latitude:(+$('lat').value).toFixed(2),longitude:(+$('lon').value).toFixed(2),current:'weather_code,is_day,temperature_2m'})
+ $('status').textContent='Actualisation…'
+ try{
+  const result=await fetch('https://api.open-meteo.com/v1/forecast?'+params,{signal:controller.signal,credentials:'omit',referrerPolicy:'no-referrer'})
+  if(!result.ok)throw Error()
+  const {current}=await result.json()
+  if(controller.signal.aborted||request!==controller)return
+  if(!Number.isFinite(current.weather_code)||!Number.isFinite(current.temperature_2m))throw Error()
+  let mode=classify(current.weather_code)
+  if(!current.is_day&&mode==='sun')mode=''
+  const name=({sun:'Ciel clair',cloud:'Nuages ou brume',rain:'Précipitations',snow:'Neige','':'Nuit claire'})[mode]
+  const label=name+' · '+current.temperature_2m+' °C · Open-Meteo'
+  sky(mode,label);$('status').textContent=label
+ }catch{
+  if(request===controller&&$('atmos').checked&&$('weatherType').value==='local'){
+   sky('','Météo indisponible');$('status').textContent='Connexion indisponible. Les ambiances simulées restent accessibles.'
+  }
+ }finally{clearTimeout(time)}
+}
+$('weatherType').onchange=$('atmos').onchange=atmosphere
+$('calm').onchange=()=>{
+ $('zenOptions').disabled=$('zenBtn').disabled=!$('calm').checked
+ arm()
+}
+$('kioku').onchange=()=>{
+ for(const id of ['slot','save','restore'])$(id).disabled=!$('kioku').checked
+ $('undo').disabled=!$('kioku').checked||!backup
+}
+$('fade').onchange=()=>desk.classList.toggle('fade',$('fade').checked)
+$('reveal').onchange=()=>{
+ $('shoji').disabled=!$('reveal').checked
+ release();reveal(false)
+}
+$('delay').onchange=arm
+paint()
+</script></html>

@@ -1,0 +1,360 @@
+#include <QDBusConnection>
+#include <QDBusPendingReply>
+#include <QDBusMessage>
+#include <QSettings>
+#include <QMimeDatabase>
+#include <QDateTime>
+#include <QClipboard>
+#include <QDesktopServices>
+#include <QGuiApplication>
+#include <QMimeData>
+#include <filesystem>
+#include <fcntl.h>
+#include <cstdio>
+#include "hako.h"
+#include <QDir>
+#include <QFutureWatcher>
+#include <QLocale>
+#include <QStandardPaths>
+#include <QStorageInfo>
+#include <QTimer>
+#include <QUrl>
+#include <QtConcurrentRun>
+
+namespace {
+struct Listing {
+    QVariantList entries;
+    QString error, space;
+};
+Listing scan(const QString &path) {
+    Listing out;
+    QDir dir(path);
+    if (!dir.exists() || !dir.isReadable() || !QFileInfo(path).isExecutable()) {
+        out.error = "Dossier introuvable ou inaccessible";
+        return out;
+    }
+    const auto files = dir.entryInfoList(QDir::AllEntries | QDir::NoDotAndDotDot,
+                                         QDir::DirsFirst | QDir::Name | QDir::IgnoreCase);
+    for (const auto &file : files) {
+        static const QStringList images{"png","jpg","jpeg","webp","bmp","gif"};
+        const bool preview = images.contains(file.suffix().toLower()) && file.isFile();
+        out.entries.append(QVariantMap{{"name", file.fileName()}, {"target", file.absoluteFilePath()},
+                                       {"preview", preview ? QUrl::fromLocalFile(file.absoluteFilePath()) : QUrl()},
+                                       {"size", file.isDir() ? QString("Dossier") : QLocale(QLocale::French).formattedDataSize(file.size())},
+                                       {"folder", file.isDir()}});
+    }
+    const auto bytes = QStorageInfo(path).bytesAvailable();
+    out.space = bytes < 0 ? QStringLiteral("Espace inconnu")
+                          : QLocale(QLocale::French).formattedDataSize(bytes) + " libres";
+    return out;
+}
+}
+
+Hako::Hako(QObject *parent) : QObject(parent) {
+    connect(QGuiApplication::clipboard(), &QClipboard::dataChanged, this, [this] { cut.clear(); });
+    connect(&watcher, &QFileSystemWatcher::directoryChanged, this, [this] {
+        if (busy) pending = true;
+        else refresh();
+    });
+    auto timer = new QTimer(this);
+    connect(timer, &QTimer::timeout, this, &Hako::updatePlaces);
+    timer->start(10000);
+    updatePlaces();
+}
+
+void Hako::open(QString target) {
+    if (target.isEmpty()) return;
+    if (target.startsWith("file://")) target = QUrl(target).toLocalFile();
+    else if (target.contains("://") && !target.startsWith('/')) {
+        message = "Utilisez le chemin du partage monté";
+        emit changed();
+        return;
+    }
+    if (target == "~" || target.startsWith("~/")) target.replace(0, 1, QDir::homePath());
+    load(QDir::cleanPath(QDir(path).absoluteFilePath(target)), -1);
+}
+
+void Hako::move(int delta) {
+    if ((delta == -1 && back()) || (delta == 1 && forward()))
+        load(history.at(position + delta), position + delta);
+}
+
+void Hako::refresh() {
+    load(path.isEmpty() ? QDir::homePath() : path, position);
+}
+
+void Hako::load(QString target, int index) {
+    if (busy) return;
+    busy = true;
+    message.clear();
+    emit changed();
+    auto job = new QFutureWatcher<Listing>(this);
+    connect(job, &QFutureWatcher<Listing>::finished, this, [this,job,target,index] {
+        const auto result = job->result();
+        job->deleteLater();
+        busy = false;
+        message = result.error;
+        if (message.isEmpty()) {
+            if (index >= 0) position = index;
+            else if (target != path) {
+                history = history.mid(0, position + 1);
+                history.append(target);
+                ++position;
+            }
+            if (path != target && !watcher.directories().isEmpty())
+                watcher.removePaths(watcher.directories());
+            path = target;
+            if (watcher.directories().isEmpty()) watcher.addPath(path);
+            items = result.entries;
+            space = result.space;
+        }
+        emit changed();
+        if (pending) {
+            pending = false;
+            refresh();
+        }
+    });
+    job->setFuture(QtConcurrent::run(scan, target));
+}
+
+static QVariantList listPlaces() {
+    QVariantList next;
+    auto add = [&](QString label, QString icon = {}, QString target = {}) {
+        next.append(QVariantMap{{"label", label}, {"icon", icon}, {"target", target}});
+    };
+    add("Favoris");
+    add("Accueil", "user-home", QDir::homePath());
+    auto favorite = [&](QStandardPaths::StandardLocation type, QString label, QString icon) {
+        auto dir = QStandardPaths::writableLocation(type);
+        if (!QDir(dir).exists()) dir = QDir::home().filePath(label);
+        if (QDir(dir).exists() && dir != QDir::homePath()) add(label,icon,dir);
+    };
+    favorite(QStandardPaths::DesktopLocation,"Bureau","user-desktop");
+    favorite(QStandardPaths::DocumentsLocation,"Documents","folder-documents");
+    favorite(QStandardPaths::DownloadLocation,"Téléchargements","folder-download");
+    favorite(QStandardPaths::PicturesLocation,"Images","folder-pictures");
+    favorite(QStandardPaths::MusicLocation,"Musique","folder-music");
+    favorite(QStandardPaths::MoviesLocation,"Vidéos","folder-videos");
+    add("Périphériques");
+    add("Système", "drive-harddisk", "/");
+    QStringList network;
+    for (const auto &disk : QStorageInfo::mountedVolumes()) {
+        const auto root = disk.rootPath();
+        if (root == "/" || root == "/boot" || root.startsWith("/boot/") || root == "/efi" || !disk.isReady() || !QFileInfo(root).isDir()) continue;
+        const auto fs = disk.fileSystemType();
+        if (fs.startsWith("nfs") || fs.startsWith("smb") || fs == "cifs" ||
+            fs.contains("sshfs") || fs.contains("davfs") || fs == "ceph")
+            network << root;
+        else if (disk.device().startsWith("/dev/") || root.startsWith("/media/") ||
+                 root.startsWith("/mnt/") || root.startsWith("/run/media/"))
+            add(disk.name().isEmpty() ? QFileInfo(root).fileName() : disk.name(),"drive-removable-media",root);
+    }
+    const auto runtime = qEnvironmentVariable("XDG_RUNTIME_DIR");
+    QDir gvfs(runtime + "/gvfs");
+    if (!runtime.isEmpty()) {
+        for (const auto &entry : gvfs.entryList(QDir::Dirs | QDir::NoDotAndDotDot)) {
+            const auto protocol = entry.section(':', 0, 0);
+            if (QStringList{"smb-share","sftp","ftp","ftps","dav","davs","afp-volume","nfs"}.contains(protocol))
+                network << gvfs.filePath(entry);
+            else
+                add(entry,"drive-removable-media",gvfs.filePath(entry));
+        }
+    }
+    add("Réseau");
+    for (const auto &root : network) add(QFileInfo(root).fileName(),"network-server",root);
+    if (network.isEmpty()) add("Aucun partage", "network-workgroup");
+    return next;
+}
+
+void Hako::updatePlaces() {
+    if (checkingPlaces) return;
+    checkingPlaces = true;
+    auto job = new QFutureWatcher<QVariantList>(this);
+    connect(job, &QFutureWatcher<QVariantList>::finished, this, [this,job] {
+        checkingPlaces = false;
+        job->deleteLater();
+        if (places != job->result()) {
+            places = job->result();
+            emit placesChanged();
+        }
+    });
+    job->setFuture(QtConcurrent::run(listPlaces));
+}
+
+void Hako::activate(QString target) {
+    if (busy) return;
+    if (QFileInfo(target).isDir()) open(target);
+    else if (!QFileInfo(target).isFile() || !QDesktopServices::openUrl(QUrl::fromLocalFile(target)))
+        emit failed("Impossible d’ouvrir ce fichier avec l’application par défaut.");
+}
+
+namespace {
+namespace fs = std::filesystem;
+QString execute(const QString &action, const QStringList &sources, const QString &path,
+                const QString &name) {
+    QDir dir(path);
+    if (action == "mkdir" || action == "rename") {
+        if (name.trimmed().isEmpty() || name == "." || name == ".." ||
+            name.contains('/') || name.contains(QChar::Null))
+            return "Nom invalide";
+        if (action == "mkdir")
+            return dir.mkdir(name) ? QString() : "Création impossible. Vérifiez le nom et les droits.";
+    }
+    for (const auto &source : sources) {
+        const QFileInfo file(source);
+        if (action == "trash") {
+            if (!QDir().mkpath(QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation)))
+                return "Dossier de données inaccessible pour la corbeille."; 
+            if (!QFile::moveToTrash(source)) return "Mise à la corbeille impossible pour " + file.fileName();
+            continue;
+        }
+        const auto dest = dir.filePath(action == "rename" ? name : file.fileName());
+        if (QFileInfo::exists(dest) || QFileInfo(dest).isSymLink())
+            return "Ce nom existe déjà dans le dossier. Aucun remplacement de " + QFileInfo(dest).fileName();
+        if (action == "copy") {
+            if (file.isDir() && !file.isSymLink()) {
+                const auto from = file.canonicalFilePath();
+                const auto to = dir.canonicalPath();
+                if (from.isEmpty() || to.isEmpty() || from == "/" || to == from || to.startsWith(from + "/"))
+                    return "Impossible de copier un dossier dans lui-même.";
+            }
+            std::error_code ec;
+            fs::copy(file.filesystemFilePath(), QFileInfo(dest).filesystemFilePath(),
+                     fs::copy_options::recursive | fs::copy_options::copy_symlinks, ec);
+            if (ec) return "Copie incomplète de " + file.fileName() + " — " + QString::fromStdString(ec.message());
+        } else if (::renameat2(AT_FDCWD, QFile::encodeName(source).constData(),
+                               AT_FDCWD, QFile::encodeName(dest).constData(), RENAME_NOREPLACE) != 0) {
+            if (errno == EXDEV) return "Entre deux volumes, utilisez Copier puis vérifiez la copie.";
+            return "Déplacement ou renommage impossible pour " + file.fileName();
+        }
+    }
+    return {};
+}
+}
+
+void Hako::act(QString action, QStringList targets, QString name) {
+    if (busy || path.isEmpty()) return;
+    QString destination = path;
+    auto clipboard = QGuiApplication::clipboard();
+    if (action == "paste") {
+        targets.clear();
+        const auto data = clipboard->mimeData();
+        if (data) for (const auto &url : data->urls()) {
+            if (!url.isLocalFile() || !url.host().isEmpty()) continue;
+            const auto local = QDir::cleanPath(url.toLocalFile());
+            if (QDir::isAbsolutePath(local) && local != "/") targets << local;
+        }
+        if (targets.isEmpty()) return emit failed("Aucun fichier local à coller.");
+        action = targets == cut ? "move" : "copy";
+    } else {
+        if (action == "mkdir") targets.clear();
+        else if (targets.isEmpty()) return;
+        for (const auto &target : targets)
+            if (target != QDir(path).filePath(QFileInfo(target).fileName()) ||
+                target != QDir::cleanPath(target)) return emit failed("Sélection invalide.");
+        if (action == "copy" || action == "cut") {
+            auto data = new QMimeData;
+            QList<QUrl> urls;
+            for (const auto &target : targets) urls << QUrl::fromLocalFile(target);
+            data->setUrls(urls);
+            clipboard->setMimeData(data);
+            cut = action == "cut" ? targets : QStringList{};
+            return;
+        }
+        if (action == "dropCopy" || action == "dropMove") {
+            if (!QDir::isAbsolutePath(name) || name == path)
+                return emit failed("Choisissez un autre dossier.");
+            destination = name;
+            action = action == "dropCopy" ? "copy" : "move";
+        } else if (action != "mkdir" && action != "trash" && !(action == "rename" && targets.size() == 1)) return;
+    }
+    busy = true;
+    message.clear();
+    emit changed();
+    auto job = new QFutureWatcher<QString>(this);
+    connect(job, &QFutureWatcher<QString>::finished, this, [this,job,action,targets] {
+        const auto error = job->result();
+        job->deleteLater();
+        if (action == "move" && cut == targets) QGuiApplication::clipboard()->clear();
+        busy = pending = false;
+        refresh();
+        if (!error.isEmpty()) emit failed(error);
+    });
+    job->setFuture(QtConcurrent::run(execute, action, targets, destination, name));
+}
+
+QObject *Hako::favorites() const {
+    static HakoFavorites shared;
+    return &shared;
+}
+
+QStringList HakoFavorites::paths() const {
+    return QSettings("Sora", "Hako").value("favorites").toStringList();
+}
+
+bool HakoFavorites::toggle(const QString &path) {
+    auto list = paths();
+    if (!list.removeAll(path)) {
+        if (!QDir::isAbsolutePath(path) || !QFileInfo(path).isDir()) return false;
+        list.append(path);
+    }
+    QSettings settings("Sora", "Hako");
+    settings.setValue("favorites", list);
+    settings.sync();
+    if (settings.status() != QSettings::NoError) return false;
+    emit changed();
+    return true;
+}
+
+static QVariantMap describe(const QString &target, bool preview) {
+    QFileInfo file(target);
+    const QLocale locale(QLocale::French);
+    const auto type = QMimeDatabase().mimeTypeForFile(file, QMimeDatabase::MatchExtension);
+    QVariantMap result{{"name", file.fileName()}, {"path", target},
+                       {"type", file.isDir() ? QString("Dossier") : type.name()},
+                       {"size", file.isDir() ? QString("—") : locale.formattedDataSize(file.size())},
+                       {"modified", locale.toString(file.lastModified(), QLocale::ShortFormat)},
+                       {"owner", file.owner()},
+                       {"rights", QString("%1%2%3").arg((file.permissions().toInt() >> 12) & 7).arg((file.permissions().toInt() >> 4) & 7).arg(file.permissions().toInt() & 7)}};
+    if (!file.exists()) result["error"] = "Élément introuvable";
+    if (!preview || !file.isFile()) return result;
+    if (type.name().startsWith("image/") && !type.name().contains("svg")) {
+        result["image"] = QUrl::fromLocalFile(target);
+    } else {
+        QFile input(target);
+        if (!input.open(QIODevice::ReadOnly)) result["error"] = input.errorString();
+        else {
+            auto bytes = input.read(65536);
+            if (bytes.size() == 65536 && !input.atEnd()) {
+                result["truncated"] = true;
+                for (int i = 0; i < 3 && !bytes.isValidUtf8(); ++i) bytes.chop(1);
+            }
+            if (!bytes.contains('\0') && bytes.isValidUtf8())
+                result["text"] = bytes.isEmpty() ? QString("Fichier vide") : QString::fromUtf8(bytes);
+        }
+    }
+    return result;
+}
+
+void Hako::inspect(QString target, bool preview) {
+    if (busy || target != QDir(path).filePath(QFileInfo(target).fileName())) return;
+    auto job = new QFutureWatcher<QVariantMap>(this);
+    connect(job, &QFutureWatcher<QVariantMap>::finished, this, [this,job] {
+        emit inspected(job->result());
+        job->deleteLater();
+    });
+    job->setFuture(QtConcurrent::run(describe, target, preview));
+}
+
+void Hako::wallpaper(QString target) {
+    auto request = QDBusMessage::createMethodCall("org.sora.Settings1", "/org/sora/Settings",
+                                                  "org.sora.Settings1", "SetWallpaper");
+    request << target;
+    auto job = new QDBusPendingCallWatcher(QDBusConnection::sessionBus().asyncCall(request, 3000), this);
+    connect(job, &QDBusPendingCallWatcher::finished, this, [this,job] {
+        QDBusPendingReply<bool> result = *job;
+        job->deleteLater();
+        if (result.isError()) emit failed("Le bureau Sora ne répond pas.");
+        else if (!result.value()) emit failed("Cette image ne peut pas être utilisée comme fond d’écran.");
+    });
+}

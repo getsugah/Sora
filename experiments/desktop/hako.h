@@ -1,0 +1,57 @@
+#pragma once
+#include <QObject>
+#include <QDir>
+#include <QVariant>
+#include <QFileSystemWatcher>
+
+class HakoFavorites : public QObject {
+    Q_OBJECT
+    Q_PROPERTY(QStringList paths READ paths NOTIFY changed)
+public:
+    QStringList paths() const;
+    Q_INVOKABLE bool toggle(const QString &path);
+signals:
+    void changed();
+};
+
+class Hako : public QObject {
+    Q_OBJECT
+    Q_PROPERTY(QObject *favorites READ favorites CONSTANT)
+    Q_PROPERTY(QString home READ home CONSTANT)
+    Q_PROPERTY(QString path MEMBER path NOTIFY changed)
+    Q_PROPERTY(QString message MEMBER message NOTIFY changed)
+    Q_PROPERTY(QString space MEMBER space NOTIFY changed)
+    Q_PROPERTY(QVariantList items MEMBER items NOTIFY changed)
+    Q_PROPERTY(QVariantList places MEMBER places NOTIFY placesChanged)
+    Q_PROPERTY(bool back READ back NOTIFY changed)
+    Q_PROPERTY(bool forward READ forward NOTIFY changed)
+    Q_PROPERTY(bool busy MEMBER busy NOTIFY changed)
+public:
+    explicit Hako(QObject *parent = nullptr);
+    QObject *favorites() const;
+    Q_INVOKABLE void wallpaper(QString target);
+    Q_INVOKABLE void inspect(QString target, bool preview);
+    QString home() const { return QDir::homePath(); }
+    bool back() const { return position > 0; }
+    bool forward() const { return position + 1 < history.size(); }
+    Q_INVOKABLE void open(QString target);
+    Q_INVOKABLE void move(int delta);
+    Q_INVOKABLE void refresh();
+    Q_INVOKABLE void activate(QString target);
+    Q_INVOKABLE void act(QString action, QStringList targets, QString name);
+signals:
+    void changed();
+    void placesChanged();
+    void inspected(QVariantMap details);
+    void failed(QString reason);
+private:
+    void load(QString target, int index);
+    void updatePlaces();
+    QString path, message, space;
+    QVariantList items, places;
+    QStringList history;
+    inline static QStringList cut;
+    int position = -1;
+    bool checkingPlaces = false, busy = false, pending = false;
+    QFileSystemWatcher watcher;
+};

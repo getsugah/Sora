@@ -1,0 +1,244 @@
+#include "hako.h"
+#include <QGuiApplication>
+#include <QDesktopServices>
+#include <QUrl>
+
+class Receiver : public QObject {
+    Q_OBJECT
+public:
+    QUrl received;
+    Q_INVOKABLE void capture(QUrl url) { received = url; }
+};
+#include <QQmlEngine>
+#include <QQmlContext>
+#include <QQmlComponent>
+#include <QQmlExpression>
+#include <QTemporaryDir>
+#include <QDir>
+#include <QTimer>
+#include <QElapsedTimer>
+#include <QEventLoop>
+
+#define CHECK(expr) do { if (!(expr)) { qCritical() << #expr << __LINE__; return 1; } } while (false)
+int main(int argc, char **argv) {
+    QTemporaryDir home;
+    CHECK(argc == 2 && home.isValid());
+    qputenv("HOME", home.path().toUtf8());
+    QTemporaryDir runtime;
+    CHECK(runtime.isValid());
+    QDir mounts(runtime.path());
+    CHECK(mounts.mkpath("gvfs/smb-share:server=nas,share=photos"));
+    CHECK(mounts.mkpath("gvfs/mtp:host=telephone"));
+    qputenv("XDG_RUNTIME_DIR", runtime.path().toUtf8());
+    qputenv("XDG_CONFIG_HOME", runtime.path().toUtf8() + "/config");
+    qputenv("XDG_CACHE_HOME", runtime.path().toUtf8() + "/cache");
+    qputenv("XDG_DATA_HOME", runtime.path().toUtf8() + "/data");
+    QGuiApplication app(argc, argv);
+    QDir dir(home.path());
+    CHECK(dir.mkpath("Été ici/images"));
+    CHECK(dir.mkdir("Documents"));
+    Hako h;
+    h.open(h.home());
+    auto ready = [&] {
+        QEventLoop loop;
+        QTimer::singleShot(5000, &loop, &QEventLoop::quit);
+        QObject::connect(&h, &Hako::changed, &loop, [&] {
+            if (!h.property("busy").toBool()) loop.quit();
+        });
+        QElapsedTimer deadline; deadline.start();
+        while (h.property("busy").toBool() && deadline.elapsed() < 5000) loop.exec();
+        return !h.property("busy").toBool();
+    };
+    auto path = [&] { return h.property("path").toString(); };
+    CHECK(ready() && path() == home.path() && !h.back());
+    CHECK(h.property("items").toList().size() == 2 && h.property("space").toString().contains("libres"));
+    if (h.property("places").toList().isEmpty()) {
+        QEventLoop loop;
+        QObject::connect(&h, &Hako::placesChanged, &loop, &QEventLoop::quit);
+        QTimer::singleShot(5000, &loop, &QEventLoop::quit);
+        loop.exec();
+    }
+    QString section;
+    QMap<QString,QString> sections;
+    for (const auto &item : h.property("places").toList()) {
+        const auto place = item.toMap();
+        const auto label = place["label"].toString();
+        if (place["icon"].toString().isEmpty()) section = label;
+        else sections[label] = section;
+    }
+    CHECK(sections["smb-share:server=nas,share=photos"] == "Réseau");
+    CHECK(sections["mtp:host=telephone"] == "Périphériques");
+    qmlRegisterType<Hako>("Sora.Files", 1, 0, "HakoModel");
+    QQmlEngine engine;
+    QQmlComponent component(&engine, QUrl::fromLocalFile(QString::fromUtf8(argv[1])));
+    if (!component.isReady()) qCritical() << component.errors();
+    CHECK(component.isReady());
+    QScopedPointer<QObject> view(component.createWithInitialProperties({{"browser", QVariant::fromValue(&h)}}));
+    CHECK(view);
+    auto evaluate = [&](const QString &code) {
+        QQmlExpression expression(qmlContext(view.data()), view.data(), code);
+        auto result = expression.evaluate();
+        if (expression.hasError()) qFatal("%s", qPrintable(expression.error().toString()));
+        return result;
+    };
+    CHECK(evaluate("zoom").toInt() == 52);
+    evaluate("wheelZoom(60,0)");
+    CHECK(evaluate("zoom").toInt() == 52);
+    evaluate("wheelZoom(60,0)");
+    CHECK(evaluate("zoom").toInt() == 60);
+    evaluate("wheelZoom(0,-40)");
+    CHECK(evaluate("zoom").toInt() == 52);
+    evaluate("resizeIcons(100)");
+    CHECK(evaluate("zoom").toInt() == 108);
+    evaluate("resizeIcons(-100)");
+    CHECK(evaluate("zoom").toInt() == 28);
+    evaluate("query = 'ÉTÉ'");
+    CHECK(evaluate("entries.length").toInt() == 1);
+    evaluate("select(0,0)");
+    CHECK(evaluate("selected[0]").toString() == dir.filePath("Été ici"));
+    evaluate("query = 'absent'");
+    CHECK(!evaluate("selected.length").toInt() && !evaluate("entries.length").toInt());
+    evaluate("clearSearch()");
+    evaluate("select(0,0)");
+    evaluate("select(1,Qt.ControlModifier)");
+    CHECK(evaluate("selected.length").toInt() == 2);
+    evaluate("select(0,Qt.ShiftModifier)");
+    CHECK(evaluate("selected.length").toInt() == 2);
+    h.open("Été ici/images");
+    CHECK(ready() && path() == dir.filePath("Été ici/images"));
+    CHECK(evaluate("crumbPath(0)").toString() == home.path());
+    CHECK(evaluate("crumbPath(1)").toString() == dir.filePath("Été ici"));
+    h.open("..");
+    CHECK(ready() && path() == dir.filePath("Été ici"));
+    h.move(-1);
+    CHECK(ready() && h.forward());
+    h.open("absent");
+    CHECK(ready() && !h.property("message").toString().isEmpty() && h.forward());
+    h.move(1);
+    CHECK(ready() && path() == dir.filePath("Été ici"));
+    h.move(-1);
+    CHECK(ready());
+    h.open("~/Documents");
+    CHECK(ready() && !h.forward() && path() == dir.filePath("Documents"));
+
+    view.reset();
+    const auto workspace = QFileInfo(QString::fromUtf8(argv[1])).dir().filePath("HakoWorkspace.qml");
+    QQmlComponent tabs(&engine, QUrl::fromLocalFile(workspace));
+    CHECK(tabs.isReady());
+    view.reset(tabs.create());
+    CHECK(view);
+    auto settled = [&] {
+        QElapsedTimer clock;
+        clock.start();
+        while (evaluate("pane.page.browser.busy").toBool() && clock.elapsed() < 5000)
+            app.processEvents();
+        return !evaluate("pane.page.browser.busy").toBool();
+    };
+    CHECK(settled() && evaluate("pane.page.browser.path").toString() == home.path());
+    evaluate("pane.add('~/Documents')");
+    CHECK(settled() && evaluate("pane.count").toInt() == 2);
+    evaluate("toggleSplit()");
+    evaluate("active = 1");
+    CHECK(settled() && evaluate("pane.page.browser.path").toString() == path());
+    evaluate("pane.page.browser.open('..')");
+    CHECK(settled() && evaluate("pane.page.browser.back").toBool());
+    evaluate("active = 0");
+    CHECK(!evaluate("pane.page.browser.back").toBool());
+    CHECK(evaluate("pane.page.browser.path").toString() == path());
+    evaluate("pane.closeTab()");
+    CHECK(evaluate("pane.count").toInt() == 1 && evaluate("pane.page.browser.path").toString() == home.path());
+    evaluate("toggleSplit()");
+    CHECK(!evaluate("split").toBool());
+    view.reset();
+    QString failure;
+    QObject::connect(&h, &Hako::failed, [&](QString reason) { failure = reason; });
+    const auto docs = path();
+    auto act = [&](QString action, QStringList targets = {}, QString name = {}) {
+        failure.clear();
+        h.act(action, targets, name);
+        const bool done = ready();
+        if (!done || !failure.isEmpty()) qInfo() << action << failure << done;
+        return done && failure.isEmpty();
+    };
+    CHECK(!act("mkdir", {}, "../ailleurs"));
+    CHECK(act("mkdir", {}, "Source"));
+    CHECK(act("mkdir", {}, "Destination"));
+    const auto src = docs + "/Source";
+    const auto dst = docs + "/Destination";
+    CHECK(!act("rename", {src}, "Destination") && QDir(src).exists());
+    QFile file(src + "/Été ici.txt");
+    CHECK(file.open(QIODevice::NewOnly | QIODevice::WriteOnly));
+    CHECK(file.write("hako") == 4);
+    file.close();
+    auto *favorites = qobject_cast<HakoFavorites *>(h.favorites());
+    CHECK(favorites && favorites->toggle(src));
+    HakoFavorites stored;
+    CHECK(stored.paths() == QStringList{src});
+    CHECK(!favorites->toggle(file.fileName()));
+    CHECK(favorites->toggle(src) && stored.paths().isEmpty());
+    CHECK(act("dropCopy", {src}, dst));
+    CHECK(!act("dropCopy", {src}, dst));
+    CHECK(!act("dropCopy", {src}, src));
+    CHECK(QFile::exists(dst + "/Source/Été ici.txt"));
+    h.open(dst);
+    CHECK(ready() && act("mkdir", {}, "Essai"));
+    CHECK(act("dropMove", {dst + "/Source"}, dst + "/Essai"));
+    CHECK(!QDir(dst + "/Source").exists() && QFile::exists(dst + "/Essai/Source/Été ici.txt"));
+    h.open(src);
+    CHECK(ready());
+    auto inspect = [&](bool preview) {
+        QEventLoop loop;
+        QVariantMap result;
+        QObject::connect(&h, &Hako::inspected, &loop, [&](QVariantMap info) {
+            result = info; loop.quit();
+        });
+        QTimer::singleShot(5000, &loop, &QEventLoop::quit);
+        h.inspect(file.fileName(), preview);
+        loop.exec();
+        return result;
+    };
+    const auto properties = inspect(false);
+    CHECK(properties["path"] == file.fileName() && properties["type"] == "text/plain");
+    CHECK(!properties.contains("text") && !properties["owner"].toString().isEmpty());
+    CHECK(inspect(true)["text"] == "hako");
+    CHECK(file.open(QIODevice::WriteOnly | QIODevice::Append));
+    CHECK(file.write(QByteArray(70000, 'a')) == 70000);
+    file.close();
+    const auto excerpt = inspect(true);
+    CHECK(excerpt["truncated"].toBool() && excerpt["text"].toString().size() == 65536);
+    CHECK(file.resize(4));
+    h.open(docs);
+    CHECK(ready());
+    Receiver receiver;
+    QDesktopServices::setUrlHandler("file", &receiver, "capture");
+    h.activate(file.fileName());
+    QDesktopServices::unsetUrlHandler("file");
+    CHECK(receiver.received.toLocalFile() == file.fileName());
+    CHECK(act("copy", {src}));
+    h.open(src);
+    CHECK(ready() && !act("paste") && !QDir(src + "/Source").exists());
+    h.open(dst);
+    CHECK(ready() && act("paste"));
+    CHECK(!act("paste"));
+    QFile copy(dst + "/Source/Été ici.txt");
+    CHECK(copy.open(QIODevice::ReadOnly) && copy.readAll() == "hako");
+    copy.close();
+    CHECK(act("rename", {dst + "/Source"}, "Archives"));
+    Hako other;
+    other.open(dst);
+    QElapsedTimer deadline;
+    deadline.start();
+    while (other.property("busy").toBool() && deadline.elapsed() < 5000) app.processEvents();
+    CHECK(other.property("path").toString() == dst);
+    other.act("cut", {dst + "/Archives"}, {});
+    h.open(docs);
+    CHECK(ready() && act("paste"));
+    CHECK(!QDir(dst + "/Archives").exists() && QDir(docs + "/Archives").exists());
+    CHECK(act("trash", {docs + "/Archives", dst}));
+    CHECK(!QDir(docs + "/Archives").exists() && !QDir(dst).exists());
+    QFile trashed(mounts.filePath("data/Trash/files/Archives/Été ici.txt"));
+    CHECK(trashed.open(QIODevice::ReadOnly) && trashed.readAll() == "hako");
+    CHECK(file.exists());
+}
+
+#include "hako-test.moc"

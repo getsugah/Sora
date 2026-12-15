@@ -1,0 +1,154 @@
+#pragma once
+#include "desktop.h"
+#include "devices.h"
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QObject>
+#include <QProcess>
+#include <QSettings>
+#include <QStandardPaths>
+#include <QFileInfo>
+#include <QImageReader>
+#include <QUrl>
+#include <QDir>
+
+class SessionSettings : public QObject {
+    Q_OBJECT
+    Q_CLASSINFO("D-Bus Interface", "org.sora.Settings1")
+    Q_PROPERTY(QString wallpaper READ wallpaper NOTIFY appearanceChanged)
+    Q_PROPERTY(QUrl photo READ photo NOTIFY appearanceChanged)
+    Q_PROPERTY(bool twelveHour READ twelveHour NOTIFY appearanceChanged)
+    Q_PROPERTY(bool seconds READ seconds NOTIFY appearanceChanged)
+    Q_PROPERTY(bool numbered READ numbered NOTIFY numberChanged)
+    Q_PROPERTY(int number READ number NOTIFY numberChanged)
+    Q_PROPERTY(QString error READ error NOTIFY errorChanged)
+    QSettings config{"Sora", "Desktop"};
+    Desktop &dock;
+    Devices &devices;
+    QString scene = config.value("wallpaper", "night").toString();
+    bool clock12 = config.value("twelveHour", false).toBool();
+    bool tick = config.value("seconds", false).toBool();
+    void saveAppearance() {
+        config.setValue("wallpaper", scene);
+        config.setValue("twelveHour", clock12);
+        config.setValue("seconds", tick);
+        config.sync();
+        report(config.status() == QSettings::NoError ? QString() : "Impossible d’enregistrer ce choix.");
+        emit appearanceChanged();
+    }
+    bool showNumber = config.value("showDesktopNumber", false).toBool();
+    int current = 1;
+    QString problem;
+    void report(QString text) {
+        problem = text;
+        emit errorChanged();
+    }
+public:
+    QString wallpaper() const { return scene; }
+    QUrl photo() const { return QDir::isAbsolutePath(scene) ? QUrl::fromLocalFile(scene) : QUrl(); }
+    bool twelveHour() const { return clock12; }
+    bool seconds() const { return tick; }
+    SessionSettings(Desktop &desktop, Devices &hardware) : dock(desktop), devices(hardware) {
+        connect(&dock, &Desktop::saveFailed, this, [this] { report("Échec de l’enregistrement du dock."); });
+    }
+    Q_INVOKABLE void clockFormat(bool twelve, bool showSeconds) {
+        clock12 = twelve;
+        tick = showSeconds;
+        saveAppearance();
+    }
+    Q_INVOKABLE void defaults() {
+        scene = "night";
+        clockFormat(false, false);
+    }
+    bool numbered() const { return showNumber; }
+    int number() const { return current; }
+    QString error() const { return problem; }
+    Q_INVOKABLE void setNumbered(bool value) {
+        showNumber = value;
+        config.setValue("showDesktopNumber", value);
+        config.sync();
+        emit numberChanged();
+        if (config.status() != QSettings::NoError) report("Impossible de conserver ce choix dans le profil.");
+    }
+    Q_INVOKABLE bool openMusubi(QString id) {
+        static const QStringList pages{"desktop", "connections", "screens", "input"};
+        if (!id.isEmpty() && !pages.contains(id)) return false;
+        report({});
+        dock.showHint({});
+        QProcess process;
+        auto env = QProcessEnvironment::systemEnvironment();
+        env.remove("QT_WAYLAND_SHELL_INTEGRATION");
+        env.remove("SORA_SAMPLE_HOME");
+        process.setProcessEnvironment(env);
+        process.setProgram(QStandardPaths::findExecutable("musubi"));
+        if (!id.isEmpty()) process.setArguments({"--sora", id});
+        if (!process.startDetached()) {
+            report("Impossible d’ouvrir Musubi.");
+            return false;
+        }
+        return true;
+    }
+public slots:
+    bool SetWallpaper(QString value) {
+        if (value != "night" && value != "dawn" && value != "slate") {
+            const QFileInfo file(value);
+            if (!file.isAbsolute() || !file.isFile() || !file.isReadable() ||
+                !QImageReader(value).canRead()) return false;
+        }
+        scene = value;
+        saveAppearance();
+        return true;
+    }
+    // Session API used by Musubi. No arbitrary commands, paths or D-Bus names.
+    QString Request(QString json) {
+        const auto cmd = QJsonDocument::fromJson(json.toUtf8()).object();
+        const auto key = cmd.value("key").toString();
+        const auto val = cmd.value("value");
+        const int index = cmd.value("index").toInt(-1);
+        if (key != "read") report({});
+        if (key == "read") {}
+        else if (key == "refresh") devices.refresh();
+        else if (key == "wallpaper" && QStringList{"night","dawn","slate"}.contains(val.toString()))
+            SetWallpaper(val.toString());
+        else if (key == "size" && val.toInt(-1) >= 0 && val.toInt(-1) <= 2)
+            dock.customize(val.toInt(), dock.solid(), dock.indicators());
+        else if (key == "solid" && val.isBool()) dock.customize(dock.dockSize(), val.toBool(), dock.indicators());
+        else if (key == "indicators" && val.isBool()) dock.customize(dock.dockSize(), dock.solid(), val.toBool());
+        else if (key == "numbered" && val.isBool()) setNumbered(val.toBool());
+        else if (key == "seconds" && val.isBool()) clockFormat(clock12, val.toBool());
+        else if (key == "twelve" && val.isBool()) clockFormat(val.toBool(), tick);
+        else if (key == "resetDock") dock.resetDock();
+        else if (key == "defaults") defaults();
+        else if (key == "confirm" && val.isBool()) devices.confirm(val.toBool());
+        else if (devices.busy() || devices.remaining()) return "{}";
+        else if (key == "screenOption") {
+            if (!devices.screenOption(index,cmd["option"].toString(),val.toString())) return "{}";
+        }
+        else if (key == "display" && val.isDouble()) devices.display(index, cmd.value("mode").toInt(-1), val.toDouble());
+        else if (key == "layout") devices.layout(index);
+        else if (key == "radio" && val.isBool() && cmd.value("wifi").isBool())
+            devices.radio(cmd["wifi"].toBool(), val.toBool());
+        else if (key == "connect" && val.isBool() && cmd.value("wifi").isBool())
+            devices.connectDevice(cmd["wifi"].toBool(), index, val.toBool());
+        else if (key == "editor" && val.isBool()) devices.editor(val.toBool());
+        else if ((key == "pointerAcceleration" && val.isDouble()) ||
+                 (QStringList{"naturalScroll","leftHanded","tapToClick"}.contains(key) && val.isBool()))
+            devices.pointer(index, key, val.toVariant());
+        else return "{}";
+        QVariantMap snapshot{{"wallpaper", scene}, {"numbered", showNumber}, {"seconds", tick},
+            {"twelve", clock12}, {"size", dock.dockSize()}, {"solid", dock.solid()},
+            {"indicators", dock.indicators()}, {"hardware", devices.state()}, {"busy", devices.busy()},
+            {"remaining", devices.remaining()}, {"message", devices.message()}, {"error", problem}};
+        return QString::fromUtf8(QJsonDocument::fromVariant(snapshot).toJson(QJsonDocument::Compact));
+    }
+    void CurrentDesktop(int index) {
+        if (index > 0 && current != index) {
+            current = index;
+            emit numberChanged();
+        }
+    }
+signals:
+    void appearanceChanged();
+    void numberChanged();
+    void errorChanged();
+};

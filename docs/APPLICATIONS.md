@@ -1,0 +1,33 @@
+# Accessoires natifs — après le shell
+
+Noms et bibliothèques proposés, à valider au moment du développement.
+
+| Application | Fonction | Fondation envisagée |
+|---|---|---|
+| Hako 箱 | Fichiers | Qt6/QML, Rust, UDisks2, XDG, miniatures |
+| Kagami 鏡 | Photos | QImageReader, Qt Image Formats, libheif/LibRaw/Exiv2 si utiles |
+| Eiga 映画 | Vidéo | libmpv, FFmpeg, VA-API, intégration OpenGL à tester |
+| Oto 音 | Audio | Qt Multimedia/FFmpeg, TagLib, MPRIS |
+| Tegami 手紙 | Mail | Rust IMAP/SMTP/MIME, SQLite FTS5, OAuth2, Secret Service |
+| Fude 筆 | Texte simple | Qt6 |
+| Kotoba 言葉 | Terminal | QTermWidget ou équivalent compatible Qt6 |
+| Myaku 脈 | Moniteur système | procfs/sysfs, Rust |
+| Kazu 数 | Calculatrice | Rust/Qt |
+| Koyomi 暦 | Calendrier | CalDAV si nécessaire |
+| Tsutsumi 包み | Archives | libarchive |
+| Utsushi 写し | Capture | KWin/portails XDG |
+| Kami 紙 | PDF | Poppler Qt6 |
+| Tana 棚 | Applications | APT/PackageKit, Flatpak si retenu |
+| Musubi 結び | Administration | Projet existant indépendant |
+
+Hako : sidebar favoris/périphériques/réseau, dossiers bleus, grille/liste, onglets, chemin éditable, panneau détails facultatif, espace libre, opérations asynchrones annulables, aperçu Espace, terminal ici, SMB/NFS/SFTP et Hashi selon support. Recherche sans indexation permanente imposée.
+
+Tegami : trois panneaux, comptes multiples, boîte unifiée, recherche locale, pièces jointes. HTML isolé, JavaScript désactivé, images distantes bloquées par défaut ; moteur de rendu à évaluer (Qt WebEngine est une possibilité, pas une obligation). Aucun navigateur ou suite bureautique maison. Pas de gestionnaire autonome de notes, polices ou mots de passe prévu ; Secret Service reste une infrastructure utile.
+
+## Hako — volet Propriétés à reprendre ultérieurement
+
+Le volet actuel est jugé trop succinct. Appliquer les principes de prise en main de design/DESIGN_SYSTEM.md. Pistes à valider lors de la reprise du volet.
+
+- Afficher le type en langage courant, la taille, l’emplacement copiable, les dates disponibles et l’application qui ouvre le fichier.
+- Adapter les informations au contenu, par exemple les dimensions d’une image ou le nombre d’éléments d’un dossier.
+- Expliquer qui peut lire ou modifier l’élément. Garder les codes de permissions Unix et le type MIME dans les détails techniques.

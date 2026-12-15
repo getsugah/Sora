@@ -1,0 +1,57 @@
+        // Direct layout API checks. No injected keyboard or pointer events.
+        Timer {
+            interval: 300
+            repeat: true
+            running: scene.ready
+            property string last: "initial"
+            property int phase: 0
+            property string saved
+            function geometry() {
+                return scene.clients.map(w => {
+                    const r = w.frameGeometry
+                    return [r.x,r.y,r.width,r.height].join(",")
+                }).join(" ")
+            }
+            onTriggered: {
+                const n = scene.clients.length
+                if (last !== scene.key) {
+                    last = scene.key
+                    phase = 0
+                    if (n >= 2 && n <= 4) {
+                        saved = geometry()
+                        scene.exchange(0,n-1)
+                        phase = 1
+                        return
+                    }
+                    console.log("SORA_DYNAMIC", cards.count, geometry())
+                } else if (phase === 1) {
+                    if (geometry() !== saved || scene.assignments[0] !== n-1 ||
+                        cards.itemAt(0).slotIndex !== n-1) return
+                    scene.resetPreview()
+                    if (geometry() !== saved || scene.choice || scene.assignments[0] !== 0) return
+                    console.log("SORA_CANCEL_OK", n)
+                    if (n < 4) scene.promote(n-1)
+                    else {
+                        scene.selected = 0
+                        scene.moveSelection(-1)
+                    }
+                    phase = 2
+                } else if (phase === 2) {
+                    if (geometry() !== saved || scene.assignments[n-1] !== 0 ||
+                        scene.selected !== (n < 4 ? n-1 : 0)) return
+                    if (!scene.applyLayout()) return
+                    phase = 3
+                } else if (phase === 3) {
+                    console.log("SORA_REORDER", n, geometry())
+                    phase = 4
+                } else if (phase === 4) {
+                    scene.resetPreview()
+                    if (n >= 3) scene.choice = 1
+                    scene.applyLayout()
+                    phase = 5
+                } else if (phase === 5) {
+                    phase = 0
+                    console.log("SORA_DYNAMIC", cards.count, geometry())
+                }
+            }
+        }

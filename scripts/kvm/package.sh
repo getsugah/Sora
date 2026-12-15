@@ -1,0 +1,41 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/../.."
+build=${1:?répertoire de compilation}
+out=${2:?répertoire de sortie}
+mkdir -p "$out"
+root=$(mktemp -d "$out/pkg.XXXXXX")
+lib="$root/usr/lib/sora"
+effect="$root/usr/share/kwin/effects/soraoverview"
+mkdir -p "$root"/{DEBIAN,usr/bin,usr/share/wayland-sessions} "$lib" "$effect"
+cp -r experiments/desktop/symbols "$lib/"
+cp -r experiments/overview/{metadata.json,contents} "$effect/"
+cp experiments/desktop/*.qml experiments/desktop/launcher.js experiments/panel/windows.js design/maquettes/Landscape.qml \
+   experiments/overview/contents/ui/DockLayout.js "$lib/"
+install -m755 "$build"/{sora-probe,sora-sample} ../musubi-sora/target/debug/musubi scripts/kvm/start-desktop "$lib/"
+install -m755 scripts/kvm/sora-session "$root/usr/bin/"
+mkdir -p "$lib/share/applications"
+sed 's|^Exec=/usr/bin/musubi|Exec=/usr/lib/sora/musubi|' /usr/share/applications/org.musubi.Musubi.desktop > "$lib/share/applications/org.musubi.Musubi.desktop"
+strip --strip-debug "$lib"/{musubi,sora-sample,sora-probe}
+for file in "$lib"/{musubi,sora-sample,sora-probe}; do
+    LC_ALL=C readelf -n "$file" | grep 'x86 ISA needed: x86-64-baseline'
+done
+cat > "$root/usr/share/wayland-sessions/sora.desktop" <<'EOT'
+[Desktop Entry]
+Type=Application
+Name=Sora (prototype)
+Exec=/usr/bin/sora-session
+DesktopNames=Sora
+EOT
+cat > "$root/DEBIAN/control" <<'EOT'
+Package: sora-session
+Version: 0.1~preview2
+Section: x11
+Priority: optional
+Architecture: amd64
+Maintainer: Sora <sora@localhost>
+Depends: musubi (>= 0.5.2), kwin-wayland, kwin-common, kwin-data, xwayland, qdbus-qt6, libkscreen-bin, layer-shell-qt, liblayershellqtinterface6, qt6-wayland, libqt6svg6, qml6-module-qtquick, qml6-module-qtquick-controls, qml6-module-qtquick-templates, qml6-module-qtquick-window, qml6-module-qtqml-workerscript, libgdk-pixbuf-2.0-0, dbus-user-session, xdg-user-dirs
+Recommends: wireplumber, fonts-inter, mako-notifier, lxqt-policykit, bluez, network-manager, network-manager-gnome, blueman
+Description: Experimental Sora Wayland session with Musubi on Debian 13
+EOT
+dpkg-deb --root-owner-group --build "$root" "$out/sora-session.deb"

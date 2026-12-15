@@ -1,0 +1,17 @@
+#!/bin/bash
+set -eu
+# First local boot of the disposable guest. No preset password.
+if [[ $(passwd -S sora | cut -d' ' -f2) != P ]]; then
+    setupcon -k || true
+    export TERM=linux
+    printf "\033[2J\033[H"
+    printf '\n     S O R A     /     Debian 13\n\n'
+    printf 'Compte local : sora    ·    Clavier : français AZERTY\n\n'
+    printf 'Choisissez votre mot de passe puis confirmez-le.\nLa saisie reste invisible.\n\n'
+    until passwd sora; do sleep 1; done
+    cat >> /run/sora-greetd.toml <<'EOT'
+[initial_session]
+command = "/usr/bin/sora-session"
+user = "sora"
+EOT
+fi

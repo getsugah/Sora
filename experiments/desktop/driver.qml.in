@@ -1,0 +1,17 @@
+        Timer {
+            interval: 1150
+            running: scene.ready
+            repeat: true
+            property int step: 0
+            onTriggered: {
+                if (step === 0) scene.promote(scene.clients.findIndex(w => w.caption === "Hako"))
+                if (step === 1 && scene.applyLayout()) console.log("SORA_TILED")
+                if (step === 2) {
+                    const frames = scene.clients.slice().sort((a,b) => a.caption.localeCompare(b.caption)).map(w => [w.x,w.y,w.width,w.height].join(","))
+                    console.log("SORA_APPLIED", frames.join(" "))
+                    stop()
+                    scene.dismiss()
+                }
+                step++
+            }
+        }

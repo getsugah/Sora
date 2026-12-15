@@ -1,0 +1,29 @@
+# Décisions et points ouverts
+
+## Retenu
+Sora (空) ; shell avant applications ; Debian 13 + Backports ; KWin autonome sans fork initial ; Wayland ; Qt6/QML ; Rust lorsque pertinent ; OpenGL initial ; Zen 4 d’abord, x86-64-v3 ensuite ; session Linux standard ; dock inférieur centré ; Super = fenêtres ouvertes ; cohésion native et communication entre applications ; agents alternés sur Kaji avec droits complets.
+
+## Direction proposée
+Mode flottant par défaut et tiling à la demande ; dispositions accessibles depuis Overview ; thème SDDM Tobira ; Sora UI et Core ; noms d’applications ; palette bleu ardoise ; Inter ou Manrope ; Calamares et Btrfs/Snapper pour la distribution. Les détails d’ergonomie restent ajustables.
+
+## À vérifier
+KWin autonome en conditions réelles, dépendances transitives, Overview et miniatures, protocoles de fenêtres, verrouillage, portails, SDDM Qt6/Wayland, intégration Polkit, performances, compatibilité des flags. Licence du projet à arrêter en tenant compte des dépendances.
+
+## Reporté
+Applications natives, ISO, Vulkan pour le shell, recompilation générale de Debian, édition matériel ancien.
+
+Ajouter les décisions au fil du développement avec date, raison, alternatives et conséquences. Distinguer une hypothèse d’un résultat mesuré.
+
+## 14 décembre 2026 — options du bureau
+
+Getsugah retient Shoji, la transparence légère lors du déplacement, l'ambiance météo locale et Zen comme écran de veille japonais. Kioku reste à évaluer en pratique. Prévoir un interrupteur indépendant pour chaque fonction. Menu circulaire écarté. La maquette V2 reste la base des premiers essais. Les choix précis de raccourcis et les valeurs d'essai ne sont pas figés. Voir design/OPTIONS.md.
+
+## 15 décembre 2026 — évolutions transmises par Getsugah
+
+Détail dans docs/EVOLUTIONS.md, complément de la feuille de route. Retenu : direction artistique claire « blanc nacré » de la première des trois nouvelles maquettes claires, déclinée en graphite sombre ; Musubi devient à terme le panneau de configuration officiel de Sora, sans être recréé et en restant autonome sur d'autres distributions ; intégration réelle de Hashi ; migration future des interfaces GTK maison vers Qt6/QML après le bureau. Propositions à explorer, non figées : évolution vidéo du mode Zen, dossiers automatisés de Hako, ergonomie du shell (§8). La palette indicative remplace à terme celle de design/DESIGN_SYSTEM.md une fois les contrastes vérifiés.
+
+Arbitrages de Getsugah, 15 décembre 2026 :
+- **Thèmes** : le thème sombre reste le thème par défaut, car Getsugah l'utilise au quotidien. Il reprend le langage graphique validé en version graphite. Le thème clair « blanc nacré » est une option complète pour qui le souhaite. Les deux variantes sont maintenues au même niveau de finition.
+- **Musubi sans modes Simple/Avancé** : un vrai centre de configuration présente une seule interface, comme les autres bureaux. La consigne de docs/EVOLUTIONS.md §3 sur ce point est annulée. Le retrait déjà effectué dans ../musubi-sora est confirmé. Les réglages techniques restent regroupés dans leur rubrique, conformément aux principes de prise en main de design/DESIGN_SYSTEM.md.
+
+Les maquettes claires de référence ne sont pas encore présentes dans le dépôt.
