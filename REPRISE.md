@@ -209,3 +209,10 @@ Dépôt Git initialisé dans Sora (branche main, commit eba1312) avec .gitignore
 
 Maquette statique dans design/maquettes/v3 (Intention.qml, render.cpp, render.sh), décrite dans design/MAQUETTES.md. Principes de macOS sans ses signes distinctifs, boutons de fenêtre à droite, versions sombre et claire. Commande : bash design/maquettes/v3/render.sh. Rendu réussi en quatre PNG, vérifiés visuellement. Aucune modification du shell. Suite : avis de Getsugah, puis application aux décorations KWin et à Hako si validé.
 
+
+## 15 décembre 2026 — Claude Code, essai KVM preview2 et accès du dock
+
+Essai preview2 contrôlé dans /var/tmp/sora-p2.xVvK16lR : paquet 0.1~preview2 installé par-dessus preview1, qemu-img check sans erreur, SHA-256 correct, bureau affiché au démarrage UEFI (boot.C7oXWY/3.png). Mentions du bouton Réglages corrigées dans docs/KVM.md et experiments/desktop/README.md ; dist/kvm/LIRE-MOI.md décrit la première image et reste inchangé.
+
+Accès direct du dock aux fenêtres vérifié : experiments/wm-probe (probe.c, check.sh, sora-applications.menu). Paquet Debian plasma-wayland-protocols installé. bash experiments/wm-probe/check.sh réussi deux fois : client non déclaré refusé ; client déclaré reçoit org_kde_plasma_window_management v18, liste une fenêtre Wayland et une X11, et en active une. Indispensable : un menu XDG pour KService. Détails dans docs/KWIN.md. Pas de VM ni de nouvelle image, à la demande de Getsugah (quota). Suite proposée : Sora UI première version, puis remplacement du pont du dock par ce protocole.
+

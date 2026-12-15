@@ -37,3 +37,7 @@ Dock à corriger : Minato est aujourd'hui un client Layer Shell externe qui pilo
 ## 15 décembre 2026 — Musubi reste en GTK pour le moment
 
 Musubi garde son interface Rust/GTK avec l'habillage Sora. Dans une session Sora, il pourra gérer lui-même les fonctions qu'il délègue aujourd'hui à gnome-control-center ou systemsettings (modules/sobi, pages/rich.rs). Sous GNOME et KDE, il conserve son comportement actuel. L'interface QML viendra après la stabilisation de Sora UI avec le shell : ce sera une nouvelle interface branchée sur musubid, sans réécrire la logique Rust.
+
+## 15 décembre 2026 — gestion des fenêtres par le dock
+
+Essai réussi (docs/KWIN.md) : le shell déclare `X-KDE-Wayland-Interfaces=org_kde_plasma_window_management` dans son fichier `.desktop` et utilise le protocole directement, comme plasmashell. Le pont par script KWin et D-Bus privé sera remplacé lors du travail sur le dock. Sora installe son propre menu XDG (sora-applications.menu, XDG_MENU_PREFIX=sora-), indispensable à cette autorisation.

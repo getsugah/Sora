@@ -165,3 +165,19 @@ Captures du rendu KWin sur écran virtuel avec [deux](captures/reorder/swap-2.pn
 [Galerie des sept captures](captures/desktop-v2/Sora-V2.html) et [lancement du prototype](../experiments/desktop/README.md). Trois vues Qt Quick du processus sora-probe dessinent le paysage, les groupes supérieurs et Minato. Sur cette version de KWin, elles partagent la même classe de ressource. L'effet les distingue par leur position et leurs dimensions sur une seule sortie. La réservation supérieure mesure 56 pixels et celle du dock 84. Les clients de démonstration sont lancés sans hériter de QT_WAYLAND_SHELL_INTEGRATION pour obtenir des surfaces xdg-shell classiques.
 
 Essai KWin imbriqué réussi à 1280 × 720. Deux fenêtres appliquées aux cadres (0, 56, 853, 580) et (853, 56, 427, 580), puis trois miniatures à la réouverture. Le mode de capture affiche encore des avertissements amdgpu, PipeWire et Breeze dans les diagnostics. Pas de validation multi-écrans ou de session logind physique.
+
+## Accès direct à la gestion des fenêtres — 15 décembre 2026
+
+Question : le dock Minato peut-il gérer les fenêtres sans script injecté dans KWin ? Réponse : oui. KWin 6.3.6 réserve `org_kde_plasma_window_management` (et d'autres protocoles privilégiés) aux clients dont le fichier `.desktop` déclare `X-KDE-Wayland-Interfaces`. KWin retrouve ce fichier en comparant le chemin réel de l'exécutable à la ligne `Exec` des applications indexées par KService.
+
+Piège découvert : sans menu XDG `applications.menu`, KService n'indexe aucune application, et KWin ne trouve donc aucune déclaration. Plasma fournit ce menu ; Kaji n'en a aucun (`/etc/xdg/menus` absent). Sora devra installer `/etc/xdg/menus/sora-applications.menu` et définir `XDG_MENU_PREFIX=sora-` dans sa session. Modèle minimal : experiments/wm-probe/sora-applications.menu.
+
+Reproduction depuis la racine, avec `plasma-wayland-protocols` installé (ajouté sur Kaji pour ce test) :
+
+```bash
+bash experiments/wm-probe/check.sh
+```
+
+Le script compile une sonde C (experiments/wm-probe/probe.c), ouvre un KWin virtuel isolé avec un client Wayland et un client X11, puis lance deux copies de la sonde. La copie non déclarée ne voit pas le protocole. La copie déclarée le reçoit en version 18, liste les deux fenêtres avec app_id, titre et état, puis active la fenêtre inactive et reçoit la confirmation. Deux passages réussis. Pour Qt, la bibliothèque KWayland déjà installée (libkwaylandclient6) fournit la même chose via la classe PlasmaWindowManagement.
+
+Conséquence : le pont actuel (script KWin et D-Bus privé) peut être remplacé par ce protocole pour le dock, la liste des fenêtres, l'activation, la réduction et les bureaux. L'Overview reste un effet QML dans KWin. Non vérifié : comportement dans une vraie session logind et en multi-écran.
