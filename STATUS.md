@@ -112,3 +112,8 @@ scripts/kvm/package.sh : version 0.1~preview3. Ajout de ui/Sora/UI dans /usr/lib
 
 Top.qml affiche le titre de la fenêtre active dans l'îlot gauche, jusqu'à 220 unités, avec une largeur variable. main.cpp recalcule le masque d'entrée selon leftWidth à chaque changement. Minato : un clic sur l'application déjà active la réduit, en mode natif seulement (WindowTracker::minimize, Bridge.minimize, slot de test minimizeWindow). bash experiments/desktop/check.sh /tmp/tmp.gEWF9DZ2oA réussi : SORA_NATIVE_WINDOWS true, ACTIVATE_OK, MINIMIZE_OK. Capture docs/captures/hako-v3/ilot-application-active.png. Limite : l'îlot affiche le titre de la fenêtre et non le nom de l'application, ce qui peut être long pour un navigateur.
 
+
+## 15 décembre 2026 — Claude Code, nom d'application dans l'îlot
+
+Applications::nameFor(appId) cherche dans le catalogue, dans l'ordre : identifiant + .desktop, puis StartupWMClass, puis dernier segment d'un identifiant inversé (org.kde.dolphin → dolphin). Top.qml affiche ce nom, sinon le titre de la fenêtre (cas des fenêtres de démonstration Hako, Kagami et Fude). check.sh vérifie nameFor firefox-esr, qui doit renvoyer le Name= de la fiche, et le retour vide pour sora-sample-0 (SORA_APP_NAME_OK). bash experiments/desktop/check.sh /tmp/tmp.gEWF9DZ2oA réussi, sans erreur QML. L'îlot affiche toujours « Sora | Hako ». Limite : aucune vraie application tierce n'a été ouverte dans le test. Seule la correspondance a été vérifiée.
+

@@ -33,7 +33,11 @@ Item {
             visible: !!root.activeWindow
             x: (sessionSettings.numbered ? 128 : 96) + 6; width: Math.min(implicitWidth, 220)
             anchors.verticalCenter: parent.verticalCenter
-            text: root.activeWindow ? root.activeWindow.title : ""
+            text: {
+                if (!root.activeWindow) return ""
+                void apps.pinned  // réévalue quand le catalogue change
+                return apps.nameFor(root.activeWindow.name) || root.activeWindow.title
+            }
             elide: Text.ElideRight; textFormat: Text.PlainText
             font.family: "Inter"; font.weight: Font.Medium; font.pixelSize: 14; color: "#c9d6e3"
         }

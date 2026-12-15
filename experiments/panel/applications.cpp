@@ -110,6 +110,18 @@ QVariantMap Applications::lookup(const QString &id) const {
     for (const auto &item : catalog) if (item.toMap()["id"] == id) return item.toMap();
     return {};
 }
+QString Applications::nameFor(QString appId) const {
+    const auto key = appId.toLower();
+    if (key.isEmpty()) return {};
+    for (const auto &item : catalog) {
+        const auto map = item.toMap();
+        const auto id = map["id"].toString().toLower();
+        if (id == key + ".desktop" || map["wm"].toString() == key
+            || id.section('.', -2, -2) == key)  // org.kde.dolphin.desktop -> dolphin
+            return map["name"].toString();
+    }
+    return {};
+}
 QVariantList Applications::results() const {
     const auto term = normalized(filter.trimmed());
     if (term.isEmpty()) return catalog;

@@ -24,6 +24,8 @@ public:
     Q_INVOKABLE void pin(QString id);
     Q_INVOKABLE bool start(QString id);
     Q_INVOKABLE void close();
+    // Nom lisible d'une application à partir de l'identifiant Wayland d'une fenêtre.
+    Q_INVOKABLE QString nameFor(QString appId) const;
     QQuickImageProvider *icons();
 public slots:
     void toggle();

@@ -210,6 +210,10 @@ if [[ -x "$HOME/bin/musubi" ]]; then
     done
 fi
 apps() { qdbus6 org.sora.Probe /AppTest "org.sora.Applications.$@"; }
+# Nom d'application pour l'îlot : identifiant Wayland -> nom de la fiche.
+[[ $(apps nameFor firefox-esr) == "$(grep -m1 '^Name=' /usr/share/applications/firefox-esr.desktop | cut -d= -f2)" ]]
+[[ -z $(apps nameFor sora-sample-0) ]]
+echo "SORA_APP_NAME_OK" >&2
 toggle() { qdbus6 org.sora.Probe /Applications org.sora.Applications.toggle; }
 toggle
 apps search zePhYr
