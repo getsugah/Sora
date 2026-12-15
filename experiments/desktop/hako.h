@@ -21,6 +21,7 @@ class Hako : public QObject {
     Q_PROPERTY(QString path MEMBER path NOTIFY changed)
     Q_PROPERTY(QString message MEMBER message NOTIFY changed)
     Q_PROPERTY(QString space MEMBER space NOTIFY changed)
+    Q_PROPERTY(double usage MEMBER usage NOTIFY changed)
     Q_PROPERTY(QVariantList items MEMBER items NOTIFY changed)
     Q_PROPERTY(QVariantList places MEMBER places NOTIFY placesChanged)
     Q_PROPERTY(bool back READ back NOTIFY changed)
@@ -48,6 +49,7 @@ private:
     void load(QString target, int index);
     void updatePlaces();
     QString path, message, space;
+    double usage = -1;
     QVariantList items, places;
     QStringList history;
     inline static QStringList cut;

@@ -51,7 +51,8 @@ int main(int argc, char **argv) {
     };
     auto path = [&] { return h.property("path").toString(); };
     CHECK(ready() && path() == home.path() && !h.back());
-    CHECK(h.property("items").toList().size() == 2 && h.property("space").toString().contains("libres"));
+    CHECK(h.property("items").toList().size() == 2 && h.property("space").toString().contains("libres")
+          && h.property("usage").toDouble() > 0 && h.property("usage").toDouble() <= 1);
     if (h.property("places").toList().isEmpty()) {
         QEventLoop loop;
         QObject::connect(&h, &Hako::placesChanged, &loop, &QEventLoop::quit);

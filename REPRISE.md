@@ -263,3 +263,8 @@ Applications::nameFor(appId) cherche dans le catalogue, dans l'ordre : identifia
 
 Constat sur les captures hors écran : le menu suivait déjà le thème, mais en sombre il était plus foncé que la fenêtre (#22262d sur #2a2f37) et en clair il restait blanc sur blanc, sans ombre. Ajout dans Sora UI des jetons menu (#363c47 en sombre, #ffffff en clair), menuBorder et shadow, et d'un composant Shadow (anneaux superposés, sans MultiEffect). HakoMenu les utilise. Vérifications : captures sombre et claire (docs/captures/hako-v3/menu-contextuel.png), bash ui/gallery/check.sh et ctest réussis. Non vérifié : le rendu de l'ombre sur l'écran réel et dans la VM. Les infobulles et dialogues de Hako n'utilisent pas encore Shadow.
 
+
+## 15 décembre 2026 — Claude Code, jauge de disque dans Hako
+
+hako.cpp calcule usage = 1 − bytesFree/bytesTotal (QStorageInfo du dossier courant, -1 si inconnu), exposé en propriété usage. Hako.qml affiche une jauge de 64×5 à gauche de l'espace libre : couleur d'accent, rouge au-delà de 90 %, nom accessible « Disque occupé à N % ». Le compteur d'éléments est tronqué au besoin. hako-test vérifie 0 < usage ≤ 1 (ctest réussi). Captures hors écran sombre et claire (docs/captures/hako-v3/jauge-disque.png). Sur le dossier personnel de Kaji, la jauge montre 23 %, ce qui correspond à df. Non vérifié : le passage au rouge au-delà de 90 % et l'affichage dans la VM.
+

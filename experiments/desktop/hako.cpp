@@ -25,6 +25,7 @@ namespace {
 struct Listing {
     QVariantList entries;
     QString error, space;
+    double usage = -1;  // part occupée du volume, -1 si inconnue
 };
 Listing scan(const QString &path) {
     Listing out;
@@ -43,7 +44,10 @@ Listing scan(const QString &path) {
                                        {"size", file.isDir() ? QString("Dossier") : QLocale(QLocale::French).formattedDataSize(file.size())},
                                        {"folder", file.isDir()}});
     }
-    const auto bytes = QStorageInfo(path).bytesAvailable();
+    const QStorageInfo volume(path);
+    const auto bytes = volume.bytesAvailable();
+    if (bytes >= 0 && volume.bytesTotal() > 0)
+        out.usage = 1.0 - double(volume.bytesFree()) / double(volume.bytesTotal());
     out.space = bytes < 0 ? QStringLiteral("Espace inconnu")
                           : QLocale(QLocale::French).formattedDataSize(bytes) + " libres";
     return out;
@@ -107,6 +111,7 @@ void Hako::load(QString target, int index) {
             if (watcher.directories().isEmpty()) watcher.addPath(path);
             items = result.entries;
             space = result.space;
+            usage = result.usage;
         }
         emit changed();
         if (pending) {

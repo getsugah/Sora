@@ -631,14 +631,32 @@ Rectangle {
             anchors.bottom: parent.bottom; width: parent.width; height: 30
             Rectangle { width: parent.width; height: 1; color: S.Theme.line }
             Label {
-                x: 16; width: parent.width - 150; font.pixelSize: S.Theme.fontSmall
+                x: 16; width: parent.width - 260 - spaceLabel.width; elide: Text.ElideRight; font.pixelSize: S.Theme.fontSmall
                 color: browser.message ? S.Theme.danger : S.Theme.textSecondary
                 text: browser.message || (browser.busy ? "Chargement…" :
                       (root.selected.length ? root.selected.length + " sur " : "") + grid.count
                       + (grid.count > 1 ? " éléments" : " élément") + (root.selected.length ? (root.selected.length > 1 ? " sélectionnés" : " sélectionné") : "")
-                      + "  ·  " + browser.space)
+)
+            }
+            // Remplissage du volume courant, à gauche de l'espace libre.
+            Row {
+                anchors.right: zoomRow.left; anchors.rightMargin: 16; anchors.verticalCenter: parent.verticalCenter; spacing: 8
+                Rectangle {
+                    id: gauge
+                    visible: browser.usage >= 0
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: 64; height: 5; radius: 2.5; color: S.Theme.control
+                    Accessible.role: Accessible.ProgressBar
+                    Accessible.name: "Disque occupé à " + Math.round(browser.usage * 100) + " %"
+                    Rectangle {
+                        width: Math.max(height, parent.width * Math.min(1, browser.usage)); height: parent.height; radius: parent.radius
+                        color: browser.usage > .9 ? S.Theme.danger : S.Theme.accent
+                    }
+                }
+                Label { id: spaceLabel; text: browser.space; font.pixelSize: S.Theme.fontSmall; color: S.Theme.textSecondary }
             }
             Row {
+                id: zoomRow
                 anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter; spacing: 2
                 S.IconButton { width: 24; height: 24; icon: "min"; name: "Réduire les icônes (Ctrl+molette)"; enabled: root.zoom > 28; onClicked: root.resizeIcons(-1) }
                 Item { width: 46; height: 24
