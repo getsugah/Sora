@@ -44,3 +44,15 @@ Retour de Getsugah : alléger les titres, distinguer la partie supérieure de GN
 Le fichier autonome Sora.html ouvre les fenêtres de la V2 et permet de comparer chaque état avec la V1 conservée dans v1/Sora.html. Le dock reste centré en bas. Réglages de démonstration de 70 à 120 % et masquage au repos avec rappel au bord inférieur central. Overview garde le dock visible. Réglages temporaires de la maquette uniquement. Régénérer avec bash render.sh puis node preview.mjs depuis design/maquettes.
 
 Option V2 — masquer par défaut les numéros de bureaux en haut à gauche, avec leur séparateur et leur zone de clic. Le menu Sora reprend une largeur de 94 unités. La case « Numéros des bureaux » rétablit le groupe de 222 unités. Les bureaux restent visibles dans Overview.
+
+## Troisième proposition « Intention » — 15 décembre 2026
+
+Étude statique dans design/maquettes/v3, rendue par `bash design/maquettes/v3/render.sh` (Qt Quick logiciel, Inter). Elle reprend les principes de macOS sans ses signes distinctifs : ni barre de menus globale, ni boutons colorés. Proposition à valider, elle ne remplace pas encore la V2.
+
+- [Sombre graphite, par défaut](maquettes/v3/sora-v3-sombre.png) et [clair nacré, en option](maquettes/v3/sora-v3-clair.png). Détails des barres de titre : [sombre](maquettes/v3/sora-v3-sombre-detail.png), [clair](maquettes/v3/sora-v3-clair-detail.png).
+- Barre unifiée de 52 unités : navigation, titre du dossier, affichage, recherche, menu et boutons de fenêtre réunis sur une seule ligne. Plus d'étages séparés pour le titre, les onglets et l'adresse. Les onglets n'apparaissent qu'à partir de deux. Le chemin devient modifiable au clic ou avec Ctrl+L.
+- Boutons de fenêtre à droite, standard des bureaux Linux : réduire, agrandir, fermer, en cercles monochromes de 22 unités, plus pâles dans la fenêtre inactive. La couleur au survol reste à définir.
+- Barre latérale pleine hauteur avec sections Favoris, Emplacements et Réseau, sélection en pastille d'accent #609BC5. Dans la fenêtre inactive, la sélection devient neutre.
+- Musubi, en fenêtre inactive, partage la même structure que Hako. C'est la cohérence visée entre le shell et les applications maison.
+- Îlots supérieurs de 30 unités : application active à gauche, indicateurs et heure à droite. Dock de 64 unités, icônes de 46 unités, point sous les applications ouvertes.
+- Ombres simulées par couches, car le rendu logiciel n'a pas MultiEffect. Pictogrammes dessinés au trait, provisoires.
