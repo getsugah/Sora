@@ -7,8 +7,22 @@ mkdir -p "$out"
 root=$(mktemp -d "$out/pkg.XXXXXX")
 lib="$root/usr/lib/sora"
 effect="$root/usr/share/kwin/effects/soraoverview"
-mkdir -p "$root"/{DEBIAN,usr/bin,usr/share/wayland-sessions} "$lib" "$effect"
+mkdir -p "$root"/{DEBIAN,usr/bin,usr/share/wayland-sessions,usr/share/applications,etc/xdg/menus} "$lib" "$effect"
 cp -r experiments/desktop/symbols "$lib/"
+# Sora UI : module QML partagé, trouvé via SORA_UI_PATH (sora-session).
+mkdir -p "$lib/ui/Sora"
+cp -r ui/Sora/UI "$lib/ui/Sora/"
+# Accès du shell à org_kde_plasma_window_management (docs/KWIN.md) : fiche
+# déclarant l'interface et menu XDG pour que KService l'indexe.
+cp experiments/wm-probe/sora-applications.menu "$root/etc/xdg/menus/"
+cat > "$root/usr/share/applications/org.sora.Shell.desktop" <<'EOT'
+[Desktop Entry]
+Type=Application
+Name=Shell Sora
+Exec=/usr/lib/sora/sora-probe
+NoDisplay=true
+X-KDE-Wayland-Interfaces=org_kde_plasma_window_management
+EOT
 cp -r experiments/overview/{metadata.json,contents} "$effect/"
 cp experiments/desktop/*.qml experiments/desktop/launcher.js experiments/panel/windows.js design/maquettes/Landscape.qml \
    experiments/overview/contents/ui/DockLayout.js "$lib/"
@@ -29,12 +43,12 @@ DesktopNames=Sora
 EOT
 cat > "$root/DEBIAN/control" <<'EOT'
 Package: sora-session
-Version: 0.1~preview2
+Version: 0.1~preview3
 Section: x11
 Priority: optional
 Architecture: amd64
 Maintainer: Sora <sora@localhost>
-Depends: musubi (>= 0.5.2), kwin-wayland, kwin-common, kwin-data, xwayland, qdbus-qt6, libkscreen-bin, layer-shell-qt, liblayershellqtinterface6, qt6-wayland, libqt6svg6, qml6-module-qtquick, qml6-module-qtquick-controls, qml6-module-qtquick-templates, qml6-module-qtquick-window, qml6-module-qtqml-workerscript, libgdk-pixbuf-2.0-0, dbus-user-session, xdg-user-dirs
+Depends: musubi (>= 0.5.2), kwin-wayland, kwin-common, kwin-data, xwayland, qdbus-qt6, libkscreen-bin, layer-shell-qt, liblayershellqtinterface6, qt6-wayland, libqt6svg6, qml6-module-qtquick, qml6-module-qtquick-controls, qml6-module-qtquick-templates, qml6-module-qtquick-window, qml6-module-qtqml-workerscript, libgdk-pixbuf-2.0-0, libkwaylandclient6, libkf6service-bin, dbus-user-session, xdg-user-dirs
 Recommends: wireplumber, fonts-inter, mako-notifier, lxqt-policykit, bluez, network-manager, network-manager-gnome, blueman
 Description: Experimental Sora Wayland session with Musubi on Debian 13
 EOT

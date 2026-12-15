@@ -4,8 +4,12 @@ export XDG_CURRENT_DESKTOP=Sora XDG_SESSION_DESKTOP=sora XDG_SESSION_TYPE=waylan
 export XDG_DATA_DIRS="/usr/lib/sora/share:${XDG_DATA_DIRS:-/usr/local/share:/usr/share}"
 export MUSUBI_DATA_DIR=/usr/share/musubi MUSUBI_LIBEXEC_DIR=/usr/libexec/musubi
 export XKB_DEFAULT_LAYOUT=fr
+# Menu XDG de Sora : KService y trouve la fiche qui donne au shell l'accès
+# à la gestion des fenêtres. Sora UI pour les fenêtres Hako, Kagami et Fude.
+export XDG_MENU_PREFIX=sora- SORA_UI_PATH=/usr/lib/sora/ui
 export PATH="/usr/lib/sora:$PATH"
 if [[ -z ${DBUS_SESSION_BUS_ADDRESS:-} ]]; then
     exec dbus-run-session -- "$0" "$@"
 fi
+kbuildsycoca6 >/dev/null 2>&1 || true
 exec kwin_wayland --drm --xwayland --exit-with-session /usr/lib/sora/start-desktop

@@ -15,7 +15,17 @@ for i in {1..80}; do
     if qdbus6 org.sora.Probe /Panel >/dev/null 2>&1; then break; fi
     sleep .1
 done
-for name in windows launcher; do
+# Le dock suit les fenêtres en natif ; le script KWin ne sert qu'en secours.
+native=false
+for i in {1..30}; do
+    native=$(qdbus6 org.sora.Probe /Panel org.freedesktop.DBus.Properties.Get org.sora.Probe native 2>/dev/null || echo false)
+    [[ $native == true ]] && break
+    sleep .1
+done
+scripts=(launcher)
+[[ $native == true ]] || scripts+=(windows)
+logger -t sora-session "suivi natif des fenêtres : $native" 2>/dev/null || true
+for name in "${scripts[@]}"; do
     id=$(qdbus6 org.kde.KWin /Scripting org.kde.kwin.Scripting.loadScript "/usr/lib/sora/$name.js" "sora-$name")
     qdbus6 org.kde.KWin "/Scripting/Script$id" org.kde.kwin.Script.run
 done
