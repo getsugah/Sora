@@ -231,3 +231,10 @@ Module QML ui/Sora/UI (Theme et dix composants) tiré de la maquette V3, galerie
 
 FocusRing ajouté. IconButton, SidebarItem, Switch et Segmented prennent le focus avec Tab et réagissent à Entrée, Espace, aux flèches, à Début et à Fin. bash ui/gallery/check.sh réussi avec sept vérifications clavier OK et sans avertissement QML. Capture docs/captures/sora-ui/galerie-focus.png. Événements clavier envoyés à une fenêtre hors écran, pas de clavier physique. Suite : Hako avec la barre unifiée et Sora UI.
 
+
+## 15 décembre 2026 — Claude Code, refonte de Hako (V3)
+
+experiments/desktop/Hako.qml, HakoWorkspace.qml et Sample.qml utilisent Sora UI. Une seule barre de 52 unités réunit navigation, emplacement, affichage, recherche et menu « Plus », qui reprend nouveau dossier, onglet, deux panneaux, favoris, adresse et actualisation. La barre latérale occupe toute la hauteur. Les onglets n'apparaissent qu'à partir de deux. Les boutons de fenêtre sont à droite, dessinés par le cadre. Le thème est sombre ou clair. Kagami et Fude ont une barre de titre simple. La logique, les raccourcis et les menus sont inchangés. sample.cpp ajoute l'import Sora UI (SORA_UI_PATH ou sources), la capture hors écran SORA_SAMPLE_CAPTURE et SORA_SAMPLE_LIGHT. Glyph gagne up, plus, split, tab, star, refresh et phone.
+
+Commandes : cmake --build /tmp/tmp.gEWF9DZ2oA -j2, ctest (hako réussi avec QML_IMPORT_PATH), captures hors écran sombre et claire (docs/captures/hako-v3), bash experiments/desktop/check.sh /tmp/tmp.gEWF9DZ2oA réussi sans erreur QML, capture KWin en mosaïque docs/captures/hako-v3/kwin-mosaique.png. Non testés : pointeur et clavier réels, menu « Plus », onglets et deux panneaux à l'écran. À faire avant la prochaine image : scripts/kvm/package.sh doit installer le dossier ui et définir SORA_UI_PATH. L'icône de fichier texte reste un rectangle vide sans thème d'icônes.
+
