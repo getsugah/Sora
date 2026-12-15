@@ -1,0 +1,2 @@
+module Sora.UI
+singleton Theme 1.0 Theme.qml
