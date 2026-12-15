@@ -15,6 +15,7 @@
 #include <QDir>
 #include <QFutureWatcher>
 #include "appimage.h"
+#include "sendto.h"
 #include <QLocale>
 #include <QStandardPaths>
 #include <QStorageInfo>
@@ -199,6 +200,16 @@ void Hako::activate(QString target) {
     }
     else if (!QFileInfo(target).isFile() || !QDesktopServices::openUrl(QUrl::fromLocalFile(target)))
         emit failed("Impossible d’ouvrir ce fichier avec l’application par défaut.");
+}
+
+QVariantList Hako::sendTargets() const { return SendTo::entries(); }
+
+void Hako::send(QString exec, QStringList targets) {
+    // Seules les commandes publiées par Hashi sont acceptées.
+    bool known = false;
+    for (const auto &e : SendTo::entries()) known = known || e.toMap()["exec"].toString() == exec;
+    if (!known) return emit failed("Cet ordinateur n’est plus proposé par Hashi.");
+    if (const auto error = SendTo::run(exec, targets); !error.isEmpty()) emit failed(error);
 }
 
 void Hako::allowRun(QString target) {

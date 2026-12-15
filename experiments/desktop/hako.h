@@ -42,6 +42,9 @@ public:
     Q_INVOKABLE void act(QString action, QStringList targets, QString name);
     Q_INVOKABLE void allowRun(QString target);
     Q_INVOKABLE void integrate(QString target);
+    // Envoi avec Hashi : entrées relues à l'ouverture du menu.
+    Q_INVOKABLE QVariantList sendTargets() const;
+    Q_INVOKABLE void send(QString exec, QStringList targets);
 signals:
     void changed();
     void placesChanged();

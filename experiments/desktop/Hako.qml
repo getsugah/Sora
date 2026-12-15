@@ -1,4 +1,5 @@
 import QtQuick
+import QtQml
 import QtQuick.Controls.Basic as C
 import Sora.UI as S
 
@@ -246,6 +247,25 @@ Rectangle {
         id: menu
         readonly property bool empty: !root.selected.length
         readonly property bool single: !!root.chosen
+        // Envoi avec Hashi : une entrée par ordinateur de confiance, lue à chaque ouverture.
+        property var sendItems: []
+        onAboutToShow: sendItems = menu.empty ? [] : browser.sendTargets()
+        Instantiator {
+            model: menu.sendItems
+            delegate: Option {
+                required property var modelData
+                text: modelData.label.startsWith("Envoyer") ? modelData.label : "Envoyer à " + modelData.label
+                glyph: "document-send-symbolic"
+                onTriggered: browser.send(modelData.exec, root.selected)
+            }
+            onObjectAdded: (index, object) => {
+                // Section propre entre deux séparateurs, dans l'ordre de Hashi.
+                let anchor = 0
+                while (anchor < menu.count && menu.itemAt(anchor) !== sendEnd) anchor++
+                menu.insertItem(anchor, object)
+            }
+            onObjectRemoved: (index, object) => menu.removeItem(object)
+        }
         Option { visible: menu.single; text: root.chosen && root.chosen.appimage ? "Lancer" : "Ouvrir"; keyHint: "Entrée"; glyph: root.chosen && root.chosen.appimage ? "application-x-executable-symbolic" : "document-open-symbolic"; onTriggered: root.run("open") }
         Option { visible: menu.single; text: "Aperçu"; keyHint: "Espace"; glyph: "document-print-preview-symbolic"; onTriggered: root.inspect(true) }
         Option {
@@ -265,7 +285,8 @@ Rectangle {
             glyph: "bookmark-new-symbolic"; keyHint: menu.empty ? "Ctrl+D" : ""
             onTriggered: root.bookmark(folder)
         }
-        Rule { visible: menu.single || menu.empty }
+        Rule { visible: menu.single || menu.empty || menu.sendItems.length > 0 }
+        Rule { id: sendEnd; visible: menu.sendItems.length > 0 }
         Option { visible: !menu.empty; text: "Copier"; keyHint: "Ctrl+C"; glyph: "edit-copy-symbolic"; onTriggered: root.run("copy") }
         Option { visible: !menu.empty; text: "Couper"; keyHint: "Ctrl+X"; glyph: "edit-cut-symbolic"; onTriggered: root.run("cut") }
         Option { visible: menu.empty; text: "Coller"; keyHint: "Ctrl+V"; glyph: "edit-paste-symbolic"; onTriggered: root.run("paste") }

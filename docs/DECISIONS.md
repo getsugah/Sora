@@ -57,3 +57,7 @@ Le Zen, dans sa première version, affiche le paysage seul : fenêtres, dock et 
 ## 15 décembre 2026 — AppImage dans Hako
 
 Au double-clic, Hako lance un AppImage. S'il n'est pas encore exécutable, Hako demande d'abord une confirmation explicite. Le clic droit propose « Ajouter aux applications » : une copie est rangée dans ~/Applications (l'original n'est pas touché), puis la fiche et l'icône embarquées sont installées pour l'utilisateur, après lecture de l'archive SquashFS par unsquashfs, sans exécuter le programme. Une nouvelle version de la même application (même identifiant de fiche) remplace l'ancienne copie. Dépendances : squashfs-tools ; libfuse2t64 recommandé.
+
+## 15 décembre 2026 — Envoyer avec Hashi depuis Hako
+
+Hako ne réimplémente pas Hashi. Il lit le menu de service que Hashi publie pour Dolphin (~/.local/share/kio/servicemenus/hashi-envoyer.desktop, écrit par « hashi menus on » et mis à jour par Hashi) et propose une entrée « Envoyer à <ordinateur> » par machine de confiance. Ces entrées s'appliquent aux fichiers, aux dossiers et aux archives, y compris en sélection multiple. Seules les commandes publiées par Hashi sont exécutées. L'envoi lui-même et ses notifications restent à Hashi (hashi envoyer).

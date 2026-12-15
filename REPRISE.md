@@ -299,3 +299,25 @@ Non vérifié :
 
 Conseil pour GameShift : nommer la fiche embarquée io.github.gameshift.GameShift.desktop, comme son app_id.
 
+
+## 15 décembre 2026 — Claude Code, Envoyer avec Hashi dans Hako
+
+experiments/desktop/sendto.{h,cpp} :
+- entries lit les [Desktop Action] (Name, Exec) de kio/servicemenus/hashi-envoyer.desktop ;
+- split découpe Exec selon la spécification (guillemets, échappements) ;
+- run remplace %F et %U par la sélection, %f et %u par le premier élément, puis lance startDetached.
+
+Hako::sendTargets et Hako::send : refus de toute commande absente du menu Hashi. Hako.qml : section « Envoyer à … » entre deux séparateurs, relue à chaque ouverture du menu (Instantiator), absente sans sélection ou si Hashi n'a pas publié de menu. Icône document-send-symbolic.
+
+Tests :
+- hako-test : découpage Exec ; aucune entrée sans fichier ; deux machines lues ; commande non publiée refusée ; arguments reçus « envoyer ab12 fichier dossier » par un faux hashi (SORA_SENDTO_OK).
+- desktop/check.sh et ctest réussis.
+
+Capture : docs/captures/hashi/menu-envoyer.png.
+
+Non vérifié :
+- un vrai envoi entre deux machines (aucun pair disponible ici) ;
+- le clic à la vraie souris.
+
+Sur Kaji, les menus Hashi ne sont pas activés (aucun fichier servicemenus) : lancer « hashi menus on », ou l'option correspondante dans Musubi, pour que les entrées apparaissent. Piste : l'activer au premier lancement d'une session Sora si Hashi est installé.
+

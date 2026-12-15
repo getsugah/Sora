@@ -1,5 +1,6 @@
 #include "hako.h"
 #include "appimage.h"
+#include "sendto.h"
 #include <QProcess>
 #include <QStandardPaths>
 #include <QGuiApplication>
@@ -293,6 +294,40 @@ int main(int argc, char **argv) {
     CHECK(AppImage::run(downloads + "/Essai-1.AppImage", true).isEmpty());
     CHECK(QFileInfo(downloads + "/Essai-1.AppImage").isExecutable());
     qInfo("SORA_APPIMAGE_OK");
+
+    // Envoyer avec Hashi : menu de service publié par Hashi, commande factice qui note ses arguments.
+    CHECK(SendTo::split(R"("/usr/bin/hashi" envoyer ab12 %F)") == QStringList({"/usr/bin/hashi", "envoyer", "ab12", "%F"}));
+    CHECK(SendTo::split(R"("/a b/c\"d" x)") == QStringList({"/a b/c\"d", "x"}));
+    CHECK(SendTo::entries().isEmpty());
+    const QString log = fixture.filePath("envoi.txt"), fake = fixture.filePath("faux hashi");
+    QFile script(fake);
+    CHECK(script.open(QIODevice::WriteOnly) && script.write("#!/bin/sh\nprintf '%s\\n' \"$@\" > \"$0.txt\"\n") > 0);
+    script.close();
+    CHECK(script.setPermissions(script.permissions() | QFileDevice::ExeOwner));
+    const QString menus = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + "/kio/servicemenus";
+    CHECK(QDir().mkpath(menus));
+    QFile service(menus + "/hashi-envoyer.desktop");
+    CHECK(service.open(QIODevice::WriteOnly) && service.write(
+        "[Desktop Entry]\nType=Service\nX-KDE-Submenu=Envoyer à\nActions=hashi_a;hashi_b\n\n"
+        "[Desktop Action hashi_a]\nName=Aurelia\nIcon=computer\nExec=\"" + fake.toUtf8() + "\" envoyer ab12 %F\n\n"
+        "[Desktop Action hashi_b]\nName=Portable\nIcon=computer\nExec=\"/usr/bin/hashi\" envoyer cd34 %F\n") > 0);
+    service.close();
+    const auto targets = SendTo::entries();
+    CHECK(targets.size() == 2 && targets[0].toMap()["label"] == "Aurelia" && targets[1].toMap()["label"] == "Portable");
+    Hako sender;
+    QStringList sent;
+    QObject::connect(&sender, &Hako::failed, [&](QString r) { sent << "ERREUR " + r; });
+    sender.send("\"/bin/sh\" -c true", {downloads});  // commande non publiée par Hashi : refusée
+    CHECK(sent.size() == 1 && sent[0].startsWith("ERREUR"));
+    sender.send(targets[0].toMap()["exec"].toString(), {downloads + "/Essai-1.AppImage", downloads});
+    QElapsedTimer wait;
+    wait.start();
+    while (!QFile::exists(fake + ".txt") && wait.elapsed() < 3000) app.processEvents();
+    QFile recorded(fake + ".txt");
+    CHECK(recorded.open(QIODevice::ReadOnly));
+    CHECK(QString::fromUtf8(recorded.readAll()).split('\n', Qt::SkipEmptyParts)
+          == QStringList({"envoyer", "ab12", downloads + "/Essai-1.AppImage", downloads}));
+    qInfo("SORA_SENDTO_OK");
 }
 
 #include "hako-test.moc"
