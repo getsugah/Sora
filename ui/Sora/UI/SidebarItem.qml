@@ -21,6 +21,11 @@ Rectangle {
     Accessible.role: Accessible.ListItem
     Accessible.name: label
     Accessible.selected: selected
+    activeFocusOnTab: !dim
+    Keys.onReturnPressed: clicked()
+    Keys.onEnterPressed: clicked()
+    Keys.onSpacePressed: clicked()
+    FocusRing { anchors.margins: -1 }
     readonly property color fg: selected && !muted ? Theme.selectionText : (dim ? Theme.textDisabled : Theme.text)
     Rectangle {
         visible: root.tiled; x: 6; anchors.verticalCenter: parent.verticalCenter

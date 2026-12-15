@@ -15,11 +15,16 @@ Rectangle {
     Accessible.name: name
     Accessible.checkable: true
     Accessible.checked: checked
+    activeFocusOnTab: true
+    function toggle() { checked = !checked; toggled(checked) }
+    Keys.onSpacePressed: toggle()
+    Keys.onReturnPressed: toggle()
+    FocusRing { }
     Rectangle {
         width: parent.height - 4; height: width; radius: width / 2; y: 2
         x: root.checked ? parent.width - width - 2 : 2
         color: "#ffffff"
         Behavior on x { NumberAnimation { duration: Theme.durationNormal; easing.type: Easing.OutCubic } }
     }
-    TapHandler { onTapped: { root.checked = !root.checked; root.toggled(root.checked) } }
+    TapHandler { onTapped: root.toggle() }
 }

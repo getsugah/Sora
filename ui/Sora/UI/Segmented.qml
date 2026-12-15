@@ -14,6 +14,15 @@ Rectangle {
     color: Theme.control
     Accessible.role: Accessible.PageTabList
     Accessible.name: name
+    activeFocusOnTab: true
+    function select(i) {
+        if (i < 0 || i >= options.length || i === currentIndex) return
+        currentIndex = i; activated(i)
+    }
+    Keys.onLeftPressed: select(currentIndex - 1)
+    Keys.onRightPressed: select(currentIndex + 1)
+    Keys.onPressed: (e) => { if (e.key === Qt.Key_Home) select(0); else if (e.key === Qt.Key_End) select(options.length - 1) }
+    FocusRing { }
     Rectangle {
         x: 2 + root.currentIndex * root.segmentWidth; y: 2
         width: root.segmentWidth; height: parent.height - 4; radius: Theme.radiusControl - 1
@@ -33,7 +42,7 @@ Rectangle {
                 color: index === root.currentIndex ? Theme.text : Theme.textSecondary
                 Accessible.role: Accessible.PageTab
                 Accessible.name: modelData
-                TapHandler { onTapped: { root.currentIndex = index; root.activated(index) } }
+                TapHandler { onTapped: root.select(index) }
             }
         }
     }

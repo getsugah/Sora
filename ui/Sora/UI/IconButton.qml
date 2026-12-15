@@ -18,6 +18,11 @@ Rectangle {
     Behavior on color { ColorAnimation { duration: Theme.durationFast } }
     Accessible.role: Accessible.Button
     Accessible.name: name
+    activeFocusOnTab: enabled
+    Keys.onReturnPressed: clicked()
+    Keys.onEnterPressed: clicked()
+    Keys.onSpacePressed: clicked()
+    FocusRing { }
     Glyph {
         anchors.centerIn: parent
         width: root.round ? 12 : 16; height: width

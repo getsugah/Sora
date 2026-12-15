@@ -85,3 +85,8 @@ Décision de Getsugah : compilation x86-64 générique, profil Zen 4 abandonné.
 
 Module QML ui/Sora/UI (Theme et dix composants) tiré de la maquette V3, galerie ui/gallery. bash ui/gallery/check.sh réussi : chargement sans avertissement QML, rendus sombre et clair vérifiés visuellement (docs/captures/sora-ui). Interactions (survol, clic, animations) écrites mais non testées au pointeur. Non intégré au prototype. Suite : focus clavier dans les composants, puis utilisation dans Hako avec la barre unifiée et passage du dock au protocole org_kde_plasma_window_management.
 
+
+## 15 décembre 2026 — Claude Code, clavier dans Sora UI
+
+FocusRing ajouté. IconButton, SidebarItem, Switch et Segmented prennent le focus avec Tab et réagissent à Entrée, Espace, aux flèches, à Début et à Fin. bash ui/gallery/check.sh réussi avec sept vérifications clavier OK et sans avertissement QML. Capture docs/captures/sora-ui/galerie-focus.png. Événements clavier envoyés à une fenêtre hors écran, pas de clavier physique. Suite : Hako avec la barre unifiée et Sora UI.
+

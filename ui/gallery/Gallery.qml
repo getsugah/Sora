@@ -24,7 +24,7 @@ Rectangle {
         }
         Row {
             x: 216; y: 11; spacing: 4
-            IconButton { icon: "back"; name: "Précédent" }
+            IconButton { objectName: "back"; icon: "back"; name: "Précédent"; property int hits: 0; onClicked: hits++ }
             IconButton { icon: "fwd"; name: "Suivant"; enabled: false }
             Label { height: 30; leftPadding: 8; text: "Sora UI"; font.pixelSize: Theme.fontTitle; font.weight: Font.DemiBold }
         }
@@ -37,8 +37,8 @@ Rectangle {
         Card {
             x: 224; y: 70; width: 472
             SettingRow { first: true; label: "Taille des icônes"
-                Segmented { options: ["Petite", "Normale", "Grande"]; currentIndex: 1; name: "Taille des icônes" } }
-            SettingRow { label: "Masquer automatiquement"; Switch { name: "Masquer automatiquement" } }
+                Segmented { objectName: "size"; options: ["Petite", "Normale", "Grande"]; currentIndex: 1; name: "Taille des icônes" } }
+            SettingRow { label: "Masquer automatiquement"; Switch { objectName: "autohide"; name: "Masquer automatiquement" } }
             SettingRow { label: "Repères des applications ouvertes"; description: "Un point sous chaque application ouverte"
                 Switch { checked: true; name: "Repères des applications ouvertes" } }
         }
