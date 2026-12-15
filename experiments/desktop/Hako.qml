@@ -134,7 +134,8 @@ Rectangle {
     component HakoMenu: C.Menu {
         width: 286; padding: 6; margins: 6
         background: Rectangle {
-            radius: 12; color: S.Theme.dark ? "#22262d" : "#ffffff"; border.color: S.Theme.border
+            radius: 12; color: S.Theme.menu; border.color: S.Theme.menuBorder
+            S.Shadow { anchors.fill: parent; radius: parent.radius }
         }
     }
     component Option: C.MenuItem {

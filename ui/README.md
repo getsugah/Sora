@@ -2,7 +2,7 @@
 
 Module QML `Sora.UI` partagé par le shell, Hako et, plus tard, l'interface QML de Musubi. Les valeurs viennent de la maquette V3 (design/maquettes/v3). Thème sombre par défaut ; `Theme.dark = false` bascule tout en clair.
 
-Composants : `Theme` (jetons), `Label`, `Glyph` (pictogrammes provisoires au trait), `IconButton` (nom accessible et infobulle), `WindowButtons` (réduire, agrandir, fermer, à droite), `SidebarItem`, `SidebarHeading`, `Switch`, `Segmented`, `Card`, `SettingRow`, `FocusRing`.
+Composants : `Theme` (jetons), `Label`, `Glyph` (pictogrammes provisoires au trait), `IconButton` (nom accessible et infobulle), `WindowButtons` (réduire, agrandir, fermer, à droite), `SidebarItem`, `SidebarHeading`, `Switch`, `Segmented`, `Card`, `SettingRow`, `FocusRing`, `Shadow` (ombre douce en couches, compatible avec le rendu logiciel). Jetons `menu`, `menuBorder` et `shadow` pour les surfaces flottantes.
 
 Clavier : Tab parcourt les contrôles, un contour d'accent marque le focus. Entrée ou Espace activent boutons et entrées de barre latérale, Espace ou Entrée basculent un interrupteur, les flèches, Début et Fin changent de segment.
 

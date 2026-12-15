@@ -10,6 +10,10 @@ QtObject {
     readonly property color window:     dark ? "#2a2f37" : "#ffffff"
     readonly property color sidebar:    dark ? "#1a1e25" : "#e3e8f1"
     readonly property color card:       dark ? "#323843" : "#f5f7fb"
+    // Surfaces flottantes (menus, bulles) : plus claires que la fenêtre en sombre.
+    readonly property color menu:       dark ? "#363c47" : "#ffffff"
+    readonly property color menuBorder: dark ? "#1affffff" : "#1f000000"
+    readonly property color shadow:     dark ? "#000000" : "#1b2a40"
     readonly property color raised:     dark ? "#454c58" : "#ffffff"   // pastille d'un sélecteur
     readonly property color control:    dark ? "#14ffffff" : "#0f000000" // fond des boutons discrets
     readonly property color island:     dark ? "#c41b1f26" : "#d2f5f6fa"

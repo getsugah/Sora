@@ -117,3 +117,8 @@ Top.qml affiche le titre de la fenêtre active dans l'îlot gauche, jusqu'à 220
 
 Applications::nameFor(appId) cherche dans le catalogue, dans l'ordre : identifiant + .desktop, puis StartupWMClass, puis dernier segment d'un identifiant inversé (org.kde.dolphin → dolphin). Top.qml affiche ce nom, sinon le titre de la fenêtre (cas des fenêtres de démonstration Hako, Kagami et Fude). check.sh vérifie nameFor firefox-esr, qui doit renvoyer le Name= de la fiche, et le retour vide pour sora-sample-0 (SORA_APP_NAME_OK). bash experiments/desktop/check.sh /tmp/tmp.gEWF9DZ2oA réussi, sans erreur QML. L'îlot affiche toujours « Sora | Hako ». Limite : aucune vraie application tierce n'a été ouverte dans le test. Seule la correspondance a été vérifiée.
 
+
+## 15 décembre 2026 — Claude Code, menu contextuel de Hako
+
+Constat sur les captures hors écran : le menu suivait déjà le thème, mais en sombre il était plus foncé que la fenêtre (#22262d sur #2a2f37) et en clair il restait blanc sur blanc, sans ombre. Ajout dans Sora UI des jetons menu (#363c47 en sombre, #ffffff en clair), menuBorder et shadow, et d'un composant Shadow (anneaux superposés, sans MultiEffect). HakoMenu les utilise. Vérifications : captures sombre et claire (docs/captures/hako-v3/menu-contextuel.png), bash ui/gallery/check.sh et ctest réussis. Non vérifié : le rendu de l'ombre sur l'écran réel et dans la VM. Les infobulles et dialogues de Hako n'utilisent pas encore Shadow.
+
