@@ -72,7 +72,7 @@ Le lanceur prépare huit dossiers dans un accueil temporaire. Hako lit les vrais
 
 ## Réglages et Musubi
 
-Le bouton Réglages de la barre supérieure ouvre Musubi. Le prototype privilégie le binaire de développement de `../musubi-sora/target/debug` s’il existe. La variable `SORA_MUSUBI_BIN` permet de choisir un autre exécutable. Les pages intégrées exigent une version compatible. Les anciens panneaux QML sont archivés dans `legacy-settings` et exclus du lancement.
+Musubi s’ouvre depuis le panneau rapide en haut à droite, depuis le réseau (Connexions) ou depuis l’icône aux curseurs du dock (Bureau et dock). Le prototype privilégie le binaire de développement de `../musubi-sora/target/debug` s’il existe. La variable `SORA_MUSUBI_BIN` permet de choisir un autre exécutable. Les pages intégrées exigent une version compatible. Les anciens panneaux QML sont archivés dans `legacy-settings` et exclus du lancement.
 
 Depuis la racine de Sora après compilation du panneau, dans le même terminal avec la variable `build` ci-dessus, utiliser les commandes suivantes.
 
@@ -87,13 +87,13 @@ Le test contrôle plusieurs changements de réglages par le client Rust, leur re
 
 ### Fond et horloge
 
-Dans Réglages, ouvrez « Bureau et dock ». Choisissez Nuit, Aube ou Ardoise, l’heure sur 12 ou 24 heures et l’affichage des secondes. Le bouton de réinitialisation rétablit Nuit et le format 24 heures sans secondes. Le numéro de bureau et le dock restent inchangés.
+Dans Musubi, ouvrez « Bureau et dock ». Choisissez Nuit, Aube ou Ardoise, l’heure sur 12 ou 24 heures et l’affichage des secondes. Le bouton de réinitialisation rétablit Nuit et le format 24 heures sans secondes. Le numéro de bureau et le dock restent inchangés.
 
 Pour une photo, faites un clic droit sur une image dans Hako puis choisissez « Définir comme fond d’écran ». Le bureau conserve le chemin du fichier dans le profil courant, sans copier la photo. Si le fichier est indisponible au démarrage, le paysage de nuit sert de fond de secours. La méthode de session `org.sora.Settings1.SetWallpaper` reçoit le chemin absolu ou le nom interne du fond et renvoie un booléen.
 
 ### Matériel et connexions
 
-Depuis Réglages, ouvrez « Connexions », « Écrans » ou « Clavier et souris ». Actualiser relit les états après le branchement d’un périphérique.
+Depuis Musubi, ouvrez « Connexions », « Écrans » ou « Clavier et souris ». Actualiser relit les états après le branchement d’un périphérique.
 
 - Connexions utilise NetworkManager (`nmcli`) pour l’état du câble, la radio Wi-Fi et les profils sans fil déjà enregistrés. Pour le Bluetooth, BlueZ (`bluetoothctl`) gère la radio et les appareils déjà associés. L’éditeur de profils `nm-connection-editor` et le gestionnaire d’association `blueman-manager` sont proposés s’ils sont installés. Les autorisations de la session restent nécessaires.
 - Écrans interroge `kscreen-doctor` (paquet Debian libkscreen-bin). Choisissez une résolution et une fréquence proposées par chaque écran actif ou une échelle entre 100 et 200 %. Le panneau demande confirmation et rétablit l’affichage précédent après 15 secondes sans réponse tant que le shell reste actif. Chaque écran actif propose une orientation. Les options de fréquence variable (VRR), de plage dynamique étendue (HDR) et de gamme de couleurs étendue apparaissent si KScreen signale un état reconnu.

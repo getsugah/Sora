@@ -20,7 +20,14 @@ Utilise un répertoire neuf pour cette copie. La somme vérifie l’intégrité 
 1. Dans GNOME Machines, clique sur **+**, choisis une image locale ou l’import d’un disque existant selon la version, puis sélectionne `Sora-Debian13-amd64.qcow2`. Si l’assistant propose un choix entre installation et disque existant, utilise le disque existant.
 2. Choisis Debian 13, 4 Gio de RAM et une carte vidéo VirtIO si le choix est proposé. La VM contient déjà son système.
 3. À la première ouverture, crée le mot de passe du compte **sora** puis confirme-le. Le clavier est en **AZERTY français**. Aucun caractère ne s’affiche pendant la saisie. Ce compte dispose de sudo dans la VM. Aux démarrages suivants, saisis `sora` puis ton mot de passe.
-4. Le bouton **Réglages** ouvre Musubi. Le raccourci **Super + A** ouvre les applications. La flèche du dock ouvre les commandes de session. Enregistre ton travail avant de quitter.
+4. Depuis la version preview2, le haut à droite regroupe le réseau, le son, le compte et l’alimentation. Le réseau ouvre Connexions dans Musubi. Les autres boutons ouvrent un panneau rapide avec Musubi et les commandes de session. L’icône aux curseurs du dock ouvre « Bureau et dock » et la flèche ouvre Session et alimentation. Le raccourci **Super + A** ouvre les applications. Enregistre ton travail avant de quitter. La première image, `dist/kvm`, affiche encore l’ancien bouton **Réglages**.
+
+## Passer à preview2
+
+Deux possibilités, dans `dist/preview2` :
+
+- garder ta VM actuelle : copie `sora-session.deb` dans la VM, puis exécute `sudo apt install ./sora-session.deb`, ferme la session et rouvre-la ;
+- ou importer l’image neuve `dist/preview2/kvm/Sora-Debian13-amd64.qcow2`, à vérifier avec son `SHA256SUMS`.
 
 ## Accélération graphique
 
