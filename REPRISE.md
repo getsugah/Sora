@@ -216,3 +216,8 @@ Essai preview2 contrôlé dans /var/tmp/sora-p2.xVvK16lR : paquet 0.1~preview2 i
 
 Accès direct du dock aux fenêtres vérifié : experiments/wm-probe (probe.c, check.sh, sora-applications.menu). Paquet Debian plasma-wayland-protocols installé. bash experiments/wm-probe/check.sh réussi deux fois : client non déclaré refusé ; client déclaré reçoit org_kde_plasma_window_management v18, liste une fenêtre Wayland et une X11, et en active une. Indispensable : un menu XDG pour KService. Détails dans docs/KWIN.md. Pas de VM ni de nouvelle image, à la demande de Getsugah (quota). Suite proposée : Sora UI première version, puis remplacement du pont du dock par ce protocole.
 
+
+## 15 décembre 2026 — Claude Code, profil Zen 4 abandonné
+
+Décision de Getsugah : compilation x86-64 générique, profil Zen 4 abandonné. docs/BUILD.md, docs/DECISIONS.md, docs/ROADMAP.md et docs/PERFORMANCE.md mis à jour. Le PC cible Zen 4 reste la machine de référence pour les mesures. Documentation uniquement.
+

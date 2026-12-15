@@ -1,7 +1,7 @@
 # Feuille de route
 
 ## 0 — Fondations
-Installer et tester KWin autonome sur Debian 13 ; session standard, Qt6/QML OpenGL, XWayland, dépendances minimales raisonnables. Définir build reproductible et profil Zen 4. Tester sur matériel réel dès que possible ; Kaji sert à compiler et tester les éléments compatibles.
+Installer et tester KWin autonome sur Debian 13 ; session standard, Qt6/QML OpenGL, XWayland, dépendances minimales raisonnables. Définir un build reproductible en x86-64 générique. Tester sur matériel réel dès que possible ; Kaji sert à compiler et tester les éléments compatibles.
 
 ## 1 — Shell (priorité)
 Bureau, fond d’écran, barre supérieure, dock centré inférieur, lancement d’applications existantes, décorations, focus et gestion des fenêtres, espaces de travail. Super ouvre Overview des fenêtres existantes ; Super+A ouvre la grille. Ajouter recherche, animations et tiling hybride. Développer Sora UI progressivement avec le shell. Tester plein écran, clavier/souris, multi-écrans, fluidité et retour de session. Le bureau doit être utilisable sans application native Sora.

@@ -1,7 +1,7 @@
 # Décisions et points ouverts
 
 ## Retenu
-Sora (空) ; shell avant applications ; Debian 13 + Backports ; KWin autonome sans fork initial ; Wayland ; Qt6/QML ; Rust lorsque pertinent ; OpenGL initial ; Zen 4 d’abord, x86-64-v3 ensuite ; session Linux standard ; dock inférieur centré ; Super = fenêtres ouvertes ; cohésion native et communication entre applications ; agents alternés sur Kaji avec droits complets.
+Sora (空) ; shell avant applications ; Debian 13 + Backports ; KWin autonome sans fork initial ; Wayland ; Qt6/QML ; Rust lorsque pertinent ; OpenGL initial ; compilation x86-64 générique (profil Zen 4 abandonné le 15 décembre 2026) ; session Linux standard ; dock inférieur centré ; Super = fenêtres ouvertes ; cohésion native et communication entre applications ; agents alternés sur Kaji avec droits complets.
 
 ## Direction proposée
 Mode flottant par défaut et tiling à la demande ; dispositions accessibles depuis Overview ; thème SDDM Tobira ; Sora UI et Core ; noms d’applications ; palette bleu ardoise ; Inter ou Manrope ; Calamares et Btrfs/Snapper pour la distribution. Les détails d’ergonomie restent ajustables.
@@ -41,3 +41,7 @@ Musubi garde son interface Rust/GTK avec l'habillage Sora. Dans une session Sora
 ## 15 décembre 2026 — gestion des fenêtres par le dock
 
 Essai réussi (docs/KWIN.md) : le shell déclare `X-KDE-Wayland-Interfaces=org_kde_plasma_window_management` dans son fichier `.desktop` et utilise le protocole directement, comme plasmashell. Le pont par script KWin et D-Bus privé sera remplacé lors du travail sur le dock. Sora installe son propre menu XDG (sora-applications.menu, XDG_MENU_PREFIX=sora-), indispensable à cette autorisation.
+
+## 15 décembre 2026 — abandon du profil de compilation Zen 4
+
+Sora se compile en x86-64 générique. Un profil `-march=znver4` n'apporterait qu'un gain négligeable : le shell attend des événements et délègue le rendu à la carte graphique, et Mesa et KWin restent les paquets Debian. Il empêcherait aussi d'exécuter les binaires sur Kaji (Zen 2, sans AVX-512) et ajouterait un profil à maintenir. Le PC cible Zen 4 reste la référence des mesures : 120 Hz, VRR, HDR, frametimes. x86-64-v3 reste possible seulement après mesure d'un gain.
