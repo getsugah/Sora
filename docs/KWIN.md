@@ -181,3 +181,11 @@ bash experiments/wm-probe/check.sh
 Le script compile une sonde C (experiments/wm-probe/probe.c), ouvre un KWin virtuel isolé avec un client Wayland et un client X11, puis lance deux copies de la sonde. La copie non déclarée ne voit pas le protocole. La copie déclarée le reçoit en version 18, liste les deux fenêtres avec app_id, titre et état, puis active la fenêtre inactive et reçoit la confirmation. Deux passages réussis. Pour Qt, la bibliothèque KWayland déjà installée (libkwaylandclient6) fournit la même chose via la classe PlasmaWindowManagement.
 
 Conséquence : le pont actuel (script KWin et D-Bus privé) peut être remplacé par ce protocole pour le dock, la liste des fenêtres, l'activation, la réduction et les bureaux. L'Overview reste un effet QML dans KWin. Non vérifié : comportement dans une vraie session logind et en multi-écran.
+
+### Dock branché sur le protocole — 15 décembre 2026
+
+experiments/panel/windowtracker.h suit les fenêtres avec KWayland (`PlasmaWindowManagement`, paquet Debian kwayland-dev installé sur Kaji). Il publie le même JSON que l'ancien pont (id, name = identifiant d'application, title, active), filtre les fenêtres hors barre des tâches et hors bureau courant (bureau lu sur org.kde.KWin /VirtualDesktopManager), et active une fenêtre en la sortant au besoin de la réduction. `Bridge` l'utilise en priorité et expose la propriété D-Bus `native`. Sans accès, le script windows.js reste le secours.
+
+experiments/desktop/check.sh déclare `org.sora.Shell.desktop` avec X-KDE-Wayland-Interfaces, installe le menu XDG minimal et reconstruit KSycoca avant KWin. Il ne charge plus windows.js quand `native` vaut true. Il vérifie le suivi de Hako, Kagami et Fude, puis l'activation native de Hako (`SORA_NATIVE_WINDOWS true`, `SORA_NATIVE_ACTIVATE_OK`). experiments/panel/check.sh, sans déclaration, confirme que le secours par script fonctionne encore.
+
+Pour l'image installable (non faite) : déclarer /usr/lib/sora/sora-probe dans un fichier .desktop avec X-KDE-Wayland-Interfaces, installer /etc/xdg/menus/sora-applications.menu, exporter XDG_MENU_PREFIX=sora- dans sora-session et ajouter libkwaylandclient6 aux dépendances.

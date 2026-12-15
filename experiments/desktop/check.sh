@@ -13,6 +13,19 @@ if [[ ${1:-} != --client ]]; then
     cp "$dest/contents/ui/DockLayout.js" "$root/"
     cp "$here"/*.qml "$here"/launcher.js "$here"/check.sh "$here"/../panel/windows.js "$here"/../../design/maquettes/Landscape.qml \
        "${1:?Indiquer le répertoire de compilation}"/{sora-probe,sora-sample} "$root/"
+    # Accès du shell à la gestion des fenêtres : déclaration X-KDE-Wayland-Interfaces
+    # et menu XDG pour que KService indexe la fiche (docs/KWIN.md).
+    mkdir -p "$root/.local/share/applications" "$root/.config/menus"
+    cp "$here/../wm-probe/sora-applications.menu" "$root/.config/menus/applications.menu"
+    cat > "$root/.local/share/applications/org.sora.Shell.desktop" <<DESK
+[Desktop Entry]
+Type=Application
+Name=Shell Sora
+Exec=$root/sora-probe
+NoDisplay=true
+X-KDE-Wayland-Interfaces=org_kde_plasma_window_management
+DESK
+    env -i HOME="$root" XDG_RUNTIME_DIR="$root" PATH=/usr/bin:/bin LANG=C.UTF-8 kbuildsycoca6 --noincremental >/dev/null 2>&1 || true
     local_musubi="$here/../../../musubi-sora/target/debug/musubi"
     if [[ -z ${SORA_MUSUBI_BIN+x} && -x "$local_musubi" ]]; then
         SORA_MUSUBI_BIN="$local_musubi"
@@ -117,6 +130,14 @@ for i in {1..50}; do
     if qdbus6 org.sora.Probe /Panel >/dev/null 2>&1; then break; fi
     sleep .1
 done
+# Le dock doit suivre les fenêtres par le protocole natif, pas par le script KWin.
+for i in {1..30}; do
+    native=$(qdbus6 org.sora.Probe /Panel org.freedesktop.DBus.Properties.Get org.sora.Probe native 2>/dev/null || true)
+    [[ $native == true ]] && break
+    sleep .1
+done
+echo "SORA_NATIVE_WINDOWS $native" >&2
+[[ $native == true || -n ${SORA_ALLOW_SCRIPT_BRIDGE:-} ]]
 if [[ ${2:-} == screens ]]; then
     musubi --sora screens
     test -s musubi-screens.png
@@ -126,7 +147,7 @@ if [[ ${2:-} == screens ]]; then
     touch success
     exit
 fi
-script windows
+[[ $native == true ]] || script windows
 script launcher
 if [[ ${2:-} == manual ]]; then
     wait "$panel"
@@ -265,6 +286,17 @@ control launch 2
 sleep .55
 qdbus6 org.sora.Probe /Panel org.freedesktop.DBus.Properties.Get org.sora.Probe snapshot > snapshot.json
 for name in Hako Kagami Fude; do grep -q "$name" snapshot.json; done
+grep -q '"name":"sora-sample-0"' snapshot.json
+# Activation native : Hako doit devenir la fenêtre active.
+hako=$(grep -o '"id":"[^"]*","name":"sora-sample-0"' snapshot.json | cut -d'"' -f4)
+qdbus6 org.sora.Probe /Panel org.sora.Probe.activateWindow "$hako"
+for i in {1..30}; do
+    qdbus6 org.sora.Probe /Panel org.freedesktop.DBus.Properties.Get org.sora.Probe snapshot > snapshot.json
+    grep -q '"active":true,"id":"'"$hako"'"' snapshot.json && break
+    sleep .1
+done
+grep -q '"active":true,"id":"'"$hako"'"' snapshot.json
+echo "SORA_NATIVE_ACTIVATE_OK" >&2
 control overview
 capture three
 grep -F 'SORA_VIEW 1280 720 3 400 84' log

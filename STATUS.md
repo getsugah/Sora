@@ -97,3 +97,8 @@ experiments/desktop/Hako.qml, HakoWorkspace.qml et Sample.qml utilisent Sora UI.
 
 Commandes : cmake --build /tmp/tmp.gEWF9DZ2oA -j2, ctest (hako réussi avec QML_IMPORT_PATH), captures hors écran sombre et claire (docs/captures/hako-v3), bash experiments/desktop/check.sh /tmp/tmp.gEWF9DZ2oA réussi sans erreur QML, capture KWin en mosaïque docs/captures/hako-v3/kwin-mosaique.png. Non testés : pointeur et clavier réels, menu « Plus », onglets et deux panneaux à l'écran. À faire avant la prochaine image : scripts/kvm/package.sh doit installer le dossier ui et définir SORA_UI_PATH. L'icône de fichier texte reste un rectangle vide sans thème d'icônes.
 
+
+## 15 décembre 2026 — Claude Code, dock natif
+
+Minato suit et active les fenêtres par org_kde_plasma_window_management (experiments/panel/windowtracker.h, KWayland). Le script windows.js ne sert plus que de secours. Paquet kwayland-dev installé. cmake --build /tmp/tmp.gEWF9DZ2oA -j2, ctest, bash experiments/desktop/check.sh /tmp/tmp.gEWF9DZ2oA (SORA_NATIVE_WINDOWS true, SORA_NATIVE_ACTIVATE_OK, aucune erreur QML) et bash experiments/panel/check.sh /tmp/tmp.gEWF9DZ2oA (secours) réussis. Pas de VM. À faire pour la prochaine image : fiche .desktop du shell, menu XDG, XDG_MENU_PREFIX et dépendance KWayland dans scripts/kvm (voir docs/KWIN.md), ainsi que le dossier ui. Suite possible : retirer windows.js des scripts de session une fois l'image validée, puis réduction et menu contextuel des fenêtres depuis le dock.
+

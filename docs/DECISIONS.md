@@ -45,3 +45,7 @@ Essai réussi (docs/KWIN.md) : le shell déclare `X-KDE-Wayland-Interfaces=org_k
 ## 15 décembre 2026 — abandon du profil de compilation Zen 4
 
 Sora se compile en x86-64 générique. Un profil `-march=znver4` n'apporterait qu'un gain négligeable : le shell attend des événements et délègue le rendu à la carte graphique, et Mesa et KWin restent les paquets Debian. Il empêcherait aussi d'exécuter les binaires sur Kaji (Zen 2, sans AVX-512) et ajouterait un profil à maintenir. Le PC cible Zen 4 reste la référence des mesures : 120 Hz, VRR, HDR, frametimes. x86-64-v3 reste possible seulement après mesure d'un gain.
+
+## 15 décembre 2026 — dock natif
+
+Le dock utilise org_kde_plasma_window_management via KWayland. Le pont par script KWin reste en secours tant que l'image installable n'est pas validée.

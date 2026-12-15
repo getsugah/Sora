@@ -4,6 +4,7 @@
 #include "settings.h"
 #include "devices.h"
 #include "applications.h"
+#include "windowtracker.h"
 #include <QQmlEngine>
 #include <QIcon>
 #include <QScreen>
@@ -18,7 +19,9 @@ class Bridge : public QObject, protected QDBusContext {
     Q_OBJECT
     Q_CLASSINFO("D-Bus Interface", "org.sora.Probe")
     Q_PROPERTY(QString snapshot READ snapshot NOTIFY changed)
+    Q_PROPERTY(bool native READ native NOTIFY changed)
     QDBusMessage pending;
+    WindowTracker *tracker = nullptr;
     QTimer expiry;
     QString data = "[]";
     QString queued;
@@ -27,8 +30,16 @@ public:
         expiry.setSingleShot(true);
         connect(&expiry, &QTimer::timeout, this, [this]{ activate({}); });
     }
-    QString snapshot() const { return data; }
+    // Suivi natif prioritaire ; le pont par script KWin reste le secours.
+    void useTracker(WindowTracker *t) {
+        tracker = t;
+        connect(t, &WindowTracker::snapshotChanged, this, &Bridge::changed);
+        connect(t, &WindowTracker::availableChanged, this, &Bridge::changed);
+    }
+    bool native() const { return tracker && tracker->available(); }
+    QString snapshot() const { return native() ? tracker->snapshot() : data; }
     Q_INVOKABLE void activate(QString id) {
+        if (native() && id != "stop" && !id.isEmpty() && tracker->activate(id)) return;
         if (!expiry.isActive()) {
             queued = id;
             return;
@@ -40,10 +51,12 @@ signals:
     void changed();
 public slots:
     void finish() { activate("stop"); }
+    void activateWindow(QString id) { activate(id); }
     void shutdown() { QTimer::singleShot(0, qApp, &QCoreApplication::quit); }
     void publish(QString json) {
         if (json == data) return;
         data = json;
+        if (native()) return;
         emit changed();
     }
     // KWin scripts initiate D-Bus calls. Reply when the panel has a request.
@@ -61,6 +74,8 @@ int main(int argc, char **argv) {
     QGuiApplication app(argc, argv);
     if (argc < 2) return 2;
     Bridge bridge;
+    WindowTracker tracker;
+    bridge.useTracker(&tracker);
     auto bus = QDBusConnection::sessionBus();
     if (!bus.registerObject("/Panel", &bridge, QDBusConnection::ExportAllSlots | QDBusConnection::ExportAllProperties)
         || !bus.registerService("org.sora.Probe")) return 3;
