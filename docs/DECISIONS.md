@@ -33,3 +33,7 @@ Les maquettes claires de référence ne sont pas encore présentes dans le dép�
 Sora est un bureau personnel conçu pour Getsugah et son matériel. Aucune distribution large n'est visée ; le code pourra être public pour qui le souhaite. Le périmètre complet se construit dans la durée, chaque brique devant être solide avant la suivante. Priorités : shell, centre de configuration (Musubi), gestionnaire de fichiers (Hako). Musubi garde un habillage GTK aux couleurs de Sora ; son portage Qt6/QML vient plus tard.
 
 Dock à corriger : Minato est aujourd'hui un client Layer Shell externe qui pilote KWin par un script injecté et des appels D-Bus, faute d'accès à org_kde_plasma_window_management. Piste prioritaire : déclarer les interfaces privilégiées via X-KDE-Wayland-Interfaces dans le fichier .desktop du shell, comme plasmashell, puis gérer les fenêtres directement. À vérifier sur KWin 6.3.6 avant de remplacer le pont.
+
+## 15 décembre 2026 — Musubi reste en GTK pour le moment
+
+Musubi garde son interface Rust/GTK avec l'habillage Sora. Dans une session Sora, il pourra gérer lui-même les fonctions qu'il délègue aujourd'hui à gnome-control-center ou systemsettings (modules/sobi, pages/rich.rs). Sous GNOME et KDE, il conserve son comportement actuel. L'interface QML viendra après la stabilisation de Sora UI avec le shell : ce sera une nouvelle interface branchée sur musubid, sans réécrire la logique Rust.
