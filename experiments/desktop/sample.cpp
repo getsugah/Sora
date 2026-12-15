@@ -6,6 +6,7 @@
 #include <QGuiApplication>
 #include <QQuickView>
 #include <QQmlContext>
+#include <QTimer>
 
 class Icons : public QQuickImageProvider {
 public:
@@ -52,9 +53,23 @@ int main(int argc, char **argv) {
     view.setFlags(Qt::Window | Qt::FramelessWindowHint);
     view.setColor(Qt::transparent);
     view.setResizeMode(QQuickView::SizeRootObjectToView);
+    // Sora UI : SORA_UI_PATH prioritaire, sinon les sources (compilation de développement).
+    view.engine()->addImportPath(qEnvironmentVariable("SORA_UI_PATH", QStringLiteral(SORA_UI_DIR)));
     view.rootContext()->setContextProperty("kind", kind);
     view.setSource(QUrl::fromLocalFile(app.applicationDirPath()+"/Sample.qml"));
     if (view.status() != QQuickView::Ready) return 2;
+    if (qEnvironmentVariableIsSet("SORA_SAMPLE_LIGHT"))
+        view.engine()->singletonInstance<QObject *>("Sora.UI", "Theme")->setProperty("dark", false);
     view.show();
+    // Capture de contrôle hors écran : SORA_SAMPLE_CAPTURE=fichier.png
+    if (qEnvironmentVariableIsSet("SORA_SAMPLE_CAPTURE")) {
+        if (qEnvironmentVariableIsSet("SORA_SAMPLE_SIZE")) {
+            const auto wh = qEnvironmentVariable("SORA_SAMPLE_SIZE").split('x');
+            view.resize(wh.value(0).toInt(), wh.value(1).toInt());
+        }
+        QTimer::singleShot(2500, &app, [&] {
+            app.exit(view.grabWindow().save(qEnvironmentVariable("SORA_SAMPLE_CAPTURE")) ? 0 : 3);
+        });
+    }
     return app.exec();
 }

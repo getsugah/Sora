@@ -1,10 +1,13 @@
 import QtQuick
 import Sora.Files 1.0
+import Sora.UI as S
 
 Rectangle {
     id: workspace
-    color: "#162232"
-    radius: 12
+    color: S.Theme.window
+    radius: S.Theme.radiusWindow
+    // Marge réservée aux boutons de fenêtre dessinés par le cadre, en haut à droite.
+    property int windowControlsWidth: 0
     property bool split: false
     readonly property bool stacked: split && width < 650
     property int active: 0
@@ -22,10 +25,10 @@ Rectangle {
     component Tool: Rectangle {
         property string symbol
         signal clicked()
-        width: 30; height: 28; radius: 7
-        color: hover.hovered ? "#3c5470" : "transparent"
+        width: 24; height: 24; radius: 6
+        color: hover.hovered ? S.Theme.control : "transparent"
         opacity: enabled ? 1 : .35
-        Text { anchors.centerIn: parent; text: parent.symbol; color: "#c4ddf6"; font.pixelSize: 18 }
+        S.Glyph { anchors.centerIn: parent; width: 12; height: 12; kind: parent.symbol }
         HoverHandler { id: hover; cursorShape: Qt.PointingHandCursor }
         TapHandler { onTapped: parent.clicked() }
     }
@@ -50,9 +53,14 @@ Rectangle {
             onActiveChanged: if (active) workspace.active = panel.number
         }
         ListModel { id: tabs }
+        readonly property bool tabbed: count > 1
+        // En haut à droite de la fenêtre, le panneau laisse la place aux boutons de fenêtre.
+        readonly property bool cornered: number === (workspace.split && !workspace.stacked ? 1 : 0)
         ListView {
             id: strip
-            width: parent.width - 101; height: 31
+            visible: panel.tabbed
+            x: 8; y: 6
+            width: parent.width - x - 10 - (panel.cornered ? workspace.windowControlsWidth : 0); height: 30
             orientation: ListView.Horizontal; spacing: 3; clip: true
             model: tabs; currentIndex: panel.current
             highlightMoveDuration: 0
@@ -60,30 +68,25 @@ Rectangle {
                 required property int index
                 readonly property var tab: index < pages.count ? pages.itemAt(index) : null
                 width: Math.min(163, Math.max(101, strip.width / panel.count - 3))
-                height: 30; radius: 7
-                color: panel.current !== index ? "#1c2a3d" : panel.chosen ? "#375572" : "#293d54"
+                height: 28; radius: S.Theme.radiusControl
+                color: panel.current !== index ? "transparent" : panel.chosen ? S.Theme.selection : S.Theme.control
                 Text {
                     anchors.verticalCenter: parent.verticalCenter
                     x: 11; width: parent.width - 43; elide: Text.ElideRight
                     text: parent.tab ? parent.tab.title : ""
                     textFormat: Text.PlainText
-                    color: "#e5eff9"; font.pixelSize: 13
+                    color: S.Theme.text; font.family: S.Theme.font; font.pixelSize: 12
                 }
                 MouseArea {
                     width: parent.width - 30; height: parent.height
                     onClicked: panel.current = index
                 }
                 Tool {
-                    anchors.right: parent.right; symbol: "×"; visible: panel.count > 1
+                    anchors.right: parent.right; anchors.rightMargin: 3; anchors.verticalCenter: parent.verticalCenter
+                    symbol: "close"; visible: panel.count > 1
                     onClicked: panel.closeTab(index)
                 }
             }
-        }
-        Row {
-            anchors.right: parent.right; spacing: 2
-            Tool { symbol: "+"; onClicked: panel.add(panel.page.browser.path) }
-            Tool { symbol: "⚲"; rotation: -40; onClicked: panel.page.find() }
-            Tool { symbol: workspace.split ? "▣" : "◫"; onClicked: workspace.toggleSplit() }
         }
         Repeater {
             id: pages
@@ -93,9 +96,13 @@ Rectangle {
                 required property string initial
                 browser: HakoModel {}
                 Component.onCompleted: browser.open(initial || browser.home)
-                y: 32; width: panel.width; height: panel.height - y
+                y: panel.tabbed ? 40 : 0; width: panel.width; height: panel.height - y
                 visible: index === panel.current
                 currentPane: visible && panel.chosen
+                headerInset: panel.cornered && !panel.tabbed ? workspace.windowControlsWidth : 0
+                splitActive: workspace.split
+                onNewTabRequested: panel.add(browser.path)
+                onSplitRequested: workspace.toggleSplit()
             }
         }
     }
@@ -104,6 +111,11 @@ Rectangle {
         width: workspace.split && !workspace.stacked ? Math.floor((parent.width - 4) / 2) : parent.width
         height: workspace.stacked ? Math.floor((parent.height - 4) / 2) : parent.height
         Component.onCompleted: add("")
+    }
+    Rectangle {
+        visible: workspace.split; color: S.Theme.sideEdge; z: 5
+        x: workspace.stacked ? 0 : left.width + 1; y: workspace.stacked ? left.height + 1 : 0
+        width: workspace.stacked ? parent.width : 2; height: workspace.stacked ? 2 : parent.height
     }
     Pane {
         id: right; number: 1

@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls.Basic as C
+import Sora.UI as S
 
 Rectangle {
     id: root
@@ -10,10 +11,15 @@ Rectangle {
         search.focus = false
     }
     property bool searching: false
+    // Intégration à la fenêtre : marge réservée aux boutons de fenêtre, actions d'espace de travail.
+    property int headerInset: 0
+    property bool splitActive: false
+    signal newTabRequested()
+    signal splitRequested()
     property alias query: search.text
     readonly property var entries: query.length ? browser.items.filter(item =>
         item.name.toLocaleLowerCase().includes(query.toLocaleLowerCase())) : browser.items
-    readonly property bool modalOpen: dialog.visible || menu.visible || details.visible || transfer.visible
+    readonly property bool modalOpen: dialog.visible || menu.visible || more.visible || details.visible || transfer.visible
     readonly property string title: browser.path === browser.home ? "Accueil" : browser.path.split("/").pop() || "/"
     property string lastPath: ""
     onQueryChanged: { selected = []; origin = -1 }
@@ -28,13 +34,13 @@ Rectangle {
         searching = false
     }
     Shortcut { enabled: root.currentPane && !root.modalOpen; sequence: "Ctrl+F"; onActivated: root.find() }
-    radius: 12
-    color: "#202e40"
+    radius: S.Theme.radiusWindow
+    color: S.Theme.window
     readonly property bool inHome: browser.path === browser.home || browser.path.startsWith(browser.home + "/")
     readonly property string trail: inHome ? browser.path.slice(browser.home.length) : browser.path
     property int zoom: 52
     property bool editing: false
-    readonly property int side: width < 480 ? 0 : 178
+    readonly property int side: width < 480 ? 0 : 200
     function edit() {
         if (browser.busy) return
         editing = true
@@ -61,13 +67,13 @@ Rectangle {
     property var selected: []
     property int origin: -1
     readonly property bool available: currentPane && !search.activeFocus && !editing && !modalOpen && !browser.busy
-    palette.window: "#243649"
-    palette.windowText: "#edf5ff"
-    palette.text: "#edf5ff"
-    palette.buttonText: "#edf5ff"
-    palette.button: "#395571"
-    palette.base: "#152336"
-    palette.highlight: "#416990"
+    palette.window: S.Theme.card
+    palette.windowText: S.Theme.text
+    palette.text: S.Theme.text
+    palette.buttonText: S.Theme.text
+    palette.button: S.Theme.raised
+    palette.base: S.Theme.window
+    palette.highlight: S.Theme.accent
     function select(index, modifiers) {
         const target = root.entries[index].target
         if ((modifiers & Qt.ShiftModifier) && origin >= 0) {
@@ -111,7 +117,7 @@ Rectangle {
         property string sourcePath
         visible: Drag.active
         Drag.source: ghost
-        width: 120; height: 32; color: "#426689"; radius: 9; z: 50
+        width: 120; height: 32; color: S.Theme.accent; radius: 9; z: 50
         Drag.keys: ["sora-hako"]
         Drag.hotSpot: Qt.point(0,0)
         Drag.supportedActions: Qt.CopyAction | Qt.MoveAction
@@ -128,7 +134,7 @@ Rectangle {
     component HakoMenu: C.Menu {
         width: 286; padding: 6; margins: 6
         background: Rectangle {
-            radius: 14; color: "#18293c"; border.color: "#516982"
+            radius: 12; color: S.Theme.dark ? "#22262d" : "#ffffff"; border.color: S.Theme.border
         }
     }
     component Option: C.MenuItem {
@@ -140,24 +146,24 @@ Rectangle {
         implicitHeight: visible ? 33 : 0
         leftPadding: 11; rightPadding: 10; spacing: 11
         font.family: "Inter"; font.pixelSize: 13
-        palette.windowText: caution ? "#ffb1a6" : "#eef5ff"
+        palette.windowText: caution ? S.Theme.danger : S.Theme.text
         property string glyph: ""
         icon.source: glyph ? "symbols/" + glyph + ".png" : ""
         icon.width: 16; icon.height: 16
-        icon.color: caution ? "#ffb1a6" : "#a8ceee"
+        icon.color: caution ? S.Theme.danger : S.Theme.textSecondary
         background: Rectangle {
             radius: 8
-            color: option.highlighted ? (option.caution ? "#653e48" : "#345574") : "transparent"
+            color: option.highlighted ? (option.caution ? "#33e06c6c" : S.Theme.selection) : "transparent"
             Text {
                 anchors.right: parent.right; anchors.rightMargin: 11; anchors.verticalCenter: parent.verticalCenter
-                text: option.keyHint; font.pixelSize: 11; color: "#b4c6da"
+                text: option.keyHint; font.pixelSize: 11; color: S.Theme.textSecondary
             }
         }
     }
     component Rule: C.MenuSeparator {
         padding: 0; height: visible ? 9 : 0; implicitHeight: visible ? 9 : 0
         contentItem: Item {
-            Rectangle { anchors.centerIn: parent; height: 1; width: parent.width - 18; color: "#354b61" }
+            Rectangle { anchors.centerIn: parent; height: 1; width: parent.width - 18; color: S.Theme.line }
         }
     }
     HakoMenu {
@@ -185,7 +191,7 @@ Rectangle {
         }
         Rectangle {
             anchors.fill: parent; radius: 8
-            color: "#223c9fff"; border.color: "#87c9ff"; border.width: 2
+            color: S.Theme.selection; border.color: S.Theme.accent; border.width: 2
             visible: parent.containsDrag
         }
     }
@@ -252,6 +258,16 @@ Rectangle {
         Option { visible: menu.single; text: "Propriétés"; keyHint: "Alt+Entrée"; glyph: "document-properties-symbolic"; onTriggered: root.inspect(false) }
         Option { visible: !menu.empty; text: "Mettre à la corbeille"; keyHint: "Suppr"; caution: true; glyph: "user-trash-symbolic"; onTriggered: root.run("trash") }
     }
+    HakoMenu {
+        id: more
+        Option { text: "Nouveau dossier"; keyHint: "Ctrl+Maj+N"; glyph: "folder-new-symbolic"; enabled: !browser.busy; onTriggered: root.run("mkdir") }
+        Option { text: "Nouvel onglet"; keyHint: "Ctrl+T"; glyph: "document-open-symbolic"; onTriggered: root.newTabRequested() }
+        Option { text: root.splitActive ? "Un seul panneau" : "Deux panneaux"; keyHint: "F3"; glyph: "edit-paste-symbolic"; onTriggered: root.splitRequested() }
+        Rule {}
+        Option { text: root.favorites.includes(browser.path) ? "Retirer des favoris" : "Ajouter aux favoris"; keyHint: "Ctrl+D"; glyph: "bookmark-new-symbolic"; onTriggered: root.bookmark(browser.path) }
+        Option { text: "Modifier l’adresse"; keyHint: "Ctrl+L"; glyph: "document-edit-symbolic"; onTriggered: root.edit() }
+        Option { text: "Actualiser"; keyHint: "F5"; glyph: "view-refresh-symbolic"; onTriggered: browser.refresh() }
+    }
     C.Dialog {
         id: dialog
         property string action
@@ -272,7 +288,7 @@ Rectangle {
             }
             Text {
                 visible: !dialog.naming; width: parent.width; wrapMode: Text.Wrap
-                color: "#edf5ff"; textFormat: Text.PlainText
+                color: S.Theme.text; textFormat: Text.PlainText
                 text: dialog.action === "error" ? dialog.reason : dialog.targets.length === 1 ?
                       dialog.targets[0].split("/").pop() : dialog.targets.length + " éléments"
             }
@@ -296,143 +312,201 @@ Rectangle {
     Shortcut { enabled: root.available && root.selected.length > 0; sequence: "Delete"; onActivated: root.run("trash") }
     Shortcut { enabled: root.available; sequence: "Escape"; onActivated: root.searching ? root.clearSearch() : root.selected = [] }
     component Label: Text {
-        color: "#e6eef7"
-        font.family: "Inter"
-        font.pixelSize: 13
+        color: S.Theme.text
+        font.family: S.Theme.font
+        font.pixelSize: S.Theme.fontBody
         textFormat: Text.PlainText
         elide: Text.ElideRight
         anchors.verticalCenter: parent.verticalCenter
     }
-    component Button: Rectangle {
-        property string symbol
-        signal clicked()
-        width: 31; height: 30; radius: 7
-        color: hover.hovered ? "#3c5470" : "transparent"
-        opacity: enabled ? 1 : .35
-        Label { anchors.horizontalCenter: parent.horizontalCenter; text: parent.symbol; font.pixelSize: 19 }
-        HoverHandler { id: hover; cursorShape: Qt.PointingHandCursor }
-        TapHandler { onTapped: parent.clicked() }
+    // Pictogramme Sora correspondant à une icône d'emplacement freedesktop.
+    function glyphFor(icon) {
+        if (!icon) return "folder"
+        if (icon.includes("home")) return "home"
+        if (icon.includes("desktop")) return "desktop"
+        if (icon.includes("document")) return "doc"
+        if (icon.includes("download")) return "download"
+        if (icon.includes("picture") || icon.includes("image")) return "image"
+        if (icon.includes("music") || icon.includes("audio")) return "music"
+        if (icon.includes("video")) return "video"
+        if (icon.includes("trash")) return "trash"
+        if (icon.includes("phone") || icon.includes("mtp")) return "phone"
+        if (icon.includes("network") || icon.includes("server") || icon.includes("share")) return "network"
+        if (icon.includes("drive") || icon.includes("media") || icon.includes("disk")) return "drive"
+        return "folder"
     }
-    Row {
-        x: 10; y: 8; spacing: 3
-        Button { symbol: "←"; enabled: browser.back && !browser.busy; onClicked: browser.move(-1) }
-        Button { symbol: "→"; enabled: browser.forward && !browser.busy; onClicked: browser.move(1) }
-        Button { symbol: "↑"; enabled: browser.path !== "/" && !browser.busy; onClicked: browser.open("..") }
-    }
+
+    // ----- Barre latérale, pleine hauteur -----
     Rectangle {
-        x: 120; y: 8; width: parent.width - x - 80; height: 30; radius: 8
-        color: "#152336"; border.color: root.editing ? "#80c6f5" : "#374b62"
-        MouseArea { anchors.fill: parent; onClicked: root.edit() }
-        Flickable {
-            visible: !root.editing
-            x: 6; width: parent.width - 44; height: 30
-            clip: true; contentWidth: crumbs.width
-            function showEnd() { contentX = Math.max(0, contentWidth - width) }
-            onContentWidthChanged: showEnd()
-            onWidthChanged: showEnd()
-            Row {
-                id: crumbs
-                Repeater {
-                    model: root.trail === "/" ? [""] : root.trail.split("/")
-                    Rectangle {
-                        required property int index
-                        required property string modelData
-                        width: crumb.width + 16; height: 30; radius: 6
-                        color: over.hovered ? "#304c69" : "transparent"
-                        Label {
-                            id: crumb; x: 8
-                            text: parent.index ? "›   " + parent.modelData : root.inHome ? "Accueil" : "/"
-                            color: "#bdddfa"
-                        }
-                        HoverHandler { id: over; cursorShape: Qt.PointingHandCursor }
-                        TapHandler {
-                            onTapped: browser.open(root.crumbPath(parent.index))
+        id: sidebar
+        visible: root.side > 0
+        width: root.side; height: parent.height; radius: root.radius
+        color: S.Theme.sidebar
+        Rectangle { anchors.right: parent.right; width: root.radius; height: parent.height; color: S.Theme.sidebar }
+        Rectangle { anchors.right: parent.right; width: 1; height: parent.height; color: S.Theme.sideEdge }
+        // Zone de déplacement de la fenêtre au-dessus des emplacements.
+        MouseArea {
+            width: parent.width; height: 44
+            onPressed: if (root.Window.window) root.Window.window.startSystemMove()
+        }
+        ListView {
+            x: 10; y: 44; width: parent.width - 20; height: parent.height - y - 8
+            clip: true; spacing: 1
+            model: {
+                const places = browser.places.slice()
+                const pinned = root.favorites.map(path => ({
+                    label: path.split("/").pop() || "/", target: path, icon: "folder", pinned: true
+                }))
+                places.splice(2, 0, ...pinned)
+                return places.filter(item => item.pinned || !root.favorites.includes(item.target))
+            }
+            delegate: Item {
+                required property var modelData
+                readonly property bool heading: !modelData.icon
+                width: ListView.view.width
+                height: heading ? 26 : S.Theme.sidebarItemHeight
+                S.SidebarHeading { visible: parent.heading; text: parent.modelData.label }
+                S.SidebarItem {
+                    id: place
+                    visible: !parent.heading
+                    width: parent.width
+                    icon: root.glyphFor(parent.modelData.icon)
+                    label: parent.modelData.label
+                    dim: !parent.modelData.target || browser.busy
+                    selected: !!parent.modelData.target && parent.modelData.target === browser.path
+                    muted: !root.currentPane
+                    onClicked: browser.open(parent.modelData.target)
+                    S.IconButton {
+                        visible: !!parent.parent.modelData.pinned
+                        anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
+                        width: 24; height: 24; icon: "close"; name: "Retirer des favoris"
+                        onClicked: root.bookmark(parent.parent.modelData.target)
+                    }
+                }
+                Destination { folder: parent.heading ? "" : parent.modelData.target }
+            }
+        }
+    }
+
+    // ----- Barre unifiée : navigation, emplacement, affichage, recherche, menu -----
+    Item {
+        id: header
+        x: root.side; width: parent.width - x; height: S.Theme.headerHeight
+        MouseArea {
+            anchors.fill: parent
+            onPressed: if (root.Window.window) root.Window.window.startSystemMove()
+            onDoubleClicked: {
+                const w = root.Window.window
+                if (w) w.visibility === Window.Maximized ? w.showNormal() : w.showMaximized()
+            }
+        }
+        Row {
+            id: nav
+            x: 12; anchors.verticalCenter: parent.verticalCenter; spacing: 2
+            S.IconButton { icon: "back"; name: "Précédent (Alt+Gauche)"; enabled: browser.back && !browser.busy; onClicked: browser.move(-1) }
+            S.IconButton { icon: "fwd"; name: "Suivant (Alt+Droite)"; enabled: browser.forward && !browser.busy; onClicked: browser.move(1) }
+            S.IconButton { icon: "up"; name: "Dossier parent (Alt+Haut)"; enabled: browser.path !== "/" && !browser.busy; onClicked: browser.open("..") }
+        }
+        // Emplacement : fil d'Ariane, modifiable au clic dans le vide ou avec Ctrl+L.
+        Rectangle {
+            id: location
+            x: nav.x + nav.width + 8; anchors.verticalCenter: parent.verticalCenter
+            width: tools.x - x - 10; height: 32; radius: S.Theme.radiusControl
+            color: root.editing ? S.Theme.control : "transparent"
+            border.color: root.editing ? S.Theme.accent : "transparent"
+            MouseArea { anchors.fill: parent; onClicked: root.edit() }
+            Flickable {
+                visible: !root.editing
+                width: parent.width; height: parent.height
+                clip: true; contentWidth: crumbs.width
+                function showEnd() { contentX = Math.max(0, contentWidth - width) }
+                onContentWidthChanged: showEnd()
+                onWidthChanged: showEnd()
+                Row {
+                    id: crumbs
+                    height: parent.height
+                    Repeater {
+                        model: root.trail === "/" ? [""] : root.trail.split("/")
+                        Rectangle {
+                            required property int index
+                            required property string modelData
+                            readonly property bool last: index === (root.trail === "/" ? 0 : root.trail.split("/").length - 1)
+                            width: crumb.width + 14; height: 32; radius: S.Theme.radiusControl
+                            color: over.hovered && !last ? S.Theme.control : "transparent"
+                            Label {
+                                id: crumb; x: 7
+                                text: (parent.index ? "›  " : "") + (parent.index ? parent.modelData : root.inHome ? "Accueil" : "/")
+                                font.pixelSize: parent.last ? S.Theme.fontTitle : S.Theme.fontBody
+                                font.weight: parent.last ? Font.DemiBold : Font.Normal
+                                color: parent.last ? S.Theme.text : S.Theme.textSecondary
+                            }
+                            HoverHandler { id: over; cursorShape: parent.last ? Qt.ArrowCursor : Qt.PointingHandCursor }
+                            TapHandler { onTapped: parent.last ? root.edit() : browser.open(root.crumbPath(parent.index)) }
                         }
                     }
                 }
             }
+            TextInput {
+                id: input
+                visible: root.editing
+                x: 10; width: parent.width - 20; clip: true
+                anchors.verticalCenter: parent.verticalCenter
+                color: S.Theme.text; font.family: S.Theme.font; font.pixelSize: 14; selectByMouse: true
+                selectionColor: S.Theme.accent
+                onActiveFocusChanged: if (!activeFocus) root.editing = false
+                Keys.onEscapePressed: root.editing = false
+                onAccepted: { root.editing = false; browser.open(text) }
+            }
         }
-        Button { anchors.right: parent.right; symbol: "✎"; onClicked: root.edit() }
-        TextInput {
-            id: input
-            visible: root.editing
-            x: 10; width: parent.width - 48; clip: true
-            anchors.verticalCenter: parent.verticalCenter
-            color: "#eef6ff"; font.pixelSize: 14; selectByMouse: true
-            onActiveFocusChanged: if (!activeFocus) root.editing = false
-            Keys.onEscapePressed: root.editing = false
-            onAccepted: { root.editing = false; browser.open(text) }
+        Row {
+            id: tools
+            anchors.right: parent.right; anchors.rightMargin: 12 + root.headerInset
+            anchors.verticalCenter: parent.verticalCenter; spacing: 4
+            Rectangle {
+                width: 62; height: 28; radius: S.Theme.radiusControl; color: S.Theme.control
+                anchors.verticalCenter: parent.verticalCenter
+                Rectangle {
+                    x: root.listMode ? 32 : 2; y: 2; width: 28; height: 24; radius: S.Theme.radiusControl - 1
+                    color: S.Theme.raised; border.color: S.Theme.line
+                    Behavior on x { NumberAnimation { duration: S.Theme.durationNormal; easing.type: Easing.OutCubic } }
+                }
+                S.IconButton { x: 2; y: 2; width: 28; height: 24; icon: "grid"; name: "Affichage en grille"; color: "transparent"; onClicked: root.listMode = false }
+                S.IconButton { x: 32; y: 2; width: 28; height: 24; icon: "list"; name: "Affichage en liste"; color: "transparent"; onClicked: root.listMode = true }
+            }
+            S.IconButton { icon: "search"; name: "Rechercher dans ce dossier (Ctrl+F)"; onClicked: root.searching ? root.clearSearch() : root.find() }
+            S.IconButton { id: moreButton; icon: "more"; name: "Plus d’actions"; onClicked: more.popup(moreButton, moreButton.width - more.width, moreButton.height + 4) }
         }
     }
-    Row {
-        x: parent.width - 74; y: 8
-        Button { symbol: "+"; enabled: !browser.busy; onClicked: root.run("mkdir") }
-        Button { symbol: root.listMode ? "⊞" : "☰"; onClicked: root.listMode = !root.listMode }
-    }
+
+    // ----- Recherche, sous la barre, seulement quand elle est ouverte -----
     Rectangle {
         id: searchRow
-        x: 10; y: 46; width: root.width - 20; height: root.searching ? 36 : 0
+        x: root.side + 14; y: header.height
+        width: root.width - x - 14; height: root.searching ? 34 : 0
         visible: root.searching
-        radius: 8; color: "#152336"; border.color: "#5985ac"
+        radius: S.Theme.radiusControl; color: S.Theme.control; border.color: S.Theme.accent
+        S.Glyph { x: 10; anchors.verticalCenter: parent.verticalCenter; kind: "search" }
         TextInput {
             id: search
-            x: 10; width: parent.width - 52; clip: true; selectByMouse: true
-            anchors.verticalCenter: parent.verticalCenter; color: "#edf5ff"; font.pixelSize: 13
+            x: 34; width: parent.width - 70; clip: true; selectByMouse: true
+            anchors.verticalCenter: parent.verticalCenter
+            color: S.Theme.text; font.family: S.Theme.font; font.pixelSize: S.Theme.fontBody
+            selectionColor: S.Theme.accent
             Keys.onEscapePressed: root.clearSearch()
             onAccepted: {
                 focus = false
                 if (root.entries.length === 1) root.selected = [root.entries[0].target]
             }
         }
-        Label { x: 10; visible: !search.text; text: "Rechercher dans ce dossier"; color: "#91a8c2" }
-        Button { symbol: "×"; anchors.right: parent.right; onClicked: root.clearSearch() }
+        Label { x: 34; visible: !search.text; text: "Rechercher dans ce dossier"; color: S.Theme.textDisabled }
+        S.IconButton { anchors.right: parent.right; anchors.rightMargin: 3; anchors.verticalCenter: parent.verticalCenter
+                       width: 26; height: 26; icon: "close"; name: "Fermer la recherche"; onClicked: root.clearSearch() }
     }
-    ListView {
-        x: 8; y: searchRow.y + searchRow.height; width: Math.max(0, root.side - 16); height: parent.height - y - 6
-        visible: root.side > 0; clip: true
-        model: {
-            const places = browser.places.slice()
-            const pinned = root.favorites.map(path => ({
-                label: path.split("/").pop() || "/", target: path, icon: "folder", pinned: true
-            }))
-            places.splice(2, 0, ...pinned)
-            return places.filter(item => item.pinned || !root.favorites.includes(item.target))
-        }
-        delegate: Rectangle {
-            required property var modelData
-            readonly property bool heading: !modelData.icon
-            width: ListView.view.width; height: heading ? 30 : 31; radius: 7
-            enabled: !!modelData.target && !browser.busy
-            color: modelData.target && modelData.target === browser.path ? "#375572"
-                   : over.hovered && enabled ? "#30445b" : "transparent"
-            Image {
-                visible: !parent.heading
-                x: 9; anchors.verticalCenter: parent.verticalCenter
-                source: visible ? "image://places/" + parent.modelData.icon : ""
-                sourceSize.width: 20; sourceSize.height: 20
-            }
-            Label {
-                x: parent.heading ? 9 : 36; width: parent.width - x - (parent.modelData.pinned ? 27 : 3)
-                text: parent.modelData.label
-                font.pixelSize: parent.heading ? 11 : 12
-                font.bold: parent.heading
-                color: parent.enabled ? "#e6eef7" : "#a6bdd5"
-            }
-            HoverHandler { id: over; cursorShape: Qt.PointingHandCursor }
-            MouseArea {
-                width: parent.width - (parent.modelData.pinned ? 27 : 0); height: parent.height
-                onClicked: browser.open(parent.modelData.target)
-            }
-            Button {
-                visible: !!parent.modelData.pinned; anchors.right: parent.right; width: 26
-                symbol: "×"; onClicked: root.bookmark(parent.modelData.target)
-            }
-            Destination { folder: parent.modelData.target }
-        }
-    }
-    Rectangle {
-        x: root.side; y: searchRow.y + searchRow.height; width: parent.width - x; height: parent.height - y
-        radius: 10; color: "#25374b"
+
+    // ----- Contenu -----
+    Item {
+        x: root.side; y: searchRow.y + searchRow.height + (root.searching ? 8 : 0)
+        width: parent.width - x; height: parent.height - y
         MouseArea {
             anchors.fill: parent
             acceptedButtons: Qt.LeftButton | Qt.RightButton
@@ -444,10 +518,10 @@ Rectangle {
         Destination { folder: browser.path }
         GridView {
             id: grid
-            anchors.fill: parent; anchors.margins: 10; anchors.bottomMargin: 38
+            anchors.fill: parent; anchors.margins: 12; anchors.topMargin: 4; anchors.bottomMargin: 34
             clip: true
             cellWidth: root.listMode ? width : width / Math.max(1, Math.floor(width / (root.zoom + 62)))
-            cellHeight: root.listMode ? root.iconSize + 14 : root.zoom + 50
+            cellHeight: root.listMode ? root.iconSize + 14 : root.zoom + 42
             model: root.entries
             WheelHandler {
                 target: null
@@ -459,27 +533,25 @@ Rectangle {
             }
             delegate: Rectangle {
                 required property var modelData
-                width: grid.cellWidth; height: grid.cellHeight; radius: 8
                 required property int index
-                color: root.selected.includes(modelData.target) ? "#406487" : hit.containsMouse ? "#344d66" : "transparent"
+                readonly property bool chosen: root.selected.includes(modelData.target)
+                width: grid.cellWidth; height: grid.cellHeight; radius: S.Theme.radiusCard
+                color: chosen ? (root.currentPane ? S.Theme.selection : S.Theme.control) : hit.containsMouse ? S.Theme.control : "transparent"
                 Item {
                     width: root.iconSize; height: width; y: root.listMode ? 7 : 9; x: root.listMode ? 9 : (parent.width-width)/2
                     visible: modelData.folder
                     Rectangle {
-                        y: parent.height * .12; width: parent.width * .49; height: parent.height * .38
-                        radius: width * .16; color: "#78bced"
+                        y: parent.height * .12; width: parent.width * .45; height: parent.height * .36
+                        radius: width * .16; color: "#5b93c3"
                     }
                     Rectangle {
-                        y: parent.height * .23; width: parent.width; height: parent.height * .65
-                        radius: width * .09; color: "#78bced"
-                    }
-                    Rectangle {
-                        y: parent.height * .32; width: parent.width; height: parent.height * .58
+                        y: parent.height * .2; width: parent.width; height: parent.height * .68
                         radius: width * .09
                         gradient: Gradient {
-                            GradientStop { position: 0; color: "#a2dafb" }
-                            GradientStop { position: 1; color: "#599ad9" }
+                            GradientStop { position: 0; color: "#9dcdf0" }
+                            GradientStop { position: 1; color: "#5f9ccc" }
                         }
+                        Rectangle { y: 1; width: parent.width; height: 1; color: "#66ffffff" }
                     }
                 }
                 Image {
@@ -496,16 +568,18 @@ Rectangle {
                     sourceSize.width: root.iconSize; sourceSize.height: root.iconSize
                 }
                 Label {
-                    anchors.verticalCenterOffset: root.listMode ? 0 : root.zoom / 2 + 10
+                    anchors.verticalCenterOffset: root.listMode ? 0 : root.zoom / 2 + 6
                     x: root.listMode ? root.iconSize + 22 : 4
                     width: parent.width - x - (root.listMode ? 110 : 4)
                     horizontalAlignment: root.listMode ? Text.AlignLeft : Text.AlignHCenter
-                    text: modelData.name; font.pixelSize: 12
+                    text: modelData.name
+                    color: parent.chosen && root.currentPane ? S.Theme.selectionText : S.Theme.text
+                    font.weight: parent.chosen ? Font.Medium : Font.Normal
                 }
                 Label {
                     visible: root.listMode; x: parent.width - 105; width: 94
-                    horizontalAlignment: Text.AlignRight; font.pixelSize: 12
-                    text: modelData.size; color: "#abc2d9"
+                    horizontalAlignment: Text.AlignRight; font.pixelSize: S.Theme.fontSmall
+                    text: modelData.size; color: S.Theme.textSecondary
                 }
                 Destination { folder: modelData.folder ? modelData.target : "" }
                 DragHandler {
@@ -548,25 +622,28 @@ Rectangle {
             Label {
                 anchors.horizontalCenter: parent.horizontalCenter
                 visible: !grid.count && !browser.busy && !browser.message
-                text: root.query ? "Aucun résultat" : "Dossier vide"; color: "#afc3d9"
+                text: root.query ? "Aucun résultat" : "Dossier vide"; color: S.Theme.textSecondary
             }
         }
-        Rectangle {
-            anchors.bottom: parent.bottom; width: parent.width; height: 34
-            radius: 10; color: "#213247"
+        // Barre d'état discrète
+        Item {
+            anchors.bottom: parent.bottom; width: parent.width; height: 30
+            Rectangle { width: parent.width; height: 1; color: S.Theme.line }
             Label {
-                x: 13; width: parent.width - 129; font.pixelSize: 12
-                color: browser.message ? "#ffb5ab" : "#bdd1e4"
+                x: 16; width: parent.width - 150; font.pixelSize: S.Theme.fontSmall
+                color: browser.message ? S.Theme.danger : S.Theme.textSecondary
                 text: browser.message || (browser.busy ? "Chargement…" :
-                      (root.selected.length ? root.selected.length + " / " : "") + grid.count + (grid.count > 1 ? " éléments" : " élément") + "    ·    " + browser.space)
+                      (root.selected.length ? root.selected.length + " sur " : "") + grid.count
+                      + (grid.count > 1 ? " éléments" : " élément") + (root.selected.length ? (root.selected.length > 1 ? " sélectionnés" : " sélectionné") : "")
+                      + "  ·  " + browser.space)
             }
             Row {
-                anchors.right: parent.right; anchors.rightMargin: 6; y: 2
-                Button { symbol: "−"; enabled: root.zoom > 28; onClicked: root.resizeIcons(-1) }
-                Item { width: 46; height: 30
-                    Label { width: parent.width; horizontalAlignment: Text.AlignHCenter; text: root.iconSize + " px"; font.pixelSize: 12 }
+                anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter; spacing: 2
+                S.IconButton { width: 24; height: 24; icon: "min"; name: "Réduire les icônes (Ctrl+molette)"; enabled: root.zoom > 28; onClicked: root.resizeIcons(-1) }
+                Item { width: 46; height: 24
+                    Label { width: parent.width; horizontalAlignment: Text.AlignHCenter; text: root.iconSize + " px"; font.pixelSize: S.Theme.fontSmall; color: S.Theme.textSecondary }
                 }
-                Button { symbol: "+"; enabled: root.zoom < 108; onClicked: root.resizeIcons(1) }
+                S.IconButton { width: 24; height: 24; icon: "plus"; name: "Agrandir les icônes (Ctrl+molette)"; enabled: root.zoom < 108; onClicked: root.resizeIcons(1) }
             }
         }
     }
