@@ -221,3 +221,8 @@ Accès direct du dock aux fenêtres vérifié : experiments/wm-probe (probe.c, c
 
 Décision de Getsugah : compilation x86-64 générique, profil Zen 4 abandonné. docs/BUILD.md, docs/DECISIONS.md, docs/ROADMAP.md et docs/PERFORMANCE.md mis à jour. Le PC cible Zen 4 reste la machine de référence pour les mesures. Documentation uniquement.
 
+
+## 15 décembre 2026 — Claude Code, Sora UI première version
+
+Module QML ui/Sora/UI (Theme et dix composants) tiré de la maquette V3, galerie ui/gallery. bash ui/gallery/check.sh réussi : chargement sans avertissement QML, rendus sombre et clair vérifiés visuellement (docs/captures/sora-ui). Interactions (survol, clic, animations) écrites mais non testées au pointeur. Non intégré au prototype. Suite : focus clavier dans les composants, puis utilisation dans Hako avec la barre unifiée et passage du dock au protocole org_kde_plasma_window_management.
+
