@@ -27,3 +27,9 @@ Arbitrages de Getsugah, 15 décembre 2026 :
 - **Musubi sans modes Simple/Avancé** : un vrai centre de configuration présente une seule interface, comme les autres bureaux. La consigne de docs/EVOLUTIONS.md §3 sur ce point est annulée. Le retrait déjà effectué dans ../musubi-sora est confirmé. Les réglages techniques restent regroupés dans leur rubrique, conformément aux principes de prise en main de design/DESIGN_SYSTEM.md.
 
 Les maquettes claires de référence ne sont pas encore présentes dans le dépôt.
+
+## 15 décembre 2026 — vocation et priorités
+
+Sora est un bureau personnel conçu pour Getsugah et son matériel. Aucune distribution large n'est visée ; le code pourra être public pour qui le souhaite. Le périmètre complet se construit dans la durée, chaque brique devant être solide avant la suivante. Priorités : shell, centre de configuration (Musubi), gestionnaire de fichiers (Hako). Musubi garde un habillage GTK aux couleurs de Sora ; son portage Qt6/QML vient plus tard.
+
+Dock à corriger : Minato est aujourd'hui un client Layer Shell externe qui pilote KWin par un script injecté et des appels D-Bus, faute d'accès à org_kde_plasma_window_management. Piste prioritaire : déclarer les interfaces privilégiées via X-KDE-Wayland-Interfaces dans le fichier .desktop du shell, comme plasmashell, puis gérer les fenêtres directement. À vérifier sur KWin 6.3.6 avant de remplacer le pont.

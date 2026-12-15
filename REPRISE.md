@@ -200,3 +200,7 @@ Document de Getsugah ajouté tel quel dans docs/EVOLUTIONS.md, référencé dans
 ## 15 décembre 2026 — Claude Code, arbitrages thèmes et Musubi
 
 Getsugah retient le thème sombre par défaut et le thème clair en option. Il abandonne les modes Simple/Avancé de Musubi, ce qui confirme l'état actuel de ../musubi-sora. Mises à jour de docs/DECISIONS.md, docs/EVOLUTIONS.md et design/DESIGN_SYSTEM.md. Documentation uniquement, aucun test.
+
+## 15 décembre 2026 — Claude Code, dépôt Git
+
+Dépôt Git initialisé dans Sora (branche main, commit eba1312) avec .gitignore excluant dist/ (images QCOW2 et paquets, reconstruits par scripts/kvm). Identité Git globale renseignée avec l'adresse noreply GitHub de getsugah, déjà utilisée par les commits Musubi ; c'est elle qui manquait pour commiter. Dans ../musubi-sora, travaux d'intégration commités sur sora-integration (083e93d), sans push. Vocation personnelle, priorités et correction du dock consignées dans docs/DECISIONS.md. Prochaine tâche technique proposée : vérifier X-KDE-Wayland-Interfaces pour donner à Minato un accès direct à la gestion des fenêtres. Aucun test exécuté.
