@@ -61,6 +61,12 @@ public:
         return false;
     }
 
+    // Demande la fermeture (comme le bouton de la fenêtre).
+    bool close(const QString &id) {
+        for (const auto &w : std::as_const(windows))
+            if (w && QString::fromUtf8(w->uuid()) == id) { w->requestClose(); return true; }
+        return false;
+    }
     // Réduit la fenêtre (clic sur l'application déjà active dans le dock).
     bool minimize(const QString &id) {
         for (const auto &w : std::as_const(windows)) {

@@ -53,3 +53,7 @@ Le dock utilise org_kde_plasma_window_management via KWayland. Le pont par scrip
 ## 15 décembre 2026 — Zen simple
 
 Le Zen, dans sa première version, affiche le paysage seul : fenêtres, dock et îlots disparaissent. Il se lance avec le bouton lune de l'îlot de droite ou avec Super+Z, et l'on en sort à la souris, au clic ou au clavier. C'est une couche au-dessus de tout : les fenêtres ne sont pas modifiées. Ce n'est pas un verrouillage. La version vidéo (EVOLUTIONS §2) pourra remplacer la scène plus tard. Pétales, heure et déclenchement après inactivité sont des options pour plus tard. Shoji reste la fonction distincte qui écarte les fenêtres.
+
+## 15 décembre 2026 — AppImage dans Hako
+
+Au double-clic, Hako lance un AppImage. S'il n'est pas encore exécutable, Hako demande d'abord une confirmation explicite. Le clic droit propose « Ajouter aux applications » : une copie est rangée dans ~/Applications (l'original n'est pas touché), puis la fiche et l'icône embarquées sont installées pour l'utilisateur, après lecture de l'archive SquashFS par unsquashfs, sans exécuter le programme. Une nouvelle version de la même application (même identifiant de fiche) remplace l'ancienne copie. Dépendances : squashfs-tools ; libfuse2t64 recommandé.

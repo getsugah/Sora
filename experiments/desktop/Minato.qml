@@ -41,6 +41,7 @@ Item {
                     Accessible.name: title
                     readonly property var client: root.windows.find(w => app ?
                         (w.name.toLowerCase() + ".desktop" === app.id.toLowerCase() ||
+                         w.name.toLowerCase().split(".").pop() + ".desktop" === app.id.toLowerCase() ||
                          (app.wm && w.name.toLowerCase() === app.wm)) :
                         kind >= 1 && kind <= 3 && w.name === "sora-sample-" + (kind-1))
                     Glyph {

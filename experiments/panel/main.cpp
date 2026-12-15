@@ -57,6 +57,7 @@ public slots:
     void finish() { activate("stop"); }
     void activateWindow(QString id) { activate(id); }
     void minimizeWindow(QString id) { minimize(id); }
+    void closeWindow(QString id) { if (native()) tracker->close(id); }
     void shutdown() { QTimer::singleShot(0, qApp, &QCoreApplication::quit); }
     void publish(QString json) {
         if (json == data) return;

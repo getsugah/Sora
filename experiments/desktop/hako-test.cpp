@@ -1,4 +1,7 @@
 #include "hako.h"
+#include "appimage.h"
+#include <QProcess>
+#include <QStandardPaths>
 #include <QGuiApplication>
 #include <QDesktopServices>
 #include <QUrl>
@@ -240,6 +243,56 @@ int main(int argc, char **argv) {
     QFile trashed(mounts.filePath("data/Trash/files/Archives/Été ici.txt"));
     CHECK(trashed.open(QIODevice::ReadOnly) && trashed.readAll() == "hako");
     CHECK(file.exists());
+
+    // AppImage : faux AppImage (exécutable ELF marqué AI\x02 + SquashFS), deux versions.
+    QTemporaryDir fixture;
+    CHECK(fixture.isValid());
+    QDir tree(fixture.filePath("tree"));
+    CHECK(tree.mkpath("."));
+    QFile entry(tree.filePath("essai.desktop"));
+    CHECK(entry.open(QIODevice::WriteOnly) && entry.write(
+        "[Desktop Entry]\nType=Application\nName=Essai\nExec=essai %U\nIcon=essai\nTryExec=essai\n"
+        "Actions=x;\n\n[Desktop Action x]\nName=X\nExec=essai --x\n") > 0);
+    entry.close();
+    QFile svg(tree.filePath("essai.svg"));
+    CHECK(svg.open(QIODevice::WriteOnly) && svg.write(
+        "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"8\" height=\"8\"><rect width=\"8\" height=\"8\"/></svg>") > 0);
+    svg.close();
+    CHECK(QFile::link("essai.svg", tree.filePath(".DirIcon")));
+    CHECK(QProcess::execute("mksquashfs", {tree.path(), fixture.filePath("p.sqfs"), "-noappend", "-quiet"}) == 0);
+    QFile elf("/usr/bin/true"), payload(fixture.filePath("p.sqfs"));
+    CHECK(elf.open(QIODevice::ReadOnly) && payload.open(QIODevice::ReadOnly));
+    QByteArray image = elf.readAll();
+    image.replace(8, 3, QByteArray("AI\x02", 3));
+    image += payload.readAll();
+    const QString downloads = home.filePath("Téléchargements");
+    CHECK(QDir().mkpath(downloads));
+    for (const auto *version : {"Essai-1.AppImage", "Essai-2.AppImage"}) {
+        QFile out(downloads + "/" + version);
+        CHECK(out.open(QIODevice::WriteOnly) && out.write(image) == image.size());
+    }
+    CHECK(AppImage::detect(downloads + "/Essai-1.AppImage") && !AppImage::detect("/usr/bin/true"));
+    CHECK(!AppImage::run(downloads + "/Essai-1.AppImage", false).isEmpty());  // non autorisé
+    QString appName;
+    CHECK(AppImage::integrate(downloads + "/Essai-1.AppImage", &appName).isEmpty() && appName == "Essai");
+    const QString apps = home.filePath("Applications");
+    const QString desk = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + "/applications/essai.desktop";
+    QFile written(desk);
+    CHECK(written.open(QIODevice::ReadOnly));
+    const QString text = QString::fromUtf8(written.readAll());
+    written.close();
+    CHECK(text.contains("Exec=\"" + apps + "/Essai-1.AppImage\" %U") && text.contains("Name=Essai"));
+    CHECK(text.contains("/icons/sora-appimages/essai.svg") && !text.contains("TryExec") && !text.contains("Desktop Action"));
+    CHECK(QFileInfo(apps + "/Essai-1.AppImage").isExecutable());
+    // Nouvelle version : remplace l'ancienne, sans doublon.
+    CHECK(AppImage::integrate(downloads + "/Essai-2.AppImage", &appName).isEmpty());
+    CHECK(!QFile::exists(apps + "/Essai-1.AppImage") && QFile::exists(apps + "/Essai-2.AppImage"));
+    CHECK(QDir(apps).entryList(QDir::Files).size() == 1);
+    CHECK(QFile::exists(downloads + "/Essai-1.AppImage"));  // l'original n'est pas touché
+    // Lancement autorisé : rend exécutable puis démarre (le programme est /usr/bin/true).
+    CHECK(AppImage::run(downloads + "/Essai-1.AppImage", true).isEmpty());
+    CHECK(QFileInfo(downloads + "/Essai-1.AppImage").isExecutable());
+    qInfo("SORA_APPIMAGE_OK");
 }
 
 #include "hako-test.moc"

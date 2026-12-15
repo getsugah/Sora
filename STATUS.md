@@ -132,3 +132,29 @@ hako.cpp calcule usage = 1 − bytesFree/bytesTotal (QStorageInfo du dossier cou
 
 Zen.qml : surface LayerShell en couche overlay, sur tout l'écran, avec clavier exclusif. Elle affiche Background.qml avec une respiration très lente (échelle de 1 à 1,06 sur 45 s), entrée en 900 ms et sortie en 450 ms. La surface est masquée par main.cpp après le fondu. Sortie au clic, à la molette, à une touche ou à un mouvement de plus de 12 px, ignorée pendant les 900 premières ms. Desktop::zen et toggleZen ; l'îlot et le dock glissent et s'effacent en 600 ms. Bouton lune (weather-clear-night-symbolic, Adwaita rendu en 64 px) dans l'îlot de droite. Raccourci Meta+Z dans launcher.js : D-Bus vers /Zen org.sora.Zen.toggle, seule action exposée. check.sh compare les captures du bureau, du Zen et du retour, puis le Zen avec fenêtres ouvertes contre le Zen à vide (SORA_ZEN_OK, SORA_ZEN_WINDOWS_OK). Tests réussis : experiments/desktop/check.sh, experiments/panel/check.sh et ctest. Captures dans docs/captures/zen/. Non vérifié : Super+Z au vrai clavier (le test passe par le même appel D-Bus), le rendu des notifications mako par-dessus le Zen, et le Zen dans la VM.
 
+
+## 15 décembre 2026 — Claude Code, AppImage dans Hako (GameShift)
+
+experiments/desktop/appimage.{h,cpp} :
+- detect : ELF marqué AI\x02.
+- run : chmod +x seulement si l'utilisateur l'autorise, puis startDetached sans QT_WAYLAND_SHELL_INTEGRATION.
+- integrate : décalage de l'archive égal à la fin de la table des sections ELF64 ; unsquashfs de *.desktop et .DirIcon (cible suivie si c'est un lien), sans exécuter le programme ; copie dans ~/Applications ; fiche ~/.local/share/applications/<id>.desktop avec Exec="chemin" et les arguments d'origine, Icon absolue dans ~/.local/share/icons/sora-appimages, et suppression de TryExec, Actions et des groupes d'actions ; X-AppImage-Path ; ancienne copie retirée lors d'une mise à jour.
+
+Hako : clé appimage dans les entrées ; activate demande confirmation (signal confirmRun) ; options de menu « Lancer » et « Ajouter aux applications » ; dialogues info et run. sora-sample --integrate FICHIER effectue la même action en ligne de commande.
+
+Appariement fenêtre et fiche : le dernier segment de l'app_id (io.github.gameshift.GameShift) correspond à gameshift.desktop, dans Applications::nameFor et dans Minato. Ajout de WindowTracker::close et du slot de test closeWindow.
+
+Tests :
+- hako-test : faux AppImage (/usr/bin/true marqué, plus mksquashfs) en deux versions ; refus sans autorisation, fiche, icône, remplacement, original intact et lancement autorisé (SORA_APPIMAGE_OK).
+- SORA_APPIMAGE=…/GameShift-ventilation-directe-20261110-x86_64.AppImage bash experiments/desktop/check.sh /tmp/tmp.gEWF9DZ2oA : ajout, recherche dans le lanceur, lancement par la fiche, fenêtre io.github.gameshift.GameShift suivie, îlot « GameShift », fermeture par le protocole (SORA_APPIMAGE_LAUNCH_OK, SORA_APPIMAGE_CLOSED).
+- desktop/check.sh sans AppImage, panel/check.sh et ctest : réussis.
+
+Paquet : dépendance squashfs-tools, libfuse2t64 recommandé. Captures dans docs/captures/appimage/.
+
+Non vérifié :
+- la boîte de confirmation et le menu à la vraie souris (capture hors écran seulement) ;
+- les AppImage de type 1 et ceux sans fiche ;
+- les icônes PNG ou les .DirIcon en lien vers un sous-dossier.
+
+Conseil pour GameShift : nommer la fiche embarquée io.github.gameshift.GameShift.desktop, comme son app_id.
+

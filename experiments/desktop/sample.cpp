@@ -1,4 +1,5 @@
 #include "hako.h"
+#include "appimage.h"
 #include <QQmlEngine>
 #include <QQuickImageProvider>
 #include <QIcon>
@@ -38,6 +39,14 @@ public:
 
 int main(int argc, char **argv) {
     if (qEnvironmentVariableIsSet("SORA_SAMPLE_HOME")) qputenv("HOME", qgetenv("SORA_SAMPLE_HOME"));
+    // Même action que « Ajouter aux applications » dans Hako, en ligne de commande.
+    if (argc == 3 && QByteArray(argv[1]) == "--integrate") {
+        QString name;
+        const auto error = AppImage::integrate(QString::fromLocal8Bit(argv[2]), &name);
+        if (!error.isEmpty()) { qCritical("%s", qPrintable(error)); return 1; }
+        printf("%s\n", qPrintable(name));
+        return 0;
+    }
     QGuiApplication app(argc, argv);
     const int kind = app.arguments().value(1).toInt();
     if (kind < 0 || kind > 2) return 1;

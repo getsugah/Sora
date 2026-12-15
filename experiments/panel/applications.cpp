@@ -117,7 +117,8 @@ QString Applications::nameFor(QString appId) const {
         const auto map = item.toMap();
         const auto id = map["id"].toString().toLower();
         if (id == key + ".desktop" || map["wm"].toString() == key
-            || id.section('.', -2, -2) == key)  // org.kde.dolphin.desktop -> dolphin
+            || id.section('.', -2, -2) == key   // org.kde.dolphin.desktop -> dolphin
+            || id == key.section('.', -1) + ".desktop")  // io.github.x.GameShift -> gameshift.desktop
             return map["name"].toString();
     }
     return {};

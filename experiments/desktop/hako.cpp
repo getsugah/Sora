@@ -14,6 +14,7 @@
 #include "hako.h"
 #include <QDir>
 #include <QFutureWatcher>
+#include "appimage.h"
 #include <QLocale>
 #include <QStandardPaths>
 #include <QStorageInfo>
@@ -39,10 +40,12 @@ Listing scan(const QString &path) {
     for (const auto &file : files) {
         static const QStringList images{"png","jpg","jpeg","webp","bmp","gif"};
         const bool preview = images.contains(file.suffix().toLower()) && file.isFile();
+        const bool appimage = file.isFile() && file.suffix().compare("AppImage", Qt::CaseInsensitive) == 0
+                              && AppImage::detect(file.absoluteFilePath());
         out.entries.append(QVariantMap{{"name", file.fileName()}, {"target", file.absoluteFilePath()},
                                        {"preview", preview ? QUrl::fromLocalFile(file.absoluteFilePath()) : QUrl()},
                                        {"size", file.isDir() ? QString("Dossier") : QLocale(QLocale::French).formattedDataSize(file.size())},
-                                       {"folder", file.isDir()}});
+                                       {"folder", file.isDir()}, {"appimage", appimage}});
     }
     const QStorageInfo volume(path);
     const auto bytes = volume.bytesAvailable();
@@ -189,8 +192,37 @@ void Hako::updatePlaces() {
 void Hako::activate(QString target) {
     if (busy) return;
     if (QFileInfo(target).isDir()) open(target);
+    else if (AppImage::detect(target)) {
+        // Programme téléchargé : confirmation avant la première exécution.
+        if (!QFileInfo(target).isExecutable()) emit confirmRun(target);
+        else if (const auto error = AppImage::run(target, false); !error.isEmpty()) emit failed(error);
+    }
     else if (!QFileInfo(target).isFile() || !QDesktopServices::openUrl(QUrl::fromLocalFile(target)))
         emit failed("Impossible d’ouvrir ce fichier avec l’application par défaut.");
+}
+
+void Hako::allowRun(QString target) {
+    if (const auto error = AppImage::run(target, true); !error.isEmpty()) emit failed(error);
+    else refresh();
+}
+
+void Hako::integrate(QString target) {
+    if (busy || !AppImage::detect(target)) return emit failed("Ce fichier n’est pas un AppImage reconnu.");
+    struct Outcome { QString error, name; };
+    auto job = new QFutureWatcher<Outcome>(this);
+    connect(job, &QFutureWatcher<Outcome>::finished, this, [this, job] {
+        const auto r = job->result();
+        job->deleteLater();
+        if (!r.error.isEmpty()) return emit failed(r.error);
+        emit notice("« " + (r.name.isEmpty() ? QStringLiteral("Application") : r.name)
+                    + " » est ajoutée aux applications. Retrouvez-la dans le lanceur ; "
+                      "le fichier est rangé dans ~/Applications.");
+    });
+    job->setFuture(QtConcurrent::run([target] {
+        Outcome o;
+        o.error = AppImage::integrate(target, &o.name);
+        return o;
+    }));
 }
 
 namespace {

@@ -26,6 +26,7 @@ NoDisplay=true
 X-KDE-Wayland-Interfaces=org_kde_plasma_window_management
 DESK
     env -i HOME="$root" XDG_RUNTIME_DIR="$root" PATH=/usr/bin:/bin LANG=C.UTF-8 kbuildsycoca6 --noincremental >/dev/null 2>&1 || true
+    if [[ -n ${SORA_APPIMAGE:-} ]]; then cp "$SORA_APPIMAGE" "$root/appimage-under-test"; fi
     local_musubi="$here/../../../musubi-sora/target/debug/musubi"
     if [[ -z ${SORA_MUSUBI_BIN+x} && -x "$local_musubi" ]]; then
         SORA_MUSUBI_BIN="$local_musubi"
@@ -340,6 +341,37 @@ diff = ImageChops.difference(a, b).point(lambda v: 255 if v > 40 else 0)
 assert sum(diff.histogram()[255:]) < 2000, "Zen : des fenêtres restent visibles"
 PY
 echo "SORA_ZEN_WINDOWS_OK" >&2
+# AppImage réel facultatif (SORA_APPIMAGE) : ajout aux applications puis lancement.
+if [[ -f appimage-under-test ]]; then
+    name=$(env -u SORA_SAMPLE_HOME ./sora-sample --integrate "$HOME/appimage-under-test")
+    id=$(basename "$(grep -l '^X-AppImage-Path=' .local/share/applications/*.desktop | head -1)")
+    appq() { qdbus6 org.sora.Probe /AppTest "org.sora.Applications.$@"; }
+    qdbus6 org.sora.Probe /Applications org.sora.Applications.toggle  # recharge le catalogue
+    appq search "$name"
+    [[ $(appq matchCount) -ge 1 ]]
+    appq start "$id"
+    appq close
+    for i in {1..80}; do
+        qdbus6 org.sora.Probe /Panel org.freedesktop.DBus.Properties.Get org.sora.Probe snapshot > snapshot.json
+        [[ $(grep -o '"id"' snapshot.json | wc -l) -ge 4 ]] && break
+        sleep .25
+    done
+    cat snapshot.json >&2
+    [[ $(grep -o '"id"' snapshot.json | wc -l) -ge 4 ]]
+    sleep 2
+    capture appimage
+    wm=$(grep -o '"name":"[^"]*","title":"'"$name"'"' snapshot.json | cut -d'"' -f4)
+    [[ $(appq nameFor "$wm") == "$name" ]]
+    echo "SORA_APPIMAGE_LAUNCH_OK $name $id $wm" >&2
+    gid=$(grep -o '"id":"[^"]*","name":"'"$wm"'"' snapshot.json | cut -d'"' -f4)
+    qdbus6 org.sora.Probe /Panel org.sora.Probe.closeWindow "$gid"
+    for i in {1..40}; do
+        qdbus6 org.sora.Probe /Panel org.freedesktop.DBus.Properties.Get org.sora.Probe snapshot | grep -q "$wm" || break
+        sleep .25
+    done
+    ! qdbus6 org.sora.Probe /Panel org.freedesktop.DBus.Properties.Get org.sora.Probe snapshot | grep -q "$wm"
+    echo "SORA_APPIMAGE_CLOSED" >&2
+fi
 qdbus6 org.sora.Probe /Panel org.sora.Probe.activateWindow "$hako"
 sleep .3
 control overview

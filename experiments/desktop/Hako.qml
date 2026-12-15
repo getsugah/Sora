@@ -224,6 +224,18 @@ Rectangle {
         function onInspected(info) {
             if (details.visible && info.path === details.target) details.info = info
         }
+        function onNotice(text) {
+            dialog.action = "info"
+            dialog.reason = text
+            dialog.open()
+        }
+        function onConfirmRun(target) {
+            dialog.action = "run"
+            dialog.targets = [target]
+            dialog.reason = "« " + target.split("/").pop() + " » vient de l’extérieur. "
+                + "Autoriser son exécution et le lancer ? N’acceptez que pour un programme de confiance."
+            dialog.open()
+        }
         function onFailed(reason) {
             dialog.action = "error"
             dialog.reason = reason
@@ -234,8 +246,13 @@ Rectangle {
         id: menu
         readonly property bool empty: !root.selected.length
         readonly property bool single: !!root.chosen
-        Option { visible: menu.single; text: "Ouvrir"; keyHint: "Entrée"; glyph: "document-open-symbolic"; onTriggered: root.run("open") }
+        Option { visible: menu.single; text: root.chosen && root.chosen.appimage ? "Lancer" : "Ouvrir"; keyHint: "Entrée"; glyph: root.chosen && root.chosen.appimage ? "application-x-executable-symbolic" : "document-open-symbolic"; onTriggered: root.run("open") }
         Option { visible: menu.single; text: "Aperçu"; keyHint: "Espace"; glyph: "document-print-preview-symbolic"; onTriggered: root.inspect(true) }
+        Option {
+            text: "Ajouter aux applications"; glyph: "view-app-grid-symbolic"
+            visible: menu.single && !!root.chosen.appimage
+            onTriggered: browser.integrate(root.chosen.target)
+        }
         Option {
             text: "Définir comme fond d’écran"; glyph: "preferences-desktop-wallpaper-symbolic"
             visible: menu.single && !!root.chosen.preview.toString()
@@ -278,9 +295,10 @@ Rectangle {
         anchors.centerIn: parent
         width: Math.min(380, root.width - 16)
         modal: true; focus: true
-        title: action === "error" ? "Opération interrompue" : action === "rename" ? "Renommer"
+        title: action === "error" ? "Opération interrompue" : action === "info" ? "Applications"
+               : action === "run" ? "Lancer ce programme ?" : action === "rename" ? "Renommer"
                : action === "trash" ? "Mettre à la corbeille ?" : "Créer un dossier"
-        standardButtons: action === "error" ? C.Dialog.Ok : C.Dialog.Ok | C.Dialog.Cancel
+        standardButtons: action === "error" || action === "info" ? C.Dialog.Ok : C.Dialog.Ok | C.Dialog.Cancel
         contentItem: Column {
             C.TextField {
                 id: field
@@ -290,12 +308,15 @@ Rectangle {
             Text {
                 visible: !dialog.naming; width: parent.width; wrapMode: Text.Wrap
                 color: S.Theme.text; textFormat: Text.PlainText
-                text: dialog.action === "error" ? dialog.reason : dialog.targets.length === 1 ?
+                text: ["error", "info", "run"].includes(dialog.action) ? dialog.reason : dialog.targets.length === 1 ?
                       dialog.targets[0].split("/").pop() : dialog.targets.length + " éléments"
             }
         }
         onOpened: if (naming) { field.forceActiveFocus(); field.selectAll() }
-        onAccepted: if (action !== "error") browser.act(action, targets, field.text)
+        onAccepted: {
+            if (action === "run") browser.allowRun(targets[0])
+            else if (action !== "error" && action !== "info") browser.act(action, targets, field.text)
+        }
     }
     Shortcut { enabled: root.available; sequence: "Ctrl+L"; onActivated: root.edit() }
     Shortcut { enabled: root.available; sequence: "Alt+Left"; onActivated: browser.move(-1) }

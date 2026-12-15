@@ -40,11 +40,15 @@ public:
     Q_INVOKABLE void refresh();
     Q_INVOKABLE void activate(QString target);
     Q_INVOKABLE void act(QString action, QStringList targets, QString name);
+    Q_INVOKABLE void allowRun(QString target);
+    Q_INVOKABLE void integrate(QString target);
 signals:
     void changed();
     void placesChanged();
     void inspected(QVariantMap details);
     void failed(QString reason);
+    void notice(QString text);
+    void confirmRun(QString target);
 private:
     void load(QString target, int index);
     void updatePlaces();
