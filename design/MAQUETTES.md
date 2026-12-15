@@ -55,4 +55,5 @@ Option V2 — masquer par défaut les numéros de bureaux en haut à gauche, ave
 - Barre latérale pleine hauteur avec sections Favoris, Emplacements et Réseau, sélection en pastille d'accent #609BC5. Dans la fenêtre inactive, la sélection devient neutre.
 - Musubi, en fenêtre inactive, partage la même structure que Hako. C'est la cohérence visée entre le shell et les applications maison.
 - Îlots supérieurs de 30 unités : application active à gauche, indicateurs et heure à droite. Dock de 64 unités, icônes de 46 unités, point sous les applications ouvertes.
+- Révision après retour de Getsugah, même jour. La barre latérale est plus contrastée : #1A1E25 sur un contenu #2A2F37 en sombre, #E3E8F1 sur blanc en clair, avec un séparateur plus marqué. Musubi est enrichi : pastilles pastel par rubrique, recherche, en-tête illustré, aperçu du fond et du dock, choix du fond et réglages groupés. Le côté pastel est apprécié.
 - Ombres simulées par couches, car le rendu logiciel n'a pas MultiEffect. Pictogrammes dessinés au trait, provisoires.

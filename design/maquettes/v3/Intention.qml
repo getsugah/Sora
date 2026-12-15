@@ -9,16 +9,17 @@ Item {
     property bool dark: true
 
     // Palette : sombre graphite par défaut, clair nacré en option.
-    readonly property color winBg:      dark ? "#24282f" : "#f5f6fa"
-    readonly property color sideBg:     dark ? "#1c2026" : "#e6e9f1"
-    readonly property color cardBg:     dark ? "#2b3038" : "#ffffff"
+    readonly property color winBg:      dark ? "#2a2f37" : "#ffffff"
+    readonly property color sideBg:     dark ? "#1a1e25" : "#e3e8f1"
+    readonly property color cardBg:     dark ? "#323843" : "#f5f7fb"
+    readonly property color sideEdge:   dark ? "#66000000" : "#24000000"
     readonly property color line:       dark ? "#14ffffff" : "#14000000"
     readonly property color border:     dark ? "#2effffff" : "#1f000000"
     readonly property color text:       dark ? "#e7eaef" : "#202a38"
     readonly property color text2:      dark ? "#8e98a6" : "#687789"
     readonly property color textOff:    dark ? "#6b7480" : "#9aa5b3"
     readonly property color accent:     "#609bc5"
-    readonly property color selBg:      dark ? "#3d609bc5" : "#33609bc5"
+    readonly property color selBg:      dark ? "#4d609bc5" : "#40609bc5"
     readonly property color selText:    dark ? "#ffffff" : "#1d4f75"
     readonly property color btnBg:      dark ? "#14ffffff" : "#0f000000"
     readonly property color islandBg:   dark ? "#c41b1f26" : "#d2f5f6fa"
@@ -128,10 +129,15 @@ Item {
         property bool selected: false
         property bool dim: false
         property bool muted: false
+        property color tint: "transparent"
+        readonly property bool tiled: tint.a > 0
         width: parent ? parent.width : 180
-        height: 28; radius: 7
+        height: tiled ? 31 : 28; radius: 7
         color: selected ? (muted ? screen.btnBg : screen.selBg) : "transparent"
-        Glyph { x: 9; anchors.verticalCenter: parent.verticalCenter; kind: parent.icon
+        Rectangle { visible: parent.tiled; x: 6; anchors.verticalCenter: parent.verticalCenter
+                    width: 21; height: 21; radius: 6; color: parent.tint
+                    Glyph { anchors.centerIn: parent; width: 13; height: 13; kind: parent.parent.icon; ink: "#ffffff" } }
+        Glyph { visible: !parent.tiled; x: 9; anchors.verticalCenter: parent.verticalCenter; kind: parent.icon
                 ink: parent.selected && !parent.muted ? screen.selText : (parent.dim ? screen.textOff : screen.accent) }
         Label { x: 33; height: parent.height; text: parent.label; font.pixelSize: 13
                 color: parent.selected && !parent.muted ? screen.selText : (parent.dim ? screen.textOff : screen.text)
@@ -211,56 +217,117 @@ Item {
 
         // ----- Musubi, fenêtre inactive -----
         Item {
-            x: 990; y: 96; width: 540; height: 352
-            Shadow { anchors.fill: parent; strength: screen.dark ? 0.18 : 0.08 }
+            x: 990; y: 62; width: 568; height: 640
+            Shadow { anchors.fill: parent; strength: screen.dark ? 0.20 : 0.09 }
             Rectangle {
                 anchors.fill: parent; radius: 12; clip: true
                 color: screen.winBg; border.color: screen.border
-                Rectangle { x: 1; y: 1; width: 170; height: parent.height-2; radius: 11; color: screen.sideBg
+                Rectangle { x: 1; y: 1; width: 180; height: parent.height-2; radius: 11; color: screen.sideBg
                     Rectangle { anchors.right: parent.right; width: 12; height: parent.height; color: screen.sideBg }
-                    Rectangle { anchors.right: parent.right; width: 1; height: parent.height; color: screen.line }
-                }
-                Column {
-                    x: 9; y: 52; width: 154; spacing: 2
-                    SideItem { icon: "home"; label: "Accueil" }
-                    SideItem { icon: "dock"; label: "Bureau et dock"; selected: true; muted: true }
-                    SideItem { icon: "palette"; label: "Apparence" }
-                    SideItem { icon: "network"; label: "Connexions" }
-                    SideItem { icon: "screen"; label: "Écrans" }
-                    SideItem { icon: "sound"; label: "Son" }
-                    SideItem { icon: "keyboard"; label: "Clavier et souris" }
-                    SideItem { icon: "bell"; label: "Notifications" }
+                    Rectangle { anchors.right: parent.right; width: 1; height: parent.height; color: screen.sideEdge }
                 }
                 Label { x: 16; y: 14; height: 22; text: "Réglages"; color: screen.textOff; font.weight: Font.Medium }
-                WinButtons { active: false; anchors.right: parent.right; anchors.rightMargin: 12; y: 13 }
-                Label { x: 194; y: 50; text: "Bureau et dock"; font.pixelSize: 20; font.weight: Font.DemiBold; color: screen.text2 }
                 Rectangle {
-                    x: 194; y: 92; width: parent.width - 194 - 22; height: 3*46; radius: 10
-                    color: screen.cardBg; border.color: screen.line
-                    Column {
-                        anchors.fill: parent
+                    x: 10; y: 46; width: 160; height: 26; radius: 7; color: screen.btnBg
+                    Glyph { x: 8; anchors.verticalCenter: parent.verticalCenter; width: 13; height: 13; kind: "search"; ink: screen.textOff }
+                    Label { x: 28; height: parent.height; text: "Rechercher"; font.pixelSize: 12; color: screen.textOff }
+                }
+                Column {
+                    x: 9; y: 82; width: 163; spacing: 1
+                    SideItem { icon: "home"; label: "Accueil"; tint: "#8fa6c2" }
+                    SideItem { icon: "dock"; label: "Bureau et dock"; tint: "#6fa9d8"; selected: true; muted: true }
+                    SideItem { icon: "palette"; label: "Apparence"; tint: "#b89ad8" }
+                    SideItem { icon: "network"; label: "Connexions"; tint: "#5fb0e6" }
+                    SideItem { icon: "screen"; label: "Écrans"; tint: "#6cc0a0" }
+                    SideItem { icon: "sound"; label: "Son"; tint: "#e8998a" }
+                    SideItem { icon: "keyboard"; label: "Clavier et souris"; tint: "#9aa6b8" }
+                    SideItem { icon: "bell"; label: "Notifications"; tint: "#e3b264" }
+                    SideItem { icon: "power"; label: "Énergie"; tint: "#7cbf7a" }
+                }
+                WinButtons { active: false; anchors.right: parent.right; anchors.rightMargin: 12; y: 13 }
+
+                Item {
+                    x: 181 + 24; y: 46; width: parent.width - 181 - 48
+                    Row {
+                        spacing: 12
+                        Rectangle { width: 40; height: 40; radius: 11; color: "#6fa9d8"
+                            Glyph { anchors.centerIn: parent; width: 24; height: 24; kind: "dock"; ink: "#ffffff" } }
+                        Column {
+                            anchors.verticalCenter: parent.verticalCenter; spacing: 2
+                            Label { text: "Bureau et dock"; font.pixelSize: 19; font.weight: Font.DemiBold }
+                            Label { text: "Fond d’écran, horloge et comportement du dock"; font.pixelSize: 12; color: screen.text2 }
+                        }
+                    }
+                    // Aperçu vivant du réglage
+                    Rectangle {
+                        y: 58; width: parent.width; height: 112; radius: 10; clip: true
+                        border.color: screen.border
+                        Landscape { anchors.fill: parent; anchors.margins: 1; dawn: !screen.dark; onDawnChanged: requestPaint() }
+                        Rectangle {
+                            anchors.horizontalCenter: parent.horizontalCenter; y: 80; width: 132; height: 22; radius: 7
+                            color: screen.dockBg; border.color: screen.islandLine
+                            Row { anchors.centerIn: parent; spacing: 5
+                                Repeater { model: ["#5d6b7e", "#6fa9d8", "#e0a07c", "#f1f3f7", "#6db0b3", "#3a4250"]
+                                    Rectangle { required property string modelData; width: 15; height: 15; radius: 4; color: modelData } } }
+                        }
+                    }
+                    Label { y: 184; text: "Fond d’écran"; font.pixelSize: 12; font.weight: Font.DemiBold; color: screen.text2 }
+                    Row {
+                        y: 204; spacing: 10
                         Repeater {
-                            model: [["Taille des icônes", 0], ["Masquer automatiquement", 1], ["Repères des applications ouvertes", 2]]
-                            Item {
+                            model: [["Nuit", false, true], ["Aube", true, false], ["Ardoise", false, false]]
+                            Column {
                                 required property var modelData
-                                required property int index
-                                width: parent.width; height: 46
-                                Label { x: 14; height: parent.height; text: modelData[0]; color: screen.text2 }
-                                Rectangle { visible: index > 0; x: 14; width: parent.width - 28; height: 1; color: screen.line }
-                                Switch { visible: index > 0; on: index === 2; anchors.right: parent.right; anchors.rightMargin: 14; anchors.verticalCenter: parent.verticalCenter; opacity: .7 }
+                                spacing: 4
                                 Rectangle {
-                                    visible: index === 0
-                                    anchors.right: parent.right; anchors.rightMargin: 14; anchors.verticalCenter: parent.verticalCenter
-                                    width: 150; height: 24; radius: 7; color: screen.btnBg
-                                    Rectangle { x: 50; y: 2; width: 50; height: 20; radius: 6; color: screen.dark ? "#3a404a" : "#ffffff"; border.color: screen.line }
-                                    Row { Repeater { model: ["S", "M", "L"]; Label { required property string modelData; width: 50; height: 24; horizontalAlignment: Text.AlignHCenter; text: modelData; font.pixelSize: 12; color: screen.text2 } } }
+                                    width: 96; height: 56; radius: 8; clip: true
+                                    border.width: modelData[2] ? 2 : 1
+                                    border.color: modelData[2] ? screen.accent : screen.border
+                                    Landscape { visible: modelData[0] !== "Ardoise"; anchors.fill: parent; anchors.margins: 2; dawn: modelData[1] }
+                                    Rectangle { visible: modelData[0] === "Ardoise"; anchors.fill: parent; anchors.margins: 2; radius: 6
+                                        gradient: Gradient { GradientStop { position: 0; color: "#7f97ab" } GradientStop { position: 1; color: "#3e5568" } } }
+                                }
+                                Label { width: 96; horizontalAlignment: Text.AlignHCenter; text: modelData[0]; font.pixelSize: 12
+                                        color: modelData[2] ? screen.text : screen.text2 }
+                            }
+                        }
+                    }
+                    Label { y: 300; text: "Dock"; font.pixelSize: 12; font.weight: Font.DemiBold; color: screen.text2 }
+                    Rectangle {
+                        y: 320; width: parent.width; height: 4*44; radius: 10
+                        color: screen.cardBg; border.color: screen.line
+                        Column {
+                            anchors.fill: parent
+                            Repeater {
+                                model: ["Taille des icônes", "Masquer automatiquement", "Repères des applications ouvertes", "Opacité du fond"]
+                                Item {
+                                    required property string modelData
+                                    required property int index
+                                    width: parent.width; height: 44
+                                    Label { x: 14; height: parent.height; text: modelData }
+                                    Rectangle { visible: index > 0; x: 14; width: parent.width - 28; height: 1; color: screen.line }
+                                    Switch { visible: index === 1 || index === 2; on: index === 2; anchors.right: parent.right; anchors.rightMargin: 14; anchors.verticalCenter: parent.verticalCenter }
+                                    Rectangle {
+                                        visible: index === 0
+                                        anchors.right: parent.right; anchors.rightMargin: 14; anchors.verticalCenter: parent.verticalCenter
+                                        width: 168; height: 24; radius: 7; color: screen.btnBg
+                                        Rectangle { x: 56; y: 2; width: 56; height: 20; radius: 6; color: screen.dark ? "#454c58" : "#ffffff"; border.color: screen.line }
+                                        Row { Repeater { model: ["Petite", "Normale", "Grande"]; Label { required property string modelData; required property int index; width: 56; height: 24; horizontalAlignment: Text.AlignHCenter; text: modelData; font.pixelSize: 12; color: index === 1 ? screen.text : screen.text2 } } }
+                                    }
+                                    Rectangle {
+                                        visible: index === 3
+                                        anchors.right: parent.right; anchors.rightMargin: 14; anchors.verticalCenter: parent.verticalCenter
+                                        width: 130; height: 4; radius: 2; color: screen.line
+                                        Rectangle { width: 92; height: 4; radius: 2; color: screen.accent }
+                                        Rectangle { x: 86; y: -6; width: 16; height: 16; radius: 8; color: "#ffffff"; border.color: screen.border }
+                                    }
                                 }
                             }
                         }
                     }
+                    Label { y: 506; width: parent.width; wrapMode: Text.WordWrap; font.pixelSize: 12; color: screen.textOff
+                            text: "Le dock reste visible dans la vue des fenêtres. Les changements s’appliquent immédiatement." }
                 }
-                Label { x: 194; y: 246; width: parent.width - 216; wrapMode: Text.WordWrap; font.pixelSize: 12; color: screen.textOff
-                        text: "Le dock reste visible dans la vue des fenêtres. Les réglages s’appliquent immédiatement." }
             }
         }
 
@@ -276,7 +343,7 @@ Item {
                 // Barre latérale pleine hauteur
                 Rectangle { x: 1; y: 1; width: 208; height: parent.height-2; radius: 11; color: screen.sideBg
                     Rectangle { anchors.right: parent.right; width: 12; height: parent.height; color: screen.sideBg }
-                    Rectangle { anchors.right: parent.right; width: 1; height: parent.height; color: screen.line }
+                    Rectangle { anchors.right: parent.right; width: 1; height: parent.height; color: screen.sideEdge }
                 }
                 Column {
                     x: 10; y: 48; width: 189; spacing: 2
