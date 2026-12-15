@@ -74,6 +74,17 @@ public slots:
     }
 };
 
+// Seule action Zen exposée au raccourci global (script KWin launcher.js).
+class ZenControl : public QObject {
+    Q_OBJECT
+    Q_CLASSINFO("D-Bus Interface", "org.sora.Zen")
+    Desktop &desktop;
+public:
+    explicit ZenControl(Desktop &d) : desktop(d) {}
+public slots:
+    void toggle() { desktop.toggleZen(); }
+};
+
 int main(int argc, char **argv) {
     LayerShellQt::Shell::useLayerShell();
     QGuiApplication app(argc, argv);
@@ -98,6 +109,8 @@ int main(int argc, char **argv) {
             !bus.registerObject("/DeviceTest", &devices, QDBusConnection::ExportAllProperties)) return 5;
         QIcon::setFallbackThemeName("Adwaita");
         if (!bus.registerObject("/Applications", &apps, QDBusConnection::ExportAllSlots)) return 5;
+        ZenControl zenControl(desktop);
+        if (!bus.registerObject("/Zen", &zenControl, QDBusConnection::ExportAllSlots)) return 5;
         if (app.arguments().contains("--selftest") &&
             !bus.registerObject("/AppTest", &apps, QDBusConnection::ExportAllInvokables | QDBusConnection::ExportAllProperties)) return 5;
         if (app.arguments().contains("--selftest") &&
@@ -161,6 +174,28 @@ int main(int argc, char **argv) {
         if (!aboveDock(hint, "sora-minato-hint", "DockHint.qml", W::KeyboardInteractivityNone)) return 4;
         QObject::connect(&desktop, &Desktop::hintChanged, &hint, [&] {
             hint.setVisible(!desktop.hint().isEmpty());
+        });
+        // Zen : couche au-dessus de tout, clavier exclusif pour en sortir.
+        QQuickView zen;
+        zen.rootContext()->setContextProperty("sessionSettings", &settings);
+        zen.rootContext()->setContextProperty("desktop", &desktop);
+        zen.setColor(Qt::transparent);
+        {
+            auto layer = W::get(&zen);
+            layer->setScope("sora-zen");
+            layer->setLayer(W::LayerOverlay);
+            layer->setAnchors(all);
+            layer->setExclusiveZone(-1);
+            layer->setKeyboardInteractivity(W::KeyboardInteractivityExclusive);
+            zen.setSource(QUrl::fromLocalFile(path + "Zen.qml"));
+            if (zen.status() != QQuickView::Ready) return 4;
+        }
+        QTimer zenHide;
+        zenHide.setSingleShot(true);
+        QObject::connect(&zenHide, &QTimer::timeout, &zen, [&] { if (!desktop.zen()) zen.hide(); });
+        QObject::connect(&desktop, &Desktop::zenChanged, &zen, [&] {
+            if (desktop.zen()) { apps.close(); zenHide.stop(); zen.show(); }
+            else zenHide.start(500);  // après le fondu de sortie
         });
         auto updateMask = [&] {
             const int width = top.rootObject()->property("rightWidth").toInt();

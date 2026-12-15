@@ -2,6 +2,9 @@ import QtQuick
 import QtQuick.Controls.Basic as C
 Item {
     id: root
+    opacity: desktop.zen ? 0 : 1
+    transform: Translate { y: desktop.zen ? -24 : 0; Behavior on y { NumberAnimation { duration: 600; easing.type: Easing.InOutCubic } } }
+    Behavior on opacity { NumberAnimation { duration: 600; easing.type: Easing.InOutCubic } }
     readonly property int rightWidth: status.width
     width: Screen.width
     height: 56
@@ -72,9 +75,11 @@ Item {
             C.ToolTip.text: description
             background: Rectangle { radius: 9; color: key.hovered || key.visualFocus ? "#405a77" : "transparent" }
             property bool connections: false
+            property bool zen: false
             onClicked: {
                 apps.close()
-                if (connections) {
+                if (zen) desktop.toggleZen()
+                else if (connections) {
                     if (desktop.sessionOpen()) desktop.toggleSession()
                     sessionSettings.openMusubi("connections")
                 } else desktop.toggleSession()
@@ -106,6 +111,7 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 color: "#eaf3ff"; font.pixelSize: 12; text: quickStatus.battery
             }
+            Key { glyph: "weather-clear-night-symbolic"; description: "Zen · Ne garder que le paysage (Super+Z)"; zen: true }
             Key { glyph: "avatar-default-symbolic"; description: quickStatus.user ? "Session de " + quickStatus.user : "Session Sora" }
             Key { glyph: "system-shutdown-symbolic"; description: "Verrouiller, se déconnecter, redémarrer ou éteindre"; icon.color: "#ffcdaf" }
         }

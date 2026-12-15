@@ -3,6 +3,9 @@ import "DockLayout.js" as DockLayout
 
 Item {
     id: root
+    opacity: desktop.zen ? 0 : 1
+    transform: Translate { y: desktop.zen ? 40 : 0; Behavior on y { NumberAnimation { duration: 600; easing.type: Easing.InOutCubic } } }
+    Behavior on opacity { NumberAnimation { duration: 600; easing.type: Easing.InOutCubic } }
     readonly property int count: 6 + apps.pinned.length
     width: DockLayout.widthFor(desktop.dockSize, count)
     height: 84

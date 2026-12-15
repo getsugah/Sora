@@ -49,3 +49,7 @@ Sora se compile en x86-64 générique. Un profil `-march=znver4` n'apporterait q
 ## 15 décembre 2026 — dock natif
 
 Le dock utilise org_kde_plasma_window_management via KWayland. Le pont par script KWin reste en secours tant que l'image installable n'est pas validée.
+
+## 15 décembre 2026 — Zen simple
+
+Le Zen, dans sa première version, affiche le paysage seul : fenêtres, dock et îlots disparaissent. Il se lance avec le bouton lune de l'îlot de droite ou avec Super+Z, et l'on en sort à la souris, au clic ou au clavier. C'est une couche au-dessus de tout : les fenêtres ne sont pas modifiées. Ce n'est pas un verrouillage. La version vidéo (EVOLUTIONS §2) pourra remplacer la scène plus tard. Pétales, heure et déclenchement après inactivité sont des options pour plus tard. Shoji reste la fonction distincte qui écarte les fenêtres.

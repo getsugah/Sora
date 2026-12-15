@@ -161,6 +161,23 @@ capture() {
 }
 control() { qdbus6 org.sora.Probe /Test "org.sora.DesktopTest.$@"; }
 capture desktop
+# Zen par le même chemin que Super+Z : paysage seul, puis retour à l'identique.
+qdbus6 org.sora.Probe /Zen org.sora.Zen.toggle
+sleep 1.2
+capture zen
+qdbus6 org.sora.Probe /Zen org.sora.Zen.toggle
+sleep 1
+capture zen-sortie
+/usr/bin/python3 -I - <<'PY'
+from PIL import Image, ImageChops
+d, z, o = (Image.open(f + ".png").convert("RGB") for f in ("desktop", "zen", "zen-sortie"))
+box = lambda im, b: ImageChops.difference(d.crop(b), im.crop(b)).getbbox()
+dock, island = (440, 640, 840, 712), (16, 10, 112, 46)
+assert box(z, dock) and box(z, island), "Zen : dock ou îlot encore visibles"
+diff = ImageChops.difference(d, o).convert("L").point(lambda v: 255 if v > 40 else 0)
+assert sum(diff.histogram()[255:]) < 400, "Zen : le bureau n'est pas revenu à l'identique"
+PY
+echo "SORA_ZEN_OK" >&2
 control toggleSession
 capture session-rapide
 control toggleSession
@@ -310,6 +327,19 @@ for i in {1..30}; do
 done
 ! grep -q '"active":true,"id":"'"$hako"'"' snapshot.json
 echo "SORA_NATIVE_MINIMIZE_OK" >&2
+# Zen avec les fenêtres ouvertes : il ne doit rester que le paysage.
+qdbus6 org.sora.Probe /Zen org.sora.Zen.toggle
+sleep 1.2
+capture zen-fenetres
+qdbus6 org.sora.Probe /Zen org.sora.Zen.toggle
+sleep .6
+/usr/bin/python3 -I - <<'PY'
+from PIL import Image, ImageChops
+a, b = (Image.open(f + ".png").convert("L") for f in ("zen", "zen-fenetres"))
+diff = ImageChops.difference(a, b).point(lambda v: 255 if v > 40 else 0)
+assert sum(diff.histogram()[255:]) < 2000, "Zen : des fenêtres restent visibles"
+PY
+echo "SORA_ZEN_WINDOWS_OK" >&2
 qdbus6 org.sora.Probe /Panel org.sora.Probe.activateWindow "$hako"
 sleep .3
 control overview

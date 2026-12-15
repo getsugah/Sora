@@ -14,6 +14,7 @@
 
 // Test API is exported only with --selftest.
 class Desktop : public QObject {
+    bool calm = false;
     Q_OBJECT
     Q_CLASSINFO("D-Bus Interface", "org.sora.DesktopTest")
     Q_PROPERTY(bool nativeSession READ nativeSession CONSTANT)
@@ -24,6 +25,7 @@ class Desktop : public QObject {
     Q_PROPERTY(bool solid READ solid NOTIFY preferencesChanged)
     Q_PROPERTY(bool indicators READ indicators NOTIFY preferencesChanged)
     Q_PROPERTY(QString hint READ hint NOTIFY hintChanged)
+    Q_PROPERTY(bool zen READ zen NOTIFY zenChanged)
     QSettings settings{"Sora", "Minato"};
     int size = qBound(0, settings.value("size", 1).toInt(), 2);
     bool opaque = settings.value("solid", false).toBool();
@@ -95,6 +97,14 @@ public:
                !QCoreApplication::arguments().contains("--selftest");
     }
     bool sessionOpen() const { return menuOpen; }
+    bool zen() const { return calm; }
+    // Zen : le paysage seul, sans fenêtres, dock ni îlots.
+    Q_INVOKABLE void toggleZen() {
+        calm = !calm;
+        if (calm && menuOpen) toggleSession();
+        if (calm) showHint({});
+        emit zenChanged();
+    }
     Q_INVOKABLE void toggleSession() {
         menuOpen = !menuOpen;
         emit sessionChanged();
@@ -127,6 +137,7 @@ signals:
     void preferencesChanged();
     void saveFailed();
     void hintChanged();
+    void zenChanged();
 };
 
 inline bool surface(QQuickView &view, Desktop &desktop, QObject &bridge,
