@@ -297,6 +297,17 @@ for i in {1..30}; do
 done
 grep -q '"active":true,"id":"'"$hako"'"' snapshot.json
 echo "SORA_NATIVE_ACTIVATE_OK" >&2
+# Clic sur l'application active : réduction, Hako n'est plus active.
+qdbus6 org.sora.Probe /Panel org.sora.Probe.minimizeWindow "$hako"
+for i in {1..30}; do
+    qdbus6 org.sora.Probe /Panel org.freedesktop.DBus.Properties.Get org.sora.Probe snapshot > snapshot.json
+    grep -q '"active":true,"id":"'"$hako"'"' snapshot.json || break
+    sleep .1
+done
+! grep -q '"active":true,"id":"'"$hako"'"' snapshot.json
+echo "SORA_NATIVE_MINIMIZE_OK" >&2
+qdbus6 org.sora.Probe /Panel org.sora.Probe.activateWindow "$hako"
+sleep .3
 control overview
 capture three
 grep -F 'SORA_VIEW 1280 720 3 400 84' log

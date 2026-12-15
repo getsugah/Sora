@@ -107,3 +107,8 @@ Minato suit et active les fenêtres par org_kde_plasma_window_management (experi
 
 scripts/kvm/package.sh : version 0.1~preview3. Ajout de ui/Sora/UI dans /usr/lib/sora/ui, de /usr/share/applications/org.sora.Shell.desktop (X-KDE-Wayland-Interfaces) et de /etc/xdg/menus/sora-applications.menu. Nouvelles dépendances libkwaylandclient6 et libkf6service-bin. scripts/kvm/sora-session exporte XDG_MENU_PREFIX=sora- et SORA_UI_PATH, puis lance kbuildsycoca6 avant KWin. scripts/kvm/start-desktop attend la propriété native et ne charge windows.js qu'en secours (journal sora-session). bash -n réussi. Paquet construit hors dist, dans un répertoire temporaire : dpkg-deb -c et -f contrôlés, fiche et Glyph à jour, ldd sans bibliothèque manquante (libKWaylandClient.so.6). Aucune image ni VM. Pour preview3 : reconstruire le paquet dans le répertoire de travail KVM, puis scripts/kvm/update-image.sh ou la chaîne complète (REPRISE.md). Dans la VM, vérifier journalctl -t sora-session : « suivi natif des fenêtres : true ».
 
+
+## 15 décembre 2026 — Claude Code, îlot et réduction depuis le dock
+
+Top.qml affiche le titre de la fenêtre active dans l'îlot gauche, jusqu'à 220 unités, avec une largeur variable. main.cpp recalcule le masque d'entrée selon leftWidth à chaque changement. Minato : un clic sur l'application déjà active la réduit, en mode natif seulement (WindowTracker::minimize, Bridge.minimize, slot de test minimizeWindow). bash experiments/desktop/check.sh /tmp/tmp.gEWF9DZ2oA réussi : SORA_NATIVE_WINDOWS true, ACTIVATE_OK, MINIMIZE_OK. Capture docs/captures/hako-v3/ilot-application-active.png. Limite : l'îlot affiche le titre de la fenêtre et non le nom de l'application, ce qui peut être long pour un navigateur.
+

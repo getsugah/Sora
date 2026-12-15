@@ -38,6 +38,10 @@ public:
     }
     bool native() const { return tracker && tracker->available(); }
     QString snapshot() const { return native() ? tracker->snapshot() : data; }
+    // Réduire n'existe qu'en mode natif ; sinon, activer comme avant.
+    Q_INVOKABLE void minimize(QString id) {
+        if (!(native() && tracker->minimize(id))) activate(id);
+    }
     Q_INVOKABLE void activate(QString id) {
         if (native() && id != "stop" && !id.isEmpty() && tracker->activate(id)) return;
         if (!expiry.isActive()) {
@@ -52,6 +56,7 @@ signals:
 public slots:
     void finish() { activate("stop"); }
     void activateWindow(QString id) { activate(id); }
+    void minimizeWindow(QString id) { minimize(id); }
     void shutdown() { QTimer::singleShot(0, qApp, &QCoreApplication::quit); }
     void publish(QString json) {
         if (json == data) return;
@@ -159,11 +164,12 @@ int main(int argc, char **argv) {
         });
         auto updateMask = [&] {
             const int width = top.rootObject()->property("rightWidth").toInt();
-            top.setMask(QRegion(16, 10, settings.numbered() ? 128 : 96, 36) |
+            top.setMask(QRegion(16, 10, top.rootObject()->property("leftWidth").toInt(), 36) |
                         QRegion(top.width()-16-width, 10, width, 36));
         };
         QObject::connect(&settings, &SessionSettings::appearanceChanged, &top, updateMask);
         QObject::connect(&settings, &SessionSettings::numberChanged, &top, updateMask);
+        QObject::connect(&bridge, &Bridge::changed, &top, updateMask);
         QObject::connect(&top, &QWindow::widthChanged, &top, updateMask);
         QObject::connect(&status, &QuickStatus::changed, &top, updateMask);
         updateMask();

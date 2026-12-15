@@ -20,9 +20,23 @@ Item {
         color: "#e0142235"
         border.color: "#4855708b"
     }
+    // Application active, suivie par le dock (titre de la fenêtre active).
+    readonly property var activeWindow: JSON.parse(bridge.snapshot).find(w => w.active) || null
+    readonly property int leftWidth: (sessionSettings.numbered ? 128 : 96)
+        + (activeWindow ? Math.min(activeName.implicitWidth, 220) + 21 : 0)
     Strip {
         x: 16
-        width: sessionSettings.numbered ? 128 : 96
+        width: root.leftWidth
+        Rectangle { visible: !!root.activeWindow; x: (sessionSettings.numbered ? 128 : 96) - 6; y: 10; width: 1; height: 16; color: "#4855708b" }
+        Text {
+            id: activeName
+            visible: !!root.activeWindow
+            x: (sessionSettings.numbered ? 128 : 96) + 6; width: Math.min(implicitWidth, 220)
+            anchors.verticalCenter: parent.verticalCenter
+            text: root.activeWindow ? root.activeWindow.title : ""
+            elide: Text.ElideRight; textFormat: Text.PlainText
+            font.family: "Inter"; font.weight: Font.Medium; font.pixelSize: 14; color: "#c9d6e3"
+        }
         Canvas {
             x: 14; y: 8; width: 24; height: 20
             onPaint: {

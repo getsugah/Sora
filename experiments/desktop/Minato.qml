@@ -76,6 +76,7 @@ Item {
                         if (kind === 0) apps.toggle()
                         else if (kind === 4) sessionSettings.openMusubi("desktop")
                         else if (kind === 5) { if (desktop.nativeSession) desktop.toggleSession(); else desktop.leave() }
+                        else if (client && client.active && bridge.native) bridge.minimize(client.id)
                         else if (client) bridge.activate(client.id)
                         else if (app) apps.start(app.id)
                         else desktop.launch(kind-1)

@@ -61,6 +61,17 @@ public:
         return false;
     }
 
+    // Réduit la fenêtre (clic sur l'application déjà active dans le dock).
+    bool minimize(const QString &id) {
+        for (const auto &w : std::as_const(windows)) {
+            if (w && QString::fromUtf8(w->uuid()) == id) {
+                if (!w->isMinimized()) w->requestToggleMinimized();
+                return true;
+            }
+        }
+        return false;
+    }
+
 signals:
     void availableChanged();
     void snapshotChanged();
