@@ -204,3 +204,8 @@ Getsugah retient le thème sombre par défaut et le thème clair en option. Il a
 ## 15 décembre 2026 — Claude Code, dépôt Git
 
 Dépôt Git initialisé dans Sora (branche main, commit eba1312) avec .gitignore excluant dist/ (images QCOW2 et paquets, reconstruits par scripts/kvm). Identité Git globale renseignée avec l'adresse noreply GitHub de getsugah, déjà utilisée par les commits Musubi ; c'est elle qui manquait pour commiter. Dans ../musubi-sora, travaux d'intégration commités sur sora-integration (083e93d), sans push. Vocation personnelle, priorités et correction du dock consignées dans docs/DECISIONS.md. Prochaine tâche technique proposée : vérifier X-KDE-Wayland-Interfaces pour donner à Minato un accès direct à la gestion des fenêtres. Aucun test exécuté.
+
+## 15 décembre 2026 — Claude Code, maquette V3 « Intention »
+
+Maquette statique dans design/maquettes/v3 (Intention.qml, render.cpp, render.sh), décrite dans design/MAQUETTES.md. Principes de macOS sans ses signes distinctifs, boutons de fenêtre à droite, versions sombre et claire. Commande : bash design/maquettes/v3/render.sh. Rendu réussi en quatre PNG, vérifiés visuellement. Aucune modification du shell. Suite : avis de Getsugah, puis application aux décorations KWin et à Hako si validé.
+
