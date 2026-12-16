@@ -505,3 +505,10 @@ Corrections trouvées par les essais :
 Essais réels (QEMU/KVM, UEFI OVMF, 6 Go, disque 40 Go) : installation entière sans intervention jusqu'à l'extinction ; au démarrage : greetd sur tty7, connexion → bureau Sora affiché (capture d'écran), / sur @rootfs, /home sur @home, configurations Snapper root et home, instantanés « Sora : installation » et « boot », NetworkManager gère la carte filaire (Wired connection 1), interfaces réduite à lo, SSH actif, aucun service en échec, source cdrom désactivée.
 Non essayé : vrai PC, clé USB, choix manuel du disque dans l'installeur graphique, Wi-Fi pendant l'installation, démarrage BIOS (le menu UEFI a été vérifié).
 
+
+## 16 décembre 2026 — Claude Code, premier essai sur le PC de Getsugah : écrans qui se chevauchent
+
+Constat (ssh getsugah@192.168.1.5, clé ~/.ssh/kaji_to_sora de Kaji) : DP-1 2560×1440 à 0,0 et DP-2 1920×1080 à 2227,0, donc 333 px de chevauchement et îlot visible sur les deux écrans. Cause : passage du 1440p de 115 % à 100 % ; 2227 = 2560 / 1.15, le second écran n'avait pas été déplacé. Corrigé à chaud (kscreen-doctor output.DP-2.position.2560,0).
+Correction du code : DisplayOptions::realign() ; Devices::display() replace tous les écrans bord à bord, dans le même ordre, après un changement de définition ou de zoom, et l'annulation des 15 s rétablit aussi les positions. Test unitaire du cas réel dans devices-test (et second écran à gauche). bash experiments/panel/test-devices.sh réussi, CTest 2/2. sora-session passe en 0.1~preview5.
+Autres constats : le 1440p n'offre que 180 Hz au maximum par DP (pas 185) ; secondScreen=all choisi par Getsugah ; copier-coller défaillant dans Kura (pas dans Kotoba).
+

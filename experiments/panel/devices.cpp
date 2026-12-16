@@ -304,7 +304,16 @@ void Devices::display(int output, int mode, double scale) {
     auto choice = row["modes"].toList().value(mode).toMap();
     if (choice.isEmpty()) return;
     auto next = displayArgs(row, choice["id"].toString(), scale);
-    tryDisplay(next, displayArgs(row, row["currentModeId"].toString(), row["scale"].toDouble()));
+    auto old = displayArgs(row, row["currentModeId"].toString(), row["scale"].toDouble());
+    // Les autres écrans suivent la nouvelle taille ; positions actuelles gardées pour l'annulation.
+    const auto outputs = data.value("screens").toList();
+    const auto positions = DisplayOptions::realign(outputs, output, choice["size"].toMap(), scale);
+    if (!positions.isEmpty()) {
+        next << positions;
+        for (const auto &out : outputs)
+            old << DisplayOptions::prefix(out.toMap()) + "position." + DisplayOptions::position(out.toMap());
+    }
+    tryDisplay(next, old);
 }
 bool Devices::screenOption(int output, QString key, QString value) {
     using namespace DisplayOptions;

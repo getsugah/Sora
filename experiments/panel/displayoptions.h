@@ -60,6 +60,41 @@ inline bool matches(const QVariantList &outputs, const QStringList &args) {
     }
     return !args.isEmpty();
 }
+// Après un changement de définition ou de zoom d'un écran : les écrans restent bord à bord, dans
+// le même ordre, sur l'axe où ils sont alignés (sinon ils se chevauchent ou laissent un vide).
+// Renvoie les positions à appliquer, vide pour un seul écran.
+inline QStringList realign(QVariantList outputs, int changed, QVariantMap size, double scale) {
+    if (outputs.size() < 2 || changed < 0 || changed >= outputs.size()) return {};
+    auto row = outputs[changed].toMap();
+    row["size"] = size;
+    row["scale"] = scale;
+    outputs[changed] = row;
+    int spanX = 0, spanY = 0;
+    for (const auto &a : outputs)
+        for (const auto &b : outputs) {
+            const auto p = a.toMap()["pos"].toMap(), q = b.toMap()["pos"].toMap();
+            spanX = qMax(spanX, qAbs(p["x"].toInt() - q["x"].toInt()));
+            spanY = qMax(spanY, qAbs(p["y"].toInt() - q["y"].toInt()));
+        }
+    const bool vertical = spanY > spanX;
+    std::stable_sort(outputs.begin(), outputs.end(), [vertical](auto a, auto b) {
+        const auto x = a.toMap()["pos"].toMap(), y = b.toMap()["pos"].toMap();
+        const auto axis = vertical ? "y" : "x";
+        return x.value(axis).toInt() < y.value(axis).toInt();
+    });
+    QStringList args;
+    int offset = 0;
+    for (const auto &out : outputs) {
+        const auto r = out.toMap();
+        args << prefix(r) + "position." + QString::number(vertical ? 0 : offset)
+             + "," + QString::number(vertical ? offset : 0);
+        const int length = r["size"].toMap().value(vertical ? "height" : "width").toInt();
+        const double s = r["scale"].toDouble();
+        if (length <= 0 || s <= 0) return {};
+        offset += qRound(length / s);
+    }
+    return args;
+}
 // Place the selected screen first, then retain spatial order for the others.
 inline QStringList arrange(QVariantList outputs, int first, bool vertical) {
     if (outputs.size() < 2 || first < 0 || first >= outputs.size()) return {};

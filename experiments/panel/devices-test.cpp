@@ -9,6 +9,22 @@
 int main(int argc, char **argv) {
     QCoreApplication app(argc, argv);
     if (!qEnvironmentVariableIsSet("SORA_VIRTUAL_TEST")) return 2;
+    {
+        // Cas réel (16 déc. 2026) : 1440p à 115 % puis 100 %, second écran laissé à 2227.
+        auto screen = [](QString name, int x, int w, int h, double scale) {
+            return QVariantMap{{"name", name}, {"pos", QVariantMap{{"x", x}, {"y", 0}}},
+                               {"size", QVariantMap{{"width", w}, {"height", h}}}, {"scale", scale}};
+        };
+        const QVariantList pair{screen("DP-1", 0, 2560, 1440, 1.15), screen("DP-2", 2227, 1920, 1080, 1)};
+        const auto size = QVariantMap{{"width", 2560}, {"height", 1440}};
+        const auto args = DisplayOptions::realign(pair, 0, size, 1);
+        if (args != QStringList{"output.DP-1.position.0,0", "output.DP-2.position.2560,0"}) return 20;
+        // Second écran à gauche : il garde sa place, le principal le suit.
+        const QVariantList left{screen("DP-1", 1920, 2560, 1440, 1), screen("DP-2", 0, 1920, 1080, 1)};
+        if (DisplayOptions::realign(left, 1, QVariantMap{{"width", 1280}, {"height", 720}}, 1)
+            != QStringList{"output.DP-2.position.0,0", "output.DP-1.position.1280,0"}) return 21;
+        qInfo() << "Écrans réalignés après changement de taille";
+    }
     const auto caps = DisplayOptions::capabilities(
         "\033[01;32mOutput: \033[0;0m1 DP-1\n Vrr: Automatic\n HDR: enabled\n Wide Color Gamut: disabled\n"
         "Output: 2 HDMI-A-1\n Vrr: incapable\n HDR: incapable\n");
