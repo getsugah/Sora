@@ -31,6 +31,7 @@ install -m755 scripts/kvm/sora-session "$root/usr/bin/"
 # Hako : application à part entière et gestionnaire par défaut des dossiers (session Sora).
 install -m755 scripts/kvm/hako "$lib/"
 install -m644 scripts/kvm/sora-mimeapps.list "$root/etc/xdg/"
+install -D -m644 scripts/kvm/sora-session.target "$root/usr/lib/systemd/user/sora-session.target"
 mkdir -p "$lib/share/applications"
 install -m644 scripts/kvm/share/applications/org.sora.Hako.desktop "$lib/share/applications/"
 sed 's|^Exec=/usr/bin/musubi|Exec=/usr/lib/sora/musubi|' /usr/share/applications/org.musubi.Musubi.desktop > "$lib/share/applications/org.musubi.Musubi.desktop"

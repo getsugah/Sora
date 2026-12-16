@@ -190,3 +190,22 @@ Sur Kaji, les menus Hashi ne sont pas activés (aucun fichier servicemenus) : la
 
 Tests : check.sh vérifie que gio mime inode/directory renvoie org.sora.Hako.desktop, que gio open ~/Documents ouvre une seconde fenêtre Hako, la capture (Hako sur Documents) et la fermeture (SORA_HAKO_DEFAULT_OK) ; desktop/check.sh réussi. L'autostart XDG ne peut pas être testé dans le KWin imbriqué : il le sera par le test de démarrage de l'image.
 
+
+## 16 décembre 2026 — Claude Code, image preview3 construite et testée
+
+Répertoire de travail /var/tmp/sora-p3.* (le dernier est noté dans /tmp/claude-1001/s/393867533734/p3wd).
+- update-image.sh : guestfish --network, apt-get install du paquet et de libfuse2t64, contrôles étendus. Le premier essai a montré que dpkg -i ne suffit plus (nouvelles dépendances).
+- boot-test.sh : SORA_TEST_SHOTS. check-session.sh : contrôles écrits dans /var/tmp/sora-checks.txt, relus après l'arrêt sur boot.*/test.qcow2, avec une entrée autostart de test dans la surcouche uniquement.
+- Premier essai : autostart=inactive, car xdg-desktop-autostart.target et graphical-session.target ont RefuseManualStart=yes. Ajout de scripts/kvm/sora-session.target (BindsTo graphical-session, Wants xdg-desktop-autostart), installé dans /usr/lib/systemd/user. start-desktop le démarre et l'arrête à la fin de la session.
+
+Résultat du second essai (UEFI, llvmpipe), dans la vraie session greetd :
+- native=true ; journal « suivi natif des fenêtres : true » ;
+- gio mime inode/directory renvoie org.sora.Hako.desktop ; gio open $HOME ouvre Hako, suivi dans le snapshot ;
+- autostart active, sora-session.target et graphical-session.target actifs, entrée autostart de test exécutée ;
+- unsquashfs et libfuse.so.2 présents ; Zen déclenché par D-Bus (code 0) ;
+- captures docs/captures/preview3/vm-{3,5,7,9}.png : Hako sur Accueil avec l'îlot « Hako », puis le Zen.
+
+Livrables locaux, non versionnés : dist/preview3/kvm/Sora-Debian13-amd64.qcow2 (SHA256SUMS vérifié, qemu-img check sans erreur), lancer-sora, dist/preview3/sora-session.deb (0.1~preview3) et LIRE-MOI.md. Rien n'est publié.
+
+Non vérifié : souris et clavier réels dans la VM (Super+Z, clics du dock), son, Machines sous Fedora, multi-écran, vrai envoi Hashi.
+

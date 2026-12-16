@@ -1,0 +1,9 @@
+[Unit]
+Description=Session de bureau Sora
+# Cible propre au bureau : active graphical-session.target et le démarrage
+# automatique XDG, qui refusent tous deux un démarrage manuel.
+BindsTo=graphical-session.target
+Wants=graphical-session-pre.target
+After=graphical-session-pre.target
+Wants=xdg-desktop-autostart.target
+Before=xdg-desktop-autostart.target

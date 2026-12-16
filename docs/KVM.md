@@ -48,3 +48,7 @@ Si Machines ne propose pas l’import du disque, utilise QEMU avec KVM et les mo
 ## État de cette version
 
 Image de développement. Les fenêtres Kagami et Fude sont des démonstrateurs. Les essais réseau, Wi-Fi, Bluetooth, veille et écrans physiques restent à faire. La session active utilise le client GTK spécifique sous /usr/lib/sora et le moteur du paquet Musubi 0.5.3. Les commandes de session passent par KWin et logind. Cette image sert aux essais et ne contient aucun compte personnel du développeur.
+
+## Preview3 (16 décembre 2026)
+
+Construction : `bash scripts/kvm/package.sh <build> <w>`, puis `bash scripts/kvm/update-image.sh dist/preview2/kvm/Sora-Debian13-amd64.qcow2 <w>/sora-session.deb <w>/image`. update-image.sh utilise maintenant `guestfish --network` et `apt-get install` pour résoudre les nouvelles dépendances. Contrôle : `SORA_TEST_SHOTS=9 bash scripts/kvm/check-session.sh <w> <w>/image/Sora-Debian13-amd64.qcow2`. Les résultats sont dans /var/tmp/sora-checks.txt du disque boot.*/test.qcow2 (et non session.qcow2). Livrable : dist/preview3/ (image, lancer-sora, SHA256SUMS, sora-session.deb, LIRE-MOI.md). Pour mettre à jour une VM existante, utiliser apt install ./sora-session.deb et non dpkg -i.

@@ -6,7 +6,10 @@ dbus-update-activation-environment --systemd WAYLAND_DISPLAY DISPLAY XDG_CURRENT
 xdg-user-dirs-update || true
 children=()
 start() { "$@" & children+=("$!"); }
-finish() { kill "${children[@]}" 2>/dev/null || true; }
+finish() {
+    systemctl --user stop sora-session.target 2>/dev/null || true
+    kill "${children[@]}" 2>/dev/null || true
+}
 trap finish EXIT
 start /usr/lib/sora/sora-probe --desktop --session
 panel=$!
@@ -32,8 +35,9 @@ done
 # Démarrage automatique XDG (~/.config/autostart, /etc/xdg/autostart), par
 # systemd : OnlyShowIn et NotShowIn sont évalués avec XDG_CURRENT_DESKTOP=Sora.
 # Exemple : le moteur Hashi, qui publie alors ses menus « Envoyer à » pour Hako.
+# sora-session.target entraîne graphical-session.target et xdg-desktop-autostart.target.
 if systemctl --user daemon-reload 2>/dev/null; then
-    systemctl --user start xdg-desktop-autostart.target 2>/dev/null || logger -t sora-session "autostart XDG indisponible" 2>/dev/null || true
+    err=$(systemctl --user start sora-session.target 2>&1) || logger -t sora-session "autostart XDG indisponible : $err" 2>/dev/null || true
 fi
 for service in mako lxqt-policykit-agent spice-vdagent; do
     if command -v "$service" >/dev/null; then start "$service"; fi

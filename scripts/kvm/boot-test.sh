@@ -22,7 +22,7 @@ qemu-system-x86_64 -machine q35,accel=kvm -cpu host -smp 4 -m 4096 -nic none \
 pid=$!
 trap 'kill "$pid" 2>/dev/null || true' EXIT
 monitor() { printf '%s\n' "$1" | socat -t 0.3 - UNIX-CONNECT:"$t/mon" >/dev/null; }
-for n in 1 2 3; do
+for n in $(seq 1 "${SORA_TEST_SHOTS:-3}"); do
     sleep 7
     kill -0 "$pid"
     if [[ -n ${SORA_TEST_RENDER_NODE:-} ]]; then continue; fi
