@@ -61,3 +61,7 @@ Au double-clic, Hako lance un AppImage. S'il n'est pas encore exécutable, Hako 
 ## 15 décembre 2026 — Envoyer avec Hashi depuis Hako
 
 Hako ne réimplémente pas Hashi. Il lit le menu de service que Hashi publie pour Dolphin (~/.local/share/kio/servicemenus/hashi-envoyer.desktop, écrit par « hashi menus on » et mis à jour par Hashi) et propose une entrée « Envoyer à <ordinateur> » par machine de confiance. Ces entrées s'appliquent aux fichiers, aux dossiers et aux archives, y compris en sélection multiple. Seules les commandes publiées par Hashi sont exécutées. L'envoi lui-même et ses notifications restent à Hashi (hashi envoyer).
+
+## 16 décembre 2026 — Décorations de fenêtres natives
+
+Sora fournit son propre module KDecoration3 en C++ (experiments/decoration), au lieu d'Aurorae ou d'un thème Breeze modifié. Il s'applique aux applications Qt et X11 de la session Sora, avec le même langage visuel que Sora UI et les boutons à droite. La configuration est limitée à la session Sora par XDG_CONFIG_DIRS. Les applications GTK et libadwaita gardent leurs décorations côté client. Le module n'est pas dans l'image preview3 ; il sera intégré à la prochaine image, après essai à la souris.

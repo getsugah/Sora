@@ -350,3 +350,27 @@ Livrables locaux, non versionnés : dist/preview3/kvm/Sora-Debian13-amd64.qcow2 
 
 Non vérifié : souris et clavier réels dans la VM (Super+Z, clics du dock), son, Machines sous Fedora, multi-écran, vrai envoi Hashi.
 
+
+## 16 décembre 2026 — Claude Code, décorations de fenêtres Sora (première version)
+
+experiments/decoration :
+- module KDecoration3 org.sora.decoration (paquets libkdecorations3-dev et libkf6coreaddons-dev installés sur Kaji) ;
+- palette sombre et claire reprise de Theme.qml, choix du thème clair dans ~/.config/sora/decoration.conf ;
+- boutons réduire, agrandir et fermer fixes à droite. Le créateur du groupe renvoie nullptr pour ignorer les réglages Plasma : le premier essai affichait les boutons en double ;
+- barre arrondie par union de tracés : le premier essai, en règle pair-impair, rendait la barre noire ;
+- ombre en couches.
+
+check.sh : cage, KWin imbriqué, xmessage et qdbusviewer (/usr/lib/qt6/bin), captures active, maximise et inactive. Résultats :
+- bash experiments/decoration/check.sh /tmp/claude-1001/s/393867533734/deco : réussi, décoration Sora appliquée aux fenêtres X11 et Qt Wayland, état agrandi plat avec l'icône restaurer, différence entre active et inactive ;
+- variante « clair » : réussie.
+
+Captures dans docs/captures/decoration/.
+
+Paquet : SORA_DECORATION_BUILD facultatif installe le module et /usr/lib/sora/xdg/kwinrc ; dépendance libkdecorations3-6 ; sora-session préfixe XDG_CONFIG_DIRS. Paquet de contrôle construit, contenu vérifié. Image non reconstruite : preview3 ne contient pas les décorations.
+
+Non vérifié :
+- survol et clic des boutons, déplacement par la barre et double-clic à la vraie souris ;
+- échelle fractionnaire ;
+- infobulles des boutons ;
+- les applications Qt elles-mêmes gardent le style Fusion clair, ce qui demandera un thème Qt ou une palette Sora à part.
+

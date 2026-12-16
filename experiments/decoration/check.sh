@@ -1,0 +1,50 @@
+#!/bin/bash
+# Décorations Sora dans un KWin imbriqué (cage sans écran) : une fenêtre X11
+# (xmessage) et une fenêtre Qt Wayland (qdbusviewer), active et inactive.
+# Usage : bash experiments/decoration/check.sh <répertoire de compilation> [clair]
+set -euo pipefail
+if [[ ${1:-} != --client ]]; then
+    build=$(realpath "${1:?répertoire de compilation du module}")
+    test -f "$build/plugins/org.kde.kdecoration3/org.sora.decoration.so"
+    root=$(mktemp -d)
+    echo "Diagnostics $root"
+    mkdir -p "$root/.config/sora"
+    cp "$0" "$root/check.sh"
+    cat > "$root/.config/kwinrc" <<EOF
+[org.kde.kdecoration2]
+library=org.sora.decoration
+EOF
+    if [[ ${2:-} == clair ]]; then printf '[Theme]\ndark=false\n' > "$root/.config/sora/decoration.conf"; fi
+    env -i HOME="$root" XDG_RUNTIME_DIR="$root" PATH=/usr/bin:/bin LANG=C.UTF-8 \
+        QT_PLUGIN_PATH="$build/plugins:/usr/lib/x86_64-linux-gnu/qt6/plugins" \
+        WLR_BACKENDS=headless WLR_RENDERER=gles2 WLR_RENDER_DRM_DEVICE=/dev/dri/renderD128 WLR_LIBINPUT_NO_DEVICES=1 \
+        timeout -k 3 60 dbus-run-session -- cage -- bash -c '
+            cd "$HOME"
+            echo "$WAYLAND_DISPLAY" >parent
+            exec kwin_wayland --xwayland --wayland-display "$WAYLAND_DISPLAY" --socket child --width 1100 --height 640 --exit-with-session "/bin/bash $HOME/check.sh --client"
+        ' 2>"$root/log" || true
+    grep -iE "kdecoration|sora.decoration|plugin" "$root/log" | head -5 || true
+    test -f "$root/success"
+    echo "Captures : $root/active.png $root/inactive.png $root/maximise.png"
+    exit
+fi
+cd "$HOME"
+capture() { sleep .6; WAYLAND_DISPLAY=$(cat parent) grim "$1.png"; }
+export QT_QPA_PLATFORM=wayland
+xmessage -geometry 420x140+60+330 -name sora-x11 "Fenetre X11 decoree par Sora" &
+sleep 1.5
+/usr/lib/qt6/bin/qdbusviewer 2>qdbusviewer.log &
+viewer=$!
+sleep 3
+# Bureau : la fenêtre Qt est active, xmessage inactive.
+capture active
+# Activer xmessage via le script KWin le plus simple : clic impossible sans entrée,
+# donc on agrandit la fenêtre active puis on capture l'état maximisé.
+qdbus6 org.kde.KWin /KWin org.kde.KWin.reconfigure >/dev/null 2>&1 || true
+qdbus6 org.kde.kglobalaccel /component/kwin org.kde.kglobalaccel.Component.invokeShortcut "Window Maximize" >/dev/null 2>&1 || true
+capture maximise
+qdbus6 org.kde.kglobalaccel /component/kwin org.kde.kglobalaccel.Component.invokeShortcut "Window Maximize" >/dev/null 2>&1 || true
+qdbus6 org.kde.kglobalaccel /component/kwin org.kde.kglobalaccel.Component.invokeShortcut "Walk Through Windows" >/dev/null 2>&1 || true
+capture inactive
+kill "$viewer" 2>/dev/null || true
+touch success

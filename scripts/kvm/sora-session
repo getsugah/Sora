@@ -7,6 +7,8 @@ export XKB_DEFAULT_LAYOUT=fr
 # Menu XDG de Sora : KService y trouve la fiche qui donne au shell l'accès
 # à la gestion des fenêtres. Sora UI pour les fenêtres Hako, Kagami et Fude.
 export XDG_MENU_PREFIX=sora- SORA_UI_PATH=/usr/lib/sora/ui
+# Configuration par défaut propre à Sora (décorations KWin) ; ~/.config reste prioritaire.
+export XDG_CONFIG_DIRS="/usr/lib/sora/xdg:${XDG_CONFIG_DIRS:-/etc/xdg}"
 export PATH="/usr/lib/sora:$PATH"
 if [[ -z ${DBUS_SESSION_BUS_ADDRESS:-} ]]; then
     exec dbus-run-session -- "$0" "$@"

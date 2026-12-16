@@ -1,0 +1,11 @@
+{
+    "KPlugin": {
+        "Id": "org.sora.decoration",
+        "Name": "Sora",
+        "Description": "Décorations de fenêtres Sora : boutons à droite, coins arrondis, palette graphite"
+    },
+    "org.kde.kdecoration3": {
+        "blur": false,
+        "kcmodule": false
+    }
+}
