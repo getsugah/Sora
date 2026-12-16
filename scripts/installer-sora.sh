@@ -9,19 +9,23 @@
 #   --utilisateur : compte qui ouvrira Sora (par défaut : le compte créé à l'installation).
 #   --nvidia      : pilote propriétaire NVIDIA (sinon nouveau, libre, est utilisé).
 #   --verifier    : contrôles seulement, aucune modification.
+#   Racine en Btrfs (installeur Debian : sous-volume @rootfs) : dossiers personnels dans
+#   @home et instantanés Snapper (voir scripts/sora-instantanes) ; --sans-instantanes l'évite.
 # Le script peut être relancé : il ne refait que ce qui manque. Journal :
 # /var/log/sora-installation.log. Une connexion SSH en cours n'est pas coupée : le réseau
 # passe à NetworkManager au redémarrage.
 set -euo pipefail
 export DEBIAN_FRONTEND=noninteractive LC_ALL=C.UTF-8 PATH=/usr/sbin:/usr/bin:/sbin:/bin
 
-user="" nvidia=false check=false dir=""
+user="" nvidia=false check=false snapshots=true dir=""
+here=$(dirname "$(realpath "$0")")
 while [[ $# -gt 0 ]]; do
     case $1 in
         --utilisateur) user=${2:?nom manquant}; shift 2 ;;
         --nvidia) nvidia=true; shift ;;
         --verifier) check=true; shift ;;
-        -h|--help) sed -n '2,15p' "$0"; exit 0 ;;
+        --sans-instantanes) snapshots=false; shift ;;
+        -h|--help) sed -n '2,17p' "$0"; exit 0 ;;
         *) dir=$1; shift ;;
     esac
 done
@@ -59,6 +63,15 @@ if grep -qi nvidia <<<"$gpu" && ! $nvidia; then
     echo "Carte NVIDIA détectée : pilote libre (nouveau) par défaut ; --nvidia pour le pilote propriétaire."
 fi
 echo "Paquets : $(basename "$musubi"), $(basename "$session")"
+rootfs=$(findmnt -no FSTYPE /)
+if [[ $rootfs == btrfs ]] && $snapshots; then
+    [[ -f $here/sora-instantanes ]] || fail "sora-instantanes absent à côté du script."
+    [[ $(findmnt -no FSROOT /) == /@rootfs ]] ||
+        fail "racine Btrfs hors de @rootfs : instantanés non pris en charge (--sans-instantanes pour continuer)."
+    echo "Racine : Btrfs (@rootfs) → instantanés Snapper et @home"
+else
+    echo "Racine : $rootfs, sans instantanés"
+fi
 if $check; then
     getent hosts deb.debian.org >/dev/null && echo "Réseau : OK" || echo "Réseau : deb.debian.org injoignable"
     echo "Vérification terminée, rien n'a été modifié."
@@ -119,6 +132,25 @@ if [[ ! -f $home/.config/kxkbrc ]]; then
     layout=$(sed -n 's/^XKBLAYOUT="\([^",]*\).*/\1/p' /etc/default/keyboard)
     printf '[Layout]\nUse=true\nLayoutList=%s\n' "${layout:-fr}" >"$home/.config/kxkbrc"
     chown "$user:" "$home/.config/kxkbrc"
+fi
+
+if [[ $rootfs == btrfs ]] && $snapshots; then
+    say "Instantanés Btrfs (Snapper)"
+    apt-get install -y btrfs-progs snapper
+    install -m755 "$here/sora-instantanes" /usr/sbin/sora-instantanes
+    cat >/etc/systemd/system/sora-instantanes.service <<'EOT'
+[Unit]
+Description=Sora : fin du passage des dossiers personnels dans @home
+After=local-fs.target home.mount
+RequiresMountsFor=/home
+[Service]
+Type=oneshot
+ExecStart=/usr/sbin/sora-instantanes premier-demarrage
+[Install]
+WantedBy=multi-user.target
+EOT
+    systemctl daemon-reload 2>/dev/null || true
+    sora-instantanes preparer
 fi
 
 say "Ouverture de session (greetd)"

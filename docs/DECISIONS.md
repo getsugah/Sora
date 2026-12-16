@@ -93,3 +93,7 @@ Le verrou de KWin (kscreenlocker) charge son écran depuis un paquet « Plasma/S
 ## 16 décembre 2026 — Réglages XDG appliqués par Musubi
 
 Applications par défaut (mimeapps.list par GIO), terminal (xdg-terminals.list, lu par le lanceur xdg-terminal-exec de Sora) et démarrage automatique (~/.config/autostart, Hidden=true pour désactiver une entrée système) sont des fichiers XDG de l'utilisateur : Musubi les écrit lui-même. Clavier (kxkbrc, kcminputrc), fuseau (timedated) et notifications (mako) passent par le shell, comme les autres réglages de session. Les fichiers KConfig sont modifiés clé par clé, sans réécrire les groupes de KWin.
+
+## 16 décembre 2026 — Instantanés Btrfs sans grub-btrfs
+
+L'installeur Debian 13 met la racine Btrfs dans le seul sous-volume @rootfs. installer-sora.sh (outil scripts/sora-instantanes) déplace ensuite /home dans @home, configure Snapper (Debian : instantanés avant/après chaque apt, plus chronologie 6 heures, 7 jours, 4 semaines ; dossiers personnels : 7 jours, 4 semaines) et sort /var/tmp des instantanés. grub-btrfs n'est pas dans Debian 13 : pas de démarrage direct sur un instantané depuis GRUB. La restauration (« sora-instantanes restaurer N ») remplace @rootfs par une copie de l'instantané, garde l'ancien système (@rootfs-avant-…) et s'applique au redémarrage ; elle se lance depuis Sora, une console texte ou SSH. snapper rollback n'est pas utilisé : GRUB de Debian monte la racine par son nom (rootflags=subvol=@rootfs), ce qui ignore le sous-volume par défaut.

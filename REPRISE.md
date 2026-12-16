@@ -604,3 +604,16 @@ scripts/installer-sora.sh [--utilisateur NOM] [--nvidia] [--verifier] DOSSIER (m
 - relançable ; journal /var/log/sora-installation.log.
 Essai : mmdebstrap trixie (variant important, ifupdown avec une interface DHCP, compte testeur), paquets musubi 0.5.3-1 et sora-session 0.1~preview3 construits aujourd'hui : --verifier OK, installation OK, services activés (greetd, NetworkManager, bluetooth, sora-reseau), cible graphique, groupes, écran de verrouillage Sora installé, seconde exécution OK. Non essayé : démarrage réel, matériel, pilote NVIDIA.
 
+
+## 16 décembre 2026 — Claude Code, instantanés Btrfs (demande de Getsugah)
+
+scripts/sora-instantanes (installé dans /usr/sbin) : preparer, liste, restaurer N, oublier @rootfs-avant-…, premier-demarrage (service sora-instantanes, une fois). installer-sora.sh l'appelle si la racine est en Btrfs sur @rootfs (option --sans-instantanes). Choix et limites : voir DECISIONS.md.
+Essai réel sur Kaji (disque Btrfs simulé par un fichier, disposition de l'installeur Debian) :
+- @rootfs + mmdebstrap trixie + compte avec un fichier personnel, puis installer-sora.sh complet ;
+- résultat : @home créé et ajouté à fstab, configuration Snapper root, instantané « Sora : installation », /var/tmp en sous-volume ;
+- redémarrage simulé (@rootfs et @home remontés) : premier-demarrage efface l'ancienne copie de /home et crée la configuration home ; fichier personnel intact ;
+- crochet apt de Debian : instantanés pre/post créés à l'installation de figlet (il passe par snapperd, donc D-Bus : un bus système de test a été lancé dans l'essai puis arrêté par son identifiant) ;
+- restaurer 2 puis redémarrage simulé : figlet absent, paquets antérieurs présents, liste des instantanés conservée, fichier personnel intact ; oublier supprime l'ancien système avec ses sous-volumes imbriqués ;
+- disque d'essai démonté et supprimé.
+Non essayé : démarrage réel de GRUB sur un système restauré, disque physique.
+
