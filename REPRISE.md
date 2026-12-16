@@ -590,3 +590,17 @@ Demande de Getsugah : pas de phrases du type « Que souhaitez-vous régler ? » 
 - Shell : grille des applications sans phrase d'aide en bas (seules les erreurs s'affichent), « Aucune application trouvée » ; menu de session : « Les documents non enregistrés seront perdus. ».
 Tests : desktop/check.sh complet OK (tous les SORA_*_OK), cargo test musubi-gtk 11 OK.
 
+
+## 16 décembre 2026 — Claude Code, installation sur un vrai ordinateur
+
+Décision avec Getsugah : premier usage réel sur un disque libre de son PC, par un Debian 13 minimal (installeur Debian, aucun bureau coché, serveur SSH et utilitaires usuels), puis scripts/installer-sora.sh. Pas d'ISO à ce stade.
+scripts/installer-sora.sh [--utilisateur NOM] [--nvidia] [--verifier] DOSSIER (musubi_*.deb + sora-session.deb) :
+- contrôles (root, trixie, amd64, aucun gestionnaire de connexion actif, réseau), affiche processeur et carte graphique ; --verifier ne modifie rien ;
+- dépôts contrib, non-free, non-free-firmware ; micrologiciels (Wi-Fi Intel/Realtek/Atheros/Broadcom, son SOF, AMD), microcode selon le processeur, pilote NVIDIA propriétaire en option (nouveau sinon) ;
+- services de bureau (greetd, polkit, udisks2, upower, NetworkManager, bluez, power-profiles-daemon, PipeWire), NTFS/exFAT, Firefox ESR en français, puis Musubi et sora-session avec leurs dépendances ;
+- compte : groupes sudo, video, render, audio, plugdev, netdev, bluetooth ; kxkbrc selon /etc/default/keyboard ;
+- connexion greetd + agreety vers sora-session, graphical.target ;
+- réseau : l'interface déclarée par l'installeur Debian reste active jusqu'au redémarrage (SSH non coupé) ; un service unique (sora-reseau) ne laisse ensuite que lo dans /etc/network/interfaces (copie interfaces.avant-sora) pour que NetworkManager gère tout ;
+- relançable ; journal /var/log/sora-installation.log.
+Essai : mmdebstrap trixie (variant important, ifupdown avec une interface DHCP, compte testeur), paquets musubi 0.5.3-1 et sora-session 0.1~preview3 construits aujourd'hui : --verifier OK, installation OK, services activés (greetd, NetworkManager, bluetooth, sora-reseau), cible graphique, groupes, écran de verrouillage Sora installé, seconde exécution OK. Non essayé : démarrage réel, matériel, pilote NVIDIA.
+
