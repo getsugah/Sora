@@ -106,7 +106,7 @@ public:
         if (config.status() != QSettings::NoError) report("Impossible de conserver ce choix dans le profil.");
     }
     Q_INVOKABLE bool openMusubi(QString id) {
-        static const QStringList pages{"desktop", "connections", "screens", "input"};
+        static const QStringList pages{"desktop", "connections", "screens", "input", "sound"};
         if (!id.isEmpty() && !pages.contains(id)) return false;
         report({});
         dock.showHint({});

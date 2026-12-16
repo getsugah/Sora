@@ -79,13 +79,14 @@ Item {
             C.ToolTip.text: description
             background: Rectangle { radius: 9; color: key.hovered || key.visualFocus ? S.Theme.hover : "transparent" }
             property bool connections: false
+            property bool sound: false
             property bool zen: false
             onClicked: {
                 apps.close()
                 if (zen) desktop.toggleZen()
-                else if (connections) {
+                else if (connections || sound) {
                     if (desktop.sessionOpen()) desktop.toggleSession()
-                    sessionSettings.openMusubi("connections")
+                    sessionSettings.openMusubi(sound ? "sound" : "connections")
                 } else desktop.toggleSession()
             }
         }
@@ -107,7 +108,8 @@ Item {
             }
             Key {
                 glyph: quickStatus.muted || quickStatus.volume <= 0 ? "audio-volume-muted-symbolic" : "audio-volume-high-symbolic"
-                description: quickStatus.sound + " · Molette pour régler le volume"
+                sound: true
+                description: quickStatus.sound + " · Molette pour régler le volume, clic pour les réglages du son"
                 WheelHandler { onWheel: event => quickStatus.adjust(event.angleDelta.y > 0 ? 1 : -1) }
             }
             Text {

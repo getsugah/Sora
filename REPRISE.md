@@ -445,3 +445,24 @@ Limites :
 - le fond d'écran Ardoise et les icônes du dock restent identiques dans les deux thèmes ;
 - pas d'image reconstruite.
 
+
+## 16 décembre 2026 — Claude Code, Musubi en session Sora : étape 3 (son)
+
+Hibiki (Musubi) gérait déjà la sortie, le volume, la coupure et le micro par pactl. Il est visible dans la session Sora.
+- musubi --sora sound ouvre Hibiki (sora::route) ; le shell accepte openMusubi("sound") ; un clic sur l'icône son de la barre ouvre la page (la molette règle toujours le volume).
+- Hibiki : volume du micro ; les entrées dont toutes les prises sont « not available » sont masquées, car WirePlumber refuse d'en faire l'entrée par défaut (constaté sur Kaji, sans micro branché) ; une entrée « .monitor » est signalée.
+- Musubi : les choix aux noms longs sont coupés dans le bouton, complets dans la liste.
+- Paquet : Recommends pipewire-pulse et pulseaudio-utils (déjà présents dans l'image de base).
+- Kaji : pipewire-pulse et pulseaudio-utils installés pour les tests.
+- check.sh : la comparaison Zen ignore la zone de l'horloge (échec ponctuel au changement de minute).
+
+Tests :
+- cargo test : hibiki 2, sobi 14, musubi-gtk 9 réussis ;
+- sur le vrai matériel de Kaji : sortie optique vers HDMI puis retour (pactl get-default-sink confirmé) ; micro analogique sans prise branchée refusé par PipeWire, puis masqué ;
+- desktop/check.sh réussi (le premier essai avait échoué sur Zen, à cause de l'horloge) avec musubi-sound.png ;
+- capture docs/captures/son/hibiki-kaji.png (matériel réel).
+
+Non vérifié :
+- réglage du volume du micro avec un vrai micro (aucun sur Kaji) ;
+- Bluetooth audio.
+

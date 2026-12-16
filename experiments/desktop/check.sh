@@ -109,7 +109,7 @@ if [[ -x "$HOME/bin/musubi" && ${2:-} != manual ]]; then
 set -eu
 if [[ $# == 0 ]]; then
     export MUSUBI_CAPTURE="$HOME/musubi-centre.png" MUSUBI_CAPTURE_ROUTE=profils
-elif [[ $# == 2 && $1 == --sora && $2 =~ ^(desktop|connections|screens|input)$ ]]; then
+elif [[ $# == 2 && $1 == --sora && $2 =~ ^(desktop|connections|screens|input|sound)$ ]]; then
     export MUSUBI_CAPTURE="$HOME/musubi-$2.png"
 else
     exit 1
@@ -186,6 +186,7 @@ box = lambda im, b: ImageChops.difference(d.crop(b), im.crop(b)).getbbox()
 dock, island = (440, 640, 840, 712), (16, 10, 112, 46)
 assert box(z, dock) and box(z, island), "Zen : dock ou îlot encore visibles"
 diff = ImageChops.difference(d, o).convert("L").point(lambda v: 255 if v > 40 else 0)
+diff.paste(0, (900, 0, 1280, 56))  # l'horloge peut changer de minute entre les deux captures
 assert sum(diff.histogram()[255:]) < 400, "Zen : le bureau n'est pas revenu à l'identique"
 PY
 echo "SORA_ZEN_OK" >&2
@@ -228,7 +229,7 @@ setting_value seconds | grep -qx false
 setting_value twelveHour | grep -qx false
 settings openMusubi inconnu | grep -qx false
 if [[ -x "$HOME/bin/musubi" ]]; then
-    for page in desktop connections screens input ""; do
+    for page in desktop connections screens input sound ""; do
         settings openMusubi "$page" | grep -qx true
         if [[ $page == desktop ]]; then sleep .45; capture musubi-bureau; fi
         file="musubi-${page:-centre}.png"
