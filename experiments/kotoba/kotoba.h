@@ -23,6 +23,8 @@ public:
     // Fin de la commande initiale (-e) : utile pour les tests.
     QTermWidget *current() const;
     void popupMenuForTest();
+    // Thème de Sora changé pendant l'exécution : palette du terminal et habillage.
+    void setDark(bool value);
 
 private:
     QTermWidget *createTerminal(const QString &workdir, const QStringList &command);

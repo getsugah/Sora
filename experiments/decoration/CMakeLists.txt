@@ -6,6 +6,6 @@ find_package(Qt6 REQUIRED COMPONENTS Core Gui)
 find_package(KDecoration3 REQUIRED)
 find_package(KF6CoreAddons REQUIRED)
 # Module chargé par KWin depuis <plugins>/org.kde.kdecoration3/.
-add_library(org.sora.decoration MODULE soradecoration.cpp soradecoration.h)
+add_library(org.sora.decoration MODULE soradecoration.cpp soradecoration.h ../common/soratheme.h)
 set_target_properties(org.sora.decoration PROPERTIES PREFIX "" LIBRARY_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/plugins/org.kde.kdecoration3")
 target_link_libraries(org.sora.decoration PRIVATE Qt6::Gui KDecoration3::KDecoration KF6::CoreAddons)

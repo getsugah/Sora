@@ -1,3 +1,4 @@
+#include "../common/soratheme.h"
 #include "kotoba.h"
 #include <qtermwidget.h>
 #include <QAction>
@@ -21,11 +22,7 @@
 
 namespace {
 // Thème partagé de Sora : ~/.config/sora/theme.conf, [Theme] dark=true|false.
-bool soraDark() {
-    const QSettings s(QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation)
-                          + "/sora/theme.conf", QSettings::IniFormat);
-    return s.value("Theme/dark", true).toBool();
-}
+bool soraDark() { return SoraTheme::read(); }
 
 QFont terminalFont() {
     QFont font("JetBrains Mono");
@@ -121,6 +118,14 @@ Kotoba::Kotoba(const Launch &first, QWidget *parent) : QWidget(parent), dark(sor
 
 QSplitter *Kotoba::pane(int index) const {
     return qobject_cast<QSplitter *>(stack->widget(index));
+}
+
+void Kotoba::setDark(bool value) {
+    if (value == dark) return;
+    dark = value;
+    scheme = dark ? "Sora-sombre" : "Sora-clair";
+    setStyleSheet(soraStyleSheet(dark));
+    for (auto *t : findChildren<QTermWidget *>()) t->setColorScheme(scheme);
 }
 
 QTermWidget *Kotoba::current() const {

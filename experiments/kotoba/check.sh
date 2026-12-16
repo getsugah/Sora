@@ -31,4 +31,14 @@ capture couleurs KOTOBA_SEND='clear; echo "Accents : éàçüœ — japonais : �
 capture nano KOTOBA_SEND='nano essai.txt\n'
 capture htop KOTOBA_DELAY=4000 KOTOBA_SEND='htop\n'
 capture menu KOTOBA_DELAY=3000 KOTOBA_MENU=1800 KOTOBA_SEND='echo "clic droit"\n'
+# 4. Bascule à chaud : theme.conf passe en clair pendant l'exécution.
+rm -f home/.config/sora/theme.conf
+(sleep 1.5; mkdir -p home/.config/sora; printf '[Theme]\ndark=false\n' > home/.config/sora/theme.conf) &
+run KOTOBA_SIZE=900x520 KOTOBA_DELAY=3500 KOTOBA_CAPTURE="$out/bascule.png" KOTOBA_SEND='echo "bascule en clair"\n' "$kotoba" 2>/dev/null
+wait
+/usr/bin/python3 -I -c "
+from PIL import Image, ImageStat
+m = ImageStat.Stat(Image.open('$out/bascule.png').convert('L')).mean[0]
+assert m > 200, m" && ok "bascule en clair pendant l'exécution"
+rm -f home/.config/sora/theme.conf
 echo "Captures : $out"

@@ -1,6 +1,7 @@
 // kotoba [--working-directory DOSSIER] [-e COMMANDE…] [-- COMMANDE…] [COMMANDE…]
 // -e et la forme nue couvrent x-terminal-emulator et xdg-terminal-exec.
 #include "kotoba.h"
+#include "../common/soratheme.h"
 #include <qtermwidget.h>
 #include <QApplication>
 #include <QDir>
@@ -67,9 +68,14 @@ int main(int argc, char **argv) {
     QTranslator qtbase;
     if (qtbase.load(QLocale(), "qtbase", "_", QLibraryInfo::path(QLibraryInfo::TranslationsPath)))
         app.installTranslator(&qtbase);
-    const QSettings theme(QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation)
-                              + "/sora/theme.conf", QSettings::IniFormat);
-    applyPalette(app, theme.value("Theme/dark", true).toBool());
+    SoraTheme theme;
+    applyPalette(app, theme.dark());
+    // Bascule à chaud : toutes les fenêtres Kotoba de ce processus suivent.
+    QObject::connect(&theme, &SoraTheme::darkChanged, &app, [&] {
+        applyPalette(app, theme.dark());
+        for (auto *w : QApplication::topLevelWidgets())
+            if (auto *k = qobject_cast<Kotoba *>(w)) k->setDark(theme.dark());
+    });
     // Palettes Sora : à côté de l'exécutable (paquet), sinon dans les sources.
     for (const QString &dir : {app.applicationDirPath() + "/color-schemes", QStringLiteral(KOTOBA_SOURCE_DIR "/color-schemes")})
         if (QFileInfo(dir).isDir()) { QTermWidget::addCustomColorSchemeDir(dir); break; }

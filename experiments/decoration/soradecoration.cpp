@@ -1,3 +1,4 @@
+#include "../common/soratheme.h"
 #include "soradecoration.h"
 #include <KDecoration3/DecoratedWindow>
 #include <KDecoration3/DecorationSettings>
@@ -23,11 +24,14 @@ Palette Palette::light() {
             QColor("#e06c6c"), QColor(0, 0, 0, 40)};
 }
 
-// Thème partagé de Sora : ~/.config/sora/theme.conf, [Theme] dark=false pour le clair.
+// Thème partagé de Sora (~/.config/sora/theme.conf), surveillé une fois pour
+// toutes les fenêtres décorées par ce module dans KWin.
+static SoraTheme &sharedTheme() {
+    static SoraTheme theme;
+    return theme;
+}
 static Palette chosenPalette() {
-    const QSettings settings(QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation)
-                                 + "/sora/theme.conf", QSettings::IniFormat);
-    return settings.value("Theme/dark", true).toBool() ? Palette::dark() : Palette::light();
+    return sharedTheme().dark() ? Palette::dark() : Palette::light();
 }
 
 Decoration::Decoration(QObject *parent, const QVariantList &args)
@@ -59,6 +63,12 @@ bool Decoration::init() {
     connect(w, &KDecoration3::DecoratedWindow::captionChanged, this, [this] { update(); });
     layout();
     updateShadow();
+    connect(&sharedTheme(), &SoraTheme::darkChanged, this, [this] {
+        colors = chosenPalette();
+        updateShadow();
+        update();
+        for (auto *button : buttons->buttons()) button->update();
+    });
     return true;
 }
 

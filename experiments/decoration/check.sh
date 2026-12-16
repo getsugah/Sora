@@ -37,7 +37,8 @@ EOF
         ' 2>"$root/log" || true
     grep -iE "kdecoration|sora.decoration|plugin" "$root/log" | head -5 || true
     test -f "$root/success"
-    echo "Captures : $root/active.png $root/inactive.png $root/maximise.png"
+    cat "$root/bascule.txt"
+    echo "Captures : $root/active.png $root/bascule.png $root/inactive.png $root/maximise.png"
     exit
 fi
 cd "$HOME"
@@ -55,6 +56,25 @@ viewer=$!
 sleep 3
 # Bureau : la fenêtre Qt est active, xmessage inactive.
 capture active
+# Bascule à chaud : theme.conf inversé pendant que KWin tourne, sans reconfigure.
+mkdir -p .config/sora
+if grep -qx 'dark=false' .config/sora/theme.conf 2>/dev/null; then flip=true; else flip=false; fi
+printf '[Theme]\ndark=%s\n' "$flip" > .config/sora/theme.conf.tmp && mv .config/sora/theme.conf.tmp .config/sora/theme.conf
+# Comme le shell : qt6ct suit si sa palette est une palette Sora.
+if [[ -f .config/qt6ct/qt6ct.conf ]]; then
+    if [[ $flip == true ]]; then sed -i 's/Sora-clair.conf$/Sora-sombre.conf/' .config/qt6ct/qt6ct.conf
+    else sed -i 's/Sora-sombre.conf$/Sora-clair.conf/' .config/qt6ct/qt6ct.conf; fi
+fi
+sleep 2.5
+capture bascule
+/usr/bin/python3 -I -c "
+from PIL import Image, ImageChops, ImageStat
+a, b = (Image.open(f + '.png').convert('L') for f in ('active', 'bascule'))
+d = ImageStat.Stat(ImageChops.difference(a, b)).mean[0]
+print('bascule', round(d, 1)); assert d > 2
+" >> bascule.txt
+printf '[Theme]\ndark=%s\n' "$([[ $flip == true ]] && echo false || echo true)" > .config/sora/theme.conf
+sleep .5
 # Activer xmessage via le script KWin le plus simple : clic impossible sans entrée,
 # donc on agrandit la fenêtre active puis on capture l'état maximisé.
 qdbus6 org.kde.KWin /KWin org.kde.KWin.reconfigure >/dev/null 2>&1 || true
