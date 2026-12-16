@@ -76,14 +76,16 @@ public slots:
     QString describe() const {
         QVariantMap map;
         for (const auto &[s, o] : outputs) {
-            int windows = -1;
+            int windows = -1, icons = -1;
             if (o.dock && o.dock->rootObject()) {
+                icons = o.dock->rootObject()->property("count").toInt();
                 const auto value = o.dock->rootObject()->property("windows");
                 windows = value.canConvert<QJSValue>() ? value.value<QJSValue>().property("length").toInt()
                                                        : value.toList().size();
             }
             map[s->name()] = QVariantMap{{"main", s == main()}, {"background", !!o.background},
-                                         {"top", !!o.top}, {"dock", !!o.dock}, {"windows", windows}};
+                                         {"top", !!o.top}, {"dock", !!o.dock}, {"windows", windows},
+                                         {"icons", icons}};
         }
         return QString::fromUtf8(QJsonDocument::fromVariant(map).toJson(QJsonDocument::Compact));
     }

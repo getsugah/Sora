@@ -653,3 +653,9 @@ Constat (ssh getsugah@192.168.1.5, clé ~/.ssh/kaji_to_sora de Kaji) : DP-1 2560
 Correction du code : DisplayOptions::realign() ; Devices::display() replace tous les écrans bord à bord, dans le même ordre, après un changement de définition ou de zoom, et l'annulation des 15 s rétablit aussi les positions. Test unitaire du cas réel dans devices-test (et second écran à gauche). bash experiments/panel/test-devices.sh réussi. CTest : un échec au premier passage (test non identifié), puis 11 passages à 2/2 ; instabilité à surveiller. sora-session passe en 0.1~preview5.
 Autres constats : le 1440p n'offre que 180 Hz au maximum par DP (pas 185) ; secondScreen=all choisi par Getsugah ; copier-coller défaillant dans Kura (pas dans Kotoba).
 
+
+## 16 décembre 2026 — Claude Code, applications ouvertes dans le dock (retour de Getsugah)
+
+Constat sur son PC : le dock reçoit bien les fenêtres (Kotoba sur chaque écran, Kura) mais n'affichait que les épinglées et les icônes fixes. Ajout dans Minato.qml d'une icône par application ouverte non épinglée (6 au plus), après les épinglées ; chaque dock ne montre que celles de son écran ; clic = activer, ou réduire si active. Applications::entryFor (fiche .desktop d'une fenêtre). Indicateurs des icônes fixes Hako et Musubi reliés aux vraies applications. DockLayout.countFor accepte 12 icônes en plus.
+Essais : check.sh complet réussi (rc 0, tous les marqueurs) ; --screens-test réussi avec SORA_DOCK_ICONS « avant 6 6 après 6 7 » (Kotoba déplacé sur le second écran). sora-session 0.1~preview6.
+

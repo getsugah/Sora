@@ -26,6 +26,8 @@ public:
     Q_INVOKABLE void close();
     // Nom lisible d'une application à partir de l'identifiant Wayland d'une fenêtre.
     Q_INVOKABLE QString nameFor(QString appId) const;
+    // Fiche (id, name, icon) d'une fenêtre d'après son identifiant d'application ; vide si inconnue.
+    Q_INVOKABLE QVariantMap entryFor(QString appId) const;
     QQuickImageProvider *icons();
 public slots:
     void toggle();

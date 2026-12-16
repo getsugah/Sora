@@ -7,7 +7,34 @@ Item {
     opacity: desktop.zen ? 0 : 1
     transform: Translate { y: desktop.zen ? 40 : 0; Behavior on y { NumberAnimation { duration: 600; easing.type: Easing.InOutCubic } } }
     Behavior on opacity { NumberAnimation { duration: 600; easing.type: Easing.InOutCubic } }
-    readonly property int count: 6 + apps.pinned.length
+    // Fenêtres ouvertes sans icône dans le dock (ni épinglées ni fixes) : une icône par
+    // application, après les épinglées, 6 au plus.
+    readonly property var running: {
+        const seen = {}, rows = []
+        for (const w of windows) {
+            const key = (w.name || "").toLowerCase()
+            if (!key || seen[key] || covered(w)) continue
+            seen[key] = true
+            const entry = apps.entryFor(w.name)
+            rows.push({key: key, icon: entry.icon || "image://apps/application-x-executable",
+                       title: entry.name || w.title})
+        }
+        return rows.slice(0, 6)
+    }
+    function matches(w, app) {
+        const name = w.name.toLowerCase(), id = app.id.toLowerCase()
+        return name + ".desktop" === id || name.split(".").pop() + ".desktop" === id || (app.wm && name === app.wm)
+    }
+    function fixedKind(w) {
+        const name = w.name.toLowerCase()
+        if (name === "org.sora.hako" || name === "sora-sample-0") return 1
+        if (name === "sora-sample-1") return 2
+        if (name === "sora-sample-2") return 3
+        if (name === "org.musubi.musubi") return 4
+        return -1
+    }
+    function covered(w) { return fixedKind(w) !== -1 || apps.pinned.some(app => matches(w, app)) }
+    readonly property int count: 6 + apps.pinned.length + running.length
     width: DockLayout.widthFor(desktop.dockSize, count)
     height: 84
     // Plusieurs docks (un par écran) : seulement les fenêtres dont le centre est sur cet écran.
@@ -41,17 +68,20 @@ Item {
                     id: icon
                     required property int index
                     readonly property int kind: index < 4 ? index : index >= root.count - 2 ? index - root.count + 6 : -1
-                    readonly property var app: kind === -1 ? apps.pinned[index - 4] : null
-                    readonly property string title: app ? app.name : root.names[kind] || ""
+                    readonly property int slot: index - 4
+                    readonly property var app: kind === -1 && slot < apps.pinned.length ? apps.pinned[slot] : null
+                    readonly property var run: kind === -1 && !app ? root.running[slot - apps.pinned.length] : null
+                    readonly property string title: app ? app.name : run ? run.title : root.names[kind] || ""
                     width: bar.width / root.count
                     height: [38,46,54][desktop.dockSize]
                     Accessible.role: Accessible.Button
                     Accessible.name: title
-                    readonly property var client: root.windows.find(w => app ?
-                        (w.name.toLowerCase() + ".desktop" === app.id.toLowerCase() ||
-                         w.name.toLowerCase().split(".").pop() + ".desktop" === app.id.toLowerCase() ||
-                         (app.wm && w.name.toLowerCase() === app.wm)) :
-                        kind >= 1 && kind <= 3 && w.name === "sora-sample-" + (kind-1))
+                    // Fenêtre de l'icône : l'active si l'application en a plusieurs.
+                    readonly property var client: {
+                        const mine = root.windows.filter(w => app ? root.matches(w, app) :
+                            run ? w.name.toLowerCase() === run.key : kind >= 1 && root.fixedKind(w) === kind)
+                        return mine.find(w => w.active) || mine[0]
+                    }
                     Glyph {
                         anchors.centerIn: parent; width: parent.height; height: width
                         kind: Math.max(0, icon.kind); visible: icon.kind >= 0; hot: hover.hovered
@@ -59,7 +89,7 @@ Item {
                     Image {
                         anchors.centerIn: parent; width: parent.height; height: width
                         sourceSize: Qt.size(64,64); fillMode: Image.PreserveAspectFit
-                        source: icon.app ? icon.app.icon : ""
+                        source: icon.app ? icon.app.icon : icon.run ? icon.run.icon : ""
                         opacity: hover.hovered ? .8 : 1
                     }
                     Rectangle {

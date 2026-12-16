@@ -110,7 +110,7 @@ QVariantMap Applications::lookup(const QString &id) const {
     for (const auto &item : catalog) if (item.toMap()["id"] == id) return item.toMap();
     return {};
 }
-QString Applications::nameFor(QString appId) const {
+QVariantMap Applications::entryFor(QString appId) const {
     const auto key = appId.toLower();
     if (key.isEmpty()) return {};
     for (const auto &item : catalog) {
@@ -119,9 +119,12 @@ QString Applications::nameFor(QString appId) const {
         if (id == key + ".desktop" || map["wm"].toString() == key
             || id.section('.', -2, -2) == key   // org.kde.dolphin.desktop -> dolphin
             || id == key.section('.', -1) + ".desktop")  // io.github.x.GameShift -> gameshift.desktop
-            return map["name"].toString();
+            return map;
     }
     return {};
+}
+QString Applications::nameFor(QString appId) const {
+    return entryFor(appId).value("name").toString();
 }
 QVariantList Applications::results() const {
     const auto term = normalized(filter.trimmed());

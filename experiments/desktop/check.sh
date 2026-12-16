@@ -217,6 +217,25 @@ JS
     per=$(/usr/bin/python3 -I -c 'import json,sys; print(" ".join(str(o["windows"]) for o in sorted(json.loads(sys.argv[1]).values(), key=lambda o: not o["main"])))' "$(outs)")
     echo "SORA_DOCK_WINDOWS $per" >&2
     [[ $per == "0 1" ]]
+    # Application non épinglée (Kotoba) sur le second écran : une icône dans ce dock seulement.
+    icons() { /usr/bin/python3 -I -c 'import json,sys; print(" ".join(str(o["icons"]) for o in sorted(json.loads(sys.argv[1]).values(), key=lambda o: not o["main"])))' "$(outs)"; }
+    before=$(icons)
+    kotoba >/dev/null 2>&1 &
+    term=$!
+    for i in {1..40}; do qdbus6 org.sora.Probe /Panel org.freedesktop.DBus.Properties.Get org.sora.Probe snapshot | grep -q Kotoba && break; sleep .25; done
+    cat >kotoba-right.js <<'JS'
+const right = workspace.screens[1].geometry
+for (const w of workspace.stackingOrder)
+    if (w.caption.includes("Kotoba")) w.frameGeometry = {x: right.x + 200, y: right.y + 200, width: 700, height: 450}
+JS
+    script kotoba-right
+    sleep 1
+    after=$(icons)
+    echo "SORA_DOCK_ICONS avant $before après $after" >&2
+    read -r b1 b2 <<<"$before"
+    [[ $after == "$b1 $((b2 + 1))" ]]
+    kill "$term" 2>/dev/null || true
+    sleep .5
     expect all "2 2 2"
     surfaces all
     [[ $(grep -c "SORA_OUT all .* 56$" log) == 2 ]]
