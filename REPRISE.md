@@ -554,3 +554,31 @@ Non vérifié (la session de test n'est pas une session locale active) :
 - verrouillage réel par KWin et retour de l'écran au mouvement de la souris.
 Ces points sont à tester sur la prochaine image, comme le Wi-Fi.
 
+
+## 16 décembre 2026 — Claude Code, Musubi en session Sora : étape 6 (clavier, heure, notifications, applications, démarrage)
+
+Shell (experiments/panel/preferences.h) :
+- Keyboard : 20 dispositions proposées (AZERTY, BÉPO, Belge, Suisse romand, QWERTY…), une principale et une seconde facultative (kxkbrc, signal org.kde.keyboard reloadConfig) ; délai et vitesse de répétition (kcminputrc, notification KConfig ConfigChanged) ; fichiers KConfig modifiés clé par clé ;
+- Clock : fuseau et mise à l'heure automatique par systemd-timedated, en appel asynchrone (polkit demande le mot de passe administrateur) ;
+- Notices : ~/.config/mako/config écrit par Sora (couleurs du thème, sous la barre du haut, durée 5/10/30 s ou jusqu'au clic, urgent toujours affiché), jamais si le fichier a été écrit à la main ; « ne pas déranger » par makoctl mode, rétabli au démarrage de mako ;
+- Power : changer le délai rallume un écran éteint ; en test (SORA_IDLE_UNIT_MS), pas de vraie extinction DPMS ;
+- DockHint : texte tronqué proprement ; messages courts.
+Écran de verrouillage : scripts/kvm/share/plasma/shells/org.kde.plasma.desktop (voir DECISIONS.md). Avant, le verrou de KWin plantait faute de modules Plasma, y compris dans l'image preview3 (vérifié en lisant la liste des paquets de l'image, sans la démarrer) : un verrouillage aurait bloqué la session.
+xdg-terminal-exec : suit ~/.config/xdg-terminals.list (X-TerminalArgExec), Kotoba sinon.
+Musubi (musubi-sora e349e92) : pages Clavier (complétée), Date et heure, Notifications, Applications par défaut, Démarrage automatique.
+Kaji : installés mako-notifier, libnotify-bin, libkf6idletime-dev (étape 5), power-profiles-daemon (étape 5).
+
+Tests :
+- desktop/check.sh : SORA_POWER_OK, SORA_KEYBOARD_OK (KWin annonce 2 puis 1 disposition ; répétition annoncée aux applications 40/250 puis rétablie), SORA_CLOCK_OK (485 fuseaux ; changement refusé sans autorisation avec message clair ; vrai changement possible avec SORA_CLOCK_TEST=1 et une règle polkit, non lancé), SORA_NOTIFICATIONS_OK (configuration, durée, mode ne pas déranger vérifié par capture), SORA_LOCK_OK (verrou KWin actif, écran Sora affiché, aucun repli). Captures docs/captures/reglages/ ;
+- cargo test musubi-gtk 11 (dont démarrage automatique : désactiver/réactiver une entrée système, ajouter/retirer, entrées d'autres bureaux et techniques masquées ; terminal) ; ctest 2/2 ; panel/check.sh et kotoba/check.sh OK ;
+- xdg-terminal-exec essayé avec un faux terminal (arguments et X-TerminalArgExec respectés).
+
+Pièges de test rencontrés :
+- le KWin imbriqué ne redessine plus après un cycle DPMS (d'où l'extinction simulée) ;
+- le verrou marque la session logind de l'appelant (LockedHint) : check.sh la remet à zéro avant et après ;
+- signal KConfig : QByteArrayList doit être enregistré pour D-Bus, sinon le signal part vide.
+
+Problème ouvert, à vérifier en VM en priorité : dans le KWin imbriqué, après ouverture puis fermeture de la vue des fenêtres (effet soraoverview), la première notification de mako fige l'affichage (les fenêtres ouvertes ensuite n'apparaissent plus). Reproduit hors du test complet (cage + KWin imbriqué, effet réel), pas sans l'effet ; décharger l'effet après fermeture ne suffit pas dans la reproduction réduite. Peut venir de l'imbrication. Essai VM : Super (vue des fenêtres), Échap, puis notify-send test, puis ouvrir une application.
+
+Non vérifié : déverrouillage réel par mot de passe (le dialogue suit l'écran de secours de kscreenlocker) ; changement de fuseau avec mot de passe ; bascule de disposition au clavier (Méta+Alt+K) ; choix des applications par défaut cliqué ; démarrage automatique au prochain login.
+

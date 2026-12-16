@@ -3,6 +3,7 @@
 #include "devices.h"
 #include "../common/soratheme.h"
 #include "power.h"
+#include "preferences.h"
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QObject>
@@ -45,6 +46,9 @@ class SessionSettings : public QObject {
     QString problem;
     SoraTheme shared;
     Power energy;
+    Keyboard keys;
+    Clock clock;
+    Notices notices{shared.dark()};
     // Applications Qt (qt6ct) et GTK suivent le thème de Sora. qt6ct.conf n'est
     // modifié que s'il désigne une palette Sora : un choix personnel est conservé.
     static void followToolkits(bool dark) {
@@ -85,7 +89,7 @@ public:
     bool seconds() const { return tick; }
     SessionSettings(Desktop &desktop, Devices &hardware) : dock(desktop), devices(hardware) {
         connect(&dock, &Desktop::saveFailed, this, [this] { report("Échec de l’enregistrement du dock."); });
-        connect(&shared, &SoraTheme::darkChanged, this, [this] { followToolkits(shared.dark()); });
+        connect(&shared, &SoraTheme::darkChanged, this, [this] { followToolkits(shared.dark()); notices.setDark(shared.dark()); });
     }
     Q_INVOKABLE void clockFormat(bool twelve, bool showSeconds) {
         clock12 = twelve;
@@ -108,7 +112,7 @@ public:
         if (config.status() != QSettings::NoError) report("Impossible de conserver ce choix dans le profil.");
     }
     Q_INVOKABLE bool openMusubi(QString id) {
-        static const QStringList pages{"desktop", "connections", "screens", "input", "sound", "power"};
+        static const QStringList pages{"desktop", "connections", "screens", "input", "sound", "power", "datetime", "notifications", "apps", "autostart"};
         if (!id.isEmpty() && !pages.contains(id)) return false;
         report({});
         dock.showHint({});
@@ -142,7 +146,7 @@ public slots:
         const auto key = cmd.value("key").toString();
         const auto val = cmd.value("value");
         const int index = cmd.value("index").toInt(-1);
-        if (key != "read") report({});
+        if (key != "read") { report({}); clock.clearMessage(); }
         if (key == "read") {}
         else if (key == "refresh") devices.refresh();
         else if (key == "wallpaper" && QStringList{"night","dawn","slate"}.contains(val.toString()))
@@ -162,6 +166,22 @@ public slots:
         else if (key == "suspend" && val.isDouble()) energy.setSuspend(val.toInt());
         else if (key == "autolock" && val.isBool()) energy.setLock(val.toBool(), energy.state()["lockOnResume"].toBool());
         else if (key == "lockOnResume" && val.isBool()) energy.setLock(energy.state()["autolock"].toBool(), val.toBool());
+        else if (key == "keyboardLayouts" && val.isString()) {
+            if (!keys.setLayouts(val.toString(), cmd.value("second").toString())) report("Disposition non reconnue.");
+            devices.refresh();
+        }
+        else if (key == "keyRepeat" && val.isDouble()) {
+            if (!keys.setRepeat(val.toInt(), cmd.value("rate").toInt())) report("Réglage non reconnu.");
+        }
+        else if (key == "timezone" && val.isString()) { if (!clock.setTimezone(val.toString())) report("Fuseau horaire inconnu."); }
+        else if (key == "ntp" && val.isBool()) clock.setNtp(val.toBool());
+        else if (key == "doNotDisturb" && val.isBool()) {
+            if (!notices.setDoNotDisturb(val.toBool())) report("Notifications : appliqué au démarrage.");
+        }
+        else if (key == "noticeTimeout" && val.isDouble()) {
+            if (!Notices::timeouts.contains(val.toInt())) report("Durée non reconnue.");
+            else if (!notices.setTimeout(val.toInt())) report("Configuration de mako personnelle.");
+        }
         else if (key == "confirm" && val.isBool()) devices.confirm(val.toBool());
         else if (devices.busy() || devices.remaining()) return "{}";
         else if (key == "screenOption") {
@@ -183,9 +203,10 @@ public slots:
             devices.pointer(index, key, val.toVariant());
         else return "{}";
         QVariantMap snapshot{{"wallpaper", scene}, {"numbered", showNumber}, {"seconds", tick},
-            {"twelve", clock12}, {"dark", shared.dark()}, {"power", energy.state()}, {"size", dock.dockSize()}, {"solid", dock.solid()},
-            {"indicators", dock.indicators()}, {"hardware", devices.state()}, {"busy", devices.busy()},
-            {"remaining", devices.remaining()}, {"message", devices.message()}, {"error", problem}};
+            {"twelve", clock12}, {"dark", shared.dark()}, {"power", energy.state()}, {"keyboard", keys.state()}, {"clock", clock.state()},
+            {"notifications", notices.state()}, {"size", dock.dockSize()}, {"solid", dock.solid()},
+            {"indicators", dock.indicators()}, {"hardware", devices.state()}, {"busy", devices.busy() || clock.busy()},
+            {"remaining", devices.remaining()}, {"message", clock.message().isEmpty() ? devices.message() : clock.message()}, {"error", problem}};
         return QString::fromUtf8(QJsonDocument::fromVariant(snapshot).toJson(QJsonDocument::Compact));
     }
     void CurrentDesktop(int index) {

@@ -1,3 +1,22 @@
 #!/bin/sh
-# Terminal par défaut de la session Sora (applications Terminal=true, GLib) : Kotoba.
+# Terminal par défaut de la session Sora (applications Terminal=true, GLib) : Kotoba,
+# sauf choix de l'utilisateur dans ~/.config/xdg-terminals.list (première entrée,
+# un identifiant d'application, écrit par Musubi → Applications par défaut).
+choice=$(grep -v '^[[:space:]]*#' "${XDG_CONFIG_HOME:-$HOME/.config}/xdg-terminals.list" 2>/dev/null | head -n1 | tr -d '[:space:]')
+if [ -n "$choice" ] && [ "$choice" != org.sora.Kotoba.desktop ]; then
+    IFS=:
+    for dir in ${XDG_DATA_HOME:-$HOME/.local/share} ${XDG_DATA_DIRS:-/usr/local/share:/usr/share}; do
+        file="$dir/applications/$choice"
+        [ -f "$file" ] || continue
+        bin=$(sed -n 's/^Exec=\([^ ]*\).*/\1/p' "$file" | head -n1)
+        flag=$(sed -n 's/^X-TerminalArgExec=//p' "$file" | head -n1)
+        unset IFS
+        if command -v "$bin" >/dev/null 2>&1; then
+            [ $# -eq 0 ] && exec "$bin"
+            exec "$bin" "${flag:--e}" "$@"
+        fi
+        break
+    done
+    unset IFS
+fi
 exec /usr/lib/sora/kotoba "$@"

@@ -1,6 +1,14 @@
 #!/bin/bash
 set -euo pipefail
+# Le verrou de KWin marque la session logind de l'appelant (LockedHint) ; un KWin de test
+# lancé ensuite démarrerait verrouillé. Marque remise à zéro avant et après le test.
+unlock_hint() {
+    busctl call org.freedesktop.login1 /org/freedesktop/login1/session/auto \
+        org.freedesktop.login1.Session SetLockedHint b false 2>/dev/null || true
+}
 if [[ ${1:-} != --client ]]; then
+    unlock_hint
+    trap unlock_hint EXIT
     root=$(mktemp -d)
     echo "Diagnostics $root"
     here=$(dirname "$0")
@@ -34,8 +42,11 @@ DESK
     printf '#!/bin/sh\nexec "%s/term-bin/kotoba" "$@"\n' "$root" > "$root/term-bin/xdg-terminal-exec"
     chmod +x "$root/term-bin/xdg-terminal-exec"
     cp "$here/fake-pactl" "$root/term-bin/pactl"
+    mkdir -p "$root/.local/share/plasma/shells"
+    cp -r "$here/../../scripts/kvm/share/plasma/shells/org.kde.plasma.desktop" "$root/.local/share/plasma/shells/"
     # Facultatif : vrai réseau Wi-Fi de test (SORA_WIFI_SSID, SORA_WIFI_PASSWORD).
     if [[ -n ${SORA_WIFI_SSID:-} ]]; then printf '%s\n%s\n' "$SORA_WIFI_SSID" "$SORA_WIFI_PASSWORD" > "$root/wifi-test"; fi
+    if [[ -n ${SORA_CLOCK_TEST:-} ]]; then touch "$root/clock-test"; fi
     # Facultatif : appareil Bluetooth de test visible (SORA_BT_ADDRESS, par exemple btvirt).
     if [[ -n ${SORA_BT_ADDRESS:-} ]]; then printf '%s\n' "$SORA_BT_ADDRESS" > "$root/bt-test"; fi
     cp "$here/../../scripts/kvm/sora-mimeapps.list" "$root/"
@@ -76,7 +87,7 @@ DESK
         sed -i "/TEST_DRIVER/r $here/driver.qml.in" "$dest/contents/ui/main.qml"
         env -i HOME="$root" XDG_RUNTIME_DIR="$root" PATH=/usr/bin:/bin LANG=C.UTF-8 \
             WLR_BACKENDS=headless WLR_RENDERER=gles2 WLR_RENDER_DRM_DEVICE=/dev/dri/renderD128 WLR_LIBINPUT_NO_DEVICES=1 \
-            timeout -k 3 "$([[ -f $root/wifi-test || -f $root/bt-test ]] && echo 200 || echo 60)" dbus-run-session -- cage -- bash -c '
+            timeout -k 3 "$([[ -f $root/wifi-test || -f $root/bt-test ]] && echo 200 || echo 100)" dbus-run-session -- cage -- bash -c '
                 cd "$HOME"
                 echo "$WAYLAND_DISPLAY" >parent
                 exec kwin_wayland --wayland-display "$WAYLAND_DISPLAY" --socket child --width 1280 --height 720 --exit-with-session "/bin/bash $HOME/check.sh --client"
@@ -118,13 +129,13 @@ if [[ -x "$HOME/bin/musubi" && ${2:-} != manual ]]; then
 set -eu
 if [[ $# == 0 ]]; then
     export MUSUBI_CAPTURE="$HOME/musubi-centre.png" MUSUBI_CAPTURE_ROUTE=profils
-elif [[ $# == 2 && $1 == --sora && $2 =~ ^(desktop|connections|screens|input|sound|power)$ ]]; then
+elif [[ $# == 2 && $1 == --sora && $2 =~ ^(desktop|connections|screens|input|sound|power|datetime|notifications|apps|autostart)$ ]]; then
     export MUSUBI_CAPTURE="$HOME/musubi-$2.png"
 else
     exit 1
 fi
 export DBUS_SYSTEM_BUS_ADDRESS="unix:path=$HOME/missing-system-bus"
-export MUSUBI_CAPTURE_THEME=dark MUSUBI_CAPTURE_DELAY=1500
+export MUSUBI_CAPTURE_THEME=dark MUSUBI_CAPTURE_DELAY=${MUSUBI_CAPTURE_DELAY:-1500}
 exec "$HOME/bin/musubi" "$@"
 EOF
     mkdir -p test-bin
@@ -134,7 +145,13 @@ EOF
 fi
 LANGUAGE=fr ./sora-probe "${args[@]}" &
 panel=$!
+# Notifications : mako démarre après le shell, comme dans start-desktop.
+if [[ ${2:-} != manual ]] && command -v mako >/dev/null; then
+    (sleep 1; exec mako >mako.log 2>&1) &
+    mako_pid=$!
+fi
 cleanup() {
+    [[ -n ${mako_pid:-} ]] && pkill -P "$mako_pid" 2>/dev/null; kill "${mako_pid:-}" 2>/dev/null || true
     if kill -0 "$panel" 2>/dev/null; then
         qdbus6 org.sora.Probe /Panel org.sora.Probe.shutdown 2>/dev/null || kill "$panel" || true
         wait "$panel" || true
@@ -551,8 +568,11 @@ preq '{"key":"screenOff","value":7}' >/dev/null; [[ $(power screenOff) == 0 ]]
 preq '{"key":"lockOnResume","value":false}' >/dev/null; [[ $(power lockOnResume) == False ]]
 grep -qx 'LockOnResume=false' .config/kscreenlockerrc
 preq '{"key":"lockOnResume","value":true}' >/dev/null
+# Verrouillage automatique coupé ici : la session de test est inactive depuis son début,
+# KWin verrouillerait aussitôt (vérifié à la fin, SORA_LOCK_OK).
+preq '{"key":"autolock","value":false}' >/dev/null
 preq '{"key":"screenOff","value":2}' >/dev/null; [[ $(power screenOff) == 2 ]]
-grep -qx 'Timeout=2' .config/kscreenlockerrc && grep -qx 'Autolock=true' .config/kscreenlockerrc
+grep -qx 'Timeout=2' .config/kscreenlockerrc && grep -qx 'Autolock=false' .config/kscreenlockerrc
 for i in {1..30}; do grep -q 'SORA_IDLE screen-off' log && break; sleep .2; done
 grep -q 'SORA_IDLE screen-off' log
 preq '{"key":"screenOff","value":0}' >/dev/null
@@ -562,8 +582,95 @@ if [[ -x "$HOME/capture-musubi" ]]; then
     preq '{"key":"screenOff","value":10}' >/dev/null  # valeur affichée ; 10 s ici, capture plus courte
     MUSUBI_CAPTURE_FULL=1 "$HOME/capture-musubi" --sora power
     preq '{"key":"screenOff","value":0}' >/dev/null
+    grep -q 'SORA_IDLE resume' log  # l'écran éteint pendant la capture est rallumé
 fi
 echo "SORA_POWER_OK" >&2
+# Étape 6 : clavier (kxkbrc et kcminputrc relus par KWin), date et heure, notifications.
+field() { /usr/bin/python3 -I -c "import json,sys; v=json.loads(sys.argv[1]); [v:=v[k] for k in sys.argv[2:]]; print(v)" "$(preq '{"key":"read"}')" "$@"; }
+kwin_layouts() { qdbus6 --literal org.kde.keyboard /Layouts org.kde.KeyboardLayouts.getLayoutsList | grep -o '\[Argument: (sss)' | wc -l; }
+[[ $(field keyboard primary) == fr ]]
+preq '{"key":"keyboardLayouts","value":"fr","second":"klingon"}' | grep -q 'Disposition non reconnue'
+preq '{"key":"keyboardLayouts","value":"fr(bepo)","second":"us(intl)"}' >/dev/null
+grep -qx 'LayoutList=fr,us' .config/kxkbrc && grep -qx 'VariantList=bepo,intl' .config/kxkbrc
+[[ $(field keyboard primary) == "fr(bepo)" && $(field keyboard secondary) == "us(intl)" ]]
+for i in {1..20}; do [[ $(kwin_layouts) == 2 ]] && break; sleep .2; done
+echo "clavier : KWin annonce $(kwin_layouts) dispositions, $(qdbus6 org.kde.keyboard /Layouts org.kde.KeyboardLayouts.getLayout) active" >&2
+[[ $(kwin_layouts) == 2 ]]
+preq '{"key":"keyRepeat","value":250,"rate":40}' >/dev/null
+grep -qx 'RepeatDelay=250' .config/kcminputrc && grep -qx 'RepeatRate=40' .config/kcminputrc
+repeat() { wayland-info 2>/dev/null | grep -i 'keyboard repeat' | tr -s ' \t' ' ' | tr '\n' ' '; }
+for i in {1..20}; do [[ $(repeat) == *"rate: 40"*"delay: 250"* ]] && break; sleep .2; done
+echo "clavier : répétition annoncée aux applications : $(repeat)" >&2
+[[ $(repeat) == *"rate: 40"*"delay: 250"* ]]
+preq '{"key":"keyRepeat","value":600,"rate":25}' >/dev/null
+preq '{"key":"keyboardLayouts","value":"fr"}' >/dev/null
+for i in {1..20}; do [[ $(kwin_layouts) == 1 ]] && break; sleep .2; done
+[[ $(kwin_layouts) == 1 ]]
+echo "SORA_KEYBOARD_OK" >&2
+echo "heure : fuseau $(field clock timezone), automatique $(field clock ntp), $(field clock zones | tr ',' '\n' | wc -l) fuseaux" >&2
+[[ -n $(field clock timezone) ]]
+preq '{"key":"timezone","value":"Mars/Olympus"}' | grep -q 'Fuseau horaire inconnu'
+if [[ -f clock-test ]]; then
+    # Vrai changement (règle polkit de test nécessaire), puis retour au fuseau d'origine.
+    before=$(field clock timezone)
+    preq '{"key":"timezone","value":"America/Montreal"}' >/dev/null
+    for i in {1..50}; do [[ $(field clock timezone) == America/Montreal ]] && break; sleep .2; done
+    echo "heure : fuseau changé en $(field clock timezone) ; message « $(field message) »" >&2
+    [[ $(field clock timezone) == America/Montreal ]]
+    preq "{\"key\":\"timezone\",\"value\":\"$before\"}" >/dev/null
+    for i in {1..50}; do [[ $(field clock timezone) == "$before" ]] && break; sleep .2; done
+    [[ $(field clock timezone) == "$before" ]]
+else
+    preq '{"key":"timezone","value":"America/Montreal"}' >/dev/null
+    for i in {1..50}; do [[ $(field busy) == False ]] && break; sleep .2; done
+    echo "heure : sans autorisation, message « $(field message) »" >&2
+    [[ $(field message) == *"mot de passe administrateur"* ]]
+fi
+echo "SORA_CLOCK_OK" >&2
+# Captures Musubi avant les notifications : après une notification, dans cette séquence de
+# test seulement, la fenêtre de Musubi ne s'affiche plus (non reproduit isolément).
+if [[ -x "$HOME/capture-musubi" ]]; then
+    for page in input datetime notifications apps autostart; do MUSUBI_CAPTURE_FULL=1 "$HOME/capture-musubi" --sora $page; done
+fi
+# Problème ouvert (REPRISE.md, 16 décembre) : dans le KWin imbriqué, après un passage par la
+# vue des fenêtres, la première notification fige l'affichage. Effet déchargé ici pour que
+# la suite reste vérifiable ; à contrôler en VM.
+qdbus6 org.kde.KWin /Effects org.kde.kwin.Effects.unloadEffect soraoverview
+if [[ -n ${mako_pid:-} ]]; then
+    head -1 .config/mako/config | grep -q 'géré par Sora'
+    preq '{"key":"noticeTimeout","value":7}' | grep -q 'Durée non reconnue'
+    preq '{"key":"noticeTimeout","value":30}' >/dev/null
+    grep -qx 'default-timeout=30000' .config/mako/config
+    notify-send -a Sora "Sauvegarde terminée" "Les photos de décembre sont à l’abri."
+    sleep 1
+    capture notification
+    makoctl dismiss --all
+    preq '{"key":"doNotDisturb","value":true}' >/dev/null
+    makoctl mode | grep -qx do-not-disturb
+    notify-send -a Sora "Ne doit pas s'afficher" "Mode ne pas déranger"
+    sleep 1
+    capture ne-pas-deranger
+    preq '{"key":"doNotDisturb","value":false}' >/dev/null
+    ! makoctl mode | grep -qx do-not-disturb
+    makoctl dismiss --all
+    preq '{"key":"noticeTimeout","value":10}' >/dev/null
+    echo "SORA_NOTIFICATIONS_OK" >&2
+fi
+# Verrouillage : réglage écrit pour KWin, puis verrou de KWin demandé comme avant une veille
+# (en dernier : le verrou de test ne peut plus être levé, faute de mot de passe).
+locked() { qdbus6 org.freedesktop.ScreenSaver /ScreenSaver org.freedesktop.ScreenSaver.GetActive 2>/dev/null; }
+[[ $(locked) == false ]]
+preq '{"key":"autolock","value":true}' >/dev/null
+preq '{"key":"screenOff","value":30}' >/dev/null
+grep -qx 'Autolock=true' .config/kscreenlockerrc && grep -qx 'Timeout=30' .config/kscreenlockerrc
+qdbus6 org.freedesktop.ScreenSaver /ScreenSaver org.freedesktop.ScreenSaver.Lock
+for i in {1..50}; do [[ $(locked) == true ]] && break; sleep .2; done
+echo "verrouillage : écran verrouillé par KWin : $(locked)" >&2
+[[ $(locked) == true ]]
+sleep 2
+capture verrouillage
+! grep -q 'falling back to built-in locker\|Lockscreen QML outdated' log
+echo "SORA_LOCK_OK" >&2
 qdbus6 org.kde.KWin /Effects org.kde.kwin.Effects.unloadEffect soraoverview
 qdbus6 org.sora.Probe /Panel org.sora.Probe.finish
 sleep .1

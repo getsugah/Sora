@@ -52,6 +52,10 @@ fi
 install -D -m644 scripts/kvm/sora-session.target "$root/usr/lib/systemd/user/sora-session.target"
 mkdir -p "$lib/share/applications"
 install -m644 scripts/kvm/share/applications/org.sora.Hako.desktop scripts/kvm/share/applications/org.sora.Kotoba.desktop "$lib/share/applications/"
+# Écran de verrouillage de Sora pour le verrou de KWin (paquet « Plasma/Shell » limité à
+# l'écran de verrouillage, trouvé grâce à XDG_DATA_DIRS de la session Sora seulement).
+mkdir -p "$lib/share/plasma/shells"
+cp -r scripts/kvm/share/plasma/shells/org.kde.plasma.desktop "$lib/share/plasma/shells/"
 sed 's|^Exec=/usr/bin/musubi|Exec=/usr/lib/sora/musubi|' /usr/share/applications/org.musubi.Musubi.desktop > "$lib/share/applications/org.musubi.Musubi.desktop"
 strip --strip-debug "$lib"/{musubi,sora-sample,sora-probe,kotoba}
 for file in "$lib"/{musubi,sora-sample,sora-probe,kotoba}; do

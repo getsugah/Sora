@@ -54,6 +54,7 @@ public:
     bool setScreenOff(int minutes) {
         if (!screenChoices.contains(minutes)) return false;
         screenMinutes = minutes;
+        if (dark) setScreens(true);  // un nouveau délai repart d'un écran allumé
         return save();
     }
     bool setSuspend(int minutes) {
@@ -128,7 +129,9 @@ private:
         emit idleAction("screen-off");
     }
     void setScreens(bool on) {
-        if (!on || dark) QProcess::startDetached("kscreen-doctor", {"--dpms", on ? "on" : "off"});
+        // En test, le KWin imbriqué ne redessine plus après un cycle DPMS : journal seulement.
+        const bool test = qEnvironmentVariableIsSet("SORA_IDLE_UNIT_MS") && !qEnvironmentVariableIsSet("SORA_IDLE_DPMS");
+        if ((!on || dark) && !test) QProcess::startDetached("kscreen-doctor", {"--dpms", on ? "on" : "off"});
         if (on && dark) qInfo("SORA_IDLE resume");
         if (on) dark = false;
     }

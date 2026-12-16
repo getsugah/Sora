@@ -85,3 +85,11 @@ Un nouveau réseau Wi-Fi passe par AddAndActivateConnection de NetworkManager (D
 ## 16 décembre 2026 — Énergie : power-profiles-daemon, KIdleTime, verrou de KWin
 
 Profil d'énergie manuel (Économie, Équilibré, Performance) par power-profiles-daemon, le service standard de GNOME et KDE ; polkit l'autorise sans mot de passe dans la session locale active. Rien d'automatique : le choix reste celui de l'utilisateur. L'inactivité est mesurée par KIdleTime (protocole d'inactivité de KWin, qui tient compte des applications qui empêchent la mise en veille) ; le shell éteint l'écran (kscreen-doctor --dpms) puis met en veille par logind. Le verrouillage reste celui de KWin (kscreenlocker) : le shell écrit kscreenlockerrc avec le même délai que l'extinction, et LockOnResume. Pas de PowerDevil, qui dépend de Plasma.
+
+## 16 décembre 2026 — Écran de verrouillage de Sora
+
+Le verrou de KWin (kscreenlocker) charge son écran depuis un paquet « Plasma/Shell ». Sans Plasma, ni ce paquet ni l'écran de secours intégré (qui importe des modules de plasma-workspace) ne fonctionnent : le verrou plantait et la session restait bloquée. Sora fournit un paquet minimal nommé org.kde.plasma.desktop, réduit à contents/lockscreen/LockScreen.qml (QtQuick seul, style Sora), installé dans /usr/lib/sora/share/plasma/shells : seule la session Sora le voit (XDG_DATA_DIRS), une installation de Plasma n'est pas touchée. Le dialogue suit l'écran de secours de kscreenlocker 6.3 (startAuthenticating, respond, Qt.quit).
+
+## 16 décembre 2026 — Réglages XDG appliqués par Musubi
+
+Applications par défaut (mimeapps.list par GIO), terminal (xdg-terminals.list, lu par le lanceur xdg-terminal-exec de Sora) et démarrage automatique (~/.config/autostart, Hidden=true pour désactiver une entrée système) sont des fichiers XDG de l'utilisateur : Musubi les écrit lui-même. Clavier (kxkbrc, kcminputrc), fuseau (timedated) et notifications (mako) passent par le shell, comme les autres réglages de session. Les fichiers KConfig sont modifiés clé par clé, sans réécrire les groupes de KWin.

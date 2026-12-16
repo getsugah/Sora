@@ -40,6 +40,6 @@ Constat annexe : le verrouillage d'écran existe (KWin avec kscreenlocker_greet,
 3. Son : choix des périphériques. **Fait** (musubi-sora 7467ea3 : Hibiki dans Sora, volume du micro, icône son de la barre).
 4. Réseau et Bluetooth : nouveaux réseaux, association. **Fait** (voir STATUS.md, 16 décembre, étape 4).
 5. Énergie : profil d’énergie manuel, écran, veille, verrouillage automatique. **Fait** (voir STATUS.md, 16 décembre, étape 5).
-6. Clavier, date et heure, applications par défaut, notifications, démarrage automatique.
+6. Clavier, date et heure, applications par défaut, notifications, démarrage automatique. **Fait** (voir STATUS.md, 16 décembre, étape 6).
 
 Méthode : les réglages propres à la session passent par org.sora.Settings1 (le shell, comme les pages existantes). Les réglages système passent par les modules Musubi existants (Tsunagu, Hibiki). Chaque étape est testée hors écran (captures GTK) et dans le KWin de test, sans VM.

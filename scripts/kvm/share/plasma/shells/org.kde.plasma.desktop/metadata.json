@@ -1,0 +1,10 @@
+{
+    "KPlugin": {
+        "Id": "org.kde.plasma.desktop",
+        "Name": "Sora",
+        "Description": "Écran de verrouillage de Sora (seulement l'écran de verrouillage, chargé par le verrou de KWin)",
+        "License": "GPL-2.0-or-later"
+    },
+    "KPackageStructure": "Plasma/Shell",
+    "X-Plasma-APIVersion": "2"
+}
