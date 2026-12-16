@@ -15,6 +15,7 @@
 #include <QQmlContext>
 #include <QQuickView>
 #include "../common/sorathemeqml.h"
+#include "audiodevices.h"
 
 class Bridge : public QObject, protected QDBusContext {
     Q_OBJECT
@@ -118,9 +119,13 @@ int main(int argc, char **argv) {
         if (app.arguments().contains("--selftest") &&
             !bus.registerObject("/Test", &desktop, QDBusConnection::ExportAllInvokables)) return 5;
         QuickStatus status(desktop.nativeSession());
-        QQuickView background, top, dock, hint, launcher, menu, zen;
+        AudioDevices audio;
+        QObject::connect(&audio, &AudioDevices::chosen, &status, &QuickStatus::reread);
+        if (app.arguments().contains("--selftest") &&
+            !bus.registerObject("/AudioTest", &audio, QDBusConnection::ExportAllInvokables | QDBusConnection::ExportAllProperties)) return 5;
+        QQuickView background, top, dock, hint, launcher, menu, zen, sound;
         // Sora UI et thème partagé pour chaque surface (un moteur QML par vue).
-        for (auto *view : {&background, &top, &dock, &hint, &launcher, &menu, &zen}) {
+        for (auto *view : {&background, &top, &dock, &hint, &launcher, &menu, &zen, &sound}) {
             view->engine()->addImportPath(qEnvironmentVariable("SORA_UI_PATH", QStringLiteral(SORA_UI_DIR)));
             attachSoraTheme(view->engine(), settings.theme());
         }
@@ -129,6 +134,7 @@ int main(int argc, char **argv) {
             view->engine()->addImageProvider("apps", apps.icons());
         }
         top.rootContext()->setContextProperty("quickStatus", &status);
+        top.rootContext()->setContextProperty("audio", &audio);
         top.rootContext()->setContextProperty("apps", &apps);
         top.rootContext()->setContextProperty("sessionSettings", &settings);
         dock.rootContext()->setContextProperty("sessionSettings", &settings);
@@ -153,7 +159,7 @@ int main(int argc, char **argv) {
             auto popup = W::get(&view);
             popup->setScope(name);
             popup->setLayer(W::LayerTop);
-            const bool upper = name == "sora-session";
+            const bool upper = name == "sora-session" || name == "sora-sound";
             popup->setAnchors(upper ? W::Anchors(W::AnchorTop) | W::AnchorRight : W::Anchors(W::AnchorBottom));
             popup->setExclusiveZone(0);
             popup->setMargins(upper ? QMargins(0, 0, 16, 0) : QMargins(0, 0, 0, 8));
@@ -176,6 +182,21 @@ int main(int argc, char **argv) {
         QObject::connect(&apps, &Applications::openedChanged, &menu, [&] {
             if (apps.opened() && desktop.sessionOpen()) desktop.toggleSession();
         });
+        // Son : un seul panneau ouvert à la fois sous l'îlot.
+        sound.rootContext()->setContextProperty("quickStatus", &status);
+        sound.rootContext()->setContextProperty("sessionSettings", &settings);
+        sound.rootContext()->setContextProperty("audio", &audio);
+        if (!aboveDock(sound, "sora-sound", "SoundMenu.qml", W::KeyboardInteractivityExclusive)) return 4;
+        QObject::connect(&audio, &AudioDevices::openChanged, &sound, [&] {
+            if (audio.isOpen()) {
+                apps.close();
+                if (desktop.sessionOpen()) desktop.toggleSession();
+            }
+            sound.setVisible(audio.isOpen());
+        });
+        QObject::connect(&desktop, &Desktop::sessionChanged, &audio, [&] { if (desktop.sessionOpen()) audio.close(); });
+        QObject::connect(&apps, &Applications::openedChanged, &audio, [&] { if (apps.opened()) audio.close(); });
+        QObject::connect(&desktop, &Desktop::zenChanged, &audio, [&] { if (desktop.zen()) audio.close(); });
         hint.setFlag(Qt::WindowTransparentForInput);
         if (!aboveDock(hint, "sora-minato-hint", "DockHint.qml", W::KeyboardInteractivityNone)) return 4;
         QObject::connect(&desktop, &Desktop::hintChanged, &hint, [&] {

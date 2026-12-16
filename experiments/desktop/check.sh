@@ -33,6 +33,7 @@ DESK
     cp -r "$here/../kotoba/color-schemes" "$root/term-bin/"
     printf '#!/bin/sh\nexec "%s/term-bin/kotoba" "$@"\n' "$root" > "$root/term-bin/xdg-terminal-exec"
     chmod +x "$root/term-bin/xdg-terminal-exec"
+    cp "$here/fake-pactl" "$root/term-bin/pactl"
     cp "$here/../../scripts/kvm/sora-mimeapps.list" "$root/"
     mkdir -p "$root/.config"
     if [[ -n ${SORA_APPIMAGE:-} ]]; then cp "$SORA_APPIMAGE" "$root/appimage-under-test"; fi
@@ -295,6 +296,22 @@ EOF
 theme true | grep -q '"dark":true'
 grep -q 'Sora-sombre.conf' .config/qt6ct/qt6ct.conf
 echo "SORA_THEME_OK" >&2
+# Son depuis l'îlot (faux pactl) : panneau, choix de la sortie et du micro.
+sound() { qdbus6 org.sora.Probe /AudioTest "$@"; }
+toggle  # ferme la grille d'applications
+sound toggle
+sleep .3
+sound isOpen | grep -qx true
+sound choose true alsa_output.hdmi | grep -qx true
+grep -qx alsa_output.hdmi pactl-sink
+sound choose false alsa_input.usb | grep -qx true
+grep -qx alsa_input.usb pactl-source
+sound choose false alsa_input.analog | grep -qx false   # rien de branché : absent de la liste
+sound choose true alsa_output.inconnu | grep -qx false
+capture son
+qdbus6 org.sora.Probe /Applications org.sora.Applications.toggle
+sound isOpen | grep -qx false   # la grille d'applications (rouverte) ferme le panneau
+echo "SORA_SOUND_OK" >&2
 if test -f /usr/share/applications/firefox-esr.desktop; then
     grep -q 'pinned=.*firefox-esr.desktop' .config/Sora/Minato.conf
     apps search firefox

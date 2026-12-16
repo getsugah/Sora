@@ -84,9 +84,11 @@ Item {
             onClicked: {
                 apps.close()
                 if (zen) desktop.toggleZen()
-                else if (connections || sound) {
+                else if (sound) audio.toggle()
+                else if (connections) {
                     if (desktop.sessionOpen()) desktop.toggleSession()
-                    sessionSettings.openMusubi(sound ? "sound" : "connections")
+                    audio.close()
+                    sessionSettings.openMusubi("connections")
                 } else desktop.toggleSession()
             }
         }
@@ -109,7 +111,7 @@ Item {
             Key {
                 glyph: quickStatus.muted || quickStatus.volume <= 0 ? "audio-volume-muted-symbolic" : "audio-volume-high-symbolic"
                 sound: true
-                description: quickStatus.sound + " · Molette pour régler le volume, clic pour les réglages du son"
+                description: quickStatus.sound + " · Molette pour le volume, clic pour choisir la sortie et le micro"
                 WheelHandler { onWheel: event => quickStatus.adjust(event.angleDelta.y > 0 ? 1 : -1) }
             }
             Text {

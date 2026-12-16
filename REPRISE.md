@@ -466,3 +466,23 @@ Non vérifié :
 - réglage du volume du micro avec un vrai micro (aucun sur Kaji) ;
 - Bluetooth audio.
 
+
+## 16 décembre 2026 — Claude Code, accès rapide au son dans l'îlot
+
+Demande de Getsugah : choisir la sortie et l'entrée sans ouvrir les réglages.
+- experiments/panel/audiodevices.h : sorties et entrées via pactl (JSON), mêmes règles que Hibiki (ni moniteurs, ni entrées sans prise branchée). Libellé = prise active (« HDMI / DisplayPort »), détail = carte. choose() refuse un appareil absent de la liste.
+- experiments/desktop/SoundMenu.qml : panneau sous l'îlot droit (surface sora-sound). Il contient le volume (−, coupure, +), la sortie, le micro et un bouton « Réglages du son… » vers Hibiki. Un seul panneau ouvert à la fois : le menu de session, la grille d'applications et Zen le ferment. Échap le ferme aussi.
+- Top.qml : un clic sur l'icône son ouvre le panneau ; la molette règle toujours le volume.
+- QuickStatus::reread relit le volume après un changement de sortie.
+
+Tests :
+- desktop/check.sh avec un faux pactl (experiments/desktop/fake-pactl) : SORA_SOUND_OK ; choix de la sortie HDMI et du micro USB écrits ; micro débranché et appareil inconnu refusés ; la grille d'applications ferme le panneau. Capture docs/captures/son/ilot-son.png ;
+- lecture réelle sur Kaji (petit programme de test) : HDMI et S/PDIF lus, S/PDIF actif ;
+- ctest réussi.
+
+Limites :
+- les noms des prises viennent de PipeWire en anglais (« Digital Output (S/PDIF) »), selon la langue du service PipeWire ;
+- le panneau ne se ferme pas d'un clic ailleurs (comme le menu de session) ;
+- pas de curseur de volume, seulement des boutons ;
+- non essayé à la vraie souris.
+

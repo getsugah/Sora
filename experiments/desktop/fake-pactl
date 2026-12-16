@@ -1,0 +1,23 @@
+#!/bin/bash
+# Faux pactl pour check.sh : deux sorties, un micro USB branché, un micro analogique
+# sans prise branchée, un moniteur. Appareils par défaut dans $HOME/pactl-*.
+sink=$(cat "$HOME/pactl-sink" 2>/dev/null || echo alsa_output.analog)
+source=$(cat "$HOME/pactl-source" 2>/dev/null || echo alsa_output.analog.monitor)
+case "$*" in
+    get-default-sink) echo "$sink" ;;
+    get-default-source) echo "$source" ;;
+    "set-default-sink "*) echo "$2" > "$HOME/pactl-sink" ;;
+    "set-default-source "*) echo "$2" > "$HOME/pactl-source" ;;
+    "-f json list sinks") cat <<'J'
+[{"name":"alsa_output.analog","description":"Audio interne","active_port":"headphones","ports":[{"name":"headphones","description":"Casque","availability":"available"},{"name":"lineout","description":"Sortie ligne","availability":"not available"}]},
+ {"name":"alsa_output.hdmi","description":"Écran LG","active_port":"hdmi","ports":[{"name":"hdmi","description":"HDMI / DisplayPort","availability":"available"}]}]
+J
+    ;;
+    "-f json list sources") cat <<'J'
+[{"name":"alsa_output.analog.monitor","description":"Monitor of Audio interne","ports":[]},
+ {"name":"alsa_input.analog","description":"Audio interne","active_port":"mic","ports":[{"name":"mic","description":"Micro avant","availability":"not available"}]},
+ {"name":"alsa_input.usb","description":"Micro USB Blue","active_port":"","ports":[]}]
+J
+    ;;
+    *) exit 1 ;;
+esac

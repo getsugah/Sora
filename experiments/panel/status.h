@@ -99,6 +99,12 @@ public:
     int volume() const { return level; }
     bool muted() const { return silent; }
     QString sound() const { return level < 0 ? "Son indisponible" : silent ? "Son coupé" : QString::number(level) + " %"; }
+    // Appareil de sortie changé : relire son volume.
+    Q_INVOKABLE void reread() {
+        if (!native || commands.size() > 10) return;
+        commands.enqueue({"get-volume","@DEFAULT_AUDIO_SINK@"});
+        next();
+    }
     Q_INVOKABLE void adjust(int direction) {
         if (!native || level < 0 || commands.size()>10) return;
         if (direction==0) commands.enqueue({"set-mute","@DEFAULT_AUDIO_SINK@","toggle"});
