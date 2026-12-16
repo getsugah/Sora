@@ -83,6 +83,9 @@ echo "--- $(date -Is) installation Sora"
 
 # ---------------------------------------------------------------- dépôts Debian
 say "Dépôts Debian (main, contrib, non-free-firmware, non-free)"
+# Installation depuis une clé ou un DVD : l'installeur Debian ne retire la source « cdrom »
+# qu'à la toute fin, après ce script ; apt-get update échouerait dessus.
+if [[ -f /etc/apt/sources.list ]]; then sed -i -E 's/^deb cdrom:/# deb cdrom:/' /etc/apt/sources.list; fi
 if [[ -f /etc/apt/sources.list.d/debian.sources ]]; then
     sed -i -E 's/^Components:.*/Components: main contrib non-free non-free-firmware/' /etc/apt/sources.list.d/debian.sources
 else
@@ -178,6 +181,7 @@ if grep -qE '^(auto|allow-hotplug) +[^l]' /etc/network/interfaces 2>/dev/null; t
 [Unit]
 Description=Sora : réseau confié à NetworkManager (une seule fois)
 DefaultDependencies=no
+After=local-fs.target systemd-remount-fs.service
 Before=networking.service NetworkManager.service
 ConditionPathExists=/etc/network/interfaces.sora
 [Service]

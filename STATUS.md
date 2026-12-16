@@ -492,3 +492,16 @@ Essais réels :
 - CTest 2/2, panel/check.sh, cargo test musubi-gtk 11 réussis.
 Non essayé : vrais écrans, fréquences mixtes, FreeSync, branchement à chaud réel, survol réel à la souris (l'écran touché est simulé par OutputTest.touch).
 
+
+## 16 décembre 2026 — Claude Code, ISO d'installation Sora (demande de Getsugah)
+
+scripts/iso/construire-iso.sh DEBIAN.iso PAQUETS SORTIE.iso [--essai], preseed.cfg, preseed-essai.cfg (machine virtuelle seulement : tout automatique, efface /dev/vda), fin-installation.sh (late_command). Guide docs/INSTALLATION.md. Paquets : sora-session 0.1~preview4 (nouvelle version), musubi 0.5.3-1 reconstruit depuis 26e6936 (même numéro de version).
+ISO de base : debian-13.8.0-amd64-netinst.iso, SHA512 et signature Debian CD vérifiées. Sortie : /var/tmp/sora-iso/sora-preview4.iso (+ .sha256), environ 809 Mo.
+Corrections trouvées par les essais :
+- installer-sora.sh : la source « deb cdrom: » reste active pendant la commande finale de l'installeur ; apt-get update échouait (code 100). Elle est maintenant commentée.
+- installer-sora.sh : sora-reseau.service s'exécutait avant le remontage en écriture de la racine (mv : système en lecture seule) ; ajout de After=local-fs.target systemd-remount-fs.service.
+- fin-installation.sh : in-target envoie déjà la sortie au journal de l'installeur (Alt+F4, puis /var/log/installer/syslog) ; pas de journal séparé. Statut d'échec propagé (code 100 vu dans un essai).
+- Console série (essai) : le français y est refusé par l'installeur, l'essai passe en anglais ; ISO réelle vérifiée en UEFI : installeur graphique directement en français, première question le clavier.
+Essais réels (QEMU/KVM, UEFI OVMF, 6 Go, disque 40 Go) : installation entière sans intervention jusqu'à l'extinction ; au démarrage : greetd sur tty7, connexion → bureau Sora affiché (capture d'écran), / sur @rootfs, /home sur @home, configurations Snapper root et home, instantanés « Sora : installation » et « boot », NetworkManager gère la carte filaire (Wired connection 1), interfaces réduite à lo, SSH actif, aucun service en échec, source cdrom désactivée.
+Non essayé : vrai PC, clé USB, choix manuel du disque dans l'installeur graphique, Wi-Fi pendant l'installation, démarrage BIOS (le menu UEFI a été vérifié).
+

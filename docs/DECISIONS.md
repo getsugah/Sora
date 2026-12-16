@@ -101,3 +101,7 @@ L'installeur Debian 13 met la racine Btrfs dans le seul sous-volume @rootfs. ins
 ## 16 décembre 2026 — Shell sur plusieurs écrans
 
 Demande de Getsugah (deux écrans : 1440p 185 Hz FreeSync et 1080p 165 Hz). Fond sur chaque écran, îlots sur l'écran principal, dock indépendant sur les autres par défaut ; réglage « Autres écrans » (dock, dock et îlots, fond seul) dans la page Écrans de Musubi, clé secondScreen dans ~/.config/Sora/Minato.conf. Écran principal lu dans KScreen (priorité 1). Implémentation experiments/panel/outputs.h.
+
+## 16 décembre 2026 — ISO d'installation : Debian officielle + preseed
+
+L'ISO Sora est l'ISO netinst officielle de Debian 13 (signature vérifiée), modifiée sans être dépaquetée (xorriso -boot_image any replay) : ajout du dossier /sora (paquets et scripts) et d'un preseed dans les deux initrd. Le preseed ne fixe que la langue, le dépôt, l'absence de compte root, Btrfs par défaut, les tâches (standard, SSH) et la commande finale qui lance installer-sora.sh. Clavier, compte et disques restent demandés : le PC cible a plusieurs disques. Pas d'installeur maison (Calamares) à ce stade.

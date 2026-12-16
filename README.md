@@ -6,4 +6,4 @@ Première cible : Debian 13, Ryzen Zen 4, AMD Radeon, Wayland et écran 1440p à
 
 Commencer par AGENTS.md, STATUS.md, docs/ROADMAP.md, docs/ARCHITECTURE.md et docs/EVOLUTIONS.md. Les documents design décrivent les intentions ; les maquettes graphiques seront ajoutées et validées séparément.
 
-[Essayer Sora avec KVM et GNOME Machines](docs/KVM.md) · [Journal de reprise](REPRISE.md)
+[Installer Sora sur un PC](docs/INSTALLATION.md) · [Essayer Sora avec KVM et GNOME Machines](docs/KVM.md) · [Journal de reprise](REPRISE.md)

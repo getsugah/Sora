@@ -7,3 +7,4 @@ node_modules/
 __pycache__/
 *.qcow2
 *.deb
+*.iso
