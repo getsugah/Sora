@@ -34,6 +34,10 @@ DESK
     printf '#!/bin/sh\nexec "%s/term-bin/kotoba" "$@"\n' "$root" > "$root/term-bin/xdg-terminal-exec"
     chmod +x "$root/term-bin/xdg-terminal-exec"
     cp "$here/fake-pactl" "$root/term-bin/pactl"
+    # Facultatif : vrai réseau Wi-Fi de test (SORA_WIFI_SSID, SORA_WIFI_PASSWORD).
+    if [[ -n ${SORA_WIFI_SSID:-} ]]; then printf '%s\n%s\n' "$SORA_WIFI_SSID" "$SORA_WIFI_PASSWORD" > "$root/wifi-test"; fi
+    # Facultatif : appareil Bluetooth de test visible (SORA_BT_ADDRESS, par exemple btvirt).
+    if [[ -n ${SORA_BT_ADDRESS:-} ]]; then printf '%s\n' "$SORA_BT_ADDRESS" > "$root/bt-test"; fi
     cp "$here/../../scripts/kvm/sora-mimeapps.list" "$root/"
     mkdir -p "$root/.config"
     if [[ -n ${SORA_APPIMAGE:-} ]]; then cp "$SORA_APPIMAGE" "$root/appimage-under-test"; fi
@@ -72,7 +76,7 @@ DESK
         sed -i "/TEST_DRIVER/r $here/driver.qml.in" "$dest/contents/ui/main.qml"
         env -i HOME="$root" XDG_RUNTIME_DIR="$root" PATH=/usr/bin:/bin LANG=C.UTF-8 \
             WLR_BACKENDS=headless WLR_RENDERER=gles2 WLR_RENDER_DRM_DEVICE=/dev/dri/renderD128 WLR_LIBINPUT_NO_DEVICES=1 \
-            timeout -k 3 60 dbus-run-session -- cage -- bash -c '
+            timeout -k 3 "$([[ -f $root/wifi-test || -f $root/bt-test ]] && echo 200 || echo 60)" dbus-run-session -- cage -- bash -c '
                 cd "$HOME"
                 echo "$WAYLAND_DISPLAY" >parent
                 exec kwin_wayland --wayland-display "$WAYLAND_DISPLAY" --socket child --width 1280 --height 720 --exit-with-session "/bin/bash $HOME/check.sh --client"
@@ -312,6 +316,71 @@ capture son
 qdbus6 org.sora.Probe /Applications org.sora.Applications.toggle
 sound isOpen | grep -qx false   # la grille d'applications (rouverte) ferme le panneau
 echo "SORA_SOUND_OK" >&2
+if [[ -f wifi-test ]]; then
+    # Nouveau réseau par l'API de Musubi : oublier, rechercher, mauvais puis bon mot de passe.
+    { read -r ssid; read -r password; } < wifi-test
+    req() { qdbus6 org.sora.Settings1 /org/sora/Settings org.sora.Settings1.Request "$1"; }
+    idle() {
+        local s
+        for i in {1..240}; do s=$(req '{"key":"read"}'); [[ $s == *'"busy":false'* ]] && break; sleep .25; done
+        printf '%s' "$s" > state.json
+    }
+    pick() { /usr/bin/python3 -I -c "
+import json, sys
+h = json.load(open('state.json'))['hardware']
+print(next((i for i, n in enumerate(h.get(sys.argv[1]) or []) if n.get(sys.argv[2]) == sys.argv[3]), -1))" "$@"; }
+    message() { /usr/bin/python3 -I -c "import json; print(json.load(open('state.json'))['message'])"; }
+    req '{"key":"refresh"}' >/dev/null; idle
+    n=$(pick networks name "$ssid")
+    if (( n >= 0 )); then req "{\"key\":\"forget\",\"wifi\":true,\"index\":$n}" >/dev/null; idle; fi
+    [[ $(pick networks name "$ssid") == -1 ]]
+    req '{"key":"scan","wifi":true}' >/dev/null; idle
+    n=$(pick available ssid "$ssid"); (( n >= 0 ))
+    MUSUBI_CAPTURE_FULL=1 "$HOME/capture-musubi" --sora connections && mv musubi-connections.png musubi-proximite.png
+    MUSUBI_CAPTURE_CLICK="rejoindre-$n" "$HOME/capture-musubi" --sora connections && mv musubi-connections.png musubi-motdepasse.png
+    req "{\"key\":\"join\",\"index\":$n,\"value\":\"mauvais-mot-de-passe\"}" >/dev/null; idle
+    echo "wifi mauvais : $(message)" >&2
+    [[ $(message) == *"mot de passe refusé"* && $(pick networks name "$ssid") == -1 ]]
+    n=$(pick available ssid "$ssid")
+    req "{\"key\":\"join\",\"index\":$n,\"value\":\"$password\"}" >/dev/null; idle
+    echo "wifi bon : $(message)" >&2
+    [[ $(message) == "Connecté à « $ssid »." ]]
+    /usr/bin/python3 -I -c "
+import json
+h = json.load(open('state.json'))['hardware']
+assert any(n['name'] == '$ssid' and n['connected'] for n in h['networks'])"
+    rm -f musubi-connections.png
+    MUSUBI_CAPTURE_FULL=1 "$HOME/capture-musubi" --sora connections
+    test -s musubi-connections.png
+    echo "SORA_WIFI_OK" >&2
+fi
+if [[ -f bt-test ]]; then
+    # Nouvel appareil Bluetooth par l'API de Musubi : oublier, rechercher, associer.
+    read -r address < bt-test
+    req() { qdbus6 org.sora.Settings1 /org/sora/Settings org.sora.Settings1.Request "$1"; }
+    idle() {
+        local s
+        for i in {1..240}; do s=$(req '{"key":"read"}'); [[ $s == *'"busy":false'* ]] && break; sleep .25; done
+        printf '%s' "$s" > state.json
+    }
+    pick() { /usr/bin/python3 -I -c "
+import json, sys
+h = json.load(open('state.json'))['hardware']
+print(next((i for i, n in enumerate(h.get(sys.argv[1]) or []) if n.get(sys.argv[2]) == sys.argv[3]), -1))" "$@"; }
+    message() { /usr/bin/python3 -I -c "import json; print(json.load(open('state.json'))['message'])"; }
+    req '{"key":"refresh"}' >/dev/null; idle
+    n=$(pick paired id "$address")
+    if (( n >= 0 )); then req "{\"key\":\"forget\",\"wifi\":false,\"index\":$n}" >/dev/null; idle; fi
+    [[ $(pick paired id "$address") == -1 ]]
+    req '{"key":"scan","wifi":false}' >/dev/null; idle
+    n=$(pick nearby id "$address"); (( n >= 0 ))
+    MUSUBI_CAPTURE_FULL=1 "$HOME/capture-musubi" --sora connections && mv musubi-connections.png musubi-bluetooth.png
+    start=$(date +%s)
+    req "{\"key\":\"pair\",\"index\":$n}" >/dev/null; idle
+    echo "bluetooth : $(message) en $(( $(date +%s) - start )) s" >&2
+    [[ $(message) == "Appareil associé." && $(pick paired id "$address") != -1 ]]
+    echo "SORA_BT_OK" >&2
+fi
 if test -f /usr/share/applications/firefox-esr.desktop; then
     grep -q 'pinned=.*firefox-esr.desktop' .config/Sora/Minato.conf
     apps search firefox

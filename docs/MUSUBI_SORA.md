@@ -38,7 +38,7 @@ Constat annexe : le verrouillage d'écran existe (KWin avec kscreenlocker_greet,
 1. Renvois cassés : ils ouvrent les pages Musubi de Sora. **Fait** (musubi-sora 76e92ce).
 2. Apparence : un seul interrupteur sombre/clair cohérent pour tout Sora. **Fait** (voir docs/DECISIONS.md, 16 décembre, thème partagé).
 3. Son : choix des périphériques. **Fait** (musubi-sora 7467ea3 : Hibiki dans Sora, volume du micro, icône son de la barre).
-4. Réseau et Bluetooth : nouveaux réseaux, association.
+4. Réseau et Bluetooth : nouveaux réseaux, association. **Fait** (voir STATUS.md, 16 décembre, étape 4).
 5. Énergie : écran, veille, verrouillage automatique.
 6. Clavier, date et heure, applications par défaut, notifications, démarrage automatique.
 

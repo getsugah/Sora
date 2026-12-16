@@ -77,3 +77,7 @@ Dans la session Sora, les applications Qt utilisent qt6ct (QT_QPA_PLATFORMTHEME=
 ## 16 décembre 2026 — Thème partagé et palette du shell
 
 Un seul réglage de thème pour toute la session : ~/.config/sora/theme.conf ([Theme] dark=true|false), écrit par le shell (clé « dark » de org.sora.Settings1, choix « Thème » de Musubi). Le shell, Hako, la décoration, Kotoba et Musubi le surveillent et basculent à chaud. Les applications Qt suivent via qt6ct (palette Sora seulement, un choix personnel est conservé), les applications GTK via gsettings color-scheme. Le shell et les pages Sora de Musubi abandonnent l'ancien bleu nuit (#162538) pour les jetons de Sora UI : graphite en sombre, blanc nacré en clair, conformément à la direction artistique validée (docs/EVOLUTIONS.md §1).
+
+## 16 décembre 2026 — Connexion Wi-Fi par D-Bus, Bluetooth par bluetoothctl
+
+Un nouveau réseau Wi-Fi passe par AddAndActivateConnection de NetworkManager (D-Bus système), appelé par le shell : le mot de passe n'apparaît jamais en ligne de commande. En cas d'échec, le profil créé est supprimé. nmcli --ask a été écarté : sur un mauvais mot de passe, il redemande en boucle et laisse un profil erroné. Le Bluetooth reste sur bluetoothctl, avec un agent NoInputNoOutput : casques, manettes et souris s'associent ; un clavier qui exige un code n'est pas encore pris en charge. Les réseaux d'entreprise (802.1X) et WEP sont signalés comme non pris en charge ; nm-connection-editor reste accessible pour les réglages avancés (VPN, adresse IP).

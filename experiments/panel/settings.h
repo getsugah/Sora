@@ -167,6 +167,10 @@ public slots:
         else if (key == "connect" && val.isBool() && cmd.value("wifi").isBool())
             devices.connectDevice(cmd["wifi"].toBool(), index, val.toBool());
         else if (key == "editor" && val.isBool()) devices.editor(val.toBool());
+        else if (key == "scan" && cmd.value("wifi").isBool()) devices.scan(cmd["wifi"].toBool());
+        else if (key == "join" && index >= 0) devices.join(index, val.toString());
+        else if (key == "forget" && index >= 0 && cmd.value("wifi").isBool()) devices.forget(cmd["wifi"].toBool(), index);
+        else if (key == "pair" && index >= 0) devices.pair(index);
         else if ((key == "pointerAcceleration" && val.isDouble()) ||
                  (QStringList{"naturalScroll","leftHanded","tapToClick"}.contains(key) && val.isBool()))
             devices.pointer(index, key, val.toVariant());

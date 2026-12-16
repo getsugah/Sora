@@ -486,3 +486,35 @@ Limites :
 - pas de curseur de volume, seulement des boutons ;
 - non essayé à la vraie souris.
 
+
+## 16 décembre 2026 — Claude Code, Musubi en session Sora : étape 4 (Wi-Fi et Bluetooth)
+
+Shell (experiments/panel) :
+- connections.{h,cpp} : lecture nmcli -t -e yes (réseaux visibles hors enregistrés, un par nom, triés par signal ; 802.1X et WEP non pris en charge) ; joinWifi par D-Bus (AddAndActivateConnection, suivi de l'état, profil supprimé si échec) ; appareils Bluetooth à proximité ; contrôle des adresses ;
+- Devices : scan, join, forget et pair ; connexion Wi-Fi avec état connecté et déconnexion ; association arrêtée dès la réponse (fonction until) ; motifs d'échec précis ;
+- clés de session scan, join, forget et pair ;
+- paquet : wpasupplicant en Recommends (absent de base.sh : l'image preview3 n'a probablement pas de Wi-Fi utilisable).
+
+Musubi (musubi-sora, commit suivant 7467ea3) :
+- page Connexions avec réseaux et appareils enregistrés (Connecter/Déconnecter, Oublier) et sections « à proximité » (Rechercher, Se connecter, Associer) ;
+- fenêtre de mot de passe (adw::AlertDialog, bouton actif à partir de 8 caractères) ;
+- bouton « Réglages avancés (VPN, adresse IP…) » vers nm-connection-editor ;
+- MUSUBI_CAPTURE_CLICK pour les captures.
+
+Banc d'essai (scripts/test-radios.sh start|reset-bt|stop) :
+- Wi-Fi : mac80211_hwsim (2 cartes), hostapd WPA2 « Sora-Test » / sakura2026 et dnsmasq (DHCP) ;
+- Bluetooth : btvirt -l2 avec faux casque associable sans saisie ;
+- installés sur Kaji : hostapd, wpasupplicant, iw, bluez, bluez-test-tools. Le service bluetooth est démarré ;
+- hors session locale active, polkit refuse NetworkManager à l'utilisateur. Pendant les tests, une règle temporaire /etc/polkit-1/rules.d/49-sora-wifi-test.rules autorisait kaji ; elle est retirée. Pour refaire les tests, la recréer (polkit.addRule : actions org.freedesktop.NetworkManager.* pour l'utilisateur kaji → YES), puis la supprimer.
+
+Tests :
+- connections-test (ctest, 2/2) : lecture et refus ; avec SORA_WIFI_SSID : mauvais mot de passe refusé sans profil laissé, bon accepté avec adresse DHCP, mot de passe enregistré par NetworkManager (fichier root 600), reconnexion sans mot de passe ;
+- desktop/check.sh avec SORA_WIFI_* et SORA_BT_ADDRESS : SORA_WIFI_OK et SORA_BT_OK par l'API de Musubi (oubli, recherche, mauvais puis bon mot de passe ; recherche et association Bluetooth en 15-16 s). Captures docs/captures/connexions/ ;
+- échecs rencontrés puis corrigés : polkit hors session, DHCP absent du point d'accès, délai de session de test dépassé, agent par défaut du faux casque, association persistante côté casque (reset-bt), point d'accès démarré trop tôt, pkill -f qui visait ma propre commande.
+
+Non vérifié :
+- vrai matériel Wi-Fi et Bluetooth ;
+- WPA3 seul ;
+- clavier Bluetooth à code ;
+- saisie réelle à la souris dans la fenêtre de mot de passe.
+
