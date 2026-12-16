@@ -2,6 +2,7 @@
 #include "desktop.h"
 #include "devices.h"
 #include "../common/soratheme.h"
+#include "power.h"
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QObject>
@@ -43,6 +44,7 @@ class SessionSettings : public QObject {
     int current = 1;
     QString problem;
     SoraTheme shared;
+    Power energy;
     // Applications Qt (qt6ct) et GTK suivent le thème de Sora. qt6ct.conf n'est
     // modifié que s'il désigne une palette Sora : un choix personnel est conservé.
     static void followToolkits(bool dark) {
@@ -106,7 +108,7 @@ public:
         if (config.status() != QSettings::NoError) report("Impossible de conserver ce choix dans le profil.");
     }
     Q_INVOKABLE bool openMusubi(QString id) {
-        static const QStringList pages{"desktop", "connections", "screens", "input", "sound"};
+        static const QStringList pages{"desktop", "connections", "screens", "input", "sound", "power"};
         if (!id.isEmpty() && !pages.contains(id)) return false;
         report({});
         dock.showHint({});
@@ -155,6 +157,11 @@ public slots:
         else if (key == "resetDock") dock.resetDock();
         else if (key == "defaults") defaults();
         else if (key == "dark" && val.isBool()) shared.setDark(val.toBool());
+        else if (key == "profile" && val.isString()) { if (!energy.setProfile(val.toString())) report("Ce profil d’énergie n’est pas disponible."); }
+        else if (key == "screenOff" && val.isDouble()) energy.setScreenOff(val.toInt());
+        else if (key == "suspend" && val.isDouble()) energy.setSuspend(val.toInt());
+        else if (key == "autolock" && val.isBool()) energy.setLock(val.toBool(), energy.state()["lockOnResume"].toBool());
+        else if (key == "lockOnResume" && val.isBool()) energy.setLock(energy.state()["autolock"].toBool(), val.toBool());
         else if (key == "confirm" && val.isBool()) devices.confirm(val.toBool());
         else if (devices.busy() || devices.remaining()) return "{}";
         else if (key == "screenOption") {
@@ -176,7 +183,7 @@ public slots:
             devices.pointer(index, key, val.toVariant());
         else return "{}";
         QVariantMap snapshot{{"wallpaper", scene}, {"numbered", showNumber}, {"seconds", tick},
-            {"twelve", clock12}, {"dark", shared.dark()}, {"size", dock.dockSize()}, {"solid", dock.solid()},
+            {"twelve", clock12}, {"dark", shared.dark()}, {"power", energy.state()}, {"size", dock.dockSize()}, {"solid", dock.solid()},
             {"indicators", dock.indicators()}, {"hardware", devices.state()}, {"busy", devices.busy()},
             {"remaining", devices.remaining()}, {"message", devices.message()}, {"error", problem}};
         return QString::fromUtf8(QJsonDocument::fromVariant(snapshot).toJson(QJsonDocument::Compact));

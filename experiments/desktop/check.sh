@@ -107,6 +107,10 @@ Icon=folder
 Terminal=false
 EOF
     sed 's/Name=Zéphyr Sora/Name=Zéphyr masqué\nNoDisplay=true/' .local/share/applications/sora-test.desktop >.local/share/applications/sora-hidden.desktop
+    # Énergie : écran jamais éteint pendant les captures ; une minute vaut une seconde.
+    mkdir -p .config/Sora
+    printf '[Power]\nscreenOff=0\nsuspend=0\n' >> .config/Sora/Desktop.conf
+    export SORA_IDLE_UNIT_MS=1000
 fi
 if [[ -x "$HOME/bin/musubi" && ${2:-} != manual ]]; then
     cat > "$HOME/capture-musubi" <<'EOF'
@@ -114,7 +118,7 @@ if [[ -x "$HOME/bin/musubi" && ${2:-} != manual ]]; then
 set -eu
 if [[ $# == 0 ]]; then
     export MUSUBI_CAPTURE="$HOME/musubi-centre.png" MUSUBI_CAPTURE_ROUTE=profils
-elif [[ $# == 2 && $1 == --sora && $2 =~ ^(desktop|connections|screens|input|sound)$ ]]; then
+elif [[ $# == 2 && $1 == --sora && $2 =~ ^(desktop|connections|screens|input|sound|power)$ ]]; then
     export MUSUBI_CAPTURE="$HOME/musubi-$2.png"
 else
     exit 1
@@ -537,6 +541,29 @@ sleep .3
 control overview
 capture three
 grep -F 'SORA_VIEW 1280 720 3 400 84' log
+# Énergie : profils lus, réglages refusés hors liste, verrou de KWin aligné, écran éteint
+# après inactivité (2 « minutes » = 2 s grâce à SORA_IDLE_UNIT_MS).
+preq() { qdbus6 org.sora.Settings1 /org/sora/Settings org.sora.Settings1.Request "$1"; }
+power() { /usr/bin/python3 -I -c "import json,sys; print(json.loads(sys.argv[1])['power'][sys.argv[2]])" "$(preq '{"key":"read"}')" "$1"; }
+echo "énergie : profils $(power profiles), actif $(power profile), veille possible $(power canSuspend)" >&2
+preq '{"key":"profile","value":"turbo"}' | grep -q 'profil d’énergie n’est pas disponible'
+preq '{"key":"screenOff","value":7}' >/dev/null; [[ $(power screenOff) == 0 ]]
+preq '{"key":"lockOnResume","value":false}' >/dev/null; [[ $(power lockOnResume) == False ]]
+grep -qx 'LockOnResume=false' .config/kscreenlockerrc
+preq '{"key":"lockOnResume","value":true}' >/dev/null
+preq '{"key":"screenOff","value":2}' >/dev/null; [[ $(power screenOff) == 2 ]]
+grep -qx 'Timeout=2' .config/kscreenlockerrc && grep -qx 'Autolock=true' .config/kscreenlockerrc
+for i in {1..30}; do grep -q 'SORA_IDLE screen-off' log && break; sleep .2; done
+grep -q 'SORA_IDLE screen-off' log
+preq '{"key":"screenOff","value":0}' >/dev/null
+grep -qx 'Autolock=false' .config/kscreenlockerrc
+kscreen-doctor --dpms on >/dev/null 2>&1 || true
+if [[ -x "$HOME/capture-musubi" ]]; then
+    preq '{"key":"screenOff","value":10}' >/dev/null  # valeur affichée ; 10 s ici, capture plus courte
+    MUSUBI_CAPTURE_FULL=1 "$HOME/capture-musubi" --sora power
+    preq '{"key":"screenOff","value":0}' >/dev/null
+fi
+echo "SORA_POWER_OK" >&2
 qdbus6 org.kde.KWin /Effects org.kde.kwin.Effects.unloadEffect soraoverview
 qdbus6 org.sora.Probe /Panel org.sora.Probe.finish
 sleep .1

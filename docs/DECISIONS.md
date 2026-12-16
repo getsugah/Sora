@@ -81,3 +81,7 @@ Un seul réglage de thème pour toute la session : ~/.config/sora/theme.conf ([T
 ## 16 décembre 2026 — Connexion Wi-Fi par D-Bus, Bluetooth par bluetoothctl
 
 Un nouveau réseau Wi-Fi passe par AddAndActivateConnection de NetworkManager (D-Bus système), appelé par le shell : le mot de passe n'apparaît jamais en ligne de commande. En cas d'échec, le profil créé est supprimé. nmcli --ask a été écarté : sur un mauvais mot de passe, il redemande en boucle et laisse un profil erroné. Le Bluetooth reste sur bluetoothctl, avec un agent NoInputNoOutput : casques, manettes et souris s'associent ; un clavier qui exige un code n'est pas encore pris en charge. Les réseaux d'entreprise (802.1X) et WEP sont signalés comme non pris en charge ; nm-connection-editor reste accessible pour les réglages avancés (VPN, adresse IP).
+
+## 16 décembre 2026 — Énergie : power-profiles-daemon, KIdleTime, verrou de KWin
+
+Profil d'énergie manuel (Économie, Équilibré, Performance) par power-profiles-daemon, le service standard de GNOME et KDE ; polkit l'autorise sans mot de passe dans la session locale active. Rien d'automatique : le choix reste celui de l'utilisateur. L'inactivité est mesurée par KIdleTime (protocole d'inactivité de KWin, qui tient compte des applications qui empêchent la mise en veille) ; le shell éteint l'écran (kscreen-doctor --dpms) puis met en veille par logind. Le verrouillage reste celui de KWin (kscreenlocker) : le shell écrit kscreenlockerrc avec le même délai que l'extinction, et LockOnResume. Pas de PowerDevil, qui dépend de Plasma.

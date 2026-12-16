@@ -377,3 +377,39 @@ Non vérifié :
 - clavier Bluetooth à code ;
 - saisie réelle à la souris dans la fenêtre de mot de passe.
 
+
+## 16 décembre 2026 — Claude Code, Musubi en session Sora : étape 5 (énergie)
+
+Demande de Getsugah : profils d'énergie, en choix manuel.
+
+Shell :
+- experiments/panel/power.h, classe Power, qui gère quatre choses :
+  - profil par power-profiles-daemon (D-Bus système, propriété ActiveProfile) ;
+  - extinction de l'écran après 2, 5, 10, 15 ou 30 min, ou jamais (10 min par défaut) ;
+  - veille après 15, 30, 60 ou 120 min, ou jamais (jamais par défaut), proposée seulement si logind répond CanSuspend=yes ;
+  - verrouillage : écrit ~/.config/kscreenlockerrc ([Daemon] Autolock, Timeout, LockOnResume) puis demande à KWin de relire sa configuration.
+- Réglages dans ~/.config/Sora/Desktop.conf, groupe [Power].
+- Clés de session : profile, screenOff, suspend, autolock et lockOnResume ; « read » renvoie power.
+- SORA_IDLE_UNIT_MS : pour les tests, une minute devient une durée courte, sans vraie veille.
+- Dépendances : KF6IdleTime à la compilation (libkf6idletime-dev, installé sur Kaji) ; le paquet dépend de libkf6idletime6 et recommande power-profiles-daemon.
+
+Musubi : page Sora « Énergie » (profil avec explication, inactivité, verrouillage).
+
+Tests :
+- power-profiles-daemon 0.30 sur Kaji (pilote amd_pstate). En root, les profils changent bien l'EPP du processeur : power-saver → power, performance → performance, balanced → balance_performance (réglage d'origine, remis).
+- desktop/check.sh : SORA_POWER_OK.
+  - lecture des 3 profils ;
+  - profil inconnu refusé ;
+  - délai hors liste refusé ;
+  - kscreenlockerrc écrit (Timeout, Autolock, LockOnResume) ;
+  - écran éteint après 2 s d'inactivité simulée (SORA_IDLE screen-off).
+  - SORA_THEME_OK et SORA_TERMINAL_OK passent toujours.
+  - Capture : docs/captures/energie/page.png.
+- ctest 2/2 ; panel/check.sh OK ; cargo test musubi-gtk 9 OK.
+
+Non vérifié (la session de test n'est pas une session locale active) :
+- changement de profil depuis Musubi (polkit le refuse ici, l'autorise en session réelle) ;
+- vraie mise en veille ;
+- verrouillage réel par KWin et retour de l'écran au mouvement de la souris.
+Ces points sont à tester sur la prochaine image, comme le Wi-Fi.
+
