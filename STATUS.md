@@ -518,3 +518,10 @@ Autres constats : le 1440p n'offre que 180 Hz au maximum par DP (pas 185) ; seco
 Constat sur son PC : le dock reçoit bien les fenêtres (Kotoba sur chaque écran, Kura) mais n'affichait que les épinglées et les icônes fixes. Ajout dans Minato.qml d'une icône par application ouverte non épinglée (6 au plus), après les épinglées ; chaque dock ne montre que celles de son écran ; clic = activer, ou réduire si active. Applications::entryFor (fiche .desktop d'une fenêtre). Indicateurs des icônes fixes Hako et Musubi reliés aux vraies applications. DockLayout.countFor accepte 12 icônes en plus.
 Essais : check.sh complet réussi (rc 0, tous les marqueurs) ; --screens-test réussi avec SORA_DOCK_ICONS « avant 6 6 après 6 7 » (Kotoba déplacé sur le second écran). sora-session 0.1~preview6.
 
+
+## 16 décembre 2026 — Claude Code, décoration Sora absente du paquet (retour de Getsugah)
+
+Constat sur la capture de son PC : barre de titre de Kotoba claire (Breeze) dans une session sombre. Cause : le module org.sora.decoration était facultatif dans package.sh et n'a été mis dans aucun paquet livré (preview4 à preview6, ISO preview4 comprise). package.sh l'exige désormais (SORA_DECORATION_BUILD, ou « aucune » pour un essai). sora-session 0.1~preview7 avec le module et /usr/lib/sora/xdg/kwinrc.
+Essais : cmake -S experiments/decoration -B …/deco ; SORA_KOTOBA=<panel> bash experiments/decoration/check.sh …/deco : rc 0, capture de Kotoba avec la barre sombre Sora. Paquet : module et kwinrc présents (dpkg-deb -c). Pas encore vérifié sur le PC de Getsugah.
+Kura (Claude Code / Codex) : ces programmes captent la souris et copient par OSC 52, que VTE 0.80 ignore ; copier-coller correct dans un shell simple. Proxy PTY dans Kura proposé, refusé pour le moment (Kotoba suffit).
+

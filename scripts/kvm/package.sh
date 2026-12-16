@@ -38,9 +38,14 @@ install -m755 "$build/kotoba/kotoba" scripts/kvm/xdg-terminal-exec "$lib/"
 cp -r experiments/kotoba/color-schemes "$lib/"
 ln -sf kotoba "$lib/x-terminal-emulator"
 install -m644 scripts/kvm/sora-mimeapps.list "$root/etc/xdg/"
-# Décorations Sora (facultatif) : SORA_DECORATION_BUILD=<compilation de experiments/decoration>.
+# Décorations Sora : SORA_DECORATION_BUILD=<compilation de experiments/decoration>, obligatoire
+# (sans elles KWin prend Breeze clair) ; SORA_DECORATION_BUILD=aucune pour un paquet d'essai.
 # La configuration KWin propre à la session vit dans /usr/lib/sora/xdg (XDG_CONFIG_DIRS de sora-session).
-if [[ -n ${SORA_DECORATION_BUILD:-} ]]; then
+if [[ -z ${SORA_DECORATION_BUILD:-} ]]; then
+    echo "SORA_DECORATION_BUILD manquant : compiler experiments/decoration (ou SORA_DECORATION_BUILD=aucune)" >&2
+    exit 1
+fi
+if [[ $SORA_DECORATION_BUILD != aucune ]]; then
     install -D -m644 "$SORA_DECORATION_BUILD/plugins/org.kde.kdecoration3/org.sora.decoration.so" \
         "$root/usr/lib/x86_64-linux-gnu/qt6/plugins/org.kde.kdecoration3/org.sora.decoration.so"
     strip --strip-debug "$root/usr/lib/x86_64-linux-gnu/qt6/plugins/org.kde.kdecoration3/org.sora.decoration.so"
@@ -70,7 +75,7 @@ DesktopNames=Sora
 EOT
 cat > "$root/DEBIAN/control" <<'EOT'
 Package: sora-session
-Version: 0.1~preview6
+Version: 0.1~preview7
 Section: x11
 Priority: optional
 Architecture: amd64
