@@ -25,6 +25,7 @@ class Desktop : public QObject {
     Q_PROPERTY(bool solid READ solid NOTIFY preferencesChanged)
     Q_PROPERTY(bool indicators READ indicators NOTIFY preferencesChanged)
     Q_PROPERTY(QString secondScreen READ secondScreen NOTIFY preferencesChanged)
+    Q_PROPERTY(bool autoHide READ autoHide NOTIFY preferencesChanged)
     Q_PROPERTY(QString hint READ hint NOTIFY hintChanged)
     Q_PROPERTY(bool zen READ zen NOTIFY zenChanged)
     QSettings settings{"Sora", "Minato"};
@@ -32,6 +33,7 @@ class Desktop : public QObject {
     bool opaque = settings.value("solid", false).toBool();
     bool dots = settings.value("indicators", true).toBool();
     QString others = settings.value("secondScreen", "dock").toString();
+    bool hiding = settings.value("autoHide", true).toBool();
     QString tooltip;
     QProcess samples[3];
 public:
@@ -63,6 +65,15 @@ public:
         settings.sync();
         emit preferencesChanged();
         return true;
+    }
+    // Masquage intelligent : le dock s'efface quand une fenêtre passe dessous et ne réserve
+    // plus de place ; il revient au bord bas de l'écran.
+    bool autoHide() const { return hiding; }
+    void setAutoHide(bool value) {
+        hiding = value;
+        settings.setValue("autoHide", value);
+        settings.sync();
+        emit preferencesChanged();
     }
     QString hint() const { return tooltip; }
     Q_INVOKABLE void showHint(QString text) {

@@ -525,3 +525,9 @@ Constat sur la capture de son PC : barre de titre de Kotoba claire (Breeze) dans
 Essais : cmake -S experiments/decoration -B …/deco ; SORA_KOTOBA=<panel> bash experiments/decoration/check.sh …/deco : rc 0, capture de Kotoba avec la barre sombre Sora. Paquet : module et kwinrc présents (dpkg-deb -c). Pas encore vérifié sur le PC de Getsugah.
 Kura (Claude Code / Codex) : ces programmes captent la souris et copient par OSC 52, que VTE 0.80 ignore ; copier-coller correct dans un shell simple. Proxy PTY dans Kura proposé, refusé pour le moment (Kotoba suffit).
 
+
+## 16 décembre 2026 — Claude Code, masquage intelligent du dock (retour de Getsugah : « sans masquage il y a beaucoup de vide »)
+
+Minato.conf autoHide (vrai par défaut), clé autoHide de l'API de session, interrupteur « Masquer automatiquement » dans Musubi 0.5.4 (commit 1b5e8cd de musubi-sora). Dock masqué : zone exclusive 0 au lieu de 84, Minato.qml cache la barre (glissement de 220 ms) quand une fenêtre non réduite de l'écran touche sa zone ; Outputs::shape réduit la région d'entrée à 2 px en bas (QWindow::setMask) ; retour au survol, 600 ms de délai au départ ; visible avec la grille ou le menu de session. Grille des applications : marge basse 92 px quand le dock ne réserve plus de place. Champ reduced (fenêtre réduite) ajouté au snapshot (nom choisi pour garder l'ordre des clés attendu par check.sh). check.sh : scripts KWin chargés sous un nom unique (un même nom rechargé échouait).
+Essais : --screens-test rc 0 : SORA_DOCK_HIDE « bas False/False True/True haut False/False False/False » (seul le dock du second écran se cache, masque d'entrée actif), SORA_DOCK_MAXIMIZED bas 1000 (fenêtre agrandie jusqu'au bord). check.sh complet rc 0, tous les marqueurs. cargo test musubi-gtk : 11 réussis. Non essayé : le retour du dock au pointeur (pas de pointeur simulé dans KWin virtuel). sora-session 0.1~preview8 et musubi 0.5.4 copiés sur le PC de Getsugah, pas encore installés.
+

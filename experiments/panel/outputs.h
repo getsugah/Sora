@@ -77,7 +77,9 @@ public slots:
         QVariantMap map;
         for (const auto &[s, o] : outputs) {
             int windows = -1, icons = -1;
+            bool hidden = false;
             if (o.dock && o.dock->rootObject()) {
+                hidden = o.dock->rootObject()->property("hidden").toBool();
                 icons = o.dock->rootObject()->property("count").toInt();
                 const auto value = o.dock->rootObject()->property("windows");
                 windows = value.canConvert<QJSValue>() ? value.value<QJSValue>().property("length").toInt()
@@ -85,7 +87,8 @@ public slots:
             }
             map[s->name()] = QVariantMap{{"main", s == main()}, {"background", !!o.background},
                                          {"top", !!o.top}, {"dock", !!o.dock}, {"windows", windows},
-                                         {"icons", icons}};
+                                         {"icons", icons}, {"hidden", hidden},
+                                         {"mask", o.dock ? !o.dock->mask().isEmpty() : false}};
         }
         return QString::fromUtf8(QJsonDocument::fromVariant(map).toJson(QJsonDocument::Compact));
     }
@@ -157,9 +160,29 @@ private:
             ok = surface(*v, desktop, bridge, path + "Minato.qml", "sora-minato", W::LayerTop, W::AnchorBottom, 84);
         if (!ok) { v->deleteLater(); return false; }
         view = v;
+        if (kind == "dock") follow(*v);
         after(*v, kind);
         return true;
     }
+    // Dock masqué : aucune place réservée, et seule une bande de 2 px au bas de l'écran reçoit
+    // le pointeur (QWindow::setMask = région d'entrée Wayland) pour le faire revenir.
+    void follow(QQuickView &v) {
+        connect(v.rootObject(), SIGNAL(hiddenChanged()), this, SLOT(dockChanged()));
+        connect(&v, &QWindow::widthChanged, this, &Outputs::dockChanged);
+        connect(&v, &QWindow::heightChanged, this, &Outputs::dockChanged);
+        shape(v);
+    }
+    void shape(QQuickView &v) {
+        LayerShellQt::Window::get(&v)->setExclusiveZone(desktop.autoHide() ? 0 : 84);
+        const bool hidden = v.rootObject() && v.rootObject()->property("hidden").toBool();
+        v.setMask(hidden ? QRegion(0, v.height() - 2, v.width(), 2) : QRegion());
+    }
+private slots:
+    void dockChanged() {
+        for (auto &[s, o] : outputs)
+            if (o.dock && (sender() == o.dock || sender() == o.dock->rootObject())) shape(*o.dock);
+    }
+private:
     bool rebuild() {
         QScreen *primary = main();
         const QString mode = desktop.secondScreen();
@@ -174,7 +197,7 @@ private:
         }
         const bool split = docks() > 1;
         for (auto &[s, o] : outputs)
-            if (o.dock) o.dock->rootContext()->setContextProperty("perScreen", split);
+            if (o.dock) { o.dock->rootContext()->setContextProperty("perScreen", split); shape(*o.dock); }
         return ok;
     }
 };

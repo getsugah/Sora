@@ -114,7 +114,7 @@ private:
         for (const auto &w : std::as_const(windows)) {
             if (!w || !w->isValid() || w->skipTaskbar() || !visibleHere(w)) continue;
             rows.append({{"id", QString::fromUtf8(w->uuid())}, {"name", w->appId()},
-                         {"title", w->title()}, {"active", w->isActive()},
+                         {"title", w->title()}, {"active", w->isActive()}, {"reduced", w->isMinimized()},
                          {"rect", QJsonArray{w->geometry().x(), w->geometry().y(),
                                              w->geometry().width(), w->geometry().height()}}});
         }

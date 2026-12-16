@@ -6,6 +6,18 @@ Item {
     id: root
     opacity: desktop.zen ? 0 : 1
     transform: Translate { y: desktop.zen ? 40 : 0; Behavior on y { NumberAnimation { duration: 600; easing.type: Easing.InOutCubic } } }
+    // Masquage intelligent : caché quand une fenêtre non réduite de cet écran touche la zone
+    // du dock ; revient au pointeur (bande de 2 px en bas, voir Outputs::shape), et reste
+    // visible tant que la grille des applications ou le menu de session sont ouverts.
+    readonly property bool blocked: windows.some(w => !w.reduced && w.rect && overlaps(w.rect))
+    readonly property bool hidden: desktop.autoHide && blocked && !reveal.hovered && !linger.running &&
+                                   !apps.opened && !desktop.sessionOpen
+    function overlaps(r) {
+        const left = Screen.virtualX + (Screen.width - width) / 2, top = Screen.virtualY + Screen.height - height
+        return r[0] < left + width && r[0] + r[2] > left && r[1] + r[3] > top && r[1] < top + height
+    }
+    HoverHandler { id: reveal; onHoveredChanged: if (!hovered) linger.restart() }
+    Timer { id: linger; interval: 600 }
     Behavior on opacity { NumberAnimation { duration: 600; easing.type: Easing.InOutCubic } }
     // Fenêtres ouvertes sans icône dans le dock (ni épinglées ni fixes) : une icône par
     // application, après les épinglées, 6 au plus.
@@ -55,6 +67,10 @@ Item {
         anchors.centerIn: parent
         width: root.width - 20
         height: [54,66,78][desktop.dockSize]
+        transform: Translate {
+            y: root.hidden ? root.height : 0
+            Behavior on y { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
+        }
         radius: height*.3
         color: desktop.solid ? Qt.rgba(S.Theme.dock.r, S.Theme.dock.g, S.Theme.dock.b, 1) : S.Theme.dock
         border.color: S.Theme.islandLine

@@ -1,6 +1,6 @@
 # Interactions du shell
 
-Barre supérieure : menu Sora à gauche, espaces de travail au centre, indicateurs/date/centre de contrôle à droite. Dock inférieur centré, fixe ou masquage automatique/intelligent, sans grossissement des icônes. Icônes de bureau facultatives.
+Barre supérieure : menu Sora à gauche, espaces de travail au centre, indicateurs/date/centre de contrôle à droite. Dock inférieur centré, sans grossissement des icônes. Masquage intelligent par défaut (réglage « Masquer automatiquement » de Musubi, Bureau et dock) : le dock ne réserve pas de place, s'efface quand une fenêtre non réduite de son écran touche sa zone, revient au bord bas de l'écran (bande de 2 px) et reste visible tant que la grille des applications ou le menu de session sont ouverts. Désactivé : dock fixe, 84 px réservés. Icônes de bureau facultatives.
 
 Super seul : Overview des fenêtres ouvertes, miniatures vivantes respectant leurs proportions, espaces de travail en haut, dock visible, déplacement entre espaces, clic pour activer. Super+A : grille des applications. Saisie pour rechercher ; Échap pour revenir ; Alt+Tab classique. Vérifier que Super seul ne se déclenche pas après un raccourci combiné.
 

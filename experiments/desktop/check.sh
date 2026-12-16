@@ -166,7 +166,7 @@ cleanup() {
 trap cleanup EXIT
 script() {
     local id
-    id=$(qdbus6 org.kde.KWin /Scripting org.kde.kwin.Scripting.loadScript "$HOME/$1.js" "$1")
+    id=$(qdbus6 org.kde.KWin /Scripting org.kde.kwin.Scripting.loadScript "$HOME/$1.js" "$1-$RANDOM")
     qdbus6 org.kde.KWin "/Scripting/Script$id" org.kde.kwin.Script.run
 }
 for i in {1..50}; do
@@ -234,6 +234,33 @@ JS
     echo "SORA_DOCK_ICONS avant $before après $after" >&2
     read -r b1 b2 <<<"$before"
     [[ $after == "$b1 $((b2 + 1))" ]]
+    # Masquage intelligent : Kotoba descendu sur la zone du dock du second écran → ce dock
+    # seul se cache (bande d'entrée de 2 px) ; remonté → il revient.
+    hidden() { /usr/bin/python3 -I -c 'import json,sys; print(" ".join(str(o["hidden"])+"/"+str(o["mask"]) for o in sorted(json.loads(sys.argv[1]).values(), key=lambda o: not o["main"])))' "$(outs)"; }
+    cat >kotoba-down.js <<'JS'
+const right = workspace.screens[1].geometry
+for (const w of workspace.stackingOrder)
+    if (w.caption.includes("Kotoba")) w.frameGeometry = {x: right.x + 200, y: right.y + right.height - 400, width: 900, height: 400}
+JS
+    script kotoba-down
+    sleep 1
+    down=$(hidden)
+    script kotoba-right
+    sleep 1
+    up=$(hidden)
+    echo "SORA_DOCK_HIDE bas $down haut $up" >&2
+    [[ $down == "False/False True/True" && $up == "False/False False/False" ]]
+    # Sans place réservée, une fenêtre agrandie sur le second écran descend jusqu'au bord bas.
+    cat >kotoba-max.js <<'JS'
+for (const w of workspace.stackingOrder)
+    if (w.caption.includes("Kotoba")) w.setMaximize(true, true)
+JS
+    script kotoba-max
+    sleep 1
+    bottom=$(qdbus6 org.sora.Probe /Panel org.freedesktop.DBus.Properties.Get org.sora.Probe snapshot |
+        /usr/bin/python3 -I -c 'import json,sys; print(max(w["rect"][1]+w["rect"][3] for w in json.load(sys.stdin) if "Kotoba" in w["title"]))')
+    echo "SORA_DOCK_MAXIMIZED bas $bottom" >&2
+    [[ $bottom == 1000 ]]
     kill "$term" 2>/dev/null || true
     sleep .5
     expect all "2 2 2"

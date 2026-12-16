@@ -186,7 +186,12 @@ int main(int argc, char **argv) {
             const bool upper = name == "sora-session" || name == "sora-sound";
             popup->setAnchors(upper ? W::Anchors(W::AnchorTop) | W::AnchorRight : W::Anchors(W::AnchorBottom));
             popup->setExclusiveZone(0);
-            popup->setMargins(upper ? QMargins(0, 0, 16, 0) : QMargins(0, 0, 0, 8));
+            // Dock masqué automatiquement : il ne réserve plus sa place, la marge la reprend.
+            auto margins = [&desktop, popup, upper] {
+                popup->setMargins(upper ? QMargins(0, 0, 16, 0) : QMargins(0, 0, 0, desktop.autoHide() ? 92 : 8));
+            };
+            margins();
+            QObject::connect(&desktop, &Desktop::preferencesChanged, &view, margins);
             popup->setKeyboardInteractivity(keyboard);
             view.setSource(QUrl::fromLocalFile(path + file));
             return view.status() == QQuickView::Ready;
