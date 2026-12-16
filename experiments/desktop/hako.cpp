@@ -8,6 +8,7 @@
 #include <QDesktopServices>
 #include <QGuiApplication>
 #include <QMimeData>
+#include <QDrag>
 #include <filesystem>
 #include <fcntl.h>
 #include <cstdio>
@@ -425,5 +426,24 @@ void Hako::wallpaper(QString target) {
         job->deleteLater();
         if (result.isError()) emit failed("Le bureau Sora ne répond pas.");
         else if (!result.value()) emit failed("Cette image ne peut pas être utilisée comme fond d’écran.");
+    });
+}
+
+void Hako::dragOut(QStringList targets) {
+    if (targets.isEmpty() || dragging) return;
+    dragging = true;
+    // QDrag::exec ouvre sa propre boucle : hors du gestionnaire QML qui l'a demandé.
+    QTimer::singleShot(0, this, [this, targets] {
+        auto *data = new QMimeData;
+        QList<QUrl> urls;
+        for (const auto &target : targets) urls << QUrl::fromLocalFile(target);
+        data->setUrls(urls);
+        data->setText(targets.join('\n'));
+        auto *drag = new QDrag(this);
+        drag->setMimeData(data);
+        drag->exec(Qt::CopyAction, Qt::CopyAction);
+        drag->deleteLater();
+        dragging = false;
+        emit dragOutDone();
     });
 }

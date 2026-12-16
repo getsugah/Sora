@@ -48,7 +48,11 @@ public:
     // Terminal ici : Kotoba, sinon le terminal par défaut Debian.
     Q_INVOKABLE bool terminalAvailable() const;
     Q_INVOKABLE void openTerminal(QString folder);
+    // Glisser sorti de la fenêtre : vrai glisser-déposer du système (text/uri-list), reçu
+    // par les autres applications (Kotoba, navigateur…). Fin signalée par dragOutDone.
+    Q_INVOKABLE void dragOut(QStringList targets);
 signals:
+    void dragOutDone();
     void changed();
     void placesChanged();
     void inspected(QVariantMap details);
@@ -64,6 +68,6 @@ private:
     QStringList history;
     inline static QStringList cut;
     int position = -1;
-    bool checkingPlaces = false, busy = false, pending = false;
+    bool checkingPlaces = false, busy = false, pending = false, dragging = false;
     QFileSystemWatcher watcher;
 };

@@ -24,6 +24,12 @@ add_library(hako STATIC ../desktop/hako.cpp ../desktop/hako.h ../desktop/appimag
 target_link_libraries(hako PUBLIC Qt6::Concurrent Qt6::Gui Qt6::DBus)
 target_link_libraries(sora-sample PRIVATE hako)
 enable_testing()
+pkg_check_modules(LIBEI QUIET IMPORTED_TARGET libei-1.0)
+if(LIBEI_FOUND)
+    # Pointeur simulé pour les essais (glisser-déposer, retour du dock).
+    add_executable(sora-pointer pointer.cpp)
+    target_link_libraries(sora-pointer PRIVATE Qt6::DBus PkgConfig::LIBEI)
+endif()
 add_executable(hako-test ../desktop/hako-test.cpp)
 target_link_libraries(hako-test PRIVATE hako Qt6::Quick)
 add_test(NAME hako COMMAND hako-test ${CMAKE_CURRENT_SOURCE_DIR}/../desktop/Hako.qml)

@@ -38,6 +38,7 @@ DESK
     # Kotoba et son enveloppe xdg-terminal-exec (terminal des applications Terminal=true).
     mkdir -p "$root/term-bin"
     cp "${1}/kotoba/kotoba" "$root/term-bin/kotoba"
+    if [[ -x "${1}/sora-pointer" ]]; then cp "${1}/sora-pointer" "$root/"; fi
     cp -r "$here/../kotoba/color-schemes" "$root/term-bin/"
     printf '#!/bin/sh\nexec "%s/term-bin/kotoba" "$@"\n' "$root" > "$root/term-bin/xdg-terminal-exec"
     chmod +x "$root/term-bin/xdg-terminal-exec"
@@ -668,6 +669,55 @@ echo "terminal : $(cat terminal-ok)" >&2
 [[ $(cat terminal-ok) == "Kotoba nano" ]]
 sleep 2.5
 echo "SORA_TERMINAL_OK" >&2
+# Glisser un fichier de Hako vers Kotoba (pointeur simulé par EIS) : le glisser sort de Hako
+# et devient un glisser du système ; Kotoba reçoit le chemin du fichier.
+if [[ -x "$HOME/sora-pointer" ]]; then
+    mkdir -p home/Glisser && printf x > home/Glisser/note.txt
+    ids() { qdbus6 org.sora.Probe /Panel org.freedesktop.DBus.Properties.Get org.sora.Probe snapshot | grep -o '"id":"[^"]*","name":"sora-sample-0"' | cut -d'"' -f4 | sort; }
+    old=$(ids)
+    env -u QT_WAYLAND_SHELL_INTEGRATION gio open "$HOME/home/Glisser"
+    kotoba -e sh -c "stty raw -echo; exec cat > $HOME/dropped" >/dev/null 2>&1 &
+    dropterm=$!
+    sleep 2
+    cat >drag-place.js <<'JS'
+for (const w of workspace.stackingOrder) {
+    if (w.caption === "Hako") w.frameGeometry = {x: 20, y: 70, width: 600, height: 420}
+    if (w.caption.includes("Kotoba")) w.frameGeometry = {x: 660, y: 70, width: 600, height: 420}
+}
+JS
+    script drag-place
+    sleep 1
+    capture glisser-avant
+    "$HOME/sora-pointer" <<EOF
+move 296 167
+wait 300
+down
+wait 100
+move $(( 296 + 20 )) 167
+wait 100
+move 400 260
+wait 100
+move 560 270
+wait 100
+move 700 280
+wait 150
+move 900 300
+wait 300
+move 920 300
+wait 300
+up
+wait 500
+EOF
+    sleep 1
+    capture glisser-apres
+    echo "glisser : $(cat dropped 2>/dev/null)" >&2
+    grep -q "Glisser/note.txt" dropped
+    # Fenêtres de l'essai fermées : la suite compte les fenêtres ouvertes.
+    for id in $(comm -13 <(echo "$old") <(ids)); do qdbus6 org.sora.Probe /Panel org.sora.Probe.closeWindow "$id"; done
+    kill "$dropterm" 2>/dev/null || true
+    sleep 1
+    echo "SORA_DRAG_OUT_OK" >&2
+fi
 qdbus6 org.sora.Probe /Panel org.sora.Probe.activateWindow "$hako"
 sleep .3
 control overview

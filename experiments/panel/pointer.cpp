@@ -1,0 +1,84 @@
+// sora-pointer : pointeur simulé pour les essais, par l'interface EIS de KWin
+// (org.kde.KWin.EIS.RemoteDesktop). Commandes sur stdin, une par ligne :
+//   move X Y   (coordonnées globales)   down / up (bouton gauche)   wait MS
+// Sortie 0 si toutes les commandes ont été envoyées.
+#include <QCoreApplication>
+#include <QDBusConnection>
+#include <QDBusMessage>
+#include <QDBusUnixFileDescriptor>
+#include <QTextStream>
+#include <libei.h>
+#include <linux/input-event-codes.h>
+#include <poll.h>
+#include <unistd.h>
+#include <cstdio>
+#include <vector>
+
+static ei *ctx;
+static std::vector<ei_device *> devices;
+
+static void pump(int ms) {
+    pollfd p{ei_get_fd(ctx), POLLIN, 0};
+    poll(&p, 1, ms);
+    ei_dispatch(ctx);
+    while (ei_event *e = ei_get_event(ctx)) {
+        switch (ei_event_get_type(e)) {
+        case EI_EVENT_SEAT_ADDED:
+            ei_seat_bind_capabilities(ei_event_get_seat(e), EI_DEVICE_CAP_POINTER_ABSOLUTE,
+                                      EI_DEVICE_CAP_BUTTON, nullptr);
+            break;
+        case EI_EVENT_DEVICE_RESUMED: {
+            auto *d = ei_device_ref(ei_event_get_device(e));
+            static uint32_t sequence = 1;
+            ei_device_start_emulating(d, sequence++);
+            devices.push_back(d);
+            break;
+        }
+        default: break;
+        }
+        ei_event_unref(e);
+    }
+}
+static ei_device *with(ei_device_capability cap) {
+    for (auto *d : devices) if (ei_device_has_capability(d, cap)) return d;
+    return nullptr;
+}
+
+int main(int argc, char **argv) {
+    QCoreApplication app(argc, argv);
+    auto call = QDBusMessage::createMethodCall("org.kde.KWin", "/org/kde/KWin/EIS/RemoteDesktop",
+                                               "org.kde.KWin.EIS.RemoteDesktop", "connectToEIS");
+    call << 3; // clavier | pointeur
+    const auto reply = QDBusConnection::sessionBus().call(call);
+    if (reply.type() != QDBusMessage::ReplyMessage || reply.arguments().isEmpty()) {
+        fprintf(stderr, "connectToEIS : %s\n", qPrintable(reply.errorMessage()));
+        return 2;
+    }
+    const int fd = dup(reply.arguments().at(0).value<QDBusUnixFileDescriptor>().fileDescriptor());
+    ctx = ei_new_sender(nullptr);
+    ei_configure_name(ctx, "sora-pointer");
+    if (ei_setup_backend_fd(ctx, fd) != 0) return 3;
+    for (int i = 0; i < 100 && !(with(EI_DEVICE_CAP_POINTER_ABSOLUTE) && with(EI_DEVICE_CAP_BUTTON)); ++i) pump(50);
+    auto *abs = with(EI_DEVICE_CAP_POINTER_ABSOLUTE), *btn = with(EI_DEVICE_CAP_BUTTON);
+    if (!abs || !btn) { fprintf(stderr, "pas de périphérique EIS\n"); return 4; }
+    QTextStream in(stdin);
+    for (QString line; in.readLineInto(&line);) {
+        const auto w = line.split(' ', Qt::SkipEmptyParts);
+        if (w.isEmpty()) continue;
+        if (w[0] == "move" && w.size() == 3) {
+            ei_device_pointer_motion_absolute(abs, w[1].toDouble(), w[2].toDouble());
+            ei_device_frame(abs, ei_now(ctx));
+        } else if (w[0] == "down" || w[0] == "up") {
+            ei_device_button_button(btn, BTN_LEFT, w[0] == "down");
+            ei_device_frame(btn, ei_now(ctx));
+        } else if (w[0] == "wait" && w.size() == 2) {
+            for (int left = w[1].toInt(); left > 0; left -= 20) pump(20);
+            continue;
+        } else { fprintf(stderr, "commande inconnue : %s\n", qPrintable(line)); return 5; }
+        pump(10);
+    }
+    pump(100);
+    for (auto *d : devices) ei_device_unref(d);
+    ei_unref(ctx);
+    return 0;
+}

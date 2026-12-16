@@ -41,6 +41,7 @@ Rectangle {
     readonly property string trail: inHome ? browser.path.slice(browser.home.length) : browser.path
     property int zoom: 52
     property bool editing: false
+    property bool leaving: false
     readonly property int side: width < 480 ? 0 : 200
     function edit() {
         if (browser.busy) return
@@ -206,6 +207,10 @@ Rectangle {
             field.text = action === "rename" ? selected[0].split("/").pop() : "Nouveau dossier"
             dialog.open()
         } else browser.act(action, selected, "")
+    }
+    Connections {
+        target: browser
+        function onDragOutDone() { root.leaving = false }
     }
     Connections {
         target: browser
@@ -641,8 +646,21 @@ Rectangle {
                         ghost.x = point.x
                         ghost.y = point.y
                     }
-                    onCentroidChanged: if (active) positionGhost()
+                    onCentroidChanged: {
+                        if (!active || root.leaving) return
+                        positionGhost()
+                        // Sorti de la fenêtre : le glisser passe au système, les autres
+                        // applications reçoivent les fichiers.
+                        const w = root.Window.window
+                        const scene = centroid.scenePosition
+                        if (ghost.Drag.active && w && (scene.x < 0 || scene.y < 0 || scene.x >= w.width || scene.y >= w.height)) {
+                            root.leaving = true
+                            ghost.Drag.cancel()
+                            browser.dragOut(ghost.paths)
+                        }
+                    }
                     onActiveChanged: {
+                        if (root.leaving) return
                         if (active) {
                             if (!root.selected.includes(modelData.target)) root.select(index, 0)
                             ghost.paths = root.selected.slice()
