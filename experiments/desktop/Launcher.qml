@@ -106,11 +106,12 @@ Rectangle {
     }
     Label {
         visible: !grid.count; anchors.centerIn: parent
-        text: "Aucune application trouvée. Essayez un autre nom."
+        text: "Aucune application trouvée"
     }
     Label {
         x: 24; y: parent.height - 33; font.pixelSize: 13
-        color: apps.error ? S.Theme.danger : S.Theme.textSecondary
-        text: apps.error || "Cliquez sur une icône pour ouvrir l’application. Épinglez-la pour la retrouver dans le dock."
+        visible: apps.error.length > 0
+        color: S.Theme.danger
+        text: apps.error
     }
 }

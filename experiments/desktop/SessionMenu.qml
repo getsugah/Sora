@@ -62,7 +62,7 @@ Rectangle {
             width: parent.width; height: 42; wrapMode: Text.WordWrap
             verticalAlignment: Text.AlignVCenter
             font.pixelSize: 12; color: S.Theme.textSecondary
-            text: root.pending ? "Enregistrez vos documents puis confirmez votre choix." : "Session et alimentation"
+            text: root.pending ? "Les documents non enregistrés seront perdus." : "Session et alimentation"
         }
         Grid {
             width: parent.width; columns: 2; spacing: 8

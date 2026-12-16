@@ -441,3 +441,11 @@ Problème ouvert, à vérifier en VM en priorité : dans le KWin imbriqué, apr�
 
 Non vérifié : déverrouillage réel par mot de passe (le dialogue suit l'écran de secours de kscreenlocker) ; changement de fuseau avec mot de passe ; bascule de disposition au clavier (Méta+Alt+K) ; choix des applications par défaut cliqué ; démarrage automatique au prochain login.
 
+
+## 16 décembre 2026 — Claude Code, textes sobres
+
+Demande de Getsugah : pas de phrases du type « Que souhaitez-vous régler ? » dans Musubi et les applications. Règle ajoutée à design/DESIGN_SYSTEM.md.
+- Musubi (musubi-sora, commit après e349e92) : accueil sans « Bienvenue dans Musubi » ni « Que souhaitez-vous régler ? » ; entrée « Découvrir Musubi » (visite guidée) retirée du menu ; textes des pages Sora raccourcis (énergie, clavier, heure, notifications, applications, démarrage, Bluetooth) ; page Modules raccourcie.
+- Shell : grille des applications sans phrase d'aide en bas (seules les erreurs s'affichent), « Aucune application trouvée » ; menu de session : « Les documents non enregistrés seront perdus. ».
+Tests : desktop/check.sh complet OK (tous les SORA_*_OK), cargo test musubi-gtk 11 OK.
+

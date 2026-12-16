@@ -16,3 +16,7 @@ Le bureau et les applications Sora doivent être utilisables dès la première p
 - Présenter d’abord les informations utiles dans un langage courant. Regrouper les précisions techniques dans une section dépliable.
 - Avant une action risquée, expliquer ce qui va changer. En cas d’échec, indiquer ce qui a été fait et comment reprendre.
 - Pour chaque tâche courante, vérifier qu’une personne qui découvre Sora peut trouver la commande, comprendre son effet et revenir en arrière quand c’est possible.
+
+## Textes de l'interface (16 décembre 2026, demande de Getsugah)
+
+Aucune phrase d'accompagnement dans Musubi, le shell et les applications Sora : pas de « Que souhaitez-vous régler ? », de « Bienvenue dans… », d'invitation (« Cliquez sur… », « Essayez… »). Titres, libellés et faits courts seulement ; une explication reste quand elle apporte une information réelle (conséquence, condition, raccourci).
