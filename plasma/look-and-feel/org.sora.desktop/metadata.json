@@ -1,0 +1,13 @@
+{
+    "KPackageStructure": "Plasma/LookAndFeel",
+    "KPlugin": {
+        "Authors": [{ "Name": "Getsugah" }],
+        "Category": "",
+        "Description": "Bureau Sora sur Plasma : îlots en haut, dock en bas, couleurs et fenêtres Sora",
+        "Id": "org.sora.desktop",
+        "License": "GPL-2.0-or-later",
+        "Name": "Sora",
+        "Version": "0.1"
+    },
+    "X-Plasma-APIVersion": "2"
+}

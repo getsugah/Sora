@@ -1,0 +1,27 @@
+[kdeglobals][General]
+ColorScheme=SoraSombre
+font=Inter,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
+fixed=JetBrains Mono,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
+
+[kdeglobals][KDE]
+widgetStyle=Breeze
+SingleClick=false
+
+[kdeglobals][Icons]
+Theme=breeze-dark
+
+[plasmarc][Theme]
+name=default
+
+[kcminputrc][Mouse]
+cursorTheme=breeze_cursors
+
+[kwinrc][org.kde.kdecoration2]
+library=org.sora.decoration
+theme=
+
+[kwinrc][WindowSwitcher]
+LayoutName=thumbnail_grid
+
+[kscreenlockerrc][Greeter]
+Theme=org.sora.desktop

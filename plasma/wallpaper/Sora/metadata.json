@@ -1,0 +1,8 @@
+{
+    "KPlugin": {
+        "Authors": [{ "Name": "Getsugah" }],
+        "Id": "Sora",
+        "License": "GPL-2.0-or-later",
+        "Name": "Sora"
+    }
+}
