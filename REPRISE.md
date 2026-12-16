@@ -414,3 +414,8 @@ Tests :
 
 Limite : le style Fusion garde des cadres visibles en sombre. Pas d'image reconstruite.
 
+
+## 16 décembre 2026 — Claude Code, état des lieux de Musubi en session Sora
+
+docs/MUSUBI_SORA.md : deux renvois cassés vers d'autres bureaux (tsunagu : gnome-control-center network ; sobi : écrans, Bluetooth et souris), tableau des domaines (déjà fait, manquant, moyen, effort) et ordre proposé. Vérifié : le verrouillage d'écran existe (kscreenlocker_greet, org.freedesktop.ScreenSaver dans la VM preview3). L'extinction de l'écran et la veille automatiques manquent. Aucune modification de code. En attente de l'accord de Getsugah sur l'ordre.
+
