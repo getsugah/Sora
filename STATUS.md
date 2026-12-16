@@ -278,3 +278,29 @@ Limite : le style Fusion garde des cadres visibles en sombre. Pas d'image recons
 
 docs/MUSUBI_SORA.md : deux renvois cassés vers d'autres bureaux (tsunagu : gnome-control-center network ; sobi : écrans, Bluetooth et souris), tableau des domaines (déjà fait, manquant, moyen, effort) et ordre proposé. Vérifié : le verrouillage d'écran existe (kscreenlocker_greet, org.freedesktop.ScreenSaver dans la VM preview3). L'extinction de l'écran et la veille automatiques manquent. Aucune modification de code. En attente de l'accord de Getsugah sur l'ordre.
 
+
+## 16 décembre 2026 — Claude Code, Musubi en session Sora : étapes 1 et 2
+
+Étape 1, renvois cassés (musubi-sora 76e92ce) : dans Sora, les actions Écrans, Bluetooth et Souris de Sōbi lancent musubi --sora screens, connections et input. Le renvoi réseau de Tsunagu ouvrait déjà la page Connexions. Tests :
+- cargo test -p musubi-module-sobi : 14 réussis ;
+- les trois actions exécutées avec un faux musubi dans le PATH ont reçu les bons arguments.
+
+Étape 2, thème unique :
+- experiments/common/soratheme.h (lecture, écriture et surveillance de theme.conf) et sorathemeqml.h (singleton Theme de chaque moteur QML) ;
+- shell : clé dark, qt6ct et gsettings suivent ; Top, Minato, Launcher, SessionMenu, DockHint et HakoDetails passent aux jetons ; nouveaux jetons hover, warm, cardHover, field ;
+- décoration et Kotoba basculent à chaud ;
+- Musubi (musubi-sora, commit suivant 76e92ce) : choix Thème Sombre/Clair, suit theme.conf par GFileMonitor, palette Sora graphite.
+
+Tests :
+- desktop/check.sh : SORA_THEME_OK (shell sombre 62/46, clair 196/255 en luminance, qt6ct basculé, gsettings 'default', Musubi clair 221) ;
+- decoration/check.sh avec SORA_QT_THEME=1 : bascule à chaud de la décoration et du contenu d'une application Qt (qt6ct relit sa configuration en moins de 2,5 s) ;
+- kotoba/check.sh : bascule en clair pendant l'exécution ;
+- ctest, panel/check.sh et cargo test -p musubi-gtk réussis.
+
+Captures dans docs/captures/theme/.
+
+Limites :
+- les applications GTK ne suivent à chaud que si un portail Settings est présent : aucun backend xdg-desktop-portal n'est installé dans la session Sora, à traiter avec la prochaine image ;
+- le fond d'écran Ardoise et les icônes du dock restent identiques dans les deux thèmes ;
+- pas d'image reconstruite.
+

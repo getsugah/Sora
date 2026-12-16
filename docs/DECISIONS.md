@@ -73,3 +73,7 @@ Kotoba repose sur QTermWidget 6 (Debian) pour l'émulation. Aucun émulateur mai
 ## 16 décembre 2026 — Palette Sora des applications Qt
 
 Dans la session Sora, les applications Qt utilisent qt6ct (QT_QPA_PLATFORMTHEME=qt6ct) avec les palettes Sora-sombre et Sora-clair (/usr/lib/sora/share/qt6ct/colors), le style Fusion, Inter et JetBrains Mono. sora-qt-theme crée ~/.config/qt6ct/qt6ct.conf à la première session, d'après ~/.config/sora/theme.conf, et ne l'écrase jamais ensuite. Fusion est un style fonctionnel ; un style Qt propre à Sora reste un chantier séparé, non engagé.
+
+## 16 décembre 2026 — Thème partagé et palette du shell
+
+Un seul réglage de thème pour toute la session : ~/.config/sora/theme.conf ([Theme] dark=true|false), écrit par le shell (clé « dark » de org.sora.Settings1, choix « Thème » de Musubi). Le shell, Hako, la décoration, Kotoba et Musubi le surveillent et basculent à chaud. Les applications Qt suivent via qt6ct (palette Sora seulement, un choix personnel est conservé), les applications GTK via gsettings color-scheme. Le shell et les pages Sora de Musubi abandonnent l'ancien bleu nuit (#162538) pour les jetons de Sora UI : graphite en sombre, blanc nacré en clair, conformément à la direction artistique validée (docs/EVOLUTIONS.md §1).

@@ -35,8 +35,8 @@ Constat annexe : le verrouillage d'écran existe (KWin avec kscreenlocker_greet,
 
 ## Ordre proposé
 
-1. Renvois cassés : ils ouvrent les pages Musubi de Sora (court).
-2. Apparence : un seul interrupteur sombre/clair cohérent pour tout Sora.
+1. Renvois cassés : ils ouvrent les pages Musubi de Sora. **Fait** (musubi-sora 76e92ce).
+2. Apparence : un seul interrupteur sombre/clair cohérent pour tout Sora. **Fait** (voir docs/DECISIONS.md, 16 décembre, thème partagé).
 3. Son : choix des périphériques.
 4. Réseau et Bluetooth : nouveaux réseaux, association.
 5. Énergie : écran, veille, verrouillage automatique.

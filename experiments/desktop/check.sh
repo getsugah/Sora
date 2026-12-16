@@ -271,6 +271,16 @@ grep -qx 'dark=false' .config/sora/theme.conf
 sleep .4
 capture applications-clair
 grep -q 'Sora-clair.conf' .config/qt6ct/qt6ct.conf
+if [[ -x "$HOME/bin/musubi" ]]; then
+    # Musubi sans thème forcé : il suit theme.conf (clair) et montre le choix « Clair ».
+    DBUS_SYSTEM_BUS_ADDRESS="unix:path=$HOME/missing-system-bus" MUSUBI_CAPTURE="$HOME/musubi-clair.png" \
+        MUSUBI_CAPTURE_DELAY=1500 timeout 30 "$HOME/bin/musubi" --sora desktop
+    test -s musubi-clair.png
+    /usr/bin/python3 -I -c "
+from PIL import Image, ImageStat
+m = ImageStat.Stat(Image.open('musubi-clair.png').convert('L')).mean[0]
+print('musubi clair', round(m)); assert m > 170" >&2
+fi
 if command -v gsettings >/dev/null; then echo "gtk : $(gsettings get org.gnome.desktop.interface color-scheme)" >&2; fi
 /usr/bin/python3 -I - <<'EOF'
 from PIL import Image, ImageStat
