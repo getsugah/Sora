@@ -321,3 +321,13 @@ Non vérifié :
 
 Sur Kaji, les menus Hashi ne sont pas activés (aucun fichier servicemenus) : lancer « hashi menus on », ou l'option correspondante dans Musubi, pour que les entrées apparaissent. Piste : l'activer au premier lancement d'une session Sora si Hashi est installé.
 
+
+## 16 décembre 2026 — Claude Code, Hako application et autostart XDG
+
+- sora-sample 0 [dossier|file://…] : Hako s'ouvre sur ce dossier (un fichier ouvre son dossier parent) ; contexte startPath, HakoWorkspace l'utilise.
+- scripts/kvm/hako (enveloppe vers /usr/lib/sora/sora-sample 0), scripts/kvm/share/applications/org.sora.Hako.desktop (MimeType inode/directory, StartupWMClass sora-sample-0), scripts/kvm/sora-mimeapps.list installé dans /etc/xdg : Hako est le gestionnaire par défaut des dossiers en session Sora seulement, le mimeapps.list de l'utilisateur restant prioritaire.
+- start-desktop : systemctl --user daemon-reload puis start xdg-desktop-autostart.target (autostart XDG via systemd-xdg-autostart-generator, filtré par XDG_CURRENT_DESKTOP=Sora). Le moteur Hashi en démarrage automatique publie ainsi ses menus pour Hako.
+- package.sh : installe hako, la fiche et sora-mimeapps.list. Paquet reconstruit en répertoire temporaire et contenu vérifié.
+
+Tests : check.sh vérifie que gio mime inode/directory renvoie org.sora.Hako.desktop, que gio open ~/Documents ouvre une seconde fenêtre Hako, la capture (Hako sur Documents) et la fermeture (SORA_HAKO_DEFAULT_OK) ; desktop/check.sh réussi. L'autostart XDG ne peut pas être testé dans le KWin imbriqué : il le sera par le test de démarrage de l'image.
+

@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Hako
+GenericName=Fichiers
+Comment=Parcourir et organiser les fichiers
+Exec=/usr/lib/sora/hako %U
+Icon=system-file-manager
+Terminal=false
+Categories=System;FileManager;Utility;
+MimeType=inode/directory;
+StartupWMClass=sora-sample-0
+Keywords=fichiers;dossiers;explorateur;files;folders;

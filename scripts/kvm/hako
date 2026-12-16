@@ -1,0 +1,4 @@
+#!/bin/sh
+# Hako, gestionnaire de fichiers de Sora : hako [dossier | file://…]
+unset QT_WAYLAND_SHELL_INTEGRATION
+exec /usr/lib/sora/sora-sample 0 "$@"

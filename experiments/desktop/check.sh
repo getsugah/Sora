@@ -26,6 +26,9 @@ NoDisplay=true
 X-KDE-Wayland-Interfaces=org_kde_plasma_window_management
 DESK
     env -i HOME="$root" XDG_RUNTIME_DIR="$root" PATH=/usr/bin:/bin LANG=C.UTF-8 kbuildsycoca6 --noincremental >/dev/null 2>&1 || true
+    cp "$here/../../scripts/kvm/share/applications/org.sora.Hako.desktop" "$root/hako.desktop"
+    cp "$here/../../scripts/kvm/sora-mimeapps.list" "$root/"
+    mkdir -p "$root/.config"
     if [[ -n ${SORA_APPIMAGE:-} ]]; then cp "$SORA_APPIMAGE" "$root/appimage-under-test"; fi
     local_musubi="$here/../../../musubi-sora/target/debug/musubi"
     if [[ -z ${SORA_MUSUBI_BIN+x} && -x "$local_musubi" ]]; then
@@ -372,6 +375,24 @@ if [[ -f appimage-under-test ]]; then
     ! qdbus6 org.sora.Probe /Panel org.freedesktop.DBus.Properties.Get org.sora.Probe snapshot | grep -q "$wm"
     echo "SORA_APPIMAGE_CLOSED" >&2
 fi
+# Hako gestionnaire par défaut des dossiers : gio open d'un dossier ouvre une nouvelle fenêtre Hako.
+sed -e "s|^Exec=.*|Exec=$HOME/sora-sample 0 %U|" -e "/^StartupWMClass/d" hako.desktop > .local/share/applications/org.sora.Hako.desktop
+cp sora-mimeapps.list .config/sora-mimeapps.list
+[[ $(XDG_CURRENT_DESKTOP=Sora gio mime inode/directory | head -1) == *org.sora.Hako.desktop* ]]
+before=$(qdbus6 org.sora.Probe /Panel org.freedesktop.DBus.Properties.Get org.sora.Probe snapshot | grep -o '"name":"sora-sample-0"' | wc -l)
+env -u QT_WAYLAND_SHELL_INTEGRATION gio open "$HOME/home/Documents"
+for i in {1..40}; do
+    qdbus6 org.sora.Probe /Panel org.freedesktop.DBus.Properties.Get org.sora.Probe snapshot > snapshot.json
+    [[ $(grep -o '"name":"sora-sample-0"' snapshot.json | wc -l) -gt $before ]] && break
+    sleep .25
+done
+[[ $(grep -o '"name":"sora-sample-0"' snapshot.json | wc -l) -gt $before ]]
+sleep 1.5
+capture hako-dossier
+hid=$(grep -o '"active":true,"id":"[^"]*","name":"sora-sample-0"' snapshot.json | cut -d'"' -f6)
+[[ -n $hid ]] && qdbus6 org.sora.Probe /Panel org.sora.Probe.closeWindow "$hid"
+sleep .5
+echo "SORA_HAKO_DEFAULT_OK" >&2
 qdbus6 org.sora.Probe /Panel org.sora.Probe.activateWindow "$hako"
 sleep .3
 control overview

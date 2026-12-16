@@ -1,0 +1,4 @@
+# Applications par défaut de la session Sora (XDG_CURRENT_DESKTOP=Sora).
+# Le fichier ~/.config/mimeapps.list de l'utilisateur reste prioritaire.
+[Default Applications]
+inode/directory=org.sora.Hako.desktop

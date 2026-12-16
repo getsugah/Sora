@@ -8,6 +8,8 @@
 #include <QQuickView>
 #include <QQmlContext>
 #include <QTimer>
+#include <QFileInfo>
+#include <QUrl>
 
 class Icons : public QQuickImageProvider {
 public:
@@ -65,6 +67,16 @@ int main(int argc, char **argv) {
     // Sora UI : SORA_UI_PATH prioritaire, sinon les sources (compilation de développement).
     view.engine()->addImportPath(qEnvironmentVariable("SORA_UI_PATH", QStringLiteral(SORA_UI_DIR)));
     view.rootContext()->setContextProperty("kind", kind);
+    // Hako : dossier à ouvrir (chemin ou URI file://, comme %U). Un fichier ouvre son dossier.
+    QString start;
+    if (kind == 0 && app.arguments().size() > 2) {
+        const QString arg = app.arguments().at(2);
+        const QUrl url(arg);
+        start = url.isLocalFile() ? url.toLocalFile() : arg;
+        const QFileInfo info(start);
+        start = info.isDir() ? info.absoluteFilePath() : info.exists() ? info.absolutePath() : QString();
+    }
+    view.rootContext()->setContextProperty("startPath", start);
     view.setSource(QUrl::fromLocalFile(app.applicationDirPath()+"/Sample.qml"));
     if (view.status() != QQuickView::Ready) return 2;
     if (qEnvironmentVariableIsSet("SORA_SAMPLE_LIGHT"))

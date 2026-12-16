@@ -29,6 +29,12 @@ for name in "${scripts[@]}"; do
     id=$(qdbus6 org.kde.KWin /Scripting org.kde.kwin.Scripting.loadScript "/usr/lib/sora/$name.js" "sora-$name")
     qdbus6 org.kde.KWin "/Scripting/Script$id" org.kde.kwin.Script.run
 done
+# Démarrage automatique XDG (~/.config/autostart, /etc/xdg/autostart), par
+# systemd : OnlyShowIn et NotShowIn sont évalués avec XDG_CURRENT_DESKTOP=Sora.
+# Exemple : le moteur Hashi, qui publie alors ses menus « Envoyer à » pour Hako.
+if systemctl --user daemon-reload 2>/dev/null; then
+    systemctl --user start xdg-desktop-autostart.target 2>/dev/null || logger -t sora-session "autostart XDG indisponible" 2>/dev/null || true
+fi
 for service in mako lxqt-policykit-agent spice-vdagent; do
     if command -v "$service" >/dev/null; then start "$service"; fi
 done

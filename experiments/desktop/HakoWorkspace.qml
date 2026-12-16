@@ -110,7 +110,7 @@ Rectangle {
         id: left; number: 0
         width: workspace.split && !workspace.stacked ? Math.floor((parent.width - 4) / 2) : parent.width
         height: workspace.stacked ? Math.floor((parent.height - 4) / 2) : parent.height
-        Component.onCompleted: add("")
+        Component.onCompleted: add(typeof startPath === "string" ? startPath : "")
     }
     Rectangle {
         visible: workspace.split; color: S.Theme.sideEdge; z: 5
