@@ -1,0 +1,3 @@
+#!/bin/sh
+# Terminal par défaut de la session Sora (applications Terminal=true, GLib) : Kotoba.
+exec /usr/lib/sora/kotoba "$@"

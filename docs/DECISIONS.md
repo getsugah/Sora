@@ -65,3 +65,7 @@ Hako ne réimplémente pas Hashi. Il lit le menu de service que Hashi publie pou
 ## 16 décembre 2026 — Décorations de fenêtres natives
 
 Sora fournit son propre module KDecoration3 en C++ (experiments/decoration), au lieu d'Aurorae ou d'un thème Breeze modifié. Il s'applique aux applications Qt et X11 de la session Sora, avec le même langage visuel que Sora UI et les boutons à droite. La configuration est limitée à la session Sora par XDG_CONFIG_DIRS. Les applications GTK et libadwaita gardent leurs décorations côté client. Le module n'est pas dans l'image preview3 ; il sera intégré à la prochaine image, après essai à la souris.
+
+## 16 décembre 2026 — Terminal Kotoba et éditeur nano
+
+Kotoba repose sur QTermWidget 6 (Debian) pour l'émulation. Aucun émulateur maison : la compatibilité (nano, htop, couleurs, Unicode) vient d'un moteur éprouvé. QMLTermWidget n'existe qu'en Qt5 dans Debian 13 ; Kotoba est donc une application Qt Widgets habillée aux couleurs de Sora. Le menu du clic droit fait partie du minimum exigé. nano est l'éditeur par défaut : EDITOR et VISUAL valent nano dans la session Sora et dans Kotoba ; Debian le choisit déjà comme alternative editor. Kotoba est le terminal par défaut de la session Sora via xdg-terminal-exec et x-terminal-emulator, placés dans /usr/lib/sora, en tête du PATH de la session.

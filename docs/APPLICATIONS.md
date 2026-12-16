@@ -10,7 +10,7 @@ Noms et bibliothèques proposés, à valider au moment du développement.
 | Oto 音 | Audio | Qt Multimedia/FFmpeg, TagLib, MPRIS |
 | Tegami 手紙 | Mail | Rust IMAP/SMTP/MIME, SQLite FTS5, OAuth2, Secret Service |
 | Fude 筆 | Texte simple | Qt6 |
-| Kotoba 言葉 | Terminal | QTermWidget ou équivalent compatible Qt6 |
+| Kotoba 言葉 | Terminal | QTermWidget 6 (moteur de QTerminal, issu de Konsole), première version dans experiments/kotoba |
 | Myaku 脈 | Moniteur système | procfs/sysfs, Rust |
 | Kazu 数 | Calculatrice | Rust/Qt |
 | Koyomi 暦 | Calendrier | CalDAV si nécessaire |

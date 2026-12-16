@@ -1,0 +1,18 @@
+[Desktop Entry]
+Type=Application
+Name=Kotoba
+GenericName=Terminal
+Comment=Utiliser la ligne de commande
+Exec=/usr/lib/sora/kotoba
+Icon=utilities-terminal
+Terminal=false
+Categories=System;TerminalEmulator;
+Keywords=terminal;console;shell;ligne de commande;commande;
+StartupWMClass=org.sora.Kotoba
+X-TerminalArgExec=-e
+X-TerminalArgDir=--working-directory
+Actions=nouvelle-fenetre;
+
+[Desktop Action nouvelle-fenetre]
+Name=Nouvelle fenêtre
+Exec=/usr/lib/sora/kotoba

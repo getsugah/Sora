@@ -18,6 +18,8 @@
 #include "sendto.h"
 #include <QLocale>
 #include <QStandardPaths>
+#include <QProcess>
+#include <QProcessEnvironment>
 #include <QStorageInfo>
 #include <QTimer>
 #include <QUrl>
@@ -210,6 +212,25 @@ void Hako::send(QString exec, QStringList targets) {
     for (const auto &e : SendTo::entries()) known = known || e.toMap()["exec"].toString() == exec;
     if (!known) return emit failed("Cet ordinateur n’est plus proposé par Hashi.");
     if (const auto error = SendTo::run(exec, targets); !error.isEmpty()) emit failed(error);
+}
+
+static QString terminalProgram() {
+    for (const char *name : {"kotoba", "x-terminal-emulator"})
+        if (const auto path = QStandardPaths::findExecutable(name); !path.isEmpty()) return path;
+    return {};
+}
+bool Hako::terminalAvailable() const { return !terminalProgram().isEmpty(); }
+void Hako::openTerminal(QString folder) {
+    const auto program = terminalProgram();
+    if (program.isEmpty() || !QFileInfo(folder).isDir()) return emit failed("Aucun terminal disponible.");
+    auto env = QProcessEnvironment::systemEnvironment();
+    env.remove("QT_WAYLAND_SHELL_INTEGRATION");
+    QProcess p;
+    p.setProgram(program);
+    p.setArguments(program.endsWith("/kotoba") ? QStringList{"--working-directory", folder} : QStringList{});
+    p.setWorkingDirectory(folder);
+    p.setProcessEnvironment(env);
+    if (!p.startDetached()) emit failed("Le terminal n’a pas pu démarrer.");
 }
 
 void Hako::allowRun(QString target) {

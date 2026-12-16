@@ -30,6 +30,11 @@ install -m755 "$build"/{sora-probe,sora-sample} ../musubi-sora/target/debug/musu
 install -m755 scripts/kvm/sora-session "$root/usr/bin/"
 # Hako : application à part entière et gestionnaire par défaut des dossiers (session Sora).
 install -m755 scripts/kvm/hako "$lib/"
+# Kotoba : terminal de Sora, palettes à côté de l'exécutable, terminal par défaut
+# de la session (xdg-terminal-exec et x-terminal-emulator dans /usr/lib/sora, en tête du PATH).
+install -m755 "$build/kotoba/kotoba" scripts/kvm/xdg-terminal-exec "$lib/"
+cp -r experiments/kotoba/color-schemes "$lib/"
+ln -sf kotoba "$lib/x-terminal-emulator"
 install -m644 scripts/kvm/sora-mimeapps.list "$root/etc/xdg/"
 # Décorations Sora (facultatif) : SORA_DECORATION_BUILD=<compilation de experiments/decoration>.
 # La configuration KWin propre à la session vit dans /usr/lib/sora/xdg (XDG_CONFIG_DIRS de sora-session).
@@ -44,10 +49,10 @@ EOT
 fi
 install -D -m644 scripts/kvm/sora-session.target "$root/usr/lib/systemd/user/sora-session.target"
 mkdir -p "$lib/share/applications"
-install -m644 scripts/kvm/share/applications/org.sora.Hako.desktop "$lib/share/applications/"
+install -m644 scripts/kvm/share/applications/org.sora.Hako.desktop scripts/kvm/share/applications/org.sora.Kotoba.desktop "$lib/share/applications/"
 sed 's|^Exec=/usr/bin/musubi|Exec=/usr/lib/sora/musubi|' /usr/share/applications/org.musubi.Musubi.desktop > "$lib/share/applications/org.musubi.Musubi.desktop"
-strip --strip-debug "$lib"/{musubi,sora-sample,sora-probe}
-for file in "$lib"/{musubi,sora-sample,sora-probe}; do
+strip --strip-debug "$lib"/{musubi,sora-sample,sora-probe,kotoba}
+for file in "$lib"/{musubi,sora-sample,sora-probe,kotoba}; do
     LC_ALL=C readelf -n "$file" | grep 'x86 ISA needed: x86-64-baseline'
 done
 cat > "$root/usr/share/wayland-sessions/sora.desktop" <<'EOT'
@@ -64,7 +69,7 @@ Section: x11
 Priority: optional
 Architecture: amd64
 Maintainer: Sora <sora@localhost>
-Depends: musubi (>= 0.5.2), kwin-wayland, kwin-common, kwin-data, xwayland, qdbus-qt6, libkscreen-bin, layer-shell-qt, liblayershellqtinterface6, qt6-wayland, libqt6svg6, qml6-module-qtquick, qml6-module-qtquick-controls, qml6-module-qtquick-templates, qml6-module-qtquick-window, qml6-module-qtqml-workerscript, libgdk-pixbuf-2.0-0, libkwaylandclient6, libkf6service-bin, libkdecorations3-6, squashfs-tools, dbus-user-session, xdg-user-dirs
+Depends: musubi (>= 0.5.2), kwin-wayland, kwin-common, kwin-data, xwayland, qdbus-qt6, libkscreen-bin, layer-shell-qt, liblayershellqtinterface6, qt6-wayland, libqt6svg6, qml6-module-qtquick, qml6-module-qtquick-controls, qml6-module-qtquick-templates, qml6-module-qtquick-window, qml6-module-qtqml-workerscript, libgdk-pixbuf-2.0-0, libkwaylandclient6, libkf6service-bin, libkdecorations3-6, libqtermwidget6-2, fonts-jetbrains-mono, qt6-translations-l10n, nano, squashfs-tools, dbus-user-session, xdg-user-dirs
 Recommends: libfuse2t64, wireplumber, fonts-inter, mako-notifier, lxqt-policykit, bluez, network-manager, network-manager-gnome, blueman
 Description: Experimental Sora Wayland session with Musubi on Debian 13
 EOT

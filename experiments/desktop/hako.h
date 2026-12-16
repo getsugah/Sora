@@ -45,6 +45,9 @@ public:
     // Envoi avec Hashi : entrées relues à l'ouverture du menu.
     Q_INVOKABLE QVariantList sendTargets() const;
     Q_INVOKABLE void send(QString exec, QStringList targets);
+    // Terminal ici : Kotoba, sinon le terminal par défaut Debian.
+    Q_INVOKABLE bool terminalAvailable() const;
+    Q_INVOKABLE void openTerminal(QString folder);
 signals:
     void changed();
     void placesChanged();

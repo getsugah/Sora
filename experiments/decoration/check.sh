@@ -14,7 +14,13 @@ if [[ ${1:-} != --client ]]; then
 [org.kde.kdecoration2]
 library=org.sora.decoration
 EOF
-    if [[ ${2:-} == clair ]]; then printf '[Theme]\ndark=false\n' > "$root/.config/sora/decoration.conf"; fi
+    if [[ ${2:-} == clair ]]; then printf '[Theme]\ndark=false\n' > "$root/.config/sora/theme.conf"; fi
+    # Facultatif : Kotoba à la place de qdbusviewer (SORA_KOTOBA=<compilation experiments/panel>).
+    if [[ -n ${SORA_KOTOBA:-} ]]; then
+        mkdir -p "$root/kotoba-bin"
+        cp "$SORA_KOTOBA/kotoba/kotoba" "$root/kotoba-bin/"
+        cp -r "$(dirname "$0")/../kotoba/color-schemes" "$root/kotoba-bin/"
+    fi
     env -i HOME="$root" XDG_RUNTIME_DIR="$root" PATH=/usr/bin:/bin LANG=C.UTF-8 \
         QT_PLUGIN_PATH="$build/plugins:/usr/lib/x86_64-linux-gnu/qt6/plugins" \
         WLR_BACKENDS=headless WLR_RENDERER=gles2 WLR_RENDER_DRM_DEVICE=/dev/dri/renderD128 WLR_LIBINPUT_NO_DEVICES=1 \
@@ -33,7 +39,12 @@ capture() { sleep .6; WAYLAND_DISPLAY=$(cat parent) grim "$1.png"; }
 export QT_QPA_PLATFORM=wayland
 xmessage -geometry 420x140+60+330 -name sora-x11 "Fenetre X11 decoree par Sora" &
 sleep 1.5
-/usr/lib/qt6/bin/qdbusviewer 2>qdbusviewer.log &
+if [[ -x kotoba-bin/kotoba ]]; then
+    SHELL=/bin/bash kotoba-bin/kotoba --working-directory "$HOME" 2>kotoba.log &
+    sleep 1.5
+else
+    /usr/lib/qt6/bin/qdbusviewer 2>qdbusviewer.log &
+fi
 viewer=$!
 sleep 3
 # Bureau : la fenêtre Qt est active, xmessage inactive.

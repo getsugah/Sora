@@ -292,6 +292,12 @@ Rectangle {
         Option { visible: menu.empty; text: "Coller"; keyHint: "Ctrl+V"; glyph: "edit-paste-symbolic"; onTriggered: root.run("paste") }
         Option { visible: menu.empty; text: "Nouveau dossier"; keyHint: "Ctrl+Maj+N"; glyph: "folder-new-symbolic"; onTriggered: root.run("mkdir") }
         Option { visible: menu.empty; text: "Actualiser"; keyHint: "F5"; glyph: "view-refresh-symbolic"; onTriggered: browser.refresh() }
+        Option {
+            readonly property string folder: root.chosen && root.chosen.folder ? root.chosen.target : browser.path
+            visible: (menu.empty || !!(root.chosen && root.chosen.folder)) && browser.terminalAvailable()
+            text: "Ouvrir un terminal ici"; glyph: "utilities-terminal-symbolic"
+            onTriggered: browser.openTerminal(folder)
+        }
         Option { visible: menu.single; text: "Renommer"; keyHint: "F2"; glyph: "document-edit-symbolic"; onTriggered: root.run("rename") }
         Rule { visible: !menu.empty }
         Option { visible: menu.single; text: "Propriétés"; keyHint: "Alt+Entrée"; glyph: "document-properties-symbolic"; onTriggered: root.inspect(false) }

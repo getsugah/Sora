@@ -28,3 +28,4 @@ add_test(NAME hako COMMAND hako-test ${CMAKE_CURRENT_SOURCE_DIR}/../desktop/Hako
 set_tests_properties(hako PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QML_IMPORT_PATH=${CMAKE_CURRENT_SOURCE_DIR}/../../ui")
 add_executable(devices-test devices-test.cpp devices.cpp devices.h)
 target_link_libraries(devices-test PRIVATE Qt6::DBus Qt6::Concurrent)
+add_subdirectory(../kotoba kotoba)

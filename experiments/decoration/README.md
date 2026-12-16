@@ -6,7 +6,7 @@ Module KDecoration3 pour KWin 6.3 (`org.sora.decoration`). Il dessine les barres
 - coins supérieurs arrondis à 10 px, barre plate quand la fenêtre est agrandie ;
 - ombre douce dessinée en couches.
 
-L'ordre des boutons est fixe et ne suit pas les réglages Plasma. Le thème clair s'active dans `~/.config/sora/decoration.conf` (`[Theme] dark=false`). Les applications GTK et libadwaita gardent leurs propres décorations (côté client).
+L'ordre des boutons est fixe et ne suit pas les réglages Plasma. Le thème clair s'active dans `~/.config/sora/theme.conf` (partagé avec Kotoba) (`[Theme] dark=false`). Les applications GTK et libadwaita gardent leurs propres décorations (côté client).
 
     cmake -S experiments/decoration -B <build> -G Ninja && cmake --build <build>
     bash experiments/decoration/check.sh <build> [clair]

@@ -328,6 +328,23 @@ int main(int argc, char **argv) {
     CHECK(QString::fromUtf8(recorded.readAll()).split('\n', Qt::SkipEmptyParts)
           == QStringList({"envoyer", "ab12", downloads + "/Essai-1.AppImage", downloads}));
     qInfo("SORA_SENDTO_OK");
+
+    // Terminal ici : faux « kotoba » dans le PATH, arguments notés.
+    const QString bin = fixture.filePath("bin");
+    CHECK(QDir().mkpath(bin));
+    QFile term(bin + "/kotoba");
+    CHECK(term.open(QIODevice::WriteOnly) && term.write("#!/bin/sh\nprintf '%s\\n' \"$@\" > \"$0.txt\"\n") > 0);
+    term.close();
+    CHECK(term.setPermissions(term.permissions() | QFileDevice::ExeOwner));
+    qputenv("PATH", (bin + ":" + qEnvironmentVariable("PATH")).toUtf8());
+    CHECK(sender.terminalAvailable());
+    sender.openTerminal(downloads);
+    wait.restart();
+    while (!QFile::exists(bin + "/kotoba.txt") && wait.elapsed() < 3000) app.processEvents();
+    QFile termArgs(bin + "/kotoba.txt");
+    CHECK(termArgs.open(QIODevice::ReadOnly));
+    CHECK(QString::fromUtf8(termArgs.readAll()).split('\n', Qt::SkipEmptyParts) == QStringList({"--working-directory", downloads}));
+    qInfo("SORA_TERMINAL_HERE_OK");
 }
 
 #include "hako-test.moc"

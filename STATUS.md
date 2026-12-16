@@ -233,3 +233,29 @@ Non vérifié :
 - infobulles des boutons ;
 - les applications Qt elles-mêmes gardent le style Fusion clair, ce qui demandera un thème Qt ou une palette Sora à part.
 
+
+## 16 décembre 2026 — Claude Code, Kotoba (terminal) et nano par défaut
+
+- sora-session : EDITOR=nano VISUAL=nano.
+- experiments/kotoba : Kotoba sur QTermWidget 6, compilé par experiments/panel (add_subdirectory). Paquets installés sur Kaji : libqtermwidget-dev, libutf8proc-dev (dépendance CMake manquante de qtermwidget), fonts-jetbrains-mono, qt6-translations-l10n (raccourcis « Ctrl+Maj »). qml-module-termwidget, Qt5 seulement, a été installé puis retiré.
+- Kotoba : onglets, division, palettes Sora-sombre et Sora-clair générées depuis Theme.qml, menu contextuel en français, raccourcis Ctrl+Maj, palette Fusion Sora, barre de défilement stylée, titre « QTermWidget » remplacé par le dossier.
+- Thème partagé ~/.config/sora/theme.conf, utilisé aussi par la décoration (decoration.conf abandonné, rien n'était encore déployé).
+- Hako : « Ouvrir un terminal ici » (Hako::openTerminal, kotoba puis x-terminal-emulator, icône utilities-terminal-symbolic).
+- Paquet : kotoba, color-schemes, org.sora.Kotoba.desktop, xdg-terminal-exec, lien x-terminal-emulator vers kotoba dans /usr/lib/sora ; dépendances libqtermwidget6-2, fonts-jetbrains-mono, qt6-translations-l10n et nano.
+
+Tests :
+- bash experiments/kotoba/check.sh /tmp/tmp.gEWF9DZ2oA : 9 OK, dont EDITOR et VISUAL à nano, TERM xterm-256color, dossier avec espace, fermeture après -e, formes nue et -e chaîne, captures couleurs, nano en français, htop et menu ;
+- hako-test : SORA_TERMINAL_HERE_OK (faux kotoba qui reçoit --working-directory) ;
+- desktop/check.sh : une application Terminal=true lancée par le lanceur ouvre Kotoba (« Kotoba nano », SORA_TERMINAL_OK) ;
+- decoration/check.sh avec SORA_KOTOBA : Kotoba décoré par Sora dans KWin ;
+- panel/check.sh et ctest réussis ;
+- paquet de contrôle construit, contenu vérifié.
+
+Captures dans docs/captures/kotoba/.
+
+Non vérifié :
+- clavier et souris réels : sélection à la souris puis Copier, collage multiligne, glisser-déposer d'un fichier ;
+- Maj+clic droit dans htop ;
+- liens cliquables ;
+- image non reconstruite : Kotoba n'est pas dans la preview3.
+

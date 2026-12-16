@@ -27,6 +27,12 @@ X-KDE-Wayland-Interfaces=org_kde_plasma_window_management
 DESK
     env -i HOME="$root" XDG_RUNTIME_DIR="$root" PATH=/usr/bin:/bin LANG=C.UTF-8 kbuildsycoca6 --noincremental >/dev/null 2>&1 || true
     cp "$here/../../scripts/kvm/share/applications/org.sora.Hako.desktop" "$root/hako.desktop"
+    # Kotoba et son enveloppe xdg-terminal-exec (terminal des applications Terminal=true).
+    mkdir -p "$root/term-bin"
+    cp "${1}/kotoba/kotoba" "$root/term-bin/kotoba"
+    cp -r "$here/../kotoba/color-schemes" "$root/term-bin/"
+    printf '#!/bin/sh\nexec "%s/term-bin/kotoba" "$@"\n' "$root" > "$root/term-bin/xdg-terminal-exec"
+    chmod +x "$root/term-bin/xdg-terminal-exec"
     cp "$here/../../scripts/kvm/sora-mimeapps.list" "$root/"
     mkdir -p "$root/.config"
     if [[ -n ${SORA_APPIMAGE:-} ]]; then cp "$SORA_APPIMAGE" "$root/appimage-under-test"; fi
@@ -78,6 +84,7 @@ cd "$HOME"
 export SORA_SAMPLE_HOME="$HOME/home"
 export QT_QPA_PLATFORM=wayland
 export XDG_CURRENT_DESKTOP=Sora
+export PATH="$HOME/term-bin:$PATH"  # Kotoba et xdg-terminal-exec
 if [[ -x "$HOME/bin/musubi" ]]; then
     export PATH="$HOME/bin:$PATH"
     export MUSUBI_DATA_DIR=/usr/share/musubi MUSUBI_LIBEXEC_DIR=/usr/libexec/musubi
@@ -393,6 +400,18 @@ hid=$(grep -o '"active":true,"id":"[^"]*","name":"sora-sample-0"' snapshot.json 
 [[ -n $hid ]] && qdbus6 org.sora.Probe /Panel org.sora.Probe.closeWindow "$hid"
 sleep .5
 echo "SORA_HAKO_DEFAULT_OK" >&2
+# Application Terminal=true : GLib passe par xdg-terminal-exec, donc par Kotoba.
+printf '%s\n' '[Desktop Entry]' 'Type=Application' 'Name=Essai terminal' 'Terminal=true' \
+    "Exec=sh -c 'echo \"\$TERM_PROGRAM \$EDITOR\" > $HOME/terminal-ok; sleep 2'" \
+    > .local/share/applications/sora-terminal-test.desktop
+qdbus6 org.sora.Probe /Applications org.sora.Applications.toggle
+qdbus6 org.sora.Probe /AppTest org.sora.Applications.start sora-terminal-test.desktop
+qdbus6 org.sora.Probe /AppTest org.sora.Applications.close || true
+for i in {1..40}; do [[ -s terminal-ok ]] && break; sleep .25; done
+echo "terminal : $(cat terminal-ok)" >&2
+[[ $(cat terminal-ok) == "Kotoba nano" ]]
+sleep 2.5
+echo "SORA_TERMINAL_OK" >&2
 qdbus6 org.sora.Probe /Panel org.sora.Probe.activateWindow "$hako"
 sleep .3
 control overview

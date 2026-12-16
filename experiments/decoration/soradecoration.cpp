@@ -23,10 +23,10 @@ Palette Palette::light() {
             QColor("#e06c6c"), QColor(0, 0, 0, 40)};
 }
 
-// Thème clair en option : ~/.config/sora/decoration.conf, [Theme] dark=false.
+// Thème partagé de Sora : ~/.config/sora/theme.conf, [Theme] dark=false pour le clair.
 static Palette chosenPalette() {
     const QSettings settings(QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation)
-                                 + "/sora/decoration.conf", QSettings::IniFormat);
+                                 + "/sora/theme.conf", QSettings::IniFormat);
     return settings.value("Theme/dark", true).toBool() ? Palette::dark() : Palette::light();
 }
 
