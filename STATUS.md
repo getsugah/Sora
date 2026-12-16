@@ -259,3 +259,17 @@ Non vérifié :
 - liens cliquables ;
 - image non reconstruite : Kotoba n'est pas dans la preview3.
 
+
+## 16 décembre 2026 — Claude Code, palette Sora pour les applications Qt
+
+- qt6ct installé sur Kaji. scripts/kvm/share/qt6ct/colors/Sora-{sombre,clair}.conf générés dans l'ordre des rôles QPalette, à partir de Theme.qml (contours sombres atténués après la première capture).
+- scripts/kvm/sora-qt-theme écrit qt6ct.conf une seule fois (Fusion, Inter 10, JetBrains Mono 10, icônes Adwaita) ; start-desktop l'appelle ; sora-session exporte QT_QPA_PLATFORMTHEME=qt6ct si le module est présent.
+- Paquet : sora-qt-theme, palettes et dépendance qt6ct.
+
+Tests :
+- SORA_QT_THEME=1 bash experiments/decoration/check.sh <deco> [clair] : qdbusviewer sombre ou clair aux couleurs de Sora, avec la décoration Sora (docs/captures/decoration/applications-qt.png) ;
+- sora-qt-theme : thème sombre par défaut, clair si theme.conf contient dark=false, configuration existante conservée ;
+- paquet de contrôle vérifié.
+
+Limite : le style Fusion garde des cadres visibles en sombre. Pas d'image reconstruite.
+

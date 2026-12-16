@@ -69,3 +69,7 @@ Sora fournit son propre module KDecoration3 en C++ (experiments/decoration), au 
 ## 16 décembre 2026 — Terminal Kotoba et éditeur nano
 
 Kotoba repose sur QTermWidget 6 (Debian) pour l'émulation. Aucun émulateur maison : la compatibilité (nano, htop, couleurs, Unicode) vient d'un moteur éprouvé. QMLTermWidget n'existe qu'en Qt5 dans Debian 13 ; Kotoba est donc une application Qt Widgets habillée aux couleurs de Sora. Le menu du clic droit fait partie du minimum exigé. nano est l'éditeur par défaut : EDITOR et VISUAL valent nano dans la session Sora et dans Kotoba ; Debian le choisit déjà comme alternative editor. Kotoba est le terminal par défaut de la session Sora via xdg-terminal-exec et x-terminal-emulator, placés dans /usr/lib/sora, en tête du PATH de la session.
+
+## 16 décembre 2026 — Palette Sora des applications Qt
+
+Dans la session Sora, les applications Qt utilisent qt6ct (QT_QPA_PLATFORMTHEME=qt6ct) avec les palettes Sora-sombre et Sora-clair (/usr/lib/sora/share/qt6ct/colors), le style Fusion, Inter et JetBrains Mono. sora-qt-theme crée ~/.config/qt6ct/qt6ct.conf à la première session, d'après ~/.config/sora/theme.conf, et ne l'écrase jamais ensuite. Fusion est un style fonctionnel ; un style Qt propre à Sora reste un chantier séparé, non engagé.

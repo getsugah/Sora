@@ -1,0 +1,26 @@
+#!/bin/bash
+# Palette Sora pour les applications Qt (qt6ct), créée une seule fois :
+# la configuration de l'utilisateur, une fois écrite, n'est jamais écrasée.
+# Usage : sora-qt-theme [dossier des palettes]
+set -eu
+colors=${1:-/usr/lib/sora/share/qt6ct/colors}
+conf="${XDG_CONFIG_HOME:-$HOME/.config}/qt6ct/qt6ct.conf"
+[[ -e $conf ]] && exit 0
+dark=true
+theme="${XDG_CONFIG_HOME:-$HOME/.config}/sora/theme.conf"
+if [[ -f $theme ]] && grep -qiE '^dark *= *false' "$theme"; then dark=false; fi
+scheme=Sora-sombre
+[[ $dark == false ]] && scheme=Sora-clair
+mkdir -p "$(dirname "$conf")"
+cat > "$conf" <<EOT
+[Appearance]
+color_scheme_path=$colors/$scheme.conf
+custom_palette=true
+icon_theme=Adwaita
+standard_dialogs=default
+style=Fusion
+
+[Fonts]
+fixed="JetBrains Mono,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1"
+general="Inter,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1"
+EOT

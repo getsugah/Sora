@@ -29,7 +29,9 @@ cp experiments/desktop/*.qml experiments/desktop/launcher.js experiments/panel/w
 install -m755 "$build"/{sora-probe,sora-sample} ../musubi-sora/target/debug/musubi scripts/kvm/start-desktop "$lib/"
 install -m755 scripts/kvm/sora-session "$root/usr/bin/"
 # Hako : application à part entière et gestionnaire par défaut des dossiers (session Sora).
-install -m755 scripts/kvm/hako "$lib/"
+install -m755 scripts/kvm/hako scripts/kvm/sora-qt-theme "$lib/"
+mkdir -p "$lib/share/qt6ct"
+cp -r scripts/kvm/share/qt6ct/colors "$lib/share/qt6ct/"
 # Kotoba : terminal de Sora, palettes à côté de l'exécutable, terminal par défaut
 # de la session (xdg-terminal-exec et x-terminal-emulator dans /usr/lib/sora, en tête du PATH).
 install -m755 "$build/kotoba/kotoba" scripts/kvm/xdg-terminal-exec "$lib/"
@@ -69,7 +71,7 @@ Section: x11
 Priority: optional
 Architecture: amd64
 Maintainer: Sora <sora@localhost>
-Depends: musubi (>= 0.5.2), kwin-wayland, kwin-common, kwin-data, xwayland, qdbus-qt6, libkscreen-bin, layer-shell-qt, liblayershellqtinterface6, qt6-wayland, libqt6svg6, qml6-module-qtquick, qml6-module-qtquick-controls, qml6-module-qtquick-templates, qml6-module-qtquick-window, qml6-module-qtqml-workerscript, libgdk-pixbuf-2.0-0, libkwaylandclient6, libkf6service-bin, libkdecorations3-6, libqtermwidget6-2, fonts-jetbrains-mono, qt6-translations-l10n, nano, squashfs-tools, dbus-user-session, xdg-user-dirs
+Depends: musubi (>= 0.5.2), kwin-wayland, kwin-common, kwin-data, xwayland, qdbus-qt6, libkscreen-bin, layer-shell-qt, liblayershellqtinterface6, qt6-wayland, libqt6svg6, qml6-module-qtquick, qml6-module-qtquick-controls, qml6-module-qtquick-templates, qml6-module-qtquick-window, qml6-module-qtqml-workerscript, libgdk-pixbuf-2.0-0, libkwaylandclient6, libkf6service-bin, libkdecorations3-6, libqtermwidget6-2, qt6ct, fonts-jetbrains-mono, qt6-translations-l10n, nano, squashfs-tools, dbus-user-session, xdg-user-dirs
 Recommends: libfuse2t64, wireplumber, fonts-inter, mako-notifier, lxqt-policykit, bluez, network-manager, network-manager-gnome, blueman
 Description: Experimental Sora Wayland session with Musubi on Debian 13
 EOT

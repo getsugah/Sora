@@ -15,13 +15,19 @@ if [[ ${1:-} != --client ]]; then
 library=org.sora.decoration
 EOF
     if [[ ${2:-} == clair ]]; then printf '[Theme]\ndark=false\n' > "$root/.config/sora/theme.conf"; fi
+    # Facultatif : palette Sora des applications Qt par qt6ct (SORA_QT_THEME=1).
+    qtenv=()
+    if [[ -n ${SORA_QT_THEME:-} ]]; then
+        HOME="$root" bash "$(dirname "$0")/../../scripts/kvm/sora-qt-theme" "$(realpath "$(dirname "$0")/../../scripts/kvm/share/qt6ct/colors")"
+        qtenv=(QT_QPA_PLATFORMTHEME=qt6ct)
+    fi
     # Facultatif : Kotoba à la place de qdbusviewer (SORA_KOTOBA=<compilation experiments/panel>).
     if [[ -n ${SORA_KOTOBA:-} ]]; then
         mkdir -p "$root/kotoba-bin"
         cp "$SORA_KOTOBA/kotoba/kotoba" "$root/kotoba-bin/"
         cp -r "$(dirname "$0")/../kotoba/color-schemes" "$root/kotoba-bin/"
     fi
-    env -i HOME="$root" XDG_RUNTIME_DIR="$root" PATH=/usr/bin:/bin LANG=C.UTF-8 \
+    env -i HOME="$root" XDG_RUNTIME_DIR="$root" PATH=/usr/bin:/bin LANG=C.UTF-8 "${qtenv[@]}" \
         QT_PLUGIN_PATH="$build/plugins:/usr/lib/x86_64-linux-gnu/qt6/plugins" \
         WLR_BACKENDS=headless WLR_RENDERER=gles2 WLR_RENDER_DRM_DEVICE=/dev/dri/renderD128 WLR_LIBINPUT_NO_DEVICES=1 \
         timeout -k 3 60 dbus-run-session -- cage -- bash -c '

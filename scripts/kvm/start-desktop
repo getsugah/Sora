@@ -4,6 +4,7 @@ cd "$HOME"
 export QT_QPA_PLATFORM=wayland
 dbus-update-activation-environment --systemd WAYLAND_DISPLAY DISPLAY XDG_CURRENT_DESKTOP XDG_SESSION_TYPE PATH || true
 xdg-user-dirs-update || true
+/usr/lib/sora/sora-qt-theme || true
 children=()
 start() { "$@" & children+=("$!"); }
 finish() {
