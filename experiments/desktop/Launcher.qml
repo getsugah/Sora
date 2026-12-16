@@ -1,14 +1,15 @@
 import QtQuick
 import QtQuick.Controls.Basic as C
+import Sora.UI as S
 
 Rectangle {
     id: root
     width: Math.min(780, Screen.width - 30)
     height: Math.min(512, Screen.height - 170)
-    color: "#162538"; radius: 20; border.color: "#55728e"
+    color: S.Theme.window; radius: 20; border.color: S.Theme.menuBorder
     component Label: Text {
         textFormat: Text.PlainText
-        font.family: "Inter"; font.pixelSize: 14; color: "#edf5ff"
+        font.family: "Inter"; font.pixelSize: 14; color: S.Theme.text
     }
     component Action: C.Button {
         property bool marked: false
@@ -20,8 +21,8 @@ Rectangle {
         }
         background: Rectangle {
             radius: 8
-            color: parent.hovered ? "#406487" : parent.marked ? "#26555b" : "#30465f"
-            border.color: parent.visualFocus ? "#afdcff" : "transparent"
+            color: parent.hovered ? S.Theme.hover : parent.marked ? S.Theme.selection : S.Theme.control
+            border.color: parent.visualFocus ? S.Theme.accent : "transparent"
         }
     }
     Shortcut { sequence: "Escape"; enabled: apps.opened; onActivated: apps.close() }
@@ -44,12 +45,12 @@ Rectangle {
     C.TextField {
         id: field
         x: 22; y: 62; width: parent.width - 44; height: 40
-        leftPadding: 14; font.pixelSize: 15; color: "#edf5ff"
+        leftPadding: 14; font.pixelSize: 15; color: S.Theme.text
         placeholderText: "Rechercher une application…"
-        placeholderTextColor: "#a9c1da"
+        placeholderTextColor: S.Theme.textSecondary
         Accessible.name: "Rechercher une application"
         background: Rectangle {
-            radius: 10; color: "#101e30"; border.color: field.activeFocus ? "#82bfe9" : "#45627e"
+            radius: 10; color: S.Theme.field; border.color: field.activeFocus ? S.Theme.accent : S.Theme.border
         }
         onTextChanged: apps.search(text)
         onAccepted: if (grid.count) apps.start(apps.results[0].id)
@@ -71,14 +72,14 @@ Rectangle {
             readonly property bool pinned: apps.pinned.some(app => app.id === modelData.id)
             Rectangle {
                 anchors.fill: parent; anchors.margins: 4; radius: 12
-                color: open.hovered ? "#2e4661" : "#203248"
-                border.color: grid.activeFocus && tile.GridView.isCurrentItem ? "#aad9fc" : "transparent"
+                color: open.hovered ? S.Theme.cardHover : S.Theme.card
+                border.color: grid.activeFocus && tile.GridView.isCurrentItem ? S.Theme.accent : "transparent"
             }
             C.AbstractButton {
                 id: open
                 x: 5; y: 5; width: parent.width - 10; height: 69
                 Accessible.name: "Ouvrir " + tile.modelData.name
-                background: Rectangle { radius: 9; color: "transparent"; border.color: open.visualFocus ? "#aad9fc" : "transparent" }
+                background: Rectangle { radius: 9; color: "transparent"; border.color: open.visualFocus ? S.Theme.accent : "transparent" }
                 contentItem: Item {
                     Image {
                         anchors.horizontalCenter: parent.horizontalCenter
@@ -109,7 +110,7 @@ Rectangle {
     }
     Label {
         x: 24; y: parent.height - 33; font.pixelSize: 13
-        color: apps.error ? "#ffc2b8" : "#aec8e1"
+        color: apps.error ? S.Theme.danger : S.Theme.textSecondary
         text: apps.error || "Cliquez sur une icône pour ouvrir l’application. Épinglez-la pour la retrouver dans le dock."
     }
 }

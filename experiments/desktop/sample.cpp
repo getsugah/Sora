@@ -1,5 +1,6 @@
 #include "hako.h"
 #include "appimage.h"
+#include "../common/sorathemeqml.h"
 #include <QQmlEngine>
 #include <QQuickImageProvider>
 #include <QIcon>
@@ -66,6 +67,8 @@ int main(int argc, char **argv) {
     view.setResizeMode(QQuickView::SizeRootObjectToView);
     // Sora UI : SORA_UI_PATH prioritaire, sinon les sources (compilation de développement).
     view.engine()->addImportPath(qEnvironmentVariable("SORA_UI_PATH", QStringLiteral(SORA_UI_DIR)));
+    SoraTheme theme;
+    attachSoraTheme(view.engine(), &theme);
     view.rootContext()->setContextProperty("kind", kind);
     // Hako : dossier à ouvrir (chemin ou URI file://, comme %U). Un fichier ouvre son dossier.
     QString start;

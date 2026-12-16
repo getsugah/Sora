@@ -261,6 +261,29 @@ for item in firefox-esr org.inkscape.Inkscape; do
     if test -f "/usr/share/applications/$item.desktop"; then apps pin "$item.desktop"; fi
 done
 capture applications
+# Thème clair par l'API de session utilisée par Musubi : shell à chaud, theme.conf,
+# qt6ct (palette Sora seulement) et GTK (gsettings), puis retour au sombre.
+mkdir -p .config/qt6ct
+printf '[Appearance]\ncolor_scheme_path=/usr/lib/sora/share/qt6ct/colors/Sora-sombre.conf\n' > .config/qt6ct/qt6ct.conf
+theme() { qdbus6 org.sora.Settings1 /org/sora/Settings org.sora.Settings1.Request "{\"key\":\"dark\",\"value\":$1}"; }
+theme false | grep -q '"dark":false'
+grep -qx 'dark=false' .config/sora/theme.conf
+sleep .4
+capture applications-clair
+grep -q 'Sora-clair.conf' .config/qt6ct/qt6ct.conf
+if command -v gsettings >/dev/null; then echo "gtk : $(gsettings get org.gnome.desktop.interface color-scheme)" >&2; fi
+/usr/bin/python3 -I - <<'EOF'
+from PIL import Image, ImageStat
+for name, light in (("applications", False), ("applications-clair", True)):
+    im = Image.open(name + ".png").convert("L")
+    top = ImageStat.Stat(im.crop((30, 14, 100, 42))).mean[0]
+    launcher = ImageStat.Stat(im.crop((420, 120, 860, 140))).mean[0]
+    print(name, round(top), round(launcher))
+    assert (top > 170 and launcher > 200) if light else (top < 90 and launcher < 90)
+EOF
+theme true | grep -q '"dark":true'
+grep -q 'Sora-sombre.conf' .config/qt6ct/qt6ct.conf
+echo "SORA_THEME_OK" >&2
 if test -f /usr/share/applications/firefox-esr.desktop; then
     grep -q 'pinned=.*firefox-esr.desktop' .config/Sora/Minato.conf
     apps search firefox

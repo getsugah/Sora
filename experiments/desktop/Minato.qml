@@ -1,5 +1,6 @@
 import QtQuick
 import "DockLayout.js" as DockLayout
+import Sora.UI as S
 
 Item {
     id: root
@@ -22,8 +23,9 @@ Item {
         width: root.width - 20
         height: [54,66,78][desktop.dockSize]
         radius: height*.3
-        color: desktop.solid ? "#152131" : "#df152131"
-        border.color: "#73566879"
+        color: desktop.solid ? Qt.rgba(S.Theme.dock.r, S.Theme.dock.g, S.Theme.dock.b, 1) : S.Theme.dock
+        border.color: S.Theme.islandLine
+        Behavior on color { ColorAnimation { duration: S.Theme.durationNormal } }
         Behavior on height { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
         Row {
             anchors.centerIn: parent
@@ -60,7 +62,7 @@ Item {
                         width: icon.client?.active ? 14 : 5
                         height: 4; radius: 2
                         visible: desktop.indicators && !!icon.client
-                        color: icon.client?.active ? "#a8dffc" : "#7999b0"
+                        color: icon.client?.active ? S.Theme.accent : S.Theme.textSecondary
                     }
                     HoverHandler {
                         id: hover

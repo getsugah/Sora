@@ -10,12 +10,15 @@ QtObject {
     readonly property color window:     dark ? "#2a2f37" : "#ffffff"
     readonly property color sidebar:    dark ? "#1a1e25" : "#e3e8f1"
     readonly property color card:       dark ? "#323843" : "#f5f7fb"
+    readonly property color cardHover:  dark ? "#3b414c" : "#ebeff5"
+    readonly property color field:      dark ? "#1f232a" : "#f5f7fb"   // champ de saisie
     // Surfaces flottantes (menus, bulles) : plus claires que la fenêtre en sombre.
     readonly property color menu:       dark ? "#363c47" : "#ffffff"
     readonly property color menuBorder: dark ? "#1affffff" : "#1f000000"
     readonly property color shadow:     dark ? "#000000" : "#1b2a40"
     readonly property color raised:     dark ? "#454c58" : "#ffffff"   // pastille d'un sélecteur
     readonly property color control:    dark ? "#14ffffff" : "#0f000000" // fond des boutons discrets
+    readonly property color hover:      dark ? "#24ffffff" : "#14000000" // survol d'un bouton du shell
     readonly property color island:     dark ? "#c41b1f26" : "#d2f5f6fa"
     readonly property color dock:       dark ? "#b01b1f26" : "#bff5f6fa"
 
@@ -35,6 +38,7 @@ QtObject {
     readonly property color selection:  dark ? "#4d609bc5" : "#40609bc5"
     readonly property color selectionText: dark ? "#ffffff" : "#1d4f75"
     readonly property color danger:     "#e06c6c"
+    readonly property color warm:       dark ? "#ffcdaf" : "#c4683f"     // éteindre, soleil du logo
 
     // Pastels des rubriques (Musubi, réglages)
     readonly property var tints: ({

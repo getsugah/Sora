@@ -1,6 +1,7 @@
 #pragma once
 #include "desktop.h"
 #include "devices.h"
+#include "../common/soratheme.h"
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QObject>
@@ -11,6 +12,8 @@
 #include <QImageReader>
 #include <QUrl>
 #include <QDir>
+#include <QFile>
+#include <QSaveFile>
 
 class SessionSettings : public QObject {
     Q_OBJECT
@@ -39,6 +42,36 @@ class SessionSettings : public QObject {
     bool showNumber = config.value("showDesktopNumber", false).toBool();
     int current = 1;
     QString problem;
+    SoraTheme shared;
+    // Applications Qt (qt6ct) et GTK suivent le thème de Sora. qt6ct.conf n'est
+    // modifié que s'il désigne une palette Sora : un choix personnel est conservé.
+    static void followToolkits(bool dark) {
+        const QString conf = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation)
+                             + "/qt6ct/qt6ct.conf";
+        QFile file(conf);
+        if (file.open(QIODevice::ReadOnly | QIODevice::Text)) {
+            QStringList lines = QString::fromUtf8(file.readAll()).split('\n');
+            file.close();
+            bool changed = false;
+            for (auto &line : lines) {
+                if (!line.startsWith("color_scheme_path=")) continue;
+                const QString from = dark ? "/Sora-clair.conf" : "/Sora-sombre.conf";
+                if (!line.endsWith(from)) continue;
+                line.chop(from.size());
+                line += dark ? "/Sora-sombre.conf" : "/Sora-clair.conf";
+                changed = true;
+            }
+            QSaveFile out(conf);
+            if (changed && out.open(QIODevice::WriteOnly | QIODevice::Text)) {
+                out.write(lines.join('\n').toUtf8());
+                out.commit();
+            }
+        }
+        const QString gsettings = QStandardPaths::findExecutable("gsettings");
+        if (!gsettings.isEmpty())
+            QProcess::startDetached(gsettings, {"set", "org.gnome.desktop.interface", "color-scheme",
+                                                dark ? "prefer-dark" : "default"});
+    }
     void report(QString text) {
         problem = text;
         emit errorChanged();
@@ -50,6 +83,7 @@ public:
     bool seconds() const { return tick; }
     SessionSettings(Desktop &desktop, Devices &hardware) : dock(desktop), devices(hardware) {
         connect(&dock, &Desktop::saveFailed, this, [this] { report("Échec de l’enregistrement du dock."); });
+        connect(&shared, &SoraTheme::darkChanged, this, [this] { followToolkits(shared.dark()); });
     }
     Q_INVOKABLE void clockFormat(bool twelve, bool showSeconds) {
         clock12 = twelve;
@@ -63,6 +97,7 @@ public:
     bool numbered() const { return showNumber; }
     int number() const { return current; }
     QString error() const { return problem; }
+    SoraTheme *theme() { return &shared; }
     Q_INVOKABLE void setNumbered(bool value) {
         showNumber = value;
         config.setValue("showDesktopNumber", value);
@@ -119,6 +154,7 @@ public slots:
         else if (key == "twelve" && val.isBool()) clockFormat(val.toBool(), tick);
         else if (key == "resetDock") dock.resetDock();
         else if (key == "defaults") defaults();
+        else if (key == "dark" && val.isBool()) shared.setDark(val.toBool());
         else if (key == "confirm" && val.isBool()) devices.confirm(val.toBool());
         else if (devices.busy() || devices.remaining()) return "{}";
         else if (key == "screenOption") {
@@ -136,7 +172,7 @@ public slots:
             devices.pointer(index, key, val.toVariant());
         else return "{}";
         QVariantMap snapshot{{"wallpaper", scene}, {"numbered", showNumber}, {"seconds", tick},
-            {"twelve", clock12}, {"size", dock.dockSize()}, {"solid", dock.solid()},
+            {"twelve", clock12}, {"dark", shared.dark()}, {"size", dock.dockSize()}, {"solid", dock.solid()},
             {"indicators", dock.indicators()}, {"hardware", devices.state()}, {"busy", devices.busy()},
             {"remaining", devices.remaining()}, {"message", devices.message()}, {"error", problem}};
         return QString::fromUtf8(QJsonDocument::fromVariant(snapshot).toJson(QJsonDocument::Compact));

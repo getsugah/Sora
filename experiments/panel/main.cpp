@@ -14,6 +14,7 @@
 #include <QGuiApplication>
 #include <QQmlContext>
 #include <QQuickView>
+#include "../common/sorathemeqml.h"
 
 class Bridge : public QObject, protected QDBusContext {
     Q_OBJECT
@@ -117,7 +118,12 @@ int main(int argc, char **argv) {
         if (app.arguments().contains("--selftest") &&
             !bus.registerObject("/Test", &desktop, QDBusConnection::ExportAllInvokables)) return 5;
         QuickStatus status(desktop.nativeSession());
-        QQuickView background, top, dock, hint, launcher;
+        QQuickView background, top, dock, hint, launcher, menu, zen;
+        // Sora UI et thème partagé pour chaque surface (un moteur QML par vue).
+        for (auto *view : {&background, &top, &dock, &hint, &launcher, &menu, &zen}) {
+            view->engine()->addImportPath(qEnvironmentVariable("SORA_UI_PATH", QStringLiteral(SORA_UI_DIR)));
+            attachSoraTheme(view->engine(), settings.theme());
+        }
         for (auto *view : {&dock, &launcher}) {
             view->rootContext()->setContextProperty("apps", &apps);
             view->engine()->addImageProvider("apps", apps.icons());
@@ -160,7 +166,6 @@ int main(int argc, char **argv) {
             if (apps.opened()) desktop.showHint({});
             launcher.setVisible(apps.opened());
         });
-        QQuickView menu;
         menu.rootContext()->setContextProperty("quickStatus", &status);
         menu.rootContext()->setContextProperty("sessionSettings", &settings);
         if (!aboveDock(menu, "sora-session", "SessionMenu.qml", W::KeyboardInteractivityExclusive)) return 4;
@@ -177,7 +182,6 @@ int main(int argc, char **argv) {
             hint.setVisible(!desktop.hint().isEmpty());
         });
         // Zen : couche au-dessus de tout, clavier exclusif pour en sortir.
-        QQuickView zen;
         zen.rootContext()->setContextProperty("sessionSettings", &settings);
         zen.rootContext()->setContextProperty("desktop", &desktop);
         zen.setColor(Qt::transparent);

@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls.Basic as C
+import Sora.UI as S
 Item {
     id: root
     opacity: desktop.zen ? 0 : 1
@@ -20,8 +21,9 @@ Item {
         y: 10
         height: 36
         radius: 12
-        color: "#e0142235"
-        border.color: "#4855708b"
+        color: S.Theme.island
+        border.color: S.Theme.islandLine
+        Behavior on color { ColorAnimation { duration: S.Theme.durationNormal } }
     }
     // Application active, suivie par le dock (titre de la fenêtre active).
     readonly property var activeWindow: JSON.parse(bridge.snapshot).find(w => w.active) || null
@@ -30,7 +32,7 @@ Item {
     Strip {
         x: 16
         width: root.leftWidth
-        Rectangle { visible: !!root.activeWindow; x: (sessionSettings.numbered ? 128 : 96) - 6; y: 10; width: 1; height: 16; color: "#4855708b" }
+        Rectangle { visible: !!root.activeWindow; x: (sessionSettings.numbered ? 128 : 96) - 6; y: 10; width: 1; height: 16; color: S.Theme.border }
         Text {
             id: activeName
             visible: !!root.activeWindow
@@ -42,19 +44,21 @@ Item {
                 return apps.nameFor(root.activeWindow.name) || root.activeWindow.title
             }
             elide: Text.ElideRight; textFormat: Text.PlainText
-            font.family: "Inter"; font.weight: Font.Medium; font.pixelSize: 14; color: "#c9d6e3"
+            font.family: "Inter"; font.weight: Font.Medium; font.pixelSize: 14; color: S.Theme.text
         }
         Canvas {
+            id: logo
             x: 14; y: 8; width: 24; height: 20
+            Connections { target: S.Theme; function onDarkChanged() { logo.requestPaint() } }
             onPaint: {
                 const c = getContext("2d")
-                c.fillStyle = "#ffdab0"
+                c.fillStyle = S.Theme.dark ? "#ffdab0" : "#f0a860"
                 c.beginPath(); c.arc(12,11,8,Math.PI,2*Math.PI); c.fill()
-                c.fillStyle = "#a8c9e2"
+                c.fillStyle = S.Theme.dark ? "#a8c9e2" : S.Theme.accent
                 c.fillRect(0,12,24,1.5); c.fillRect(5,16,14,1.5)
             }
         }
-        Text { x: 47; anchors.verticalCenter: parent.verticalCenter; text: sessionSettings.numbered ? "Sora · " + sessionSettings.number : "Sora"; font.family: "Inter"; font.weight: Font.DemiBold; font.pixelSize: 14; color: "#e9edf2" }
+        Text { x: 47; anchors.verticalCenter: parent.verticalCenter; text: sessionSettings.numbered ? "Sora · " + sessionSettings.number : "Sora"; font.family: "Inter"; font.weight: Font.DemiBold; font.pixelSize: 14; color: S.Theme.text }
         HoverHandler { cursorShape: Qt.PointingHandCursor }
         TapHandler { onTapped: { apps.close(); desktop.overview() } }
     }
@@ -68,12 +72,12 @@ Item {
             width: 34; height: 32
             property string glyph: ""
             icon.source: glyph ? "symbols/" + glyph + ".png" : ""
-            icon.width: 17; icon.height: 17; icon.color: "#dfebfe"
+            icon.width: 17; icon.height: 17; icon.color: S.Theme.text
             Accessible.name: description
             C.ToolTip.visible: hovered
             C.ToolTip.delay: 450
             C.ToolTip.text: description
-            background: Rectangle { radius: 9; color: key.hovered || key.visualFocus ? "#405a77" : "transparent" }
+            background: Rectangle { radius: 9; color: key.hovered || key.visualFocus ? S.Theme.hover : "transparent" }
             property bool connections: false
             property bool zen: false
             onClicked: {
@@ -92,10 +96,10 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 text: (root.width > 660 ? Qt.locale("fr_FR").toString(root.now,"ddd d MMM") + "    " : "") +
                     Qt.formatTime(root.now, "hh:mm" + (sessionSettings.seconds ? ":ss" : "") + (sessionSettings.twelveHour ? " AP" : ""))
-                font.family: "Inter"; font.pixelSize: 13; color: "#deebfa"
+                font.family: "Inter"; font.pixelSize: 13; color: S.Theme.text
                 leftPadding: 6; rightPadding: 13
             }
-            Rectangle { anchors.verticalCenter: parent.verticalCenter; width: 1; height: 16; color: "#496078" }
+            Rectangle { anchors.verticalCenter: parent.verticalCenter; width: 1; height: 16; color: S.Theme.border }
             Key {
                 glyph: quickStatus.networkIcon
                 connections: true
@@ -109,11 +113,11 @@ Item {
             Text {
                 visible: quickStatus.battery.length > 0
                 anchors.verticalCenter: parent.verticalCenter
-                color: "#eaf3ff"; font.pixelSize: 12; text: quickStatus.battery
+                color: S.Theme.text; font.pixelSize: 12; text: quickStatus.battery
             }
             Key { glyph: "weather-clear-night-symbolic"; description: "Zen · Ne garder que le paysage (Super+Z)"; zen: true }
             Key { glyph: "avatar-default-symbolic"; description: quickStatus.user ? "Session de " + quickStatus.user : "Session Sora" }
-            Key { glyph: "system-shutdown-symbolic"; description: "Verrouiller, se déconnecter, redémarrer ou éteindre"; icon.color: "#ffcdaf" }
+            Key { glyph: "system-shutdown-symbolic"; description: "Verrouiller, se déconnecter, redémarrer ou éteindre"; icon.color: S.Theme.warm }
         }
     }
 }
