@@ -10,3 +10,7 @@ Mode flottant par défaut ; mosaïque à la demande depuis Overview. Proposition
 Centre de contrôle : audio, réseau, Bluetooth, énergie, écrans selon matériel, commandes média MPRIS et accès Musubi. Horloge : calendrier. Notifications : historique, actions et ne-pas-déranger. Tobira : écran de connexion cohérent avec verrouillage, sans confondre les mécanismes de sécurité.
 
 Préférence de Getsugah pour Sora — indicateur des bureaux virtuels facultatif dans la barre supérieure, masqué par défaut dans la maquette. Conserver les bureaux dans Overview.
+
+## Plusieurs écrans
+
+Fond d'écran sur chaque écran. Écran principal (priorité 1 dans la page Écrans) : îlots et dock. Autres écrans, réglage « Autres écrans » de la page Écrans : dock (par défaut), dock et îlots, ou fond seul. Avec un dock par écran, chacun ne montre que les fenêtres placées sur son écran ; les applications épinglées restent sur tous les docks. Les fenêtres du shell (applications, session, son, info-bulle) s'ouvrent sur l'écran où le pointeur est passé en dernier ; Zen couvre l'écran principal.

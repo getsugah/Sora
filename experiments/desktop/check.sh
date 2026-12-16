@@ -69,7 +69,7 @@ DESK
     if [[ ${2:-} == --screens-test ]]; then
         test -x "$root/bin/musubi"
         env -i HOME="$root" XDG_RUNTIME_DIR="$root" PATH=/usr/bin:/bin LANG=C.UTF-8 \
-            timeout -k 3 25 dbus-run-session -- kwin_wayland --virtual --output-count 2 \
+            timeout -k 3 45 dbus-run-session -- kwin_wayland --virtual --output-count 2 \
             --width 1440 --height 1000 --exit-with-session "/bin/bash $root/check.sh --client screens" 2>"$root/log"
     elif [[ ${2:-} == --interactive ]]; then
         host=${WAYLAND_DISPLAY:?Lancer depuis une session Wayland}
@@ -150,12 +150,18 @@ if [[ ${2:-} != manual ]] && command -v mako >/dev/null; then
     (sleep 1; exec mako >mako.log 2>&1) &
     mako_pid=$!
 fi
+# Garde le statut du script : sinon celui de la dernière commande du nettoyage le remplace.
 cleanup() {
-    [[ -n ${mako_pid:-} ]] && pkill -P "$mako_pid" 2>/dev/null; kill "${mako_pid:-}" 2>/dev/null || true
+    local status=$?
+    if [[ -n ${mako_pid:-} ]]; then
+        pkill -P "$mako_pid" 2>/dev/null || true
+        kill "$mako_pid" 2>/dev/null || true
+    fi
     if kill -0 "$panel" 2>/dev/null; then
         qdbus6 org.sora.Probe /Panel org.sora.Probe.shutdown 2>/dev/null || kill "$panel" || true
         wait "$panel" || true
     fi
+    exit "$status"
 }
 trap cleanup EXIT
 script() {
@@ -176,6 +182,69 @@ done
 echo "SORA_NATIVE_WINDOWS $native" >&2
 [[ $native == true || -n ${SORA_ALLOW_SCRIPT_BRIDGE:-} ]]
 if [[ ${2:-} == screens ]]; then
+    # Deux écrans : fond sur chacun, îlots sur le principal, dock selon le réglage secondScreen.
+    outs() { qdbus6 org.sora.Probe /OutputTest org.sora.OutputTest.describe; }
+    req() { qdbus6 org.sora.Settings1 /org/sora/Settings org.sora.Settings1.Request "$1" >/dev/null; }
+    expect() {  # mode, puis attendu « fonds îlots docks »
+        req "{\"key\":\"secondScreen\",\"value\":\"$1\"}"
+        sleep 1
+        got=$(/usr/bin/python3 -I -c 'import json,sys; v=json.loads(sys.argv[1]).values(); print(sum(o["background"] for o in v), sum(o["top"] for o in v), sum(o["dock"] for o in v))' "$(outs)")
+        echo "SORA_OUTPUTS $1 $got $(outs)" >&2
+        [[ $got == "$2" ]]
+    }
+    surfaces() {
+        sed "s/PHASE/$1/" >"surfaces-$1.js" <<'JS'
+for (const w of workspace.stackingOrder)
+    if (w.resourceClass === "sora-probe") print("SORA_OUT PHASE", w.output.name, w.x, w.y, w.width, w.height)
+JS
+        script "surfaces-$1"
+        sleep .5
+    }
+    expect dock "2 1 2"
+    surfaces dock
+    [[ $(grep -c "SORA_OUT dock .* 84$" log) == 2 && $(grep -c "SORA_OUT dock .* 56$" log) == 1 ]]
+    [[ $(grep "SORA_OUT dock .* 84$" log | awk '{print $4}' | sort -u | wc -l) == 2 ]]
+    # Docks indépendants : une fenêtre sur le second écran n'apparaît que dans son dock.
+    qdbus6 org.sora.Probe /Test org.sora.DesktopTest.launch 0
+    sleep 1.5
+    cat >second.js <<'JS'
+const right = workspace.screens[1].geometry
+for (const w of workspace.stackingOrder)
+    if (w.caption === "Hako") w.frameGeometry = {x: right.x + 100, y: right.y + 100, width: 600, height: 400}
+JS
+    script second
+    sleep 1
+    per=$(/usr/bin/python3 -I -c 'import json,sys; print(" ".join(str(o["windows"]) for o in sorted(json.loads(sys.argv[1]).values(), key=lambda o: not o["main"])))' "$(outs)")
+    echo "SORA_DOCK_WINDOWS $per" >&2
+    [[ $per == "0 1" ]]
+    expect all "2 2 2"
+    surfaces all
+    [[ $(grep -c "SORA_OUT all .* 56$" log) == 2 ]]
+    expect none "2 1 1"
+    per=$(/usr/bin/python3 -I -c 'import json,sys; print([o["windows"] for o in json.loads(sys.argv[1]).values() if o["dock"]][0])' "$(outs)")
+    [[ $per == 1 ]]  # dock unique : toutes les fenêtres
+    expect dock "2 1 2"
+    # Fenêtres surgissantes : sur l'écran touché en dernier, puis de retour sur le principal.
+    popup() {
+        qdbus6 org.sora.Probe /OutputTest org.sora.OutputTest.touch "$1" >/dev/null
+        qdbus6 org.sora.Probe /Applications org.sora.Applications.toggle >/dev/null
+        sleep 1
+        sed "s/PHASE/$2/" >"popup-$2.js" <<'JS'
+for (const w of workspace.stackingOrder)
+    if (w.resourceClass === "sora-probe" && ![1000, 56, 84].includes(w.height)) print("SORA_POPUP PHASE", w.output.name, w.x, w.y, w.width, w.height)
+JS
+        script "popup-$2"
+        sleep .5
+        qdbus6 org.sora.Probe /Applications org.sora.Applications.toggle >/dev/null
+        sleep .5
+        local where
+        where=$(grep "SORA_POPUP $2 " log | awk '{print $4}' | sort -u | tr '\n' ' ')
+        echo "SORA_POPUP_SCREEN $2 $where" >&2
+        [[ $where == "$1 " ]]
+    }
+    popup Virtual-1 second
+    popup Virtual-0 principal
+    echo SORA_SCREENS_OK >&2
     musubi --sora screens
     test -s musubi-screens.png
     DBUS_SYSTEM_BUS_ADDRESS="unix:path=$HOME/missing-system-bus" MUSUBI_CAPTURE="$HOME/accueil.png" \

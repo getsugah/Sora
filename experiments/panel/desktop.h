@@ -24,12 +24,14 @@ class Desktop : public QObject {
     Q_PROPERTY(int dockSize READ dockSize NOTIFY preferencesChanged)
     Q_PROPERTY(bool solid READ solid NOTIFY preferencesChanged)
     Q_PROPERTY(bool indicators READ indicators NOTIFY preferencesChanged)
+    Q_PROPERTY(QString secondScreen READ secondScreen NOTIFY preferencesChanged)
     Q_PROPERTY(QString hint READ hint NOTIFY hintChanged)
     Q_PROPERTY(bool zen READ zen NOTIFY zenChanged)
     QSettings settings{"Sora", "Minato"};
     int size = qBound(0, settings.value("size", 1).toInt(), 2);
     bool opaque = settings.value("solid", false).toBool();
     bool dots = settings.value("indicators", true).toBool();
+    QString others = settings.value("secondScreen", "dock").toString();
     QString tooltip;
     QProcess samples[3];
 public:
@@ -52,6 +54,16 @@ public:
     int dockSize() const { return size; }
     bool solid() const { return opaque; }
     bool indicators() const { return dots; }
+    // Autres écrans que le principal : "dock", "all" (dock et îlots) ou "none".
+    QString secondScreen() const { return QStringList{"dock","all","none"}.contains(others) ? others : "dock"; }
+    bool setSecondScreen(const QString &value) {
+        if (!QStringList{"dock","all","none"}.contains(value)) return false;
+        others = value;
+        settings.setValue("secondScreen", value);
+        settings.sync();
+        emit preferencesChanged();
+        return true;
+    }
     QString hint() const { return tooltip; }
     Q_INVOKABLE void showHint(QString text) {
         if (tooltip == text) return;

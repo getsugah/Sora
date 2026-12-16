@@ -617,3 +617,19 @@ Essai réel sur Kaji (disque Btrfs simulé par un fichier, disposition de l'inst
 - disque d'essai démonté et supprimé.
 Non essayé : démarrage réel de GRUB sur un système restauré, disque physique.
 
+
+## 16 décembre 2026 — Claude Code, shell sur plusieurs écrans (demande de Getsugah)
+
+Matériel cible : deux écrans, 1440p 185 Hz FreeSync et 1080p 165 Hz. Avant : fond, îlots et dock créés une seule fois, donc second écran vide.
+Modifications :
+- experiments/panel/outputs.h : surfaces par écran. Fond partout ; îlots sur l'écran principal (priorité 1 lue par kscreen-doctor -j) ; dock sur les autres selon secondScreen (dock par défaut, all, none). Reconstruction à l'ajout ou au retrait d'un écran et au changement d'écran principal. Fenêtres surgissantes sur le dernier écran touché par le pointeur ; Zen sur l'écran principal.
+- Piège Qt : à sa création, une fenêtre est rattachée à l'écran qui contient le centre de sa géométrie ; une fenêtre vide placée au coin (1440,0) a son centre en 1439, donc sur le premier écran. Correctif : géométrie initiale 2×2 dans l'écran voulu.
+- Docks indépendants : windowtracker.h publie rect [x, y, l, h] ; Minato.qml filtre par centre de fenêtre quand il y a plusieurs docks (perScreen).
+- Desktop::secondScreen (Minato.conf), clé secondScreen dans org.sora.Settings1 ; Musubi 26e6936 : ligne « Autres écrans » dans la page Écrans (deux écrans ou plus).
+- check.sh : nettoyage final qui garde le statut du script. Avant, le mode --screens-test sortait en 1 même après réussite : le statut de la dernière commande du nettoyage remplaçait celui du script.
+Essais réels :
+- check.sh --screens-test (KWin virtuel, 2 sorties 1440×1000) réussi : surfaces 2 fonds / 1 îlot / 2 docks, chacun sur sa sortie ; fenêtre Hako déplacée sur le second écran → docks 0 et 1 fenêtre ; all → 2 îlots ; none → 1 dock avec la fenêtre ; lanceur ouvert sur Virtual-1 puis Virtual-0 selon l'écran touché ; SORA_SCREENS_OK ; capture docs/captures/ecrans/deux-ecrans.png.
+- check.sh complet (un écran) réussi, rc 0, tous les marqueurs dont LOCK, NOTIFICATIONS, NATIVE_ACTIVATE.
+- CTest 2/2, panel/check.sh, cargo test musubi-gtk 11 réussis.
+Non essayé : vrais écrans, fréquences mixtes, FreeSync, branchement à chaud réel, survol réel à la souris (l'écran touché est simulé par OutputTest.touch).
+

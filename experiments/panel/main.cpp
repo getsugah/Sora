@@ -16,6 +16,7 @@
 #include <QQuickView>
 #include "../common/sorathemeqml.h"
 #include "audiodevices.h"
+#include "outputs.h"
 
 class Bridge : public QObject, protected QDBusContext {
     Q_OBJECT
@@ -123,35 +124,58 @@ int main(int argc, char **argv) {
         QObject::connect(&audio, &AudioDevices::chosen, &status, &QuickStatus::reread);
         if (app.arguments().contains("--selftest") &&
             !bus.registerObject("/AudioTest", &audio, QDBusConnection::ExportAllInvokables | QDBusConnection::ExportAllProperties)) return 5;
-        QQuickView background, top, dock, hint, launcher, menu, zen, sound;
+        QQuickView hint, launcher, menu, zen, sound;
         // Sora UI et thème partagé pour chaque surface (un moteur QML par vue).
-        for (auto *view : {&background, &top, &dock, &hint, &launcher, &menu, &zen, &sound}) {
-            view->engine()->addImportPath(qEnvironmentVariable("SORA_UI_PATH", QStringLiteral(SORA_UI_DIR)));
-            attachSoraTheme(view->engine(), settings.theme());
-        }
-        for (auto *view : {&dock, &launcher}) {
-            view->rootContext()->setContextProperty("apps", &apps);
-            view->engine()->addImageProvider("apps", apps.icons());
-        }
-        top.rootContext()->setContextProperty("quickStatus", &status);
-        top.rootContext()->setContextProperty("audio", &audio);
-        top.rootContext()->setContextProperty("apps", &apps);
-        top.rootContext()->setContextProperty("sessionSettings", &settings);
-        dock.rootContext()->setContextProperty("sessionSettings", &settings);
+        auto prepare = [&](QQuickView &view) {
+            view.engine()->addImportPath(qEnvironmentVariable("SORA_UI_PATH", QStringLiteral(SORA_UI_DIR)));
+            attachSoraTheme(view.engine(), settings.theme());
+        };
+        for (auto *view : {&hint, &launcher, &menu, &zen, &sound}) prepare(*view);
+        launcher.rootContext()->setContextProperty("apps", &apps);
+        launcher.engine()->addImageProvider("apps", apps.icons());
         QObject::connect(&settings, &SessionSettings::errorChanged, &desktop, [&] {
             if (settings.error().isEmpty()) return;
             desktop.showHint(settings.error());
             QTimer::singleShot(3500, &desktop, [&] { desktop.showHint({}); });
         });
-        background.rootContext()->setContextProperty("sessionSettings", &settings);
         const QString path = QCoreApplication::applicationDirPath() + "/";
         const auto all = W::Anchors(W::AnchorTop) | W::AnchorBottom | W::AnchorLeft | W::AnchorRight;
-        if (!surface(background, desktop, bridge, path+"Background.qml", "sora-wallpaper",
-                     W::LayerBackground, all, -1) ||
-            !surface(top, desktop, bridge, path+"Top.qml", "sora-top",
-                     W::LayerTop, W::Anchors(W::AnchorTop) | W::AnchorLeft | W::AnchorRight, 56) ||
-            !surface(dock, desktop, bridge, path+"Minato.qml", "sora-minato",
-                     W::LayerTop, W::AnchorBottom, 84)) return 4;
+        // Fond, îlots et dock : une surface par écran (outputs.h).
+        auto before = [&](QQuickView &view, const QString &kind) {
+            prepare(view);
+            auto *context = view.rootContext();
+            context->setContextProperty("sessionSettings", &settings);
+            if (kind == "background") return;
+            context->setContextProperty("apps", &apps);
+            view.engine()->addImageProvider("apps", apps.icons());
+            if (kind == "top") {
+                context->setContextProperty("quickStatus", &status);
+                context->setContextProperty("audio", &audio);
+            }
+        };
+        auto after = [&](QQuickView &view, const QString &kind) {
+            if (kind != "top") return;
+            // Seuls les îlots reçoivent les clics ; le reste de la barre laisse passer.
+            QPointer<QQuickView> top(&view);
+            auto updateMask = [top] {
+                if (!top || !top->rootObject()) return;
+                const int width = top->rootObject()->property("rightWidth").toInt();
+                top->setMask(QRegion(16, 10, top->rootObject()->property("leftWidth").toInt(), 36) |
+                             QRegion(top->width()-16-width, 10, width, 36));
+            };
+            QObject::connect(&settings, &SessionSettings::appearanceChanged, &view, updateMask);
+            QObject::connect(&settings, &SessionSettings::numberChanged, &view, updateMask);
+            QObject::connect(&bridge, &Bridge::changed, &view, updateMask);
+            QObject::connect(&view, &QWindow::widthChanged, &view, updateMask);
+            QObject::connect(&status, &QuickStatus::changed, &view, updateMask);
+            updateMask();
+        };
+        Outputs outputs(desktop, bridge, path, before, after);
+        if (!outputs.start()) return 4;
+        if (app.arguments().contains("--selftest") &&
+            !bus.registerObject("/OutputTest", &outputs, QDBusConnection::ExportAllSlots)) return 5;
+        // Écran principal changé dans la page Écrans : relire la priorité KScreen.
+        QObject::connect(&devices, &Devices::changed, &outputs, [&] { if (!devices.busy()) outputs.queryMain(); });
         auto aboveDock = [&](QQuickView &view, const QString &name, const QString &file,
                              W::KeyboardInteractivity keyboard) {
             view.rootContext()->setContextProperty("desktop", &desktop);
@@ -169,14 +193,14 @@ int main(int argc, char **argv) {
         };
         if (!aboveDock(launcher, "sora-applications", "Launcher.qml", W::KeyboardInteractivityExclusive)) return 4;
         QObject::connect(&apps, &Applications::openedChanged, &launcher, [&] {
-            if (apps.opened()) desktop.showHint({});
+            if (apps.opened()) { desktop.showHint({}); outputs.place(launcher); }
             launcher.setVisible(apps.opened());
         });
         menu.rootContext()->setContextProperty("quickStatus", &status);
         menu.rootContext()->setContextProperty("sessionSettings", &settings);
         if (!aboveDock(menu, "sora-session", "SessionMenu.qml", W::KeyboardInteractivityExclusive)) return 4;
         QObject::connect(&desktop, &Desktop::sessionChanged, &menu, [&] {
-            if (desktop.sessionOpen()) apps.close();
+            if (desktop.sessionOpen()) { apps.close(); outputs.place(menu); }
             menu.setVisible(desktop.sessionOpen());
         });
         QObject::connect(&apps, &Applications::openedChanged, &menu, [&] {
@@ -189,6 +213,7 @@ int main(int argc, char **argv) {
         if (!aboveDock(sound, "sora-sound", "SoundMenu.qml", W::KeyboardInteractivityExclusive)) return 4;
         QObject::connect(&audio, &AudioDevices::openChanged, &sound, [&] {
             if (audio.isOpen()) {
+                outputs.place(sound);
                 apps.close();
                 if (desktop.sessionOpen()) desktop.toggleSession();
             }
@@ -200,6 +225,7 @@ int main(int argc, char **argv) {
         hint.setFlag(Qt::WindowTransparentForInput);
         if (!aboveDock(hint, "sora-minato-hint", "DockHint.qml", W::KeyboardInteractivityNone)) return 4;
         QObject::connect(&desktop, &Desktop::hintChanged, &hint, [&] {
+            if (!desktop.hint().isEmpty() && !hint.isVisible()) outputs.place(hint);
             hint.setVisible(!desktop.hint().isEmpty());
         });
         // Zen : couche au-dessus de tout, clavier exclusif pour en sortir.
@@ -220,20 +246,9 @@ int main(int argc, char **argv) {
         zenHide.setSingleShot(true);
         QObject::connect(&zenHide, &QTimer::timeout, &zen, [&] { if (!desktop.zen()) zen.hide(); });
         QObject::connect(&desktop, &Desktop::zenChanged, &zen, [&] {
-            if (desktop.zen()) { apps.close(); zenHide.stop(); zen.show(); }
+            if (desktop.zen()) { apps.close(); zenHide.stop(); outputs.placeMain(zen); zen.show(); }
             else zenHide.start(500);  // après le fondu de sortie
         });
-        auto updateMask = [&] {
-            const int width = top.rootObject()->property("rightWidth").toInt();
-            top.setMask(QRegion(16, 10, top.rootObject()->property("leftWidth").toInt(), 36) |
-                        QRegion(top.width()-16-width, 10, width, 36));
-        };
-        QObject::connect(&settings, &SessionSettings::appearanceChanged, &top, updateMask);
-        QObject::connect(&settings, &SessionSettings::numberChanged, &top, updateMask);
-        QObject::connect(&bridge, &Bridge::changed, &top, updateMask);
-        QObject::connect(&top, &QWindow::widthChanged, &top, updateMask);
-        QObject::connect(&status, &QuickStatus::changed, &top, updateMask);
-        updateMask();
         return app.exec();
     }
     QQuickView view;

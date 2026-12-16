@@ -159,6 +159,7 @@ public slots:
         else if (key == "seconds" && val.isBool()) clockFormat(clock12, val.toBool());
         else if (key == "twelve" && val.isBool()) clockFormat(val.toBool(), tick);
         else if (key == "resetDock") dock.resetDock();
+        else if (key == "secondScreen" && val.isString()) { if (!dock.setSecondScreen(val.toString())) report("Réglage non reconnu."); }
         else if (key == "defaults") defaults();
         else if (key == "dark" && val.isBool()) shared.setDark(val.toBool());
         else if (key == "profile" && val.isString()) { if (!energy.setProfile(val.toString())) report("Ce profil d’énergie n’est pas disponible."); }
@@ -205,7 +206,7 @@ public slots:
         QVariantMap snapshot{{"wallpaper", scene}, {"numbered", showNumber}, {"seconds", tick},
             {"twelve", clock12}, {"dark", shared.dark()}, {"power", energy.state()}, {"keyboard", keys.state()}, {"clock", clock.state()},
             {"notifications", notices.state()}, {"size", dock.dockSize()}, {"solid", dock.solid()},
-            {"indicators", dock.indicators()}, {"hardware", devices.state()}, {"busy", devices.busy() || clock.busy()},
+            {"indicators", dock.indicators()}, {"secondScreen", dock.secondScreen()}, {"hardware", devices.state()}, {"busy", devices.busy() || clock.busy()},
             {"remaining", devices.remaining()}, {"message", clock.message().isEmpty() ? devices.message() : clock.message()}, {"error", problem}};
         return QString::fromUtf8(QJsonDocument::fromVariant(snapshot).toJson(QJsonDocument::Compact));
     }

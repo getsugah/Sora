@@ -93,7 +93,7 @@ private:
         windows.append(w);
         for (auto signal : {&PlasmaWindow::titleChanged, &PlasmaWindow::appIdChanged, &PlasmaWindow::activeChanged,
                             &PlasmaWindow::skipTaskbarChanged, &PlasmaWindow::onAllDesktopsChanged,
-                            &PlasmaWindow::minimizedChanged})
+                            &PlasmaWindow::minimizedChanged, &PlasmaWindow::geometryChanged})
             connect(w, signal, this, &WindowTracker::publish);
         connect(w, &PlasmaWindow::plasmaVirtualDesktopEntered, this, &WindowTracker::publish);
         connect(w, &PlasmaWindow::plasmaVirtualDesktopLeft, this, &WindowTracker::publish);
@@ -107,13 +107,16 @@ private:
         const auto desktops = w->plasmaVirtualDesktops();
         return w->isOnAllDesktops() || desktops.isEmpty() || currentDesktop.isEmpty() || desktops.contains(currentDesktop);
     }
-    // Même format que l'ancien pont : id, name (identifiant d'application), title, active.
+    // Même format que l'ancien pont : id, name (identifiant d'application), title, active,
+    // plus rect [x, y, largeur, hauteur] pour le dock de chaque écran.
     void publish() {
         QList<QJsonObject> rows;
         for (const auto &w : std::as_const(windows)) {
             if (!w || !w->isValid() || w->skipTaskbar() || !visibleHere(w)) continue;
             rows.append({{"id", QString::fromUtf8(w->uuid())}, {"name", w->appId()},
-                         {"title", w->title()}, {"active", w->isActive()}});
+                         {"title", w->title()}, {"active", w->isActive()},
+                         {"rect", QJsonArray{w->geometry().x(), w->geometry().y(),
+                                             w->geometry().width(), w->geometry().height()}}});
         }
         std::sort(rows.begin(), rows.end(), [](const QJsonObject &a, const QJsonObject &b) {
             return a["id"].toString() < b["id"].toString();

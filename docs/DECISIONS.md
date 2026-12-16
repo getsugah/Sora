@@ -97,3 +97,7 @@ Applications par défaut (mimeapps.list par GIO), terminal (xdg-terminals.list, 
 ## 16 décembre 2026 — Instantanés Btrfs sans grub-btrfs
 
 L'installeur Debian 13 met la racine Btrfs dans le seul sous-volume @rootfs. installer-sora.sh (outil scripts/sora-instantanes) déplace ensuite /home dans @home, configure Snapper (Debian : instantanés avant/après chaque apt, plus chronologie 6 heures, 7 jours, 4 semaines ; dossiers personnels : 7 jours, 4 semaines) et sort /var/tmp des instantanés. grub-btrfs n'est pas dans Debian 13 : pas de démarrage direct sur un instantané depuis GRUB. La restauration (« sora-instantanes restaurer N ») remplace @rootfs par une copie de l'instantané, garde l'ancien système (@rootfs-avant-…) et s'applique au redémarrage ; elle se lance depuis Sora, une console texte ou SSH. snapper rollback n'est pas utilisé : GRUB de Debian monte la racine par son nom (rootflags=subvol=@rootfs), ce qui ignore le sous-volume par défaut.
+
+## 16 décembre 2026 — Shell sur plusieurs écrans
+
+Demande de Getsugah (deux écrans : 1440p 185 Hz FreeSync et 1080p 165 Hz). Fond sur chaque écran, îlots sur l'écran principal, dock indépendant sur les autres par défaut ; réglage « Autres écrans » (dock, dock et îlots, fond seul) dans la page Écrans de Musubi, clé secondScreen dans ~/.config/Sora/Minato.conf. Écran principal lu dans KScreen (priorité 1). Implémentation experiments/panel/outputs.h.

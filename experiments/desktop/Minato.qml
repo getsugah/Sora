@@ -10,7 +10,13 @@ Item {
     readonly property int count: 6 + apps.pinned.length
     width: DockLayout.widthFor(desktop.dockSize, count)
     height: 84
-    readonly property var windows: JSON.parse(bridge.snapshot)
+    // Plusieurs docks (un par écran) : seulement les fenêtres dont le centre est sur cet écran.
+    readonly property var windows: JSON.parse(bridge.snapshot).filter(w => !perScreen || !w.rect || here(w.rect))
+    function here(r) {
+        const x = r[0] + r[2] / 2, y = r[1] + r[3] / 2
+        return x >= Screen.virtualX && x < Screen.virtualX + Screen.width &&
+               y >= Screen.virtualY && y < Screen.virtualY + Screen.height
+    }
     readonly property var names: ["Applications", "Hako · Fichiers", "Kagami · Photos", "Fude · Éditeur de texte",
                                  "Musubi · Bureau et dock", desktop.nativeSession ? "Session et alimentation" : "Quitter la démo"]
     TapHandler {
