@@ -49,6 +49,53 @@ class SessionSettings : public QObject {
     Keyboard keys;
     Clock clock;
     Notices notices{shared.dark()};
+    // Applications KDE : le kdeglobals de la session (/usr/lib/sora/xdg) est Sora sombre.
+    // En clair, ~/.config/kdeglobals reçoit les couleurs de SoraClair ; en sombre, elles en
+    // sont retirées. Rien n'est touché si l'utilisateur a choisi un autre schéma.
+    static void followKde(bool dark) {
+        const QString path = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation)
+                             + "/kdeglobals";
+        QStringList kept;
+        QFile file(path);
+        if (file.open(QIODevice::ReadOnly | QIODevice::Text)) {
+            QString group;
+            for (const QString &line : QString::fromUtf8(file.readAll()).split('\n')) {
+                if (line.startsWith('[')) group = line;
+                if (group == "[General]" && line.startsWith("ColorScheme=")) {
+                    if (!line.startsWith("ColorScheme=Sora")) return;
+                    continue;
+                }
+                const bool colors = group.startsWith("[Colors:") || group.startsWith("[ColorEffects:") ||
+                                    group == "[WM]";
+                if (!colors) kept << line;
+            }
+            file.close();
+        }
+        while (!kept.isEmpty() && kept.last().trimmed().isEmpty()) kept.removeLast();
+        if (!dark) {
+            QFile scheme(QStandardPaths::locate(QStandardPaths::GenericDataLocation,
+                                                "color-schemes/SoraClair.colors"));
+            if (!scheme.open(QIODevice::ReadOnly | QIODevice::Text)) return;
+            QString group;
+            QStringList colors;
+            for (const QString &line : QString::fromUtf8(scheme.readAll()).split('\n')) {
+                if (line.startsWith('[')) group = line;
+                if (group.startsWith("[Colors:") || group.startsWith("[ColorEffects:") || group == "[WM]")
+                    colors << line;
+            }
+            const int general = kept.indexOf("[General]");
+            if (general >= 0) kept.insert(general + 1, "ColorScheme=SoraClair");
+            else kept << "" << "[General]" << "ColorScheme=SoraClair";
+            kept << "" << colors;
+        }
+        while (!kept.isEmpty() && kept.first().trimmed().isEmpty()) kept.removeFirst();
+        if (kept.isEmpty() && !file.exists()) return;
+        QSaveFile out(path);
+        if (out.open(QIODevice::WriteOnly | QIODevice::Text)) {
+            out.write((kept.join('\n') + '\n').toUtf8());
+            out.commit();
+        }
+    }
     // Applications Qt (qt6ct) et GTK suivent le thème de Sora. qt6ct.conf n'est
     // modifié que s'il désigne une palette Sora : un choix personnel est conservé.
     static void followToolkits(bool dark) {
@@ -73,6 +120,7 @@ class SessionSettings : public QObject {
                 out.commit();
             }
         }
+        followKde(dark);
         const QString gsettings = QStandardPaths::findExecutable("gsettings");
         if (!gsettings.isEmpty())
             QProcess::startDetached(gsettings, {"set", "org.gnome.desktop.interface", "color-scheme",
@@ -90,6 +138,7 @@ public:
     SessionSettings(Desktop &desktop, Devices &hardware) : dock(desktop), devices(hardware) {
         connect(&dock, &Desktop::saveFailed, this, [this] { report("Échec de l’enregistrement du dock."); });
         connect(&shared, &SoraTheme::darkChanged, this, [this] { followToolkits(shared.dark()); notices.setDark(shared.dark()); });
+        followKde(shared.dark());  // thème clair choisi avant cette version
     }
     Q_INVOKABLE void clockFormat(bool twelve, bool showSeconds) {
         clock12 = twelve;

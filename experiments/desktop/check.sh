@@ -51,6 +51,8 @@ DESK
     # Facultatif : appareil Bluetooth de test visible (SORA_BT_ADDRESS, par exemple btvirt).
     if [[ -n ${SORA_BT_ADDRESS:-} ]]; then printf '%s\n' "$SORA_BT_ADDRESS" > "$root/bt-test"; fi
     cp "$here/../../scripts/kvm/sora-mimeapps.list" "$root/"
+    mkdir -p "$root/.local/share/color-schemes"
+    cp "$here/../../scripts/kvm/share/color-schemes/"*.colors "$root/.local/share/color-schemes/"
     mkdir -p "$root/.config"
     if [[ -n ${SORA_APPIMAGE:-} ]]; then cp "$SORA_APPIMAGE" "$root/appimage-under-test"; fi
     local_musubi="$here/../../../musubi-sora/target/debug/musubi"
@@ -409,7 +411,10 @@ capture applications
 mkdir -p .config/qt6ct
 printf '[Appearance]\ncolor_scheme_path=/usr/lib/sora/share/qt6ct/colors/Sora-sombre.conf\n' > .config/qt6ct/qt6ct.conf
 theme() { qdbus6 org.sora.Settings1 /org/sora/Settings org.sora.Settings1.Request "{\"key\":\"dark\",\"value\":$1}"; }
+printf '[KDE]\nSingleClick=false\n' > .config/kdeglobals
 theme false | grep -q '"dark":false'
+grep -qx 'ColorScheme=SoraClair' .config/kdeglobals && grep -qx '\[Colors:Window\]' .config/kdeglobals
+grep -qx 'SingleClick=false' .config/kdeglobals
 grep -qx 'dark=false' .config/sora/theme.conf
 sleep .4
 capture applications-clair
@@ -435,6 +440,8 @@ for name, light in (("applications", False), ("applications-clair", True)):
     assert (top > 170 and launcher > 200) if light else (top < 90 and launcher < 90)
 EOF
 theme true | grep -q '"dark":true'
+if grep -q 'Colors:\|ColorScheme' .config/kdeglobals; then echo "kdeglobals : couleurs claires restées" >&2; exit 1; fi
+grep -qx 'SingleClick=false' .config/kdeglobals
 grep -q 'Sora-sombre.conf' .config/qt6ct/qt6ct.conf
 echo "SORA_THEME_OK" >&2
 # Son depuis l'îlot (faux pactl) : panneau, choix de la sortie et du micro.

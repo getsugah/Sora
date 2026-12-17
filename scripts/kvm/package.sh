@@ -32,6 +32,11 @@ install -m755 scripts/kvm/sora-session "$root/usr/bin/"
 install -m755 scripts/kvm/hako scripts/kvm/sora-qt-theme "$lib/"
 mkdir -p "$lib/share/qt6ct"
 cp -r scripts/kvm/share/qt6ct/colors "$lib/share/qt6ct/"
+# Applications KDE : couleurs Sora (KF6 lit les groupes [Colors:*] de kdeglobals). Sombre par
+# défaut pour la session (XDG_CONFIG_DIRS) ; en clair, le bureau écrit ~/.config/kdeglobals.
+install -D -m644 -t "$root/usr/share/color-schemes" scripts/kvm/share/color-schemes/SoraSombre.colors \
+    scripts/kvm/share/color-schemes/SoraClair.colors
+install -D -m644 scripts/kvm/share/color-schemes/SoraSombre.colors "$lib/xdg/kdeglobals"
 # Kotoba : terminal de Sora, palettes à côté de l'exécutable, terminal par défaut
 # de la session (xdg-terminal-exec et x-terminal-emulator dans /usr/lib/sora, en tête du PATH).
 install -m755 "$build/kotoba/kotoba" scripts/kvm/xdg-terminal-exec "$lib/"
@@ -75,7 +80,7 @@ DesktopNames=Sora
 EOT
 cat > "$root/DEBIAN/control" <<'EOT'
 Package: sora-session
-Version: 0.1~preview12
+Version: 0.1~preview13
 Section: x11
 Priority: optional
 Architecture: amd64

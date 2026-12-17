@@ -11,14 +11,14 @@ share=$root/usr/share
 mkdir -p "$share/plasma/look-and-feel" "$share/color-schemes" "$share/wallpapers" \
     "$root/etc/xdg/menus/applications-merged" "$share/applications" "$root/DEBIAN"
 cp -r "$here/look-and-feel/org.sora.desktop" "$share/plasma/look-and-feel/"
-cp "$here"/color-schemes/*.colors "$share/color-schemes/"
+cp "$here"/../scripts/kvm/share/color-schemes/*.colors "$share/color-schemes/"
 cp -r "$here/wallpaper/Sora" "$share/wallpapers/"
 # plasma-applications.menu (XDG_MENU_PREFIX=plasma-) lit plasma-applications-merged.
 install -m644 "$here/kiosk/applications-merged/sora-plasma.menu" "$root/etc/xdg/menus/applications-merged/"
 install -D -m644 "$here/kiosk/applications-merged/sora-plasma.menu" "$root/etc/xdg/menus/plasma-applications-merged/sora-plasma.menu"
 # Réglages par défaut de tous les comptes : thème global Sora, couleurs, décoration, Kiosk.
 # Couleurs complètes (KF6 lit les groupes [Colors:*] de kdeglobals, pas seulement le nom).
-{ cat "$here/kiosk/kdeglobals"; echo; sed '/^\[General\]/,/^$/d' "$here/color-schemes/SoraSombre.colors"; } > "$root/etc/xdg/kdeglobals.tmp"
+{ cat "$here/kiosk/kdeglobals"; echo; sed '/^\[General\]/,/^$/d' "$here/../scripts/kvm/share/color-schemes/SoraSombre.colors"; } > "$root/etc/xdg/kdeglobals.tmp"
 cat "$root/etc/xdg/kdeglobals.tmp" - > "$root/etc/xdg/kdeglobals" <<'EOT'
 
 [KDE]
