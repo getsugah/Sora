@@ -1,7 +1,7 @@
 # sora-plasma — essai : Sora sur Plasma
 
 Essai de comparaison demandé par Getsugah : obtenir le bureau Sora en configurant Plasma 6
-plutôt qu'en remplaçant plasmashell. Aucune décision prise.
+plutôt qu'en remplaçant plasmashell. **Abandonné le 17 décembre 2026** (voir docs/DECISIONS.md).
 
 Contenu du paquet (`bash plasma/build-deb.sh <sortie>`) :
 - thème global `org.sora.desktop` : disposition (îlot en haut à droite : date, heure, zone de

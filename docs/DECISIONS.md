@@ -105,3 +105,7 @@ Demande de Getsugah (deux écrans : 1440p 185 Hz FreeSync et 1080p 165 Hz). Fond
 ## 16 décembre 2026 — ISO d'installation : Debian officielle + preseed
 
 L'ISO Sora est l'ISO netinst officielle de Debian 13 (signature vérifiée), modifiée sans être dépaquetée (xorriso -boot_image any replay) : ajout du dossier /sora (paquets et scripts) et d'un preseed dans les deux initrd. Le preseed ne fixe que la langue, le dépôt, l'absence de compte root, Btrfs par défaut, les tâches (standard, SSH) et la commande finale qui lance installer-sora.sh. Clavier, compte et disques restent demandés : le PC cible a plusieurs disques. Pas d'installeur maison (Calamares) à ce stade.
+
+## 17 décembre 2026 — Sora reste un shell propre, pas un Plasma habillé
+
+L'essai sora-plasma (thème global, couleurs, Kiosk sur Plasma 6, dossier plasma/) a été jugé par Getsugah sur captures : « un mauvais dessin de monsieur patate ». Plasma habillé reste un assemblage de pièces Plasma (Kickoff, tâches, zone de notification) aux proportions et comportements propres, sans les deux îlots, sans notre grille ni nos pages Musubi. La direction KWin autonome + shell Sora est confirmée. Le dossier plasma/ est conservé comme trace de l'essai, sans suite.

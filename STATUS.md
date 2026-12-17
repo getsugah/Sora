@@ -552,3 +552,8 @@ Musubi 0.5.5 (commit 2571b00 de musubi-sora) : Jeux → Installer Steam passe su
 Demande de Getsugah : comparer Sora à un Plasma scripté façon Sora. Dossier plasma/ (voir plasma/README.md) : thème global org.sora.desktop, couleurs KDE Sora, fond rendu en PNG, logo, Kiosk, paquet sora-plasma 0.1~essai1 (dépend de sora-session pour la décoration, Hako, Kotoba et Musubi).
 Essais : chroot /var/tmp/plasma-chroot (mmdebstrap trixie, plasma-desktop sans Recommends) ; cage sans écran + kwin_wayland imbriqué + plasmashell ; captures : fond Sora, panneaux sombres, police Inter, décoration Sora sur Kotoba, menu Kickoff aux couleurs Sora, fenêtre agrandie sous l'îlot. Limites : deux îlots en haut impossibles à aligner (empilement Layer Shell) → menu Sora dans le dock ; masquage du dock non vérifiable ici (PlasmaWindowManagement refusé à plasmashell dans l'environnement d'essai) ; zone de notification vide (pas de services). Sur le PC de Getsugah : installation simulée, 137 paquets sans Recommends ; sora-plasma-essai1.deb copié, rien d'installé.
 
+
+
+## 17 décembre 2026 — Claude Code, essai sora-plasma abandonné
+
+Getsugah juge le résultat sur captures : « un mauvais dessin de monsieur patate ». Décision consignée dans docs/DECISIONS.md : Sora reste un shell propre sur KWin. Dossier plasma/ conservé comme trace, sans suite ; sora-plasma-essai1.deb retiré du PC (rien n'y avait été installé). Prochaines tâches : installeur sans Recommends (liste explicite, validation par installation complète en VM), double lancement de mako.
