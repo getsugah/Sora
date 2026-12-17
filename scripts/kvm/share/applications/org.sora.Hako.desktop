@@ -10,3 +10,12 @@ Categories=System;FileManager;Utility;
 MimeType=inode/directory;
 StartupWMClass=sora-sample-0
 Keywords=fichiers;dossiers;explorateur;files;folders;
+Actions=nouvelle-fenetre;telechargements;
+
+[Desktop Action nouvelle-fenetre]
+Name=Nouvelle fenêtre
+Exec=/usr/lib/sora/hako
+
+[Desktop Action telechargements]
+Name=Téléchargements
+Exec=sh -c 'exec /usr/lib/sora/hako "$(xdg-user-dir DOWNLOAD)"'

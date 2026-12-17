@@ -23,6 +23,10 @@ public:
     Q_INVOKABLE void search(QString text);
     Q_INVOKABLE void pin(QString id);
     Q_INVOKABLE bool start(QString id);
+    Q_INVOKABLE bool isPinned(QString id) const { return pins.contains(id); }
+    // Actions rapides de la fiche (Desktop Actions) : [{id, name}], même application fermée.
+    Q_INVOKABLE QVariantList actionsFor(QString id) const;
+    Q_INVOKABLE bool startAction(QString id, QString action);
     Q_INVOKABLE void close();
     // Nom lisible d'une application à partir de l'identifiant Wayland d'une fenêtre.
     Q_INVOKABLE QString nameFor(QString appId) const;

@@ -710,6 +710,87 @@ if [[ -x "$HOME/sora-pointer" ]]; then
     keys 'press escape' 'wait 60' 'release escape' 'wait 500'
     echo "SORA_SUPER_OK" >&2
 fi
+# Clic droit sur une icône du dock (pointeur simulé) : menu avec les actions rapides de la
+# fiche .desktop, Entrée lance la première, un clic hors du menu le ferme, « Retirer du dock ».
+if [[ -x "$HOME/sora-pointer" ]]; then
+    cat > .local/share/applications/sora-actions.desktop <<EOF
+[Desktop Entry]
+Type=Application
+Name=Essai menu
+Exec=/usr/bin/true
+Icon=folder
+Actions=ecrire;autre;
+
+[Desktop Action ecrire]
+Name=Écrire un fichier
+Exec=/usr/bin/touch $HOME/action-ok
+
+[Desktop Action autre]
+Name=Autre action
+Exec=/usr/bin/true
+EOF
+    toggle; toggle  # relit les fiches
+    apps pin sora-actions.desktop
+    grep -q '^pinned=.*sora-actions.desktop' .config/Sora/Minato.conf
+    sleep .5
+    printf 'for (const w of workspace.stackingOrder) if (w.height === 84) print("SORA_DOCKGEO", w.x, w.y, w.width, w.height)\n' > dockgeo.js
+    menu() { qdbus6 org.sora.Probe /DockMenuTest org.sora.DockMenu.describe; }
+    # Centre de l'icône n° $1 du dock de l'écran principal ; sans argument, l'application d'essai.
+    center() { script dockgeo; sleep .3; /usr/bin/python3 -I - "$(grep SORA_DOCKGEO log | tail -1)" "$(grep '^pinned=' .config/Sora/Minato.conf)" \
+        "$(qdbus6 org.sora.Probe /OutputTest org.sora.OutputTest.describe)" "${1:-}" <<'PY2'
+import json, sys
+x, y, w, h = map(float, sys.argv[1].split()[-4:])
+pins = [p.strip() for p in sys.argv[2].split("=", 1)[1].split(",")]
+icons = next(o["icons"] for o in json.loads(sys.argv[3]).values() if o["main"])
+slot = int(sys.argv[4]) if sys.argv[4] else 4 + pins.index("sora-actions.desktop")
+print(round(x + 10 + (w - 20) / icons * (slot + .5)), round(y + h / 2))
+PY2
+    }
+    read -r cx cy < <(center)
+    rclick() { "$HOME/sora-pointer" <<EOF
+move $cx $cy
+wait 200
+rdown
+wait 60
+rup
+wait 500
+EOF
+    }
+    keys() { printf '%s\n' "$@" | "$HOME/sora-pointer"; }
+    rm -f action-ok
+    rclick
+    echo "menu du dock : $(menu)" >&2
+    menu | grep -q '"open":true' || { echo "menu du dock : non ouvert" >&2; exit 1; }
+    menu | grep -q '"name":"Écrire un fichier"'
+    menu | grep -q '"pinnable":true' && menu | grep -q '"pinned":true'
+    capture menu-dock
+    keys 'press enter' 'wait 40' 'release enter' 'wait 600'
+    menu | grep -q '"open":false'
+    for i in {1..30}; do test -e action-ok && break; sleep .1; done
+    test -e action-ok || { echo "menu du dock : action non lancée" >&2; exit 1; }
+    rclick
+    menu | grep -q '"open":true'
+    printf 'move 200 300\nwait 100\ndown\nwait 40\nup\nwait 400\n' | "$HOME/sora-pointer"
+    menu | grep -q '"open":false' || { echo "menu du dock : clic extérieur sans effet" >&2; exit 1; }
+    rclick
+    keys 'press down' 'wait 40' 'release down' 'wait 60' 'press down' 'wait 40' 'release down' 'wait 60' \
+         'press enter' 'wait 40' 'release enter' 'wait 600'
+    if grep -q '^pinned=.*sora-actions.desktop' .config/Sora/Minato.conf; then echo "menu du dock : toujours épinglé" >&2; exit 1; fi
+    menu | grep -q '"open":false'
+    rm .local/share/applications/sora-actions.desktop
+    # Hako (icône fixe n° 1, fenêtre ouverte) : pas d'épinglage, « Fermer la fenêtre » proposé.
+    sleep .6  # le dock rétrécit
+    read -r cx cy < <(center 1)
+    rclick
+    echo "menu de Hako : $(menu)" >&2
+    menu | grep -q '"open":true' && menu | grep -q '"pinnable":false'
+    menu | grep -q '"windows":\[{"active"'
+    menu | grep -q '"name":"Téléchargements"'
+    capture menu-dock-hako
+    keys 'press escape' 'wait 40' 'release escape' 'wait 400'
+    menu | grep -q '"open":false'
+    echo "SORA_DOCK_MENU_OK" >&2
+fi
 # Glisser un fichier de Hako vers Kotoba (pointeur simulé par EIS) : le glisser sort de Hako
 # et devient un glisser du système ; Kotoba reçoit le chemin du fichier.
 if [[ -x "$HOME/sora-pointer" ]]; then

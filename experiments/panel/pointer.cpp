@@ -1,7 +1,7 @@
 // sora-pointer : pointeur simulé pour les essais, par l'interface EIS de KWin
 // (org.kde.KWin.EIS.RemoteDesktop). Commandes sur stdin, une par ligne :
-//   move X Y   (coordonnées globales)   down / up (bouton gauche)   wait MS
-//   press K / release K   (touche K : meta, a, escape, tab, enter)
+//   move X Y   (coordonnées globales)   down / up (bouton gauche)   rdown / rup (bouton droit)   wait MS
+//   press K / release K   (touche K : meta, a, escape, tab, enter, down)
 // Sortie 0 si toutes les commandes ont été envoyées.
 #include <QCoreApplication>
 #include <QDBusConnection>
@@ -66,7 +66,7 @@ int main(int argc, char **argv) {
     auto *kbd = with(EI_DEVICE_CAP_KEYBOARD);
     const auto code = [](const QString &k) {
         return k == "meta" ? KEY_LEFTMETA : k == "a" ? KEY_A : k == "escape" ? KEY_ESC
-             : k == "tab" ? KEY_TAB : k == "enter" ? KEY_ENTER : -1;
+             : k == "tab" ? KEY_TAB : k == "enter" ? KEY_ENTER : k == "down" ? KEY_DOWN : -1;
     };
     QTextStream in(stdin);
     for (QString line; in.readLineInto(&line);) {
@@ -75,8 +75,8 @@ int main(int argc, char **argv) {
         if (w[0] == "move" && w.size() == 3) {
             ei_device_pointer_motion_absolute(abs, w[1].toDouble(), w[2].toDouble());
             ei_device_frame(abs, ei_now(ctx));
-        } else if (w[0] == "down" || w[0] == "up") {
-            ei_device_button_button(btn, BTN_LEFT, w[0] == "down");
+        } else if (w[0] == "down" || w[0] == "up" || w[0] == "rdown" || w[0] == "rup") {
+            ei_device_button_button(btn, w[0].startsWith('r') ? BTN_RIGHT : BTN_LEFT, w[0].endsWith("down"));
             ei_device_frame(btn, ei_now(ctx));
         } else if ((w[0] == "press" || w[0] == "release") && w.size() == 2 && code(w[1]) >= 0) {
             if (!kbd) { fprintf(stderr, "pas de clavier EIS\n"); return 4; }

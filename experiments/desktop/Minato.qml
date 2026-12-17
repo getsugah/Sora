@@ -8,10 +8,10 @@ Item {
     transform: Translate { y: desktop.zen ? 40 : 0; Behavior on y { NumberAnimation { duration: 600; easing.type: Easing.InOutCubic } } }
     // Masquage intelligent : caché quand une fenêtre non réduite de cet écran touche la zone
     // du dock ; revient au pointeur (bande de 2 px en bas, voir Outputs::shape), et reste
-    // visible tant que la grille des applications ou le menu de session sont ouverts.
+    // visible tant que la grille des applications, le menu de session ou celui d'une icône sont ouverts.
     readonly property bool blocked: windows.some(w => !w.reduced && w.rect && overlaps(w.rect))
     readonly property bool hidden: desktop.autoHide && blocked && !desktop.overview && !reveal.hovered && !linger.running &&
-                                   !apps.opened && !desktop.sessionOpen
+                                   !apps.opened && !desktop.sessionOpen && !dockMenu.open
     function overlaps(r) {
         const left = Screen.virtualX + (Screen.width - width) / 2, top = Screen.virtualY + Screen.height - height
         return r[0] < left + width && r[0] + r[2] > left && r[1] + r[3] > top && r[1] < top + height
@@ -29,7 +29,7 @@ Item {
             seen[key] = true
             const entry = apps.entryFor(w.name)
             rows.push({key: key, icon: entry.icon || "image://apps/application-x-executable",
-                       title: entry.name || w.title})
+                       title: entry.name || w.title, id: entry.id || ""})
         }
         return rows.slice(0, 6)
     }
@@ -58,10 +58,20 @@ Item {
     }
     readonly property var names: ["Applications", "Hako · Fichiers", "Kagami · Photos", "Fude · Éditeur de texte",
                                  "Musubi · Bureau et dock", desktop.nativeSession ? "Session et alimentation" : "Quitter la démo"]
+    // Clic droit : menu de l'icône (actions rapides, fenêtres, épingler, fermer) ; sur la grille
+    // des applications, le menu de session ou le fond du dock, réglages du dock dans Musubi.
     TapHandler {
         acceptedButtons: Qt.RightButton
-        onTapped: { apps.close(); sessionSettings.openMusubi("desktop") }
+        onTapped: (point) => {
+            const at = icons.mapFromItem(root, point.position.x, point.position.y)
+            const icon = at.y >= 0 && at.y < icons.height ? icons.childAt(at.x, at.y) : null
+            if (icon && icon.openMenu && icon.openMenu()) return
+            apps.close()
+            sessionSettings.openMusubi("desktop")
+        }
     }
+    // Fiches .desktop des icônes fixes (actions rapides, même fermées).
+    readonly property var fixedApps: ({1: "org.sora.Hako", 4: "org.musubi.Musubi"})
     Rectangle {
         id: bar
         anchors.centerIn: parent
@@ -77,6 +87,7 @@ Item {
         Behavior on color { ColorAnimation { duration: S.Theme.durationNormal } }
         Behavior on height { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
         Row {
+            id: icons
             anchors.centerIn: parent
             Repeater {
                 model: root.count
@@ -93,10 +104,22 @@ Item {
                     Accessible.role: Accessible.Button
                     Accessible.name: title
                     // Fenêtre de l'icône : l'active si l'application en a plusieurs.
-                    readonly property var client: {
-                        const mine = root.windows.filter(w => app ? root.matches(w, app) :
-                            run ? w.name.toLowerCase() === run.key : kind >= 1 && root.fixedKind(w) === kind)
-                        return mine.find(w => w.active) || mine[0]
+                    readonly property var mine: root.windows.filter(w => app ? root.matches(w, app) :
+                        run ? w.name.toLowerCase() === run.key : kind >= 1 && root.fixedKind(w) === kind)
+                    readonly property var client: mine.find(w => w.active) || mine[0]
+                    // Faux s'il n'y a rien à proposer (grille, session, icône d'essai sans fenêtre).
+                    function openMenu() {
+                        if (kind === 0 || kind === 5) return false
+                        const id = app ? app.id : run ? run.id : root.fixedApps[kind] ? apps.entryFor(root.fixedApps[kind]).id || "" : ""
+                        const actions = id ? apps.actionsFor(id) : []
+                        const pinnable = !!id && kind === -1
+                        if (!actions.length && !pinnable && !mine.length) return false
+                        desktop.showHint("")
+                        const center = icon.mapToItem(root, icon.width / 2, 0).x + (Screen.width - root.width) / 2
+                        dockMenu.show({title: title, app: id, actions: actions, pinnable: pinnable,
+                                       pinned: !!id && apps.isPinned(id), x: Math.round(center),
+                                       windows: mine.map(w => ({id: w.id, title: w.title, active: !!w.active}))})
+                        return true
                     }
                     Glyph {
                         anchors.centerIn: parent; width: parent.height; height: width
@@ -123,7 +146,7 @@ Item {
                     }
                     Timer {
                         interval: 450
-                        running: hover.hovered && !apps.opened
+                        running: hover.hovered && !apps.opened && !dockMenu.open
                         onTriggered: desktop.showHint(icon.title)
                     }
                     TapHandler { onTapped: icon.activate() }

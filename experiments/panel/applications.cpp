@@ -181,12 +181,48 @@ void Applications::find(QString text) {
     if (!showing) toggle();
     search(text);
 }
-bool Applications::start(QString id) {
-    if (lookup(id).isEmpty()) return false;
-    auto entry = g_desktop_app_info_new(id.toUtf8().constData());
+namespace {
+// Les applications lancées par le shell ne doivent pas hériter de son rôle Layer Shell.
+GAppLaunchContext *launchContext() {
     auto context = g_app_launch_context_new();
     g_app_launch_context_unsetenv(context, "QT_WAYLAND_SHELL_INTEGRATION");
     g_app_launch_context_unsetenv(context, "SORA_SAMPLE_HOME");
+    return context;
+}
+}
+QVariantList Applications::actionsFor(QString id) const {
+    QVariantList rows;
+    if (lookup(id).isEmpty()) return rows;
+    auto entry = g_desktop_app_info_new(id.toUtf8().constData());
+    if (!entry) return rows;
+    for (auto action = g_desktop_app_info_list_actions(entry); action && *action; ++action) {
+        gchar *name = g_desktop_app_info_get_action_name(entry, *action);
+        if (name && *name) rows.append(QVariantMap{{"id", QString::fromUtf8(*action)}, {"name", QString::fromUtf8(name)}});
+        g_free(name);
+    }
+    g_object_unref(entry);
+    return rows;
+}
+bool Applications::startAction(QString id, QString action) {
+    if (lookup(id).isEmpty()) return false;
+    auto entry = g_desktop_app_info_new(id.toUtf8().constData());
+    if (!entry) return false;
+    const auto key = action.toUtf8();
+    bool found = false;
+    for (auto a = g_desktop_app_info_list_actions(entry); a && *a; ++a) found |= key == *a;
+    if (found) {
+        auto context = launchContext();
+        g_desktop_app_info_launch_action(entry, key.constData(), context);
+        g_object_unref(context);
+        close();
+    }
+    g_object_unref(entry);
+    return found;
+}
+bool Applications::start(QString id) {
+    if (lookup(id).isEmpty()) return false;
+    auto entry = g_desktop_app_info_new(id.toUtf8().constData());
+    auto context = launchContext();
     GError *error = nullptr;
     const bool ok = entry && g_app_info_should_show(G_APP_INFO(entry)) &&
                     g_app_info_launch(G_APP_INFO(entry), nullptr, context, &error);

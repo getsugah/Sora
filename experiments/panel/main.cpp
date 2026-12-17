@@ -17,6 +17,7 @@
 #include "../common/sorathemeqml.h"
 #include "audiodevices.h"
 #include "outputs.h"
+#include "dockmenu.h"
 
 class Bridge : public QObject, protected QDBusContext {
     Q_OBJECT
@@ -137,13 +138,16 @@ int main(int argc, char **argv) {
         QObject::connect(&audio, &AudioDevices::chosen, &status, &QuickStatus::reread);
         if (app.arguments().contains("--selftest") &&
             !bus.registerObject("/AudioTest", &audio, QDBusConnection::ExportAllInvokables | QDBusConnection::ExportAllProperties)) return 5;
-        QQuickView hint, launcher, menu, zen, sound;
+        DockMenu dockMenu;
+        if (app.arguments().contains("--selftest") &&
+            !bus.registerObject("/DockMenuTest", &dockMenu, QDBusConnection::ExportAllSlots | QDBusConnection::ExportAllProperties)) return 5;
+        QQuickView hint, launcher, menu, zen, sound, dockMenuView;
         // Sora UI et thème partagé pour chaque surface (un moteur QML par vue).
         auto prepare = [&](QQuickView &view) {
             view.engine()->addImportPath(qEnvironmentVariable("SORA_UI_PATH", QStringLiteral(SORA_UI_DIR)));
             attachSoraTheme(view.engine(), settings.theme());
         };
-        for (auto *view : {&hint, &launcher, &menu, &zen, &sound}) prepare(*view);
+        for (auto *view : {&hint, &launcher, &menu, &zen, &sound, &dockMenuView}) prepare(*view);
         launcher.rootContext()->setContextProperty("apps", &apps);
         launcher.engine()->addImageProvider("apps", apps.icons());
         QObject::connect(&settings, &SessionSettings::errorChanged, &desktop, [&] {
@@ -159,6 +163,7 @@ int main(int argc, char **argv) {
             auto *context = view.rootContext();
             context->setContextProperty("sessionSettings", &settings);
             if (kind == "background") return;
+            context->setContextProperty("dockMenu", &dockMenu);
             context->setContextProperty("apps", &apps);
             view.engine()->addImageProvider("apps", apps.icons());
             if (kind == "top") {
@@ -246,6 +251,40 @@ int main(int argc, char **argv) {
             if (!desktop.hint().isEmpty() && !hint.isVisible()) outputs.place(hint);
             hint.setVisible(!desktop.hint().isEmpty());
         });
+        // Menu du dock : surface transparente sur tout l'écran (un clic hors du menu le ferme),
+        // au-dessus du dock, clavier exclusif pour Échap et les flèches.
+        dockMenuView.rootContext()->setContextProperty("dockMenu", &dockMenu);
+        dockMenuView.rootContext()->setContextProperty("apps", &apps);
+        dockMenuView.rootContext()->setContextProperty("bridge", &bridge);
+        dockMenuView.rootContext()->setContextProperty("desktop", &desktop);
+        dockMenuView.engine()->addImageProvider("apps", apps.icons());
+        dockMenuView.setColor(Qt::transparent);
+        dockMenuView.setResizeMode(QQuickView::SizeRootObjectToView);
+        {
+            auto layer = W::get(&dockMenuView);
+            layer->setScope("sora-dock-menu");
+            layer->setLayer(W::LayerOverlay);
+            layer->setAnchors(all);
+            layer->setExclusiveZone(-1);
+            layer->setKeyboardInteractivity(W::KeyboardInteractivityExclusive);
+            dockMenuView.setSource(QUrl::fromLocalFile(path + "DockMenu.qml"));
+            if (dockMenuView.status() != QQuickView::Ready) return 4;
+        }
+        QObject::connect(&dockMenu, &DockMenu::changed, &dockMenuView, [&] {
+            if (dockMenu.isOpen()) {
+                desktop.showHint({});
+                apps.close();
+                audio.close();
+                if (desktop.sessionOpen()) desktop.toggleSession();
+                outputs.place(dockMenuView);
+            }
+            dockMenuView.setVisible(dockMenu.isOpen());
+        });
+        QObject::connect(&apps, &Applications::openedChanged, &dockMenu, [&] { if (apps.opened()) dockMenu.close(); });
+        QObject::connect(&desktop, &Desktop::sessionChanged, &dockMenu, [&] { if (desktop.sessionOpen()) dockMenu.close(); });
+        QObject::connect(&desktop, &Desktop::zenChanged, &dockMenu, &DockMenu::close);
+        QObject::connect(&desktop, &Desktop::overviewChanged, &dockMenu, &DockMenu::close);
+        QObject::connect(&audio, &AudioDevices::openChanged, &dockMenu, [&] { if (audio.isOpen()) dockMenu.close(); });
         // Zen : couche au-dessus de tout, clavier exclusif pour en sortir.
         zen.rootContext()->setContextProperty("sessionSettings", &settings);
         zen.rootContext()->setContextProperty("desktop", &desktop);
