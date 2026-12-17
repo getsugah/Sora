@@ -1,0 +1,25 @@
+#!/bin/bash
+# Écran de connexion graphique de Sora, lancé par greetd (default_session).
+# Si l'écran graphique ne démarre pas ou s'arrête sans ouvrir de session,
+# on repasse à l'écran texte agreety : la connexion reste toujours possible.
+[[ -r /etc/default/locale ]] && . /etc/default/locale
+export LANG=${LANG:-fr_FR.UTF-8}
+[[ -r /etc/default/keyboard ]] && . /etc/default/keyboard
+export XKB_DEFAULT_LAYOUT=${XKBLAYOUT:-fr}
+[[ -n ${XKBVARIANT:-} ]] && export XKB_DEFAULT_VARIANT=$XKBVARIANT
+[[ -n ${XKBMODEL:-} ]] && export XKB_DEFAULT_MODEL=$XKBMODEL
+[[ -n ${XKBOPTIONS:-} ]] && export XKB_DEFAULT_OPTIONS=$XKBOPTIONS
+export QT_QPA_PLATFORM=wayland QT_WAYLAND_DISABLE_WINDOWDECORATION=1
+status=$(mktemp)
+if command -v cage >/dev/null; then
+    # Messages du compositeur dans le journal (journalctl -t sora-greeter), pas sur l'écran texte.
+    cage -s -m extend -- /bin/sh -c '/usr/lib/sora/sora-greeter; echo $? >"$0"' "$status" 2>&1 |
+        logger -t sora-greeter
+fi
+code=$(cat "$status" 2>/dev/null)
+rm -f "$status"
+[[ $code == 0 ]] && exit 0
+logger -t sora-greeter "échec (code ${code:-absent}), écran de connexion texte"
+clear
+echo "Écran de connexion graphique indisponible (journalctl -t sora-greeter)."
+exec /usr/sbin/agreety --cmd /usr/bin/sora-session

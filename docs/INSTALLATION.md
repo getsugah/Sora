@@ -25,7 +25,7 @@ Au menu, choisir « Graphical install ». L'installeur passe directement en fran
 
 Le reste est automatique. La dernière étape (« Exécution d'une commande preseed ») installe Sora et prend de 10 à 30 minutes selon la connexion. Le détail défile sur la console Alt+F4 ; Alt+F1 pour revenir.
 
-Au redémarrage : connexion en mode texte (identifiant, mot de passe), puis le bureau Sora s'ouvre.
+Au redémarrage : écran de connexion graphique de Sora (mot de passe), puis le bureau Sora s'ouvre. Si l'écran graphique ne peut pas démarrer, une connexion en mode texte (identifiant, mot de passe) le remplace.
 
 ## En cas de problème
 

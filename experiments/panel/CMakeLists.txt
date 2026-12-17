@@ -46,3 +46,6 @@ add_subdirectory(../kotoba kotoba)
 add_executable(hoshi-test hoshi-test.cpp)
 target_link_libraries(hoshi-test PRIVATE Qt6::Core)
 add_test(NAME hoshi COMMAND hoshi-test)
+# Écran de connexion graphique (greetd + cage).
+add_executable(sora-greeter ../greeter/greeter.cpp)
+target_link_libraries(sora-greeter PRIVATE Qt6::Quick Qt6::DBus Qt6::Network)

@@ -98,7 +98,7 @@ say "Système de base, micrologiciels et matériel"
 packages=(
     # session et services
     systemd-timesyncd dbus-user-session libpam-systemd sudo locales console-setup kbd
-    greetd polkitd lxqt-policykit at-spi2-core udisks2 upower
+    greetd cage polkitd lxqt-policykit at-spi2-core udisks2 upower
     network-manager wpasupplicant bluez power-profiles-daemon
     pipewire-audio pipewire-pulse wireplumber rtkit pulseaudio-utils
     # graphique
@@ -158,11 +158,12 @@ fi
 
 say "Ouverture de session (greetd)"
 cat >/etc/greetd/config.toml <<'EOT'
-# Sora : connexion en mode texte (agreety), puis session Sora.
+# Sora : écran de connexion graphique (cage + sora-greeter), puis session Sora.
+# sora-greeter-session repasse à l'écran texte agreety si l'écran graphique échoue.
 [terminal]
 vt = 7
 [default_session]
-command = "/usr/sbin/agreety --cmd /usr/bin/sora-session"
+command = "/usr/lib/sora/sora-greeter-session"
 user = "_greetd"
 EOT
 systemctl enable greetd

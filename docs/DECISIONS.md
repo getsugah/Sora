@@ -137,3 +137,7 @@ La surface Layer Shell des îlots fait 88 px pour 56 px de zone exclusive : la b
 ## 17 décembre 2026 — Fonds d'écran personnels dans un dossier visible
 
 Les images de fond vivent dans Images/Fonds d'écran (dossier XDG des images), visible et rempli à la main ou par « Ajouter une image… » de Musubi, qui copie l'image pour qu'un fichier déplacé ou supprimé ne fasse pas disparaître le fond. Pas de dossier caché (difficile à remplir) ni de choix du dossier (réglage de plus pour peu d'usage). L'image remplit l'écran en rognant, la même sur tous les écrans. Le shell liste le dossier et valide les chemins ; Musubi n'affiche que la galerie.
+
+## 17 décembre 2026 — Écran de connexion graphique : greetd + cage + sora-greeter
+
+L'écran texte agreety est remplacé par sora-greeter, client greetd en Qt Quick affiché dans cage (compositeur kiosque wlroots, paquet Debian). greetd et PAM restent seuls juges du mot de passe ; le greeter ne stocke rien. Choisi plutôt que SDDM ou LightDM (gestionnaires complets, thèmes et services en plus) ou que gtkgreet (hors du langage visuel de Sora). L'écran graphique lit le clavier par libinput : l'état des modificateurs de la console texte (cause de l'incident du 17 décembre) ne le touche plus. Sécurité de repli : sora-greeter-session relance agreety dès que l'écran graphique ne finit pas sur une ouverture de session.

@@ -28,6 +28,9 @@ cp experiments/desktop/*.qml experiments/desktop/launcher.js experiments/panel/w
    experiments/overview/contents/ui/DockLayout.js "$lib/"
 install -m755 "$build"/{sora-probe,sora-sample} ../musubi-sora/target/debug/musubi scripts/kvm/start-desktop "$lib/"
 install -m755 scripts/kvm/sora-session "$root/usr/bin/"
+# Écran de connexion graphique (greetd + cage), avec retour à agreety en cas d'échec.
+install -m755 "$build"/sora-greeter experiments/greeter/sora-greeter-session "$lib/"
+install -m644 experiments/greeter/Greeter.qml "$lib/"
 # Hako : application à part entière et gestionnaire par défaut des dossiers (session Sora).
 install -m755 scripts/kvm/hako scripts/kvm/sora-qt-theme "$lib/"
 mkdir -p "$lib/share/qt6ct"
@@ -69,8 +72,8 @@ install -m644 scripts/kvm/share/applications/org.sora.Hako.desktop scripts/kvm/s
 mkdir -p "$lib/share/plasma/shells"
 cp -r scripts/kvm/share/plasma/shells/org.kde.plasma.desktop "$lib/share/plasma/shells/"
 sed 's|^Exec=/usr/bin/musubi|Exec=/usr/lib/sora/musubi|' /usr/share/applications/org.musubi.Musubi.desktop > "$lib/share/applications/org.musubi.Musubi.desktop"
-strip --strip-debug "$lib"/{musubi,sora-sample,sora-probe,kotoba}
-for file in "$lib"/{musubi,sora-sample,sora-probe,kotoba}; do
+strip --strip-debug "$lib"/{musubi,sora-sample,sora-probe,kotoba,sora-greeter}
+for file in "$lib"/{musubi,sora-sample,sora-probe,kotoba,sora-greeter}; do
     LC_ALL=C readelf -n "$file" | grep 'x86 ISA needed: x86-64-baseline'
 done
 cat > "$root/usr/share/wayland-sessions/sora.desktop" <<'EOT'
@@ -82,12 +85,12 @@ DesktopNames=Sora
 EOT
 cat > "$root/DEBIAN/control" <<'EOT'
 Package: sora-session
-Version: 0.1~preview22
+Version: 0.1~preview23
 Section: x11
 Priority: optional
 Architecture: amd64
 Maintainer: Sora <sora@localhost>
-Depends: musubi (>= 0.5.2), kwin-wayland, kwin-common, kwin-data, xwayland, qdbus-qt6, libkscreen-bin, layer-shell-qt, liblayershellqtinterface6, qt6-wayland, libqt6waylandclient6, libqt6svg6, qml6-module-qtquick, qml6-module-qtquick-controls, qml6-module-qtquick-templates, qml6-module-qtquick-window, qml6-module-qtqml-workerscript, libgdk-pixbuf-2.0-0, libkwaylandclient6, libkf6service-bin, libkdecorations3-6, libkf6idletime6, libqtermwidget6-2, qt6ct, fonts-jetbrains-mono, qt6-translations-l10n, nano, squashfs-tools, dbus-user-session, xdg-user-dirs
+Depends: musubi (>= 0.5.2), cage, kwin-wayland, kwin-common, kwin-data, xwayland, qdbus-qt6, libkscreen-bin, layer-shell-qt, liblayershellqtinterface6, qt6-wayland, libqt6waylandclient6, libqt6svg6, qml6-module-qtquick, qml6-module-qtquick-controls, qml6-module-qtquick-templates, qml6-module-qtquick-window, qml6-module-qtqml-workerscript, libgdk-pixbuf-2.0-0, libkwaylandclient6, libkf6service-bin, libkdecorations3-6, libkf6idletime6, libqtermwidget6-2, qt6ct, fonts-jetbrains-mono, qt6-translations-l10n, nano, squashfs-tools, dbus-user-session, xdg-user-dirs
 Recommends: libfuse2t64, wireplumber, pipewire-pulse, pulseaudio-utils, fonts-inter, mako-notifier, lxqt-policykit, bluez, network-manager, wpasupplicant, power-profiles-daemon, network-manager-gnome, blueman
 Description: Experimental Sora Wayland session with Musubi on Debian 13
 EOT
