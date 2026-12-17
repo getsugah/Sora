@@ -43,6 +43,13 @@ DESK
     printf '#!/bin/sh\nexec "%s/term-bin/kotoba" "$@"\n' "$root" > "$root/term-bin/xdg-terminal-exec"
     chmod +x "$root/term-bin/xdg-terminal-exec"
     cp "$here/fake-pactl" "$root/term-bin/pactl"
+    cp "$here/fake-mpris" "$root/"
+    cp "$here/fake-nmcli" "$root/"
+    cp "$here/fake-wpctl" "$root/term-bin/wpctl"
+    # Faux rétroéclairage pour la luminosité du centre de contrôle.
+    mkdir -p "$root/backlight/essai"
+    echo 255 > "$root/backlight/essai/max_brightness"
+    echo 128 > "$root/backlight/essai/brightness"
     mkdir -p "$root/.local/share/plasma/shells"
     cp -r "$here/../../scripts/kvm/share/plasma/shells/org.kde.plasma.desktop" "$root/.local/share/plasma/shells/"
     # Facultatif : vrai réseau Wi-Fi de test (SORA_WIFI_SSID, SORA_WIFI_PASSWORD).
@@ -146,7 +153,7 @@ EOF
     ln -s "$HOME/capture-musubi" test-bin/musubi
     export PATH="$HOME/test-bin:$PATH"
 fi
-LANGUAGE=fr ./sora-probe "${args[@]}" &
+LANGUAGE=fr SORA_BACKLIGHT_DIR="$HOME/backlight/essai" SORA_VOLUME_TEST=1 ./sora-probe "${args[@]}" &
 panel=$!
 # Notifications : mako démarre après le shell, comme dans start-desktop.
 if [[ ${2:-} != manual ]] && command -v mako >/dev/null; then
@@ -446,12 +453,14 @@ if grep -q 'Colors:\|ColorScheme' .config/kdeglobals; then echo "kdeglobals : co
 grep -qx 'SingleClick=false' .config/kdeglobals
 grep -q 'Sora-sombre.conf' .config/qt6ct/qt6ct.conf
 echo "SORA_THEME_OK" >&2
-# Son depuis l'îlot (faux pactl) : panneau, choix de la sortie et du micro.
+# Centre de contrôle (îlot de droite). Page Son (faux pactl) : choix de la sortie et du micro.
+cc() { qdbus6 org.sora.Probe /ControlCenter org.sora.ControlCenter."$@"; }
+ccget() { /usr/bin/python3 -I -c 'import json,sys; print(json.loads(sys.argv[1])[sys.argv[2]])' "$(cc describe)" "$1"; }
 sound() { qdbus6 org.sora.Probe /AudioTest "$@"; }
 toggle  # ferme la grille d'applications
-sound toggle
-sleep .3
-sound isOpen | grep -qx true
+cc show son
+sleep .4
+[[ $(ccget open) == True && $(ccget page) == son ]]
 sound choose true alsa_output.hdmi | grep -qx true
 grep -qx alsa_output.hdmi pactl-sink
 sound choose false alsa_input.usb | grep -qx true
@@ -460,8 +469,98 @@ sound choose false alsa_input.analog | grep -qx false   # rien de branché : abs
 sound choose true alsa_output.inconnu | grep -qx false
 capture son
 qdbus6 org.sora.Probe /Applications org.sora.Applications.toggle
-sound isOpen | grep -qx false   # la grille d'applications (rouverte) ferme le panneau
+[[ $(ccget open) == False ]]   # la grille d'applications (rouverte) ferme le panneau
+qdbus6 org.sora.Probe /Applications org.sora.Applications.toggle
 echo "SORA_SOUND_OK" >&2
+# Page principale : lecture en cours (faux lecteur MPRIS), luminosité (faux rétroéclairage),
+# ne pas déranger (mako), puis ouverture et fermeture par de vrais clics sur l'îlot.
+./fake-mpris "$HOME/mpris.log" &
+mpris=$!
+sleep .6
+cc show ""
+sleep .5
+ccget media | grep -q "Nuages d'hiver"
+ccget media | grep -q "'playing': True"
+ccget media | grep -q "Orchestre de test, Sora"
+[[ $(ccget brightness) == 50 ]]
+capture centre-controle
+cc mediaCommand PlayPause
+sleep .5
+grep -qx PlayPause mpris.log
+ccget media | grep -q "'playing': False"
+cc mediaCommand Next
+sleep .5
+ccget media | grep -q "Ciel clair"
+cc mediaCommand Rien; [[ $(wc -l < mpris.log) == 2 ]]
+kill $mpris; wait $mpris 2>/dev/null || true
+sleep .5
+[[ $(ccget media) == "{}" ]]
+cc setBrightness 40
+grep -qx 102 backlight/essai/brightness
+[[ $(ccget brightness) == 40 ]]
+if [[ -n ${mako_pid:-} ]]; then
+    cc request '{"key":"doNotDisturb","value":true}'
+    makoctl mode | grep -qx do-not-disturb
+    [[ $(ccget doNotDisturb) == True ]]
+    capture centre-controle-silence
+    cc request '{"key":"doNotDisturb","value":false}'
+    ! makoctl mode | grep -qx do-not-disturb
+    [[ $(ccget doNotDisturb) == False ]]
+fi
+cc close
+[[ $(ccget open) == False ]]
+if [[ -x "$HOME/sora-pointer" ]]; then
+    # Icône réseau de l'îlot : 5e bouton depuis la droite (34 px chacun, marge 26 px).
+    printf 'move %s 28\nwait 250\ndown\nwait 50\nup\nwait 600\n' $((1280 - 26 - 153)) | "$HOME/sora-pointer"
+    [[ $(ccget open) == True ]] || { echo "centre de contrôle : clic sur l'îlot sans effet" >&2; exit 1; }
+    printf 'move 300 500\nwait 250\ndown\nwait 50\nup\nwait 400\n' | "$HOME/sora-pointer"
+    [[ $(ccget open) == False ]] || { echo "centre de contrôle : clic à côté sans effet" >&2; exit 1; }
+    # Volume (faux wpctl) : clic aux trois quarts du curseur, puis l'icône coupe le son.
+    cc show ""; sleep .5
+    printf 'move %s 233\nwait 250\ndown\nwait 50\nup\nwait 900\n' $((954 + 192)) | "$HOME/sora-pointer"
+    v=$(cat wpctl-volume)
+    (( v >= 70 && v <= 80 )) || { echo "centre de contrôle : volume $v après le clic" >&2; exit 1; }
+    capture centre-controle-volume
+    printf 'move 931 233\nwait 250\ndown\nwait 50\nup\nwait 900\n' | "$HOME/sora-pointer"
+    [[ $(cat wpctl-muted) == 1 ]] || { echo "centre de contrôle : son non coupé" >&2; exit 1; }
+    echo "centre de contrôle : volume $v %, puis coupé" >&2
+    cc close
+    # Page Wi-Fi (faux nmcli, dans le PATH le temps de cet essai) : réseaux enregistrés et
+    # proches, connexion à « Maison », puis Wi-Fi coupé par un clic sur la tuile.
+    cp fake-nmcli term-bin/nmcli
+    hw() { /usr/bin/python3 -I -c 'import json,sys; d=json.loads(sys.argv[1]); h=d["hardware"]; print(eval(sys.argv[2]))' "$(cc describe)" "$1"; }
+    idle() { for i in {1..50}; do [[ $(hw "d['busy']") == False ]] && return 0; sleep .2; done; return 1; }
+    cc show wifi
+    for i in {1..60}; do [[ $(hw "len(h.get('available', []))") == 2 ]] && break; sleep .2; done
+    [[ $(hw "[n['ssid'] for n in h['available']]") == "['Café de la gare', 'Voisins']" ]]
+    [[ $(hw "[n['name'] for n in h['networks']]") == "['Maison']" ]]
+    for i in {1..30}; do
+        idle; cc request '{"key":"connect","wifi":true,"index":0,"value":true}'
+        test -s nmcli-active && break; sleep .3
+    done
+    idle
+    [[ $(hw "h['networks'][0]['connected']") == True ]]
+    capture centre-controle-wifi
+    cc setPage ""; sleep .3
+    capture centre-controle-wifi-tuile
+    idle
+    printf 'move 960 98\nwait 250\ndown\nwait 50\nup\nwait 300\n' | "$HOME/sora-pointer"
+    for i in {1..30}; do [[ $(cat nmcli-radio 2>/dev/null) == disabled ]] && break; sleep .2; done
+    [[ $(cat nmcli-radio) == disabled ]] || { echo "centre de contrôle : Wi-Fi non coupé par la tuile" >&2; exit 1; }
+    idle
+    [[ $(hw "h['wifiOn']") == False ]]
+    echo "centre de contrôle : Wi-Fi connecté à Maison, coupé par la tuile" >&2
+    cc close
+    rm -f term-bin/nmcli nmcli-radio nmcli-active
+    # Clavier : Échap revient de la page Son à la page principale, puis ferme.
+    cc show son; sleep .4
+    printf 'press escape\nwait 40\nrelease escape\nwait 300\n' | "$HOME/sora-pointer"
+    [[ $(ccget open) == True && $(ccget page) == "" ]]
+    printf 'press escape\nwait 40\nrelease escape\nwait 300\n' | "$HOME/sora-pointer"
+    [[ $(ccget open) == False ]]
+    echo "centre de contrôle : clic sur l'îlot, clic à côté, Échap" >&2
+fi
+echo "SORA_CONTROL_OK" >&2
 if [[ -f wifi-test ]]; then
     # Nouveau réseau par l'API de Musubi : oublier, rechercher, mauvais puis bon mot de passe.
     { read -r ssid; read -r password; } < wifi-test
@@ -739,12 +838,15 @@ EOF
     menu() { qdbus6 org.sora.Probe /DockMenuTest org.sora.DockMenu.describe; }
     # Centre de l'icône n° $1 du dock de l'écran principal ; sans argument, l'application d'essai.
     # Mesure répétée jusqu'à deux relevés identiques (le dock s'anime quand il change de taille).
+    # Mesure du dock jusqu'à deux lectures égales ; avec $from (géométrie d'avant un
+    # changement), attend aussi qu'elle ait changé.
+    dockgeo() { grep SORA_DOCKGEO log | tail -1 | awk '{print $(NF-3), $(NF-2), $(NF-1), $NF}'; }
     center() {
         local before="" now
-        for i in {1..15}; do
+        for i in {1..20}; do
             script dockgeo; sleep .3
-            now=$(grep SORA_DOCKGEO log | tail -1)
-            [[ $now == "$before" ]] && break
+            now=$(dockgeo)
+            [[ $now == "$before" && $now != "${from:-}" ]] && break
             before=$now
         done
         /usr/bin/python3 -I - "$(grep SORA_DOCKGEO log | tail -1)" "$(grep '^pinned=' .config/Sora/Minato.conf)" \
@@ -784,14 +886,15 @@ EOF
     printf 'move 200 300\nwait 100\ndown\nwait 40\nup\nwait 400\n' | "$HOME/sora-pointer"
     menu | grep -q '"open":false' || { echo "menu du dock : clic extérieur sans effet" >&2; exit 1; }
     rclick
+    from=$(dockgeo)
     keys 'press down' 'wait 40' 'release down' 'wait 60' 'press down' 'wait 40' 'release down' 'wait 60' \
          'press enter' 'wait 40' 'release enter' 'wait 600'
     if grep -q '^pinned=.*sora-actions.desktop' .config/Sora/Minato.conf; then echo "menu du dock : toujours épinglé" >&2; exit 1; fi
     menu | grep -q '"open":false'
     rm .local/share/applications/sora-actions.desktop
     # Hako (icône fixe n° 1, fenêtre ouverte) : pas d'épinglage, « Fermer la fenêtre » proposé.
-    sleep .6  # le dock rétrécit
-    read -r cx cy < <(center 1)
+    read -r cx cy < <(center 1)  # après le rétrécissement du dock
+    from=""
     rclick
     echo "menu de Hako : $(menu)" >&2
     menu | grep -q '"open":true' && menu | grep -q '"pinnable":false'

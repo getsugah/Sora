@@ -1,0 +1,21 @@
+#!/bin/bash
+# Faux nmcli pour check.sh (centre de contrôle, page Wi-Fi) : Ethernet branché, une carte
+# Wi-Fi, un réseau enregistré « Maison », deux réseaux à proximité. État dans $HOME/nmcli-*.
+echo "$*" >> "$HOME/nmcli.log"
+radio=$(cat "$HOME/nmcli-radio" 2>/dev/null || echo enabled)
+active=$(cat "$HOME/nmcli-active" 2>/dev/null)
+uuid=0b6c6d2e-5f3a-4c8e-9d61-2a7f3c1e8b40
+case "$*" in
+    "-t -f TYPE,STATE device") printf 'ethernet:connected\nwifi:%s\nloopback:connected (externally)\n' "$([[ -n $active ]] && echo connected || echo disconnected)" ;;
+    "radio wifi") echo "$radio" ;;
+    "radio wifi on") echo enabled > "$HOME/nmcli-radio" ;;
+    "radio wifi off") echo disabled > "$HOME/nmcli-radio"; rm -f "$HOME/nmcli-active" ;;
+    "-t -e no -f UUID,TYPE,NAME connection show") printf '%s:802-11-wireless:Maison\nf00d0000-0000-4000-8000-000000000001:802-3-ethernet:Filaire\n' "$uuid" ;;
+    "-t -f UUID connection show --active") printf 'f00d0000-0000-4000-8000-000000000001\n%s' "$active" ;;
+    "-t -e yes -f IN-USE,SSID,SIGNAL,SECURITY device wifi list --rescan no")
+        printf '%s:Maison:82:WPA2\n :Café de la gare:64:\n :Voisins:41:WPA2 WPA3\n' "$([[ -n $active ]] && echo '*' || echo ' ')" ;;
+    "device wifi rescan") ;;
+    "-w 12 connection up uuid $uuid") echo "$uuid" > "$HOME/nmcli-active" ;;
+    "-w 12 connection down uuid $uuid") rm -f "$HOME/nmcli-active" ;;
+    *) exit 1 ;;
+esac

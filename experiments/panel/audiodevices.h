@@ -1,5 +1,5 @@
 #pragma once
-// Accès rapide au son depuis l'îlot : sorties et entrées de la session (pactl,
+// Page Son du centre de contrôle : sorties et entrées de la session (pactl,
 // PipeWire), choix de l'appareil par défaut. Mêmes règles que Hibiki dans Musubi :
 // ni moniteurs, ni entrées dont aucune prise n'est branchée (PipeWire les refuse).
 #include <QJsonArray>
@@ -11,7 +11,6 @@
 
 class AudioDevices : public QObject {
     Q_OBJECT
-    Q_PROPERTY(bool open READ isOpen NOTIFY openChanged)
     Q_PROPERTY(QVariantList outputs READ outputs NOTIFY devicesChanged)
     Q_PROPERTY(QVariantList inputs READ inputs NOTIFY devicesChanged)
     Q_PROPERTY(bool available READ available NOTIFY devicesChanged)
@@ -46,12 +45,9 @@ public:
         }
         return list;
     }
-    Q_INVOKABLE bool isOpen() const { return shown; }
     QVariantList outputs() const { return sinks; }
     QVariantList inputs() const { return sources; }
     bool available() const { return reachable; }
-    Q_INVOKABLE void toggle() { setOpen(!shown); }
-    Q_INVOKABLE void close() { setOpen(false); }
     Q_INVOKABLE void refresh() {
         bool ok = false;
         const QString sink = run({"get-default-sink"}, &ok);
@@ -74,16 +70,9 @@ public:
         return ok;
     }
 signals:
-    void openChanged();
     void devicesChanged();
     void chosen();
 private:
-    void setOpen(bool value) {
-        if (value == shown) return;
-        shown = value;
-        if (shown) refresh();
-        emit openChanged();
-    }
-    bool shown = false, reachable = false;
+    bool reachable = false;
     QVariantList sinks, sources;
 };

@@ -27,6 +27,16 @@ icons = {
     'document-properties': 'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0 M12 11v6 M12 7h.1',
     'user-trash': 'M3 6h18 M6 6l1 15h10l1-15 M9 6V3h6v3 M10 10v7 M14 10v7',
     'go-next': 'M3 12h17 M14 6l6 6-6 6',
+    'bluetooth': 'M7 7l10 10-5 5V2l5 5L7 17',
+    'notifications-disabled': 'M17 17H4q2-2 2-7a6 6 0 0 1 9.5-4.9 M18 10.5q.2 3.7 2 6.5 M10 20.5h4 M3 3l18 18',
+    'display-brightness': 'M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0 M12 2v2 M12 20v2 M2 12h2 M20 12h2 M4.9 4.9l1.4 1.4 M17.7 17.7l1.4 1.4 M4.9 19.1l1.4-1.4 M17.7 6.3l1.4-1.4',
+    'media-playback-start': 'M7 4l13 8-13 8Z',
+    'media-playback-pause': 'M8 5v14 M16 5v14',
+    'media-skip-forward': 'M5 5l10 7-10 7Z M19 5v14',
+    'media-skip-backward': 'M19 5L9 12l10 7Z M5 5v14',
+    'go-previous': 'M21 12H4 M10 6l-6 6 6 6',
+    'pan-end': 'M9 5l7 7-7 7',
+    'power-profile': 'M13 2L4 14h7l-1 8 9-12h-7Z',
 }
 icons['view-refresh'] = icons['system-reboot']
 dest = Path(__file__).parent / 'symbols'

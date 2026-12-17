@@ -78,18 +78,13 @@ Item {
             C.ToolTip.delay: 450
             C.ToolTip.text: description
             background: Rectangle { radius: 9; color: key.hovered || key.visualFocus ? S.Theme.hover : "transparent" }
-            property bool connections: false
-            property bool sound: false
+            property bool controls: false
             property bool zen: false
             onClicked: {
                 apps.close()
                 if (zen) desktop.toggleZen()
-                else if (sound) audio.toggle()
-                else if (connections) {
-                    if (desktop.sessionOpen()) desktop.toggleSession()
-                    audio.close()
-                    sessionSettings.openMusubi("connections")
-                } else desktop.toggleSession()
+                else if (controls) control.toggle()
+                else desktop.toggleSession()
             }
         }
         Row {
@@ -105,13 +100,13 @@ Item {
             Rectangle { anchors.verticalCenter: parent.verticalCenter; width: 1; height: 16; color: S.Theme.border }
             Key {
                 glyph: quickStatus.networkIcon
-                connections: true
-                description: quickStatus.network + " · Connexions"
+                controls: true
+                description: quickStatus.network + " · Centre de contrôle"
             }
             Key {
                 glyph: quickStatus.muted || quickStatus.volume <= 0 ? "audio-volume-muted-symbolic" : "audio-volume-high-symbolic"
-                sound: true
-                description: quickStatus.sound + " · Molette pour le volume, clic pour choisir la sortie et le micro"
+                controls: true
+                description: quickStatus.sound + " · Molette pour le volume, clic pour le centre de contrôle"
                 WheelHandler { onWheel: event => quickStatus.adjust(event.angleDelta.y > 0 ? 1 : -1) }
             }
             Text {

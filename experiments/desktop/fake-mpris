@@ -1,0 +1,84 @@
+#!/usr/bin/python3 -I
+"""Lecteur MPRIS d'essai pour check.sh : org.mpris.MediaPlayer2.soratest.
+
+Lecture en cours « Nuages d'hiver » ; PlayPause bascule, Next passe à « Ciel clair ».
+Chaque appel est écrit dans le fichier donné en argument.
+"""
+import sys
+from gi.repository import Gio, GLib
+
+XML = """<node>
+<interface name="org.mpris.MediaPlayer2">
+  <method name="Raise"/><method name="Quit"/>
+  <property name="Identity" type="s" access="read"/>
+  <property name="CanQuit" type="b" access="read"/>
+  <property name="CanRaise" type="b" access="read"/>
+  <property name="HasTrackList" type="b" access="read"/>
+</interface>
+<interface name="org.mpris.MediaPlayer2.Player">
+  <method name="PlayPause"/><method name="Next"/><method name="Previous"/>
+  <method name="Play"/><method name="Pause"/><method name="Stop"/>
+  <property name="PlaybackStatus" type="s" access="read"/>
+  <property name="Metadata" type="a{sv}" access="read"/>
+  <property name="CanGoNext" type="b" access="read"/>
+  <property name="CanGoPrevious" type="b" access="read"/>
+  <property name="CanPlay" type="b" access="read"/>
+  <property name="CanPause" type="b" access="read"/>
+  <property name="CanControl" type="b" access="read"/>
+</interface>
+</node>"""
+PATH = "/org/mpris/MediaPlayer2"
+journal = open(sys.argv[1], "a", buffering=1)
+state = {"status": "Playing", "title": "Nuages d'hiver"}
+
+
+def metadata():
+    return GLib.Variant("a{sv}", {
+        "mpris:trackid": GLib.Variant("o", "/org/sora/piste/1"),
+        "xesam:title": GLib.Variant("s", state["title"]),
+        "xesam:artist": GLib.Variant("as", ["Orchestre de test", "Sora"]),
+    })
+
+
+def prop(name):
+    return {
+        "Identity": GLib.Variant("s", "Lecteur d'essai"),
+        "CanQuit": GLib.Variant("b", False), "CanRaise": GLib.Variant("b", False),
+        "HasTrackList": GLib.Variant("b", False),
+        "PlaybackStatus": GLib.Variant("s", state["status"]),
+        "Metadata": metadata(),
+        "CanGoNext": GLib.Variant("b", True), "CanGoPrevious": GLib.Variant("b", False),
+        "CanPlay": GLib.Variant("b", True), "CanPause": GLib.Variant("b", True),
+        "CanControl": GLib.Variant("b", True),
+    }[name]
+
+
+def changed(conn, names):
+    conn.emit_signal(None, PATH, "org.freedesktop.DBus.Properties", "PropertiesChanged",
+                     GLib.Variant("(sa{sv}as)", ("org.mpris.MediaPlayer2.Player",
+                                                 {n: prop(n) for n in names}, [])))
+
+
+def call(conn, sender, path, iface, method, params, invocation):
+    journal.write(method + "\n")
+    if method == "PlayPause":
+        state["status"] = "Paused" if state["status"] == "Playing" else "Playing"
+        changed(conn, ["PlaybackStatus"])
+    elif method == "Next":
+        state["title"] = "Ciel clair"
+        changed(conn, ["Metadata"])
+    invocation.return_value(None)
+
+
+def get(conn, sender, path, iface, name):
+    return prop(name)
+
+
+def acquired(conn, name):
+    for iface in Gio.DBusNodeInfo.new_for_xml(XML).interfaces:
+        conn.register_object(PATH, iface, call, get, None)
+
+
+Gio.bus_own_name(Gio.BusType.SESSION, "org.mpris.MediaPlayer2.soratest", Gio.BusNameOwnerFlags.NONE,
+                 acquired, None, lambda *a: sys.exit(1))
+GLib.MainLoop().run()

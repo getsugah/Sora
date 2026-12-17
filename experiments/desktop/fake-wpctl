@@ -1,0 +1,23 @@
+#!/bin/bash
+# Faux wpctl pour check.sh : volume de la sortie par défaut dans $HOME/wpctl-volume
+# (pour cent) et coupure dans $HOME/wpctl-muted. Chaque appel est noté dans $HOME/wpctl.log.
+echo "$*" >> "$HOME/wpctl.log"
+volume=$(cat "$HOME/wpctl-volume" 2>/dev/null || echo 40)
+muted=$(cat "$HOME/wpctl-muted" 2>/dev/null || echo 0)
+case "$1" in
+    get-volume)
+        printf 'Volume: %d.%02d%s\n' $((volume / 100)) $((volume % 100)) "$([[ $muted == 1 ]] && echo ' [MUTED]')" ;;
+    set-mute)
+        case "$3" in toggle) muted=$((1 - muted)) ;; *) muted=$3 ;; esac
+        echo "$muted" > "$HOME/wpctl-muted" ;;
+    set-volume)
+        [[ $2 == -l ]] && shift 2
+        case "$3" in
+            *%+) volume=$((volume + ${3%%%+})) ;;
+            *%-) volume=$((volume - ${3%%%-})) ;;
+            *%) volume=${3%%%} ;;
+        esac
+        (( volume < 0 )) && volume=0; (( volume > 100 )) && volume=100
+        echo "$volume" > "$HOME/wpctl-volume" ;;
+    *) exit 1 ;;
+esac

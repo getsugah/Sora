@@ -20,6 +20,7 @@
 #include "dockmenu.h"
 #include "snap.h"
 #include "clipboard.h"
+#include "controlcenter.h"
 
 class Bridge : public QObject, protected QDBusContext {
     Q_OBJECT
@@ -137,6 +138,8 @@ int main(int argc, char **argv) {
             !bus.registerObject("/Test", &desktop, QDBusConnection::ExportAllInvokables | QDBusConnection::ExportAllProperties)) return 5;
         QuickStatus status(desktop.nativeSession());
         AudioDevices audio;
+        ControlCenter control(settings, devices);
+        if (!bus.registerObject("/ControlCenter", &control, QDBusConnection::ExportAllSlots)) return 5;
         QObject::connect(&audio, &AudioDevices::chosen, &status, &QuickStatus::reread);
         if (app.arguments().contains("--selftest") &&
             !bus.registerObject("/AudioTest", &audio, QDBusConnection::ExportAllInvokables | QDBusConnection::ExportAllProperties)) return 5;
@@ -147,13 +150,13 @@ int main(int argc, char **argv) {
         if (!bus.registerObject("/Snap", &snap, QDBusConnection::ExportAllSlots | QDBusConnection::ExportAllProperties)) return 5;
         Clipboard clipboard;
         if (!bus.registerObject("/Clipboard", &clipboard, QDBusConnection::ExportAllSlots)) return 5;
-        QQuickView hint, launcher, menu, zen, sound, dockMenuView, snapView, clipboardView;
+        QQuickView hint, launcher, menu, zen, controlView, dockMenuView, snapView, clipboardView;
         // Sora UI et thème partagé pour chaque surface (un moteur QML par vue).
         auto prepare = [&](QQuickView &view) {
             view.engine()->addImportPath(qEnvironmentVariable("SORA_UI_PATH", QStringLiteral(SORA_UI_DIR)));
             attachSoraTheme(view.engine(), settings.theme());
         };
-        for (auto *view : {&hint, &launcher, &menu, &zen, &sound, &dockMenuView, &snapView, &clipboardView}) prepare(*view);
+        for (auto *view : {&hint, &launcher, &menu, &zen, &controlView, &dockMenuView, &snapView, &clipboardView}) prepare(*view);
         launcher.rootContext()->setContextProperty("apps", &apps);
         launcher.engine()->addImageProvider("apps", apps.icons());
         QObject::connect(&settings, &SessionSettings::errorChanged, &desktop, [&] {
@@ -174,7 +177,7 @@ int main(int argc, char **argv) {
             view.engine()->addImageProvider("apps", apps.icons());
             if (kind == "top") {
                 context->setContextProperty("quickStatus", &status);
-                context->setContextProperty("audio", &audio);
+                context->setContextProperty("control", &control);
             }
         };
         auto after = [&](QQuickView &view, const QString &kind) {
@@ -207,7 +210,7 @@ int main(int argc, char **argv) {
             auto popup = W::get(&view);
             popup->setScope(name);
             popup->setLayer(W::LayerTop);
-            const bool upper = name == "sora-session" || name == "sora-sound";
+            const bool upper = name == "sora-session";
             popup->setAnchors(upper ? W::Anchors(W::AnchorTop) | W::AnchorRight : W::Anchors(W::AnchorBottom));
             popup->setExclusiveZone(0);
             // Dock masqué automatiquement : il ne réserve plus sa place, la marge la reprend.
@@ -235,22 +238,38 @@ int main(int argc, char **argv) {
         QObject::connect(&apps, &Applications::openedChanged, &menu, [&] {
             if (apps.opened() && desktop.sessionOpen()) desktop.toggleSession();
         });
-        // Son : un seul panneau ouvert à la fois sous l'îlot.
-        sound.rootContext()->setContextProperty("quickStatus", &status);
-        sound.rootContext()->setContextProperty("sessionSettings", &settings);
-        sound.rootContext()->setContextProperty("audio", &audio);
-        if (!aboveDock(sound, "sora-sound", "SoundMenu.qml", W::KeyboardInteractivityExclusive)) return 4;
-        QObject::connect(&audio, &AudioDevices::openChanged, &sound, [&] {
-            if (audio.isOpen()) {
-                outputs.place(sound);
+        // Centre de contrôle : surface transparente sur tout l'écran (un clic hors du panneau
+        // le ferme), panneau sous l'îlot de droite, clavier exclusif (Échap, Tab).
+        for (auto [name, object] : std::initializer_list<std::pair<const char *, QObject *>>{
+                 {"quickStatus", &status}, {"sessionSettings", &settings}, {"audio", &audio},
+                 {"control", &control}, {"desktop", &desktop}})
+            controlView.rootContext()->setContextProperty(name, object);
+        controlView.setColor(Qt::transparent);
+        controlView.setResizeMode(QQuickView::SizeRootObjectToView);
+        {
+            auto layer = W::get(&controlView);
+            layer->setScope("sora-control");
+            layer->setLayer(W::LayerOverlay);
+            layer->setAnchors(all);
+            layer->setExclusiveZone(-1);
+            layer->setKeyboardInteractivity(W::KeyboardInteractivityExclusive);
+            controlView.setSource(QUrl::fromLocalFile(path + "ControlCenter.qml"));
+            if (controlView.status() != QQuickView::Ready) return 4;
+        }
+        QObject::connect(&control, &ControlCenter::openChanged, &controlView, [&] {
+            if (control.isOpen() && !controlView.isVisible()) {
+                desktop.showHint({});
                 apps.close();
                 if (desktop.sessionOpen()) desktop.toggleSession();
+                audio.refresh();
+                outputs.place(controlView);
             }
-            sound.setVisible(audio.isOpen());
+            controlView.setVisible(control.isOpen());
         });
-        QObject::connect(&desktop, &Desktop::sessionChanged, &audio, [&] { if (desktop.sessionOpen()) audio.close(); });
-        QObject::connect(&apps, &Applications::openedChanged, &audio, [&] { if (apps.opened()) audio.close(); });
-        QObject::connect(&desktop, &Desktop::zenChanged, &audio, [&] { if (desktop.zen()) audio.close(); });
+        QObject::connect(&desktop, &Desktop::sessionChanged, &control, [&] { if (desktop.sessionOpen()) control.close(); });
+        QObject::connect(&apps, &Applications::openedChanged, &control, [&] { if (apps.opened()) control.close(); });
+        QObject::connect(&desktop, &Desktop::zenChanged, &control, [&] { if (desktop.zen()) control.close(); });
+        QObject::connect(&desktop, &Desktop::overviewChanged, &control, &ControlCenter::close);
         hint.setFlag(Qt::WindowTransparentForInput);
         if (!aboveDock(hint, "sora-minato-hint", "DockHint.qml", W::KeyboardInteractivityNone)) return 4;
         QObject::connect(&desktop, &Desktop::hintChanged, &hint, [&] {
@@ -280,7 +299,7 @@ int main(int argc, char **argv) {
             if (dockMenu.isOpen()) {
                 desktop.showHint({});
                 apps.close();
-                audio.close();
+                control.close();
                 if (desktop.sessionOpen()) desktop.toggleSession();
                 outputs.place(dockMenuView);
             }
@@ -290,7 +309,7 @@ int main(int argc, char **argv) {
         QObject::connect(&desktop, &Desktop::sessionChanged, &dockMenu, [&] { if (desktop.sessionOpen()) dockMenu.close(); });
         QObject::connect(&desktop, &Desktop::zenChanged, &dockMenu, &DockMenu::close);
         QObject::connect(&desktop, &Desktop::overviewChanged, &dockMenu, &DockMenu::close);
-        QObject::connect(&audio, &AudioDevices::openChanged, &dockMenu, [&] { if (audio.isOpen()) dockMenu.close(); });
+        QObject::connect(&control, &ControlCenter::openChanged, &dockMenu, [&] { if (control.isOpen()) dockMenu.close(); });
         // Dispositions depuis le bouton agrandir : sous le pointeur, sans prendre le clavier
         // (la fenêtre visée garde le focus) ; marges comptées depuis le bord de l'écran.
         snapView.rootContext()->setContextProperty("snap", &snap);
@@ -342,7 +361,7 @@ int main(int argc, char **argv) {
             if (clipboard.isOpen()) {
                 desktop.showHint({});
                 apps.close();
-                audio.close();
+                control.close();
                 dockMenu.close();
                 snap.close();
                 if (desktop.sessionOpen()) desktop.toggleSession();
@@ -357,7 +376,7 @@ int main(int argc, char **argv) {
         QObject::connect(&apps, &Applications::openedChanged, &clipboard, [&] { if (apps.opened()) clipboard.close(); });
         QObject::connect(&dockMenu, &DockMenu::changed, &clipboard, [&] { if (dockMenu.isOpen()) clipboard.close(); });
         QObject::connect(&desktop, &Desktop::sessionChanged, &clipboard, [&] { if (desktop.sessionOpen()) clipboard.close(); });
-        QObject::connect(&audio, &AudioDevices::openChanged, &clipboard, [&] { if (audio.isOpen()) clipboard.close(); });
+        QObject::connect(&control, &ControlCenter::openChanged, &clipboard, [&] { if (control.isOpen()) clipboard.close(); });
         QObject::connect(&desktop, &Desktop::zenChanged, &clipboard, &Clipboard::close);
         QObject::connect(&desktop, &Desktop::overviewChanged, &clipboard, &Clipboard::close);
         // Zen : couche au-dessus de tout, clavier exclusif pour en sortir.

@@ -65,7 +65,8 @@ class QuickStatus : public QObject {
         emit changed();
     }
 public:
-    explicit QuickStatus(bool active): native(active) {
+    // SORA_VOLUME_TEST (check.sh, faux wpctl) : volume lu et réglé hors d'une vraie session.
+    explicit QuickStatus(bool active): native(active || qEnvironmentVariableIsSet("SORA_VOLUME_TEST")) {
         timeout.setSingleShot(true);
         connect(&timeout,&QTimer::timeout,&audio,&QProcess::kill);
         auto env = QProcessEnvironment::systemEnvironment();
@@ -102,6 +103,18 @@ public:
     // Appareil de sortie changé : relire son volume.
     Q_INVOKABLE void reread() {
         if (!native || commands.size() > 10) return;
+        commands.enqueue({"get-volume","@DEFAULT_AUDIO_SINK@"});
+        next();
+    }
+    // Curseur du centre de contrôle : seule la dernière position demandée attend son tour.
+    Q_INVOKABLE void setVolume(int percent) {
+        if (!native || level < 0) return;
+        percent = std::clamp(percent, 0, 100);
+        commands.removeIf([](const QStringList &c) {
+            return c.first() == "get-volume" || (c.first() == "set-volume" && c.value(1) != "-l");
+        });
+        if (silent) commands.enqueue({"set-mute","@DEFAULT_AUDIO_SINK@","0"});
+        commands.enqueue({"set-volume","@DEFAULT_AUDIO_SINK@",QString::number(percent) + "%"});
         commands.enqueue({"get-volume","@DEFAULT_AUDIO_SINK@"});
         next();
     }
