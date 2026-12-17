@@ -126,6 +126,21 @@ class SessionSettings : public QObject {
             QProcess::startDetached(gsettings, {"set", "org.gnome.desktop.interface", "color-scheme",
                                                 dark ? "prefer-dark" : "default"});
     }
+    // Applications GTK : réduire, agrandir et fermer, comme la décoration Sora.
+    // Seul le réglage par défaut de GNOME (fermer seul) est remplacé.
+    void gtkButtons() {
+        const QString gsettings = QStandardPaths::findExecutable("gsettings");
+        if (gsettings.isEmpty()) return;
+        auto *get = new QProcess(this);
+        connect(get, &QProcess::finished, this, [get, gsettings] {
+            const QString value = QString::fromUtf8(get->readAllStandardOutput()).trimmed();
+            get->deleteLater();
+            if (value == "'appmenu:close'" || value == "':close'")
+                QProcess::startDetached(gsettings, {"set", "org.gnome.desktop.wm.preferences", "button-layout",
+                                                    "appmenu:minimize,maximize,close"});
+        });
+        get->start(gsettings, {"get", "org.gnome.desktop.wm.preferences", "button-layout"});
+    }
     void report(QString text) {
         problem = text;
         emit errorChanged();
@@ -139,6 +154,7 @@ public:
         connect(&dock, &Desktop::saveFailed, this, [this] { report("Échec de l’enregistrement du dock."); });
         connect(&shared, &SoraTheme::darkChanged, this, [this] { followToolkits(shared.dark()); notices.setDark(shared.dark()); });
         followKde(shared.dark());  // thème clair choisi avant cette version
+        gtkButtons();
     }
     Q_INVOKABLE void clockFormat(bool twelve, bool showSeconds) {
         clock12 = twelve;

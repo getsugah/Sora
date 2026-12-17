@@ -456,6 +456,12 @@ theme true | grep -q '"dark":true'
 if grep -q 'Colors:\|ColorScheme' .config/kdeglobals; then echo "kdeglobals : couleurs claires restées" >&2; exit 1; fi
 grep -qx 'SingleClick=false' .config/kdeglobals
 grep -q 'Sora-sombre.conf' .config/qt6ct/qt6ct.conf
+if command -v gsettings >/dev/null; then
+    # Boutons des applications GTK posés par le shell au démarrage (défaut GNOME : fermer seul).
+    buttons=$(gsettings get org.gnome.desktop.wm.preferences button-layout)
+    echo "boutons gtk : $buttons" >&2
+    [[ $buttons == "'appmenu:minimize,maximize,close'" ]]
+fi
 echo "SORA_THEME_OK" >&2
 # Centre de contrôle (îlot de droite). Page Son (faux pactl) : choix de la sortie et du micro.
 cc() { qdbus6 org.sora.Probe /ControlCenter org.sora.ControlCenter."$@"; }
