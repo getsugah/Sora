@@ -1,7 +1,7 @@
 // sora-pointer : pointeur simulé pour les essais, par l'interface EIS de KWin
 // (org.kde.KWin.EIS.RemoteDesktop). Commandes sur stdin, une par ligne :
 //   move X Y   (coordonnées globales)   down / up (bouton gauche)   rdown / rup (bouton droit)   wait MS
-//   press K / release K   (touche K : meta, a, escape, tab, enter, down)
+//   press K / release K   (touche K : meta, a, escape, tab, enter, down, up, left, right)
 // Sortie 0 si toutes les commandes ont été envoyées.
 #include <QCoreApplication>
 #include <QDBusConnection>
@@ -66,7 +66,8 @@ int main(int argc, char **argv) {
     auto *kbd = with(EI_DEVICE_CAP_KEYBOARD);
     const auto code = [](const QString &k) {
         return k == "meta" ? KEY_LEFTMETA : k == "a" ? KEY_A : k == "escape" ? KEY_ESC
-             : k == "tab" ? KEY_TAB : k == "enter" ? KEY_ENTER : k == "down" ? KEY_DOWN : -1;
+             : k == "tab" ? KEY_TAB : k == "enter" ? KEY_ENTER : k == "down" ? KEY_DOWN
+             : k == "up" ? KEY_UP : k == "left" ? KEY_LEFT : k == "right" ? KEY_RIGHT : -1;
     };
     QTextStream in(stdin);
     for (QString line; in.readLineInto(&line);) {

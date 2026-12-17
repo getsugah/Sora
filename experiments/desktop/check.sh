@@ -90,7 +90,7 @@ DESK
         sed -i "/TEST_DRIVER/r $here/driver.qml.in" "$dest/contents/ui/main.qml"
         env -i HOME="$root" XDG_RUNTIME_DIR="$root" PATH=/usr/bin:/bin LANG=C.UTF-8 \
             WLR_BACKENDS=headless WLR_RENDERER=gles2 WLR_RENDER_DRM_DEVICE=/dev/dri/renderD128 WLR_LIBINPUT_NO_DEVICES=1 \
-            timeout -k 3 "$([[ -f $root/wifi-test || -f $root/bt-test ]] && echo 200 || echo 100)" dbus-run-session -- cage -- bash -c '
+            timeout -k 3 "$([[ -f $root/wifi-test || -f $root/bt-test ]] && echo 250 || echo 150)" dbus-run-session -- cage -- bash -c '
                 cd "$HOME"
                 echo "$WAYLAND_DISPLAY" >parent
                 exec kwin_wayland --wayland-display "$WAYLAND_DISPLAY" --socket child --width 1280 --height 720 --exit-with-session "/bin/bash $HOME/check.sh --client"
@@ -171,6 +171,8 @@ script() {
     local id
     id=$(qdbus6 org.kde.KWin /Scripting org.kde.kwin.Scripting.loadScript "$HOME/$1.js" "$1-$RANDOM")
     qdbus6 org.kde.KWin "/Scripting/Script$id" org.kde.kwin.Script.run
+    # Numéro déjà pris après un déchargement (scripts du shell) : start() lance les autres.
+    qdbus6 org.kde.KWin /Scripting org.kde.kwin.Scripting.start
 }
 for i in {1..50}; do
     if qdbus6 org.sora.Probe /Panel >/dev/null 2>&1; then break; fi
@@ -736,7 +738,16 @@ EOF
     printf 'for (const w of workspace.stackingOrder) if (w.height === 84) print("SORA_DOCKGEO", w.x, w.y, w.width, w.height)\n' > dockgeo.js
     menu() { qdbus6 org.sora.Probe /DockMenuTest org.sora.DockMenu.describe; }
     # Centre de l'icône n° $1 du dock de l'écran principal ; sans argument, l'application d'essai.
-    center() { script dockgeo; sleep .3; /usr/bin/python3 -I - "$(grep SORA_DOCKGEO log | tail -1)" "$(grep '^pinned=' .config/Sora/Minato.conf)" \
+    # Mesure répétée jusqu'à deux relevés identiques (le dock s'anime quand il change de taille).
+    center() {
+        local before="" now
+        for i in {1..15}; do
+            script dockgeo; sleep .3
+            now=$(grep SORA_DOCKGEO log | tail -1)
+            [[ $now == "$before" ]] && break
+            before=$now
+        done
+        /usr/bin/python3 -I - "$(grep SORA_DOCKGEO log | tail -1)" "$(grep '^pinned=' .config/Sora/Minato.conf)" \
         "$(qdbus6 org.sora.Probe /OutputTest org.sora.OutputTest.describe)" "${1:-}" <<'PY2'
 import json, sys
 x, y, w, h = map(float, sys.argv[1].split()[-4:])
@@ -790,6 +801,71 @@ EOF
     keys 'press escape' 'wait 40' 'release escape' 'wait 400'
     menu | grep -q '"open":false'
     echo "SORA_DOCK_MENU_OK" >&2
+fi
+# Dispositions depuis la fenêtre : offer() (appelé par la décoration au survol d'agrandir)
+# ouvre le menu sous le pointeur ; clic sur « Moitié gauche », puis Super+→ et Super+↑
+# (tuilage rapide de KWin), puis « Agrandir » par le menu ; fermeture différée par withdraw().
+if [[ -x "$HOME/sora-pointer" ]]; then
+    cat > snapgeo.js <<'JS'
+for (const w of workspace.stackingOrder) if (w.caption === "Kagami") {
+    const g = w.frameGeometry
+    print("SORA_SNAPGEO", Math.round(g.x), Math.round(g.y), Math.round(g.width), Math.round(g.height))
+}
+JS
+    kagami() { script snapgeo; sleep .3; grep SORA_SNAPGEO log | tail -1 | awk '{print $3, $4, $5, $6}'; }
+    snapstate() { qdbus6 org.sora.Probe /Snap org.sora.Snap.describe; }
+    snapopen() {
+        for i in {1..30}; do snapstate | grep -q '"open":true' && return 0; sleep .1; done
+        echo "dispositions : menu non ouvert ($(snapstate))" >&2; return 1
+    }
+    point() { printf 'move %s %s\nwait 250\n' "$1" "$2" | "$HOME/sora-pointer"; }
+    tap() { printf 'move %s %s\nwait 250\ndown\nwait 50\nup\nwait 300\n' "$1" "$2" | "$HOME/sora-pointer"; }
+    qdbus6 org.sora.Probe /Panel org.freedesktop.DBus.Properties.Get org.sora.Probe snapshot > snapshot.json
+    kid=$(grep -o '"id":"[^"]*","name":"sora-sample-1"' snapshot.json | cut -d'"' -f4)
+    qdbus6 org.sora.Probe /Panel org.sora.Probe.activateWindow "$kid"
+    sleep .4
+    read -r kx ky kw kh < <(kagami)
+    echo "dispositions : Kagami avant $kx $ky $kw $kh" >&2
+    point $((kx + kw / 2)) $((ky + kh / 2))
+    qdbus6 org.sora.Probe /Snap org.sora.Snap.offer
+    snapopen
+    snapstate | grep -q "\"target\":\"$kid\"" || { echo "dispositions : mauvaise fenêtre $(snapstate)" >&2; exit 1; }
+    read -r mx my < <(snapstate | /usr/bin/python3 -I -c 'import json,sys; d=json.load(sys.stdin); print(d["x"], d["y"])')
+    point $((mx + 12 + 22)) $((my + 12 + 28))
+    capture dispositions
+    tap $((mx + 12 + 22)) $((my + 12 + 28))
+    sleep .6
+    snapstate | grep -q '"open":false'
+    read -r kx ky kw kh < <(kagami)
+    echo "dispositions : moitié gauche $kx $ky $kw $kh" >&2
+    [[ $kx == 0 && $kw == 640 ]] || { echo "dispositions : moitié gauche non appliquée" >&2; exit 1; }
+    printf '%s\n' 'press meta' 'wait 40' 'press right' 'wait 40' 'release right' 'wait 40' 'release meta' 'wait 600' | "$HOME/sora-pointer"
+    read -r kx ky kw kh < <(kagami)
+    echo "dispositions : Super+→ $kx $ky $kw $kh" >&2
+    [[ $kx == 640 && $kw == 640 ]] || { echo "dispositions : Super+→ sans effet" >&2; exit 1; }
+    half=$kh
+    printf '%s\n' 'press meta' 'wait 40' 'press up' 'wait 40' 'release up' 'wait 40' 'release meta' 'wait 600' | "$HOME/sora-pointer"
+    read -r kx ky kw kh < <(kagami)
+    echo "dispositions : Super+↑ $kx $ky $kw $kh" >&2
+    [[ $kx == 640 && $kw == 640 && $kh -lt $half ]] || { echo "dispositions : quart non appliqué" >&2; exit 1; }
+    point $((kx + kw / 2)) $((ky + kh / 2))
+    qdbus6 org.sora.Probe /Snap org.sora.Snap.offer
+    snapopen
+    read -r mx my < <(snapstate | /usr/bin/python3 -I -c 'import json,sys; d=json.load(sys.stdin); print(d["x"], d["y"])')
+    tap $((mx + 12 + 88 * 2 + 10 * 2 + 44)) $((my + 12 + 28))
+    sleep .6
+    read -r kx ky kw kh < <(kagami)
+    echo "dispositions : agrandie $kx $ky $kw $kh" >&2
+    [[ $kx == 0 && $kw == 1280 ]] || { echo "dispositions : agrandissement non appliqué" >&2; exit 1; }
+    qdbus6 org.sora.Probe /Snap org.sora.Snap.offer
+    snapopen
+    qdbus6 org.sora.Probe /Snap org.sora.Snap.withdraw
+    sleep .7
+    snapstate | grep -q '"open":false' || { echo "dispositions : withdraw sans effet" >&2; exit 1; }
+    printf 'for (const w of workspace.stackingOrder) if (w.caption === "Kagami") { w.setMaximize(false, false); w.tile = null }\n' > snapreset.js
+    script snapreset
+    sleep .5
+    echo "SORA_SNAP_OK" >&2
 fi
 # Glisser un fichier de Hako vers Kotoba (pointeur simulé par EIS) : le glisser sort de Hako
 # et devient un glisser du système ; Kotoba reçoit le chemin du fichier.

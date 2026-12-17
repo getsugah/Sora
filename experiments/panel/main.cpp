@@ -18,6 +18,7 @@
 #include "audiodevices.h"
 #include "outputs.h"
 #include "dockmenu.h"
+#include "snap.h"
 
 class Bridge : public QObject, protected QDBusContext {
     Q_OBJECT
@@ -141,13 +142,15 @@ int main(int argc, char **argv) {
         DockMenu dockMenu;
         if (app.arguments().contains("--selftest") &&
             !bus.registerObject("/DockMenuTest", &dockMenu, QDBusConnection::ExportAllSlots | QDBusConnection::ExportAllProperties)) return 5;
-        QQuickView hint, launcher, menu, zen, sound, dockMenuView;
+        Snap snap;
+        if (!bus.registerObject("/Snap", &snap, QDBusConnection::ExportAllSlots | QDBusConnection::ExportAllProperties)) return 5;
+        QQuickView hint, launcher, menu, zen, sound, dockMenuView, snapView;
         // Sora UI et thème partagé pour chaque surface (un moteur QML par vue).
         auto prepare = [&](QQuickView &view) {
             view.engine()->addImportPath(qEnvironmentVariable("SORA_UI_PATH", QStringLiteral(SORA_UI_DIR)));
             attachSoraTheme(view.engine(), settings.theme());
         };
-        for (auto *view : {&hint, &launcher, &menu, &zen, &sound, &dockMenuView}) prepare(*view);
+        for (auto *view : {&hint, &launcher, &menu, &zen, &sound, &dockMenuView, &snapView}) prepare(*view);
         launcher.rootContext()->setContextProperty("apps", &apps);
         launcher.engine()->addImageProvider("apps", apps.icons());
         QObject::connect(&settings, &SessionSettings::errorChanged, &desktop, [&] {
@@ -285,6 +288,39 @@ int main(int argc, char **argv) {
         QObject::connect(&desktop, &Desktop::zenChanged, &dockMenu, &DockMenu::close);
         QObject::connect(&desktop, &Desktop::overviewChanged, &dockMenu, &DockMenu::close);
         QObject::connect(&audio, &AudioDevices::openChanged, &dockMenu, [&] { if (audio.isOpen()) dockMenu.close(); });
+        // Dispositions depuis le bouton agrandir : sous le pointeur, sans prendre le clavier
+        // (la fenêtre visée garde le focus) ; marges comptées depuis le bord de l'écran.
+        snapView.rootContext()->setContextProperty("snap", &snap);
+        snapView.setColor(Qt::transparent);
+        {
+            auto layer = W::get(&snapView);
+            layer->setScope("sora-snap");
+            layer->setLayer(W::LayerOverlay);
+            layer->setAnchors(W::Anchors(W::AnchorTop) | W::AnchorLeft);
+            layer->setExclusiveZone(-1);
+            layer->setKeyboardInteractivity(W::KeyboardInteractivityNone);
+            snapView.setSource(QUrl::fromLocalFile(path + "SnapMenu.qml"));
+            if (snapView.status() != QQuickView::Ready) return 4;
+        }
+        QObject::connect(&snap, &Snap::changed, &snapView, [&] {
+            if (!snap.isOpen()) return snapView.hide();
+            QScreen *screen = QGuiApplication::screenAt(snap.point());
+            if (!screen) screen = outputs.main();
+            outputs.touch(screen->name());
+            outputs.place(snapView);
+            const QRect area = screen->geometry();
+            const int w = snapView.width(), h = snapView.height();
+            const int x = std::clamp(snap.point().x() - w / 2, area.left() + 8, std::max(area.left() + 8, area.right() - w - 8));
+            int y = snap.point().y() + 18;
+            if (y + h > area.bottom() - 8) y = snap.point().y() - 18 - h;
+            snap.setMenuPos({x, y});
+            W::get(&snapView)->setMargins(QMargins(x - area.left(), y - area.top(), 0, 0));
+            snapView.show();
+        });
+        QObject::connect(&apps, &Applications::openedChanged, &snap, [&] { if (apps.opened()) snap.close(); });
+        QObject::connect(&dockMenu, &DockMenu::changed, &snap, [&] { if (dockMenu.isOpen()) snap.close(); });
+        QObject::connect(&desktop, &Desktop::zenChanged, &snap, &Snap::close);
+        QObject::connect(&desktop, &Desktop::overviewChanged, &snap, &Snap::close);
         // Zen : couche au-dessus de tout, clavier exclusif pour en sortir.
         zen.rootContext()->setContextProperty("sessionSettings", &settings);
         zen.rootContext()->setContextProperty("desktop", &desktop);

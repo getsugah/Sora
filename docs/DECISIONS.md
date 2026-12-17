@@ -113,3 +113,7 @@ L'essai sora-plasma (thème global, couleurs, Kiosk sur Plasma 6, dossier plasma
 ## 17 décembre 2026 — Vue des fenêtres à la GNOME, placement de KWin
 
 Super seul ouvre une vue à la GNOME : les fenêtres de l'écran glissent de leur place vers une mosaïque, fond assombri, dock visible, saisie pour chercher une application (la grille s'ouvre avec le texte). Le placement réutilise ExpoLayout/ExpoCell du module QML privé org.kde.kwin.private.effects de KWin 6.3 (seuls les types C++, pas les QML Plasma) : API privée, à revérifier à chaque mise à jour de KWin. Les dispositions en mosaïque restent dans la vue, derrière « Disposer les fenêtres ». Espaces de travail dans la vue : plus tard (un seul bureau par défaut).
+
+## 17 décembre 2026 — Dispositions depuis la fenêtre : tuilage rapide de KWin
+
+Le menu au survol du bouton agrandir et Super+flèches s'appuient sur le tuilage rapide natif de KWin (moitiés, quarts, restauration de la taille d'origine), sans moteur de tuilage propre. Super+flèches garde les raccourcis par défaut de KWin (Super+↑ = moitié haute, combinable en quart), et non le Super+↑ = agrandir de GNOME/Windows : les quarts au clavier restent ainsi possibles ; à revoir si Getsugah préfère l'usage GNOME. La décoration prévient le shell par D-Bus (org.sora.Snap) ; le shell interroge KWin par un script éphémère (position du pointeur, fenêtre dessous) et applique le choix par un second script. Les dispositions multi-fenêtres (1+2, principale + secondaire) restent dans la vue Super.

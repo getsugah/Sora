@@ -4,6 +4,8 @@
 #include <KDecoration3/DecorationSettings>
 #include <KDecoration3/DecorationShadow>
 #include <KPluginFactory>
+#include <QDBusConnection>
+#include <QDBusMessage>
 #include <QPainter>
 #include <QPainterPath>
 #include <QSettings>
@@ -145,10 +147,30 @@ Button::Button(KDecoration3::DecorationButtonType type, Decoration *decoration, 
         setChecked(w->isMaximized());
         connect(w, &KDecoration3::DecoratedWindow::maximizedChanged, this, &Button::setChecked);
         setVisible(w->isMaximizeable());
+        hold = new QTimer(this);
+        hold->setSingleShot(true);
+        hold->setInterval(450);
+        connect(hold, &QTimer::timeout, this, [this] { offered = true; tellShell("offer"); });
+        auto leave = [this] {
+            hold->stop();
+            if (offered) tellShell("withdraw");
+            offered = false;
+        };
+        connect(this, &DecorationButton::hoveredChanged, this, [this, leave](bool hovered) {
+            if (hovered && isVisible() && !isPressed()) hold->start();
+            else leave();
+        });
+        connect(this, &DecorationButton::pressedChanged, this, [leave](bool pressed) { if (pressed) leave(); });
     } else if (type == T::Minimize) setVisible(w->isMinimizeable());
     else if (type == T::Close) setVisible(w->isCloseable());
     connect(this, &DecorationButton::hoveredChanged, this, [this] { update(); });
     connect(this, &DecorationButton::pressedChanged, this, [this] { update(); });
+}
+
+// Sans session Sora (pas de service org.sora.Probe), l'appel se perd sans effet.
+void Button::tellShell(const char *method) {
+    QDBusConnection::sessionBus().send(
+        QDBusMessage::createMethodCall("org.sora.Probe", "/Snap", "org.sora.Snap", QString::fromLatin1(method)));
 }
 
 void Button::paint(QPainter *painter, const QRectF &repaintArea) {

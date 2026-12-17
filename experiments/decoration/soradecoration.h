@@ -6,6 +6,7 @@
 #include <KDecoration3/DecorationButton>
 #include <KDecoration3/DecorationButtonGroup>
 #include <QColor>
+#include <QTimer>
 #include <QVariantList>
 
 namespace Sora {
@@ -41,6 +42,12 @@ public:
     Button(KDecoration3::DecorationButtonType type, Decoration *decoration, QObject *parent);
     void paint(QPainter *painter, const QRectF &repaintArea) override;
     static constexpr qreal size = 22;
+
+private:
+    // Agrandir : pointeur posé un instant, le shell propose les dispositions (org.sora.Snap).
+    void tellShell(const char *method);
+    QTimer *hold = nullptr;
+    bool offered = false;
 };
 
 }
