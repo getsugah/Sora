@@ -698,3 +698,10 @@ Essais : chroot /var/tmp/plasma-chroot (mmdebstrap trixie, plasma-desktop sans R
 ## 17 décembre 2026 — Claude Code, essai sora-plasma abandonné
 
 Getsugah juge le résultat sur captures : « un mauvais dessin de monsieur patate ». Décision consignée dans docs/DECISIONS.md : Sora reste un shell propre sur KWin. Dossier plasma/ conservé comme trace, sans suite ; sora-plasma-essai1.deb retiré du PC (rien n'y avait été installé). Prochaines tâches : installeur sans Recommends (liste explicite, validation par installation complète en VM), double lancement de mako.
+
+
+## 17 décembre 2026 — Claude Code, touche Super seule (preview10)
+
+Constat de Getsugah : Super seul sans effet. Cause : rien ne reliait Super à la vue des fenêtres ; seul le clic en haut à gauche l'ouvrait. KWin 6.3 n'a plus de clé [ModifierOnlyShortcuts] dans kwinrc (essayée d'abord, sans effet, vérifié dans les sources v6.3.6) : la touche Meta seule est un raccourci global ordinaire de KGlobalAccel, déclenché au relâchement sans autre touche.
+Modifications : launcher.js déclare SoraOverview = « Meta » ; le bureau expose org.sora.Probe /Overview org.sora.Overview.toggle (experiments/panel/main.cpp), qui ouvre la vue ou la ferme si soraoverview est actif (Desktop::toggleOverview, desktop.h) ; sora-pointer accepte press/release meta, a, escape (clavier EIS) ; check.sh : SORA_SUPER_OK (action D-Bus dans les deux sens, Super ouvre, Super referme, Super+A ouvre la grille sans la vue).
+Essais : cmake --build /tmp/tmp.gEWF9DZ2oA ; bash experiments/desktop/check.sh /tmp/tmp.gEWF9DZ2oA rc 0, tous les marqueurs (ZEN … SUPER, DRAG_OUT, POWER, KEYBOARD, CLOCK, NOTIFICATIONS, LOCK) ; captures super.png (vue des fenêtres) et super-a.png (grille seule) vérifiées. Sur le PC : ~/.config/kglobalshortcutsrc sans Meta seul attribué (aucun conflit). Paquet SORA_DECORATION_BUILD=…/deco bash scripts/kvm/package.sh /tmp/tmp.gEWF9DZ2oA …/p10 : sora-session 0.1~preview10, copié sur le PC (~/sora-session-preview10.deb), pas encore installé. Non vérifié : vrai clavier sur le PC.

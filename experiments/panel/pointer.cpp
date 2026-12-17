@@ -1,6 +1,7 @@
 // sora-pointer : pointeur simulé pour les essais, par l'interface EIS de KWin
 // (org.kde.KWin.EIS.RemoteDesktop). Commandes sur stdin, une par ligne :
 //   move X Y   (coordonnées globales)   down / up (bouton gauche)   wait MS
+//   press K / release K   (touche K : meta, a, escape)
 // Sortie 0 si toutes les commandes ont été envoyées.
 #include <QCoreApplication>
 #include <QDBusConnection>
@@ -25,7 +26,7 @@ static void pump(int ms) {
         switch (ei_event_get_type(e)) {
         case EI_EVENT_SEAT_ADDED:
             ei_seat_bind_capabilities(ei_event_get_seat(e), EI_DEVICE_CAP_POINTER_ABSOLUTE,
-                                      EI_DEVICE_CAP_BUTTON, nullptr);
+                                      EI_DEVICE_CAP_BUTTON, EI_DEVICE_CAP_KEYBOARD, nullptr);
             break;
         case EI_EVENT_DEVICE_RESUMED: {
             auto *d = ei_device_ref(ei_event_get_device(e));
@@ -61,6 +62,11 @@ int main(int argc, char **argv) {
     for (int i = 0; i < 100 && !(with(EI_DEVICE_CAP_POINTER_ABSOLUTE) && with(EI_DEVICE_CAP_BUTTON)); ++i) pump(50);
     auto *abs = with(EI_DEVICE_CAP_POINTER_ABSOLUTE), *btn = with(EI_DEVICE_CAP_BUTTON);
     if (!abs || !btn) { fprintf(stderr, "pas de périphérique EIS\n"); return 4; }
+    for (int i = 0; i < 20 && !with(EI_DEVICE_CAP_KEYBOARD); ++i) pump(50);
+    auto *kbd = with(EI_DEVICE_CAP_KEYBOARD);
+    const auto code = [](const QString &k) {
+        return k == "meta" ? KEY_LEFTMETA : k == "a" ? KEY_A : k == "escape" ? KEY_ESC : -1;
+    };
     QTextStream in(stdin);
     for (QString line; in.readLineInto(&line);) {
         const auto w = line.split(' ', Qt::SkipEmptyParts);
@@ -71,6 +77,10 @@ int main(int argc, char **argv) {
         } else if (w[0] == "down" || w[0] == "up") {
             ei_device_button_button(btn, BTN_LEFT, w[0] == "down");
             ei_device_frame(btn, ei_now(ctx));
+        } else if ((w[0] == "press" || w[0] == "release") && w.size() == 2 && code(w[1]) >= 0) {
+            if (!kbd) { fprintf(stderr, "pas de clavier EIS\n"); return 4; }
+            ei_device_keyboard_key(kbd, code(w[1]), w[0] == "press");
+            ei_device_frame(kbd, ei_now(ctx));
         } else if (w[0] == "wait" && w.size() == 2) {
             for (int left = w[1].toInt(); left > 0; left -= 20) pump(20);
             continue;

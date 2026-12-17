@@ -2,6 +2,8 @@
 #include <QDBusConnection>
 #include <QDBusPendingCall>
 #include <QDBusPendingCallWatcher>
+#include <QDBusPendingReply>
+#include <QDBusVariant>
 #include <QDBusMessage>
 #include <QGuiApplication>
 #include <QNetworkInformation>
@@ -114,6 +116,24 @@ public:
         };
         bus.asyncCall(request("unloadEffect"));
         QTimer::singleShot(100, this, [bus,request] { bus.asyncCall(request("loadEffect")); });
+    }
+    // Super seul (ModifierOnlyShortcuts de KWin) : ouvre la vue des fenêtres, ou la ferme
+    // si elle est déjà affichée.
+    Q_INVOKABLE void toggleOverview() {
+        auto active = QDBusMessage::createMethodCall("org.kde.KWin", "/Effects",
+                                                     "org.freedesktop.DBus.Properties", "Get");
+        active << QStringLiteral("org.kde.kwin.Effects") << QStringLiteral("activeEffects");
+        auto *watch = new QDBusPendingCallWatcher(QDBusConnection::sessionBus().asyncCall(active), this);
+        connect(watch, &QDBusPendingCallWatcher::finished, this, [this](QDBusPendingCallWatcher *w) {
+            QDBusPendingReply<QDBusVariant> reply = *w;
+            w->deleteLater();
+            if (reply.isValid() && reply.value().variant().toStringList().contains("soraoverview")) {
+                auto msg = QDBusMessage::createMethodCall("org.kde.KWin", "/Effects",
+                                                          "org.kde.kwin.Effects", "unloadEffect");
+                msg << QStringLiteral("soraoverview");
+                QDBusConnection::sessionBus().asyncCall(msg);
+            } else overview();
+        });
     }
     bool nativeSession() const {
         return QCoreApplication::arguments().contains("--session") &&

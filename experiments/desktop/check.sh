@@ -669,6 +669,36 @@ echo "terminal : $(cat terminal-ok)" >&2
 [[ $(cat terminal-ok) == "Kotoba nano" ]]
 sleep 2.5
 echo "SORA_TERMINAL_OK" >&2
+# Touche Super seule (clavier simulé par EIS) : ferme la vue ouverte, la rouvre, la referme ;
+# Super+A ouvre la grille sans la vue des fenêtres.
+if [[ -x "$HOME/sora-pointer" ]]; then
+    overview_on() { qdbus6 org.kde.KWin /Effects org.kde.kwin.Effects.activeEffects | grep -qx soraoverview; }
+    super() { printf 'press meta\nwait 80\nrelease meta\nwait 700\n' | "$HOME/sora-pointer"; }
+    qdbus6 org.kde.KWin /Effects org.kde.kwin.Effects.unloadEffect soraoverview
+    qdbus6 org.sora.Probe /Overview org.sora.Overview.toggle; sleep .7
+    overview_on
+    # L'action seule (appel D-Bus de KWin), puis la vraie touche.
+    qdbus6 org.sora.Probe /Overview org.sora.Overview.toggle; sleep .7
+    if overview_on; then echo "super : action D-Bus sans effet" >&2; exit 1; fi
+    qdbus6 org.sora.Probe /Overview org.sora.Overview.toggle; sleep .7
+    overview_on || { echo "super : action D-Bus n'ouvre pas" >&2; exit 1; }
+    qdbus6 org.sora.Probe /Overview org.sora.Overview.toggle; sleep .7
+    super; overview_on || {
+        echo "super : vue non ouverte" >&2
+        printf 'press meta\nwait 60\npress a\nwait 60\nrelease a\nwait 60\nrelease meta\nwait 900\n' | "$HOME/sora-pointer" >&2
+        capture diag-super-a
+        qdbus6 org.kde.KWin /KWin reconfigure; sleep 1; super; sleep .5
+        overview_on && echo "super : ouvre après reconfigure" >&2
+        exit 1; }
+    echo "super : ouvre" >&2
+    capture super
+    super; if overview_on; then echo "super : vue non refermée" >&2; exit 1; fi
+    printf 'press meta\nwait 60\npress a\nwait 60\nrelease a\nwait 60\nrelease meta\nwait 900\n' | "$HOME/sora-pointer"
+    capture super-a
+    if overview_on; then echo "super+a : vue ouverte à tort" >&2; exit 1; fi
+    printf 'press escape\nwait 60\nrelease escape\nwait 500\n' | "$HOME/sora-pointer"
+    echo "SORA_SUPER_OK" >&2
+fi
 # Glisser un fichier de Hako vers Kotoba (pointeur simulé par EIS) : le glisser sort de Hako
 # et devient un glisser du système ; Kotoba reçoit le chemin du fichier.
 if [[ -x "$HOME/sora-pointer" ]]; then

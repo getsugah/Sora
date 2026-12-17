@@ -89,6 +89,17 @@ public slots:
     void toggle() { desktop.toggleZen(); }
 };
 
+// Touche Super seule : [ModifierOnlyShortcuts] Meta= dans le kwinrc de la session.
+class OverviewControl : public QObject {
+    Q_OBJECT
+    Q_CLASSINFO("D-Bus Interface", "org.sora.Overview")
+    Desktop &desktop;
+public:
+    explicit OverviewControl(Desktop &d) : desktop(d) {}
+public slots:
+    void toggle() { desktop.toggleOverview(); }
+};
+
 int main(int argc, char **argv) {
     LayerShellQt::Shell::useLayerShell();
     QGuiApplication app(argc, argv);
@@ -115,6 +126,8 @@ int main(int argc, char **argv) {
         if (!bus.registerObject("/Applications", &apps, QDBusConnection::ExportAllSlots)) return 5;
         ZenControl zenControl(desktop);
         if (!bus.registerObject("/Zen", &zenControl, QDBusConnection::ExportAllSlots)) return 5;
+        OverviewControl overviewControl(desktop);
+        if (!bus.registerObject("/Overview", &overviewControl, QDBusConnection::ExportAllSlots)) return 5;
         if (app.arguments().contains("--selftest") &&
             !bus.registerObject("/AppTest", &apps, QDBusConnection::ExportAllInvokables | QDBusConnection::ExportAllProperties)) return 5;
         if (app.arguments().contains("--selftest") &&
