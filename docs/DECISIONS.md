@@ -129,3 +129,7 @@ Un clic sur l'icône réseau ou son de l'îlot ouvre un seul panneau, le centre 
 ## 17 décembre 2026 — Hoshi : recherche dans le shell, sans index
 
 Hoshi vit dans le shell (org.sora.Hoshi), sans démon ni index : applications par le catalogue GIO déjà chargé, fichiers par un parcours borné en arrière-plan à l'ouverture (dossiers personnels usuels, au plus une fois par minute), calculs et conversions par un analyseur dédié (aucun moteur JavaScript, la saisie n'est jamais exécutée), réglages par la liste des pages de Musubi, actions par les mêmes appels que le menu de session (éteindre, redémarrer et se déconnecter demandent une seconde validation). La frappe dans la vue Super ouvre désormais Hoshi plutôt que la grille (comme la recherche de GNOME) ; Super+A garde la grille. Recherche dans le contenu des fichiers (Baloo, tracker) écartée pour l'instant : indexation facultative, à proposer plus tard. Connexions Kura en attente d'une interface de Kura (coffre chiffré).
+
+## 17 décembre 2026 — Surface des îlots plus haute que sa zone réservée
+
+La surface Layer Shell des îlots fait 88 px pour 56 px de zone exclusive : la bande inférieure, transparente et hors du masque d'entrée, accueille les infobulles. LayerShellQt ne sait pas rattacher une fenêtre popup Qt à une surface Layer Shell. Tout ce qui mesure la barre pour placer des fenêtres doit utiliser 56 px (zone exclusive), pas la hauteur de la surface.

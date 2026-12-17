@@ -8,7 +8,9 @@ Item {
     Behavior on opacity { NumberAnimation { duration: 600; easing.type: Easing.InOutCubic } }
     readonly property int rightWidth: status.width
     width: Screen.width
-    height: 56
+    // 56 px réservés (zone exclusive) ; le reste, transparent et hors du masque
+    // d'entrée, laisse la place aux infobulles sous les îlots.
+    height: 88
     readonly property int extra: (sessionSettings.twelveHour ? 30 : 0) + (sessionSettings.seconds ? 24 : 0)
     property date now: new Date()
     Timer {
@@ -74,9 +76,25 @@ Item {
             icon.source: glyph ? "symbols/" + glyph + ".png" : ""
             icon.width: 17; icon.height: 17; icon.color: S.Theme.text
             Accessible.name: description
-            C.ToolTip.visible: hovered
-            C.ToolTip.delay: 450
-            C.ToolTip.text: description
+            // Infobulle aux couleurs Sora (celle du style Basic est blanche).
+            C.ToolTip {
+                visible: key.hovered && key.description.length > 0
+                delay: 450
+                text: key.description
+                y: key.height + 6
+                x: Math.min(0, key.width - implicitWidth)
+                padding: 0; leftPadding: 10; rightPadding: 10; topPadding: 6; bottomPadding: 6
+                contentItem: Text {
+                    text: key.description
+                    font.family: "Inter"; font.pixelSize: 12
+                    color: S.Theme.text
+                }
+                background: Rectangle {
+                    radius: 8
+                    color: S.Theme.menu
+                    border.color: S.Theme.menuBorder
+                }
+            }
             background: Rectangle { radius: 9; color: key.hovered || key.visualFocus ? S.Theme.hover : "transparent" }
             property bool controls: false
             property bool zen: false

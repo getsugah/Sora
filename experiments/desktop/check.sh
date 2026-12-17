@@ -218,7 +218,7 @@ JS
     }
     expect dock "2 1 2"
     surfaces dock
-    [[ $(grep -c "SORA_OUT dock .* 84$" log) == 2 && $(grep -c "SORA_OUT dock .* 56$" log) == 1 ]]
+    [[ $(grep -c "SORA_OUT dock .* 84$" log) == 2 && $(grep -c "SORA_OUT dock .* 88$" log) == 1 ]]
     [[ $(grep "SORA_OUT dock .* 84$" log | awk '{print $4}' | sort -u | wc -l) == 2 ]]
     # Docks indépendants : une fenêtre sur le second écran n'apparaît que dans son dock.
     qdbus6 org.sora.Probe /Test org.sora.DesktopTest.launch 0
@@ -281,7 +281,7 @@ JS
     sleep .5
     expect all "2 2 2"
     surfaces all
-    [[ $(grep -c "SORA_OUT all .* 56$" log) == 2 ]]
+    [[ $(grep -c "SORA_OUT all .* 88$" log) == 2 ]]
     expect none "2 1 1"
     per=$(/usr/bin/python3 -I -c 'import json,sys; print([o["windows"] for o in json.loads(sys.argv[1]).values() if o["dock"]][0])' "$(outs)")
     [[ $per == 1 ]]  # dock unique : toutes les fenêtres
@@ -293,7 +293,7 @@ JS
         sleep 1
         sed "s/PHASE/$2/" >"popup-$2.js" <<'JS'
 for (const w of workspace.stackingOrder)
-    if (w.resourceClass === "sora-probe" && ![1000, 56, 84].includes(w.height)) print("SORA_POPUP PHASE", w.output.name, w.x, w.y, w.width, w.height)
+    if (w.resourceClass === "sora-probe" && ![1000, 88, 84].includes(w.height)) print("SORA_POPUP PHASE", w.output.name, w.x, w.y, w.width, w.height)
 JS
         script "popup-$2"
         sleep .5
@@ -514,6 +514,9 @@ fi
 cc close
 [[ $(ccget open) == False ]]
 if [[ -x "$HOME/sora-pointer" ]]; then
+    # Infobulle d'un bouton de l'îlot (Zen, 3e depuis la droite) : capture à vérifier à l'œil.
+    printf 'move %s 28\nwait 1200\n' $((1280 - 26 - 17 - 68)) | "$HOME/sora-pointer"
+    capture infobulle-ilot
     # Icône réseau de l'îlot : 5e bouton depuis la droite (34 px chacun, marge 26 px).
     printf 'move %s 28\nwait 250\ndown\nwait 50\nup\nwait 600\n' $((1280 - 26 - 153)) | "$HOME/sora-pointer"
     [[ $(ccget open) == True ]] || { echo "centre de contrôle : clic sur l'îlot sans effet" >&2; exit 1; }
@@ -665,7 +668,7 @@ for (const w of workspace.stackingOrder) {
 JS
 script place
 capture windows
-grep -F "SORA_SURFACE sora-probe  true 0 0 1280 56" log
+grep -F "SORA_SURFACE sora-probe  true 0 0 1280 88" log
 grep -F "SORA_SURFACE sora-probe  true 440 636 400 84" log
 dockWidth=400
 if test -f /usr/share/applications/firefox-esr.desktop; then

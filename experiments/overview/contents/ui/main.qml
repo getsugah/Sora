@@ -87,7 +87,8 @@ KWin.SceneEffect {
             interval: 145
             onTriggered: effect.visible = false
         }
-        readonly property int topInset: topStrip ? topStrip.height : 0
+        // Zone réservée par les îlots (56 px) ; la surface est plus haute pour les infobulles.
+        readonly property int topInset: topStrip ? Math.min(topStrip.height, 56) : 0
         readonly property int bottomInset: dock ? (branded ? dock.height : 64) : 0
         Loader {
             anchors.fill: parent
@@ -108,7 +109,7 @@ KWin.SceneEffect {
             active: !!scene.topStrip
             sourceComponent: KWin.WindowThumbnail {
                 width: scene.width
-                height: scene.topInset
+                height: scene.topStrip?.height ?? 0
                 wId: scene.topStrip?.internalId ?? ""
                 TapHandler { onTapped: scene.dismiss() }
             }
