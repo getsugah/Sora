@@ -10,7 +10,7 @@ Item {
     // du dock ; revient au pointeur (bande de 2 px en bas, voir Outputs::shape), et reste
     // visible tant que la grille des applications ou le menu de session sont ouverts.
     readonly property bool blocked: windows.some(w => !w.reduced && w.rect && overlaps(w.rect))
-    readonly property bool hidden: desktop.autoHide && blocked && !reveal.hovered && !linger.running &&
+    readonly property bool hidden: desktop.autoHide && blocked && !desktop.overview && !reveal.hovered && !linger.running &&
                                    !apps.opened && !desktop.sessionOpen
     function overlaps(r) {
         const left = Screen.virtualX + (Screen.width - width) / 2, top = Screen.virtualY + Screen.height - height

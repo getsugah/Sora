@@ -177,6 +177,10 @@ void Applications::toggle() {
     showing = true;
     emit openedChanged();
 }
+void Applications::find(QString text) {
+    if (!showing) toggle();
+    search(text);
+}
 bool Applications::start(QString id) {
     if (lookup(id).isEmpty()) return false;
     auto entry = g_desktop_app_info_new(id.toUtf8().constData());

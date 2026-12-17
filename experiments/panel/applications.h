@@ -31,6 +31,8 @@ public:
     QQuickImageProvider *icons();
 public slots:
     void toggle();
+    // Vue des fenêtres : la frappe ouvre la grille avec le texte déjà saisi.
+    void find(QString text);
 signals:
     void resultsChanged();
     void pinsChanged();

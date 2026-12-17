@@ -669,34 +669,38 @@ echo "terminal : $(cat terminal-ok)" >&2
 [[ $(cat terminal-ok) == "Kotoba nano" ]]
 sleep 2.5
 echo "SORA_TERMINAL_OK" >&2
-# Touche Super seule (clavier simulé par EIS) : ferme la vue ouverte, la rouvre, la referme ;
-# Super+A ouvre la grille sans la vue des fenêtres.
+# Touche Super seule (clavier simulé par EIS) : vue des fenêtres à la GNOME. Super l'ouvre,
+# Super la referme (l'effet anime le retour) ; une frappe ouvre la grille avec le texte ;
+# Tab puis Entrée active une fenêtre ; Super+A ouvre la grille sans la vue.
 if [[ -x "$HOME/sora-pointer" ]]; then
     overview_on() { qdbus6 org.kde.KWin /Effects org.kde.kwin.Effects.activeEffects | grep -qx soraoverview; }
-    super() { printf 'press meta\nwait 80\nrelease meta\nwait 700\n' | "$HOME/sora-pointer"; }
+    keys() { printf '%s\n' "$@" | "$HOME/sora-pointer"; }
+    super() { keys 'press meta' 'wait 80' 'release meta' 'wait 700'; }
+    appprop() { qdbus6 org.sora.Probe /AppTest org.freedesktop.DBus.Properties.Get org.sora.Applications "$1"; }
     qdbus6 org.kde.KWin /Effects org.kde.kwin.Effects.unloadEffect soraoverview
-    qdbus6 org.sora.Probe /Overview org.sora.Overview.toggle; sleep .7
-    overview_on
-    # L'action seule (appel D-Bus de KWin), puis la vraie touche.
-    qdbus6 org.sora.Probe /Overview org.sora.Overview.toggle; sleep .7
-    if overview_on; then echo "super : action D-Bus sans effet" >&2; exit 1; fi
-    qdbus6 org.sora.Probe /Overview org.sora.Overview.toggle; sleep .7
-    overview_on || { echo "super : action D-Bus n'ouvre pas" >&2; exit 1; }
-    qdbus6 org.sora.Probe /Overview org.sora.Overview.toggle; sleep .7
-    super; overview_on || {
-        echo "super : vue non ouverte" >&2
-        printf 'press meta\nwait 60\npress a\nwait 60\nrelease a\nwait 60\nrelease meta\nwait 900\n' | "$HOME/sora-pointer" >&2
-        capture diag-super-a
-        qdbus6 org.kde.KWin /KWin reconfigure; sleep 1; super; sleep .5
-        overview_on && echo "super : ouvre après reconfigure" >&2
-        exit 1; }
-    echo "super : ouvre" >&2
+    sleep .3
+    super; overview_on || { echo "super : vue non ouverte" >&2; exit 1; }
+    [[ $(qdbus6 org.sora.Probe /Test org.freedesktop.DBus.Properties.Get org.sora.DesktopTest overview) == true ]] ||
+        { echo "super : le bureau ignore la vue" >&2; exit 1; }
     capture super
     super; if overview_on; then echo "super : vue non refermée" >&2; exit 1; fi
-    printf 'press meta\nwait 60\npress a\nwait 60\nrelease a\nwait 60\nrelease meta\nwait 900\n' | "$HOME/sora-pointer"
+    [[ $(qdbus6 org.sora.Probe /Test org.freedesktop.DBus.Properties.Get org.sora.DesktopTest overview) == false ]]
+    echo "super : ouvre et referme" >&2
+    super; overview_on
+    keys 'press a' 'wait 40' 'release a' 'wait 700'
+    if overview_on; then echo "super : la frappe ne ferme pas la vue" >&2; exit 1; fi
+    [[ $(appprop opened) == true && $(appprop query) == a ]] || { echo "super : grille $(appprop opened) « $(appprop query) »" >&2; exit 1; }
+    capture super-recherche
+    keys 'press escape' 'wait 40' 'release escape' 'wait 400'
+    [[ $(appprop opened) == false ]]
+    super; overview_on
+    keys 'press tab' 'wait 40' 'release tab' 'wait 100' 'press enter' 'wait 40' 'release enter' 'wait 700'
+    if overview_on; then echo "super : Entrée n'active pas" >&2; exit 1; fi
+    keys 'press meta' 'wait 60' 'press a' 'wait 60' 'release a' 'wait 60' 'release meta' 'wait 900'
     capture super-a
     if overview_on; then echo "super+a : vue ouverte à tort" >&2; exit 1; fi
-    printf 'press escape\nwait 60\nrelease escape\nwait 500\n' | "$HOME/sora-pointer"
+    [[ $(appprop opened) == true ]]
+    keys 'press escape' 'wait 60' 'release escape' 'wait 500'
     echo "SORA_SUPER_OK" >&2
 fi
 # Glisser un fichier de Hako vers Kotoba (pointeur simulé par EIS) : le glisser sort de Hako

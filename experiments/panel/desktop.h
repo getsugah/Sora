@@ -2,8 +2,6 @@
 #include <QDBusConnection>
 #include <QDBusPendingCall>
 #include <QDBusPendingCallWatcher>
-#include <QDBusPendingReply>
-#include <QDBusVariant>
 #include <QDBusMessage>
 #include <QGuiApplication>
 #include <QNetworkInformation>
@@ -17,6 +15,7 @@
 // Test API is exported only with --selftest.
 class Desktop : public QObject {
     bool calm = false;
+    bool overviewShown = false;
     Q_OBJECT
     Q_CLASSINFO("D-Bus Interface", "org.sora.DesktopTest")
     Q_PROPERTY(bool nativeSession READ nativeSession CONSTANT)
@@ -30,6 +29,8 @@ class Desktop : public QObject {
     Q_PROPERTY(bool autoHide READ autoHide NOTIFY preferencesChanged)
     Q_PROPERTY(QString hint READ hint NOTIFY hintChanged)
     Q_PROPERTY(bool zen READ zen NOTIFY zenChanged)
+    // Vue des fenêtres affichée (signalée par l'effet soraoverview) : le dock se montre.
+    Q_PROPERTY(bool overview READ overviewOpen NOTIFY overviewChanged)
     QSettings settings{"Sora", "Minato"};
     int size = qBound(0, settings.value("size", 1).toInt(), 2);
     bool opaque = settings.value("solid", false).toBool();
@@ -117,29 +118,13 @@ public:
         bus.asyncCall(request("unloadEffect"));
         QTimer::singleShot(100, this, [bus,request] { bus.asyncCall(request("loadEffect")); });
     }
-    // Super seul (ModifierOnlyShortcuts de KWin) : ouvre la vue des fenêtres, ou la ferme
-    // si elle est déjà affichée.
-    Q_INVOKABLE void toggleOverview() {
-        auto active = QDBusMessage::createMethodCall("org.kde.KWin", "/Effects",
-                                                     "org.freedesktop.DBus.Properties", "Get");
-        active << QStringLiteral("org.kde.kwin.Effects") << QStringLiteral("activeEffects");
-        auto *watch = new QDBusPendingCallWatcher(QDBusConnection::sessionBus().asyncCall(active), this);
-        connect(watch, &QDBusPendingCallWatcher::finished, this, [this](QDBusPendingCallWatcher *w) {
-            QDBusPendingReply<QDBusVariant> reply = *w;
-            w->deleteLater();
-            if (reply.isValid() && reply.value().variant().toStringList().contains("soraoverview")) {
-                auto msg = QDBusMessage::createMethodCall("org.kde.KWin", "/Effects",
-                                                          "org.kde.kwin.Effects", "unloadEffect");
-                msg << QStringLiteral("soraoverview");
-                QDBusConnection::sessionBus().asyncCall(msg);
-            } else overview();
-        });
-    }
     bool nativeSession() const {
         return QCoreApplication::arguments().contains("--session") &&
                !QCoreApplication::arguments().contains("--selftest");
     }
     bool sessionOpen() const { return menuOpen; }
+    bool overviewOpen() const { return overviewShown; }
+    void setOverview(bool shown) { if (overviewShown != shown) { overviewShown = shown; emit overviewChanged(); } }
     bool zen() const { return calm; }
     // Zen : le paysage seul, sans fenêtres, dock ni îlots.
     Q_INVOKABLE void toggleZen() {
@@ -181,6 +166,7 @@ signals:
     void saveFailed();
     void hintChanged();
     void zenChanged();
+    void overviewChanged();
 };
 
 inline bool surface(QQuickView &view, Desktop &desktop, QObject &bridge,

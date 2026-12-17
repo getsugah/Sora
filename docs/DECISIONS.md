@@ -109,3 +109,7 @@ L'ISO Sora est l'ISO netinst officielle de Debian 13 (signature vérifiée), mod
 ## 17 décembre 2026 — Sora reste un shell propre, pas un Plasma habillé
 
 L'essai sora-plasma (thème global, couleurs, Kiosk sur Plasma 6, dossier plasma/) a été jugé par Getsugah sur captures : « un mauvais dessin de monsieur patate ». Plasma habillé reste un assemblage de pièces Plasma (Kickoff, tâches, zone de notification) aux proportions et comportements propres, sans les deux îlots, sans notre grille ni nos pages Musubi. La direction KWin autonome + shell Sora est confirmée. Le dossier plasma/ est conservé comme trace de l'essai, sans suite.
+
+## 17 décembre 2026 — Vue des fenêtres à la GNOME, placement de KWin
+
+Super seul ouvre une vue à la GNOME : les fenêtres de l'écran glissent de leur place vers une mosaïque, fond assombri, dock visible, saisie pour chercher une application (la grille s'ouvre avec le texte). Le placement réutilise ExpoLayout/ExpoCell du module QML privé org.kde.kwin.private.effects de KWin 6.3 (seuls les types C++, pas les QML Plasma) : API privée, à revérifier à chaque mise à jour de KWin. Les dispositions en mosaïque restent dans la vue, derrière « Disposer les fenêtres ». Espaces de travail dans la vue : plus tard (un seul bureau par défaut).

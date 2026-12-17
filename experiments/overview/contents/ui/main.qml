@@ -2,6 +2,7 @@ import QtQuick
 import "Layout.js" as Layout
 import "DockLayout.js" as DockLayout
 import org.kde.kwin as KWin
+import org.kde.kwin.private.effects
 
 KWin.SceneEffect {
     id: effect
@@ -21,13 +22,65 @@ KWin.SceneEffect {
         property var dock
         readonly property bool branded: !!wallpaper
         property bool leaving: false
+        readonly property QtObject screen: KWin.SceneView.screen
+        // Vue par défaut, à la GNOME : les fenêtres de cet écran s'écartent en mosaïque
+        // (placement naturel ExpoLayout de KWin). « Disposer » ouvre les dispositions.
+        property bool arranging: false
+        property real progress: 0
+        property bool metaAlone: false
+        readonly property var shown: clients.filter(w => w && (!screen || !w.output || w.output === screen))
+        property int picked: -1
+        NumberAnimation on progress {
+            id: opening
+            running: false
+            to: 1; duration: 260; easing.type: Easing.OutCubic
+        }
+        NumberAnimation on progress {
+            id: closing
+            running: false
+            to: 0; duration: 220; easing.type: Easing.InOutCubic
+            onFinished: effect.visible = false
+        }
         function dismiss() {
+            if (leaving) return
+            announce(false)
+            if (!arranging) {
+                leaving = true
+                opening.stop()
+                closing.start()
+                return
+            }
             if (!branded) {
                 effect.visible = false
                 return
             }
             leaving = true
             closeDelay.start()
+        }
+        function activate(window) {
+            if (!window || leaving) return
+            window.minimized = false
+            KWin.Workspace.activeWindow = window
+            dismiss()
+        }
+        KWin.DBusCall {
+            id: findApps
+            service: "org.sora.Probe"; path: "/Applications"
+            dbusInterface: "org.sora.Applications"; method: "find"
+        }
+        KWin.DBusCall {
+            id: tellShell
+            service: "org.sora.Probe"; path: "/Overview"
+            dbusInterface: "org.sora.Overview"; method: "shown"
+        }
+        function announce(value) {
+            tellShell.arguments = [value]
+            tellShell.call()
+        }
+        function search(text) {
+            findApps.arguments = [text]
+            findApps.call()
+            dismiss()
         }
         Timer {
             id: closeDelay
@@ -46,7 +99,8 @@ KWin.SceneEffect {
         Rectangle {
             anchors.fill: parent
             color: "#101c2c"
-            opacity: scene.branded && scene.ready && !scene.leaving ? .72 : 0
+            opacity: scene.arranging ? (scene.branded && scene.ready && !scene.leaving ? .72 : 0)
+                                     : .62 * scene.progress
             Behavior on opacity { NumberAnimation { duration: 180 } }
         }
         Loader {
@@ -130,10 +184,13 @@ KWin.SceneEffect {
             const stack = KWin.Workspace.stackingOrder
             watchers.model = stack.filter(w => w.normalWindow)
             // KWin 6.3 reports the same resourceClass for all layer surfaces.
-            const shell = stack.filter(w => w.resourceClass === "sora-probe" && w.skipTaskbar)
+            // Plusieurs écrans : chaque vue ne prend que le fond, l'îlot et le dock de son écran.
+            const shell = stack.filter(w => w.resourceClass === "sora-probe" && w.skipTaskbar &&
+                                            (!screen || !w.output || w.output === screen))
+            const top = screen ? screen.geometry.y : 0
             wallpaper = shell.find(w => w.width === width && w.height === height) || null
-            topStrip = shell.find(w => w.y === 0 && w.height < height) || null
-            dock = shell.find(w => w.y > 0 && w.width < width && w.y + w.height === height) || null
+            topStrip = shell.find(w => w.y === top && w.height < height) || null
+            dock = shell.find(w => w.y > top && w.width < width && w.y - top + w.height === height) || null
             const next = stack.filter(w => w.normalWindow && !w.skipTaskbar && !w.deleted &&
                                        (!w.desktops.length || w.desktops.includes(KWin.Workspace.currentDesktop)))
                               .sort((a,b) => String(a.internalId).localeCompare(String(b.internalId)))
@@ -173,7 +230,11 @@ KWin.SceneEffect {
             refresh()
             ready = true
             forceActiveFocus()
+            opening.start()
+            announce(true)
         }
+        // Effet déchargé ou masqué sans passer par dismiss() (essais, rechargement).
+        Component.onDestruction: if (!leaving) announce(false)
         function applyLayout() {
             if (clients.some(w => !w)) return
             const rects = clients.map((w,i) => {
@@ -199,8 +260,31 @@ KWin.SceneEffect {
             KWin.Workspace.activeWindow = target
             dismiss()
         }
+        Keys.onReleased: event => {
+            if ((event.key === Qt.Key_Meta || event.key === Qt.Key_Super_L) && metaAlone) {
+                metaAlone = false
+                dismiss()
+            }
+        }
         Keys.onPressed: event => {
             event.accepted = true
+            metaAlone = event.key === Qt.Key_Meta || event.key === Qt.Key_Super_L
+            if (!arranging) {
+                const count = shown.length
+                const text = event.text
+                if (event.key === Qt.Key_Escape) dismiss()
+                else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter)
+                    activate(shown[Math.max(0, picked)])
+                else if (count && (event.key === Qt.Key_Tab || event.key === Qt.Key_Right || event.key === Qt.Key_Down))
+                    picked = (picked + 1) % count
+                else if (count && (event.key === Qt.Key_Backtab || event.key === Qt.Key_Left || event.key === Qt.Key_Up))
+                    picked = (picked + count - 1) % count
+                else if (text.length && text.trim().length &&
+                         !(event.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier)))
+                    search(text)
+                else event.accepted = metaAlone
+                return
+            }
             if (dragging >= 0 && event.key !== Qt.Key_Escape) return
             const shift = event.modifiers & Qt.ShiftModifier
             switch (event.key) {
@@ -224,6 +308,7 @@ KWin.SceneEffect {
             }
         }
         Text {
+            visible: scene.arranging
             anchors { top: parent.top; topMargin: 36; horizontalCenter: parent.horizontalCenter }
             text: scene.branded ? "Fenêtres" : "S O R A     /     Fenêtres"
             font.family: "Inter"
@@ -236,6 +321,7 @@ KWin.SceneEffect {
             model: scene.clients
             Rectangle {
                 id: card
+                visible: scene.arranging
                 required property int index
                 required property var modelData
                 readonly property int slotIndex: scene.assignments[index] ?? index
@@ -342,7 +428,7 @@ KWin.SceneEffect {
             anchors { top: parent.top; topMargin: 73; horizontalCenter: parent.horizontalCenter }
             font.pixelSize: 13
             color: scene.warning || scene.destination >= 0 ? "#ffdaac" : "#aec4d6"
-            visible: scene.canArrange
+            visible: scene.arranging && scene.canArrange
             text: scene.warning || (scene.dragging >= 0 ?
                   (scene.destination >= 0 ? "Relâchez pour échanger les deux fenêtres" : "Déposez sur une autre fenêtre") :
                   "Glissez pour échanger   ·   Maj + ← → pour déplacer" + (scene.canPromote ? "   ·   P pour choisir la principale" : ""))
@@ -351,18 +437,18 @@ KWin.SceneEffect {
             anchors { bottom: parent.bottom; bottomMargin: 156; horizontalCenter: parent.horizontalCenter }
             color: "#d6e5f1"
             font.pixelSize: 13
-            visible: scene.clients.length > 0
+            visible: scene.arranging && scene.clients.length > 0
             font.family: "Inter"
             text: scene.layouts.length === 1 ? "Tab  ·  Fenêtre      Entrée  ·  Activer      Échap  ·  Retour" : "Tab  ·  Fenêtre      ← →  ·  Disposition      Entrée  ·  Appliquer      Échap  ·  Annuler"
         }
         Text {
             anchors.centerIn: parent
-            visible: scene.clients.length === 0
+            visible: scene.shown.length === 0
             color: "#aec4d6"
             text: "Aucune fenêtre ouverte   ·   Échap pour revenir"
         }
         Row {
-            visible: scene.layouts.length > 1
+            visible: scene.arranging && scene.layouts.length > 1
             anchors { bottom: parent.bottom; bottomMargin: 96; horizontalCenter: parent.horizontalCenter }
             spacing: 8
             Repeater {
@@ -383,6 +469,143 @@ KWin.SceneEffect {
                     }
                     HoverHandler { id: over; cursorShape: Qt.PointingHandCursor }
                     TapHandler { onTapped: scene.choice = index }
+                }
+            }
+        }
+        Item {
+            id: spread
+            anchors.fill: parent
+            visible: !scene.arranging
+            MouseArea {
+                anchors.fill: parent
+                onClicked: scene.dismiss()
+            }
+            Rectangle {
+                id: searchPill
+                width: 360; height: 40; radius: 20
+                anchors.horizontalCenter: parent.horizontalCenter
+                y: scene.topInset + 20 - 12 * (1 - scene.progress)
+                opacity: scene.progress
+                color: searchHover.containsMouse ? "#2b3d52" : "#e01a2838"
+                border.color: "#3a4f66"
+                Text {
+                    anchors.centerIn: parent
+                    text: "Tapez pour rechercher une application"
+                    color: "#aec4d6"
+                    font.family: "Inter"; font.pixelSize: 14
+                }
+                MouseArea {
+                    id: searchHover
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.IBeamCursor
+                    onClicked: scene.search("")
+                }
+            }
+            ExpoLayout {
+                id: expo
+                x: 48
+                y: scene.topInset + 84
+                width: parent.width - 96
+                height: Math.max(1, parent.height - y - scene.bottomInset - 28)
+                placementMode: width >= height ? ExpoLayout.Rows : ExpoLayout.Columns
+                Repeater {
+                    model: scene.shown
+                    ExpoCell {
+                        id: cell
+                        required property var modelData
+                        required property int index
+                        layout: expo
+                        naturalX: modelData.x - (scene.screen ? scene.screen.geometry.x : 0)
+                        naturalY: modelData.y - (scene.screen ? scene.screen.geometry.y : 0)
+                        naturalWidth: modelData.width
+                        naturalHeight: modelData.height
+                        persistentKey: String(modelData.internalId)
+                        bottomMargin: 34
+                        partialActivationFactor: scene.progress
+                        readonly property bool lit: over.containsMouse || scene.picked === index
+                        contentItem: Item {
+                            parent: spread
+                            z: cell.modelData.stackingOrder
+                            opacity: cell.modelData.minimized ? scene.progress : 1
+                            KWin.WindowThumbnail {
+                                anchors.fill: parent
+                                wId: cell.modelData.internalId
+                            }
+                            Rectangle {
+                                anchors.fill: parent
+                                anchors.margins: -5
+                                radius: 12
+                                color: "transparent"
+                                border.width: 3
+                                border.color: "#8BAEC8"
+                                opacity: cell.lit ? scene.progress : 0
+                                Behavior on opacity { NumberAnimation { duration: 120 } }
+                            }
+                            MouseArea {
+                                id: over
+                                anchors.fill: parent
+                                hoverEnabled: true
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: scene.activate(cell.modelData)
+                            }
+                            Rectangle {
+                                anchors { horizontalCenter: parent.horizontalCenter; top: parent.bottom; topMargin: 10 }
+                                width: Math.min(caption.implicitWidth + 24, parent.width + 40)
+                                height: 26; radius: 13
+                                color: "#e01a2838"
+                                opacity: scene.progress
+                                Text {
+                                    id: caption
+                                    anchors.centerIn: parent
+                                    width: Math.min(implicitWidth, parent.width - 24)
+                                    text: cell.modelData.caption
+                                    textFormat: Text.PlainText
+                                    elide: Text.ElideRight
+                                    color: "#E9EDF2"
+                                    font.family: "Inter"; font.pixelSize: 13
+                                }
+                            }
+                            Rectangle {
+                                visible: cell.lit && cell.modelData.closeable && scene.progress > .9
+                                anchors { right: parent.right; top: parent.top; margins: -12 }
+                                width: 28; height: 28; radius: 14
+                                color: closeOver.containsMouse ? "#c95d63" : "#2b3d52"
+                                border.color: "#3a4f66"
+                                Text {
+                                    anchors.centerIn: parent
+                                    text: "×"; color: "#E9EDF2"
+                                    font.pixelSize: 18
+                                }
+                                MouseArea {
+                                    id: closeOver
+                                    anchors.fill: parent
+                                    hoverEnabled: true
+                                    onClicked: cell.modelData.closeWindow()
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            Rectangle {
+                visible: scene.canArrange && scene.shown.length === scene.clients.length
+                anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: scene.bottomInset + 4 }
+                width: arrangeText.implicitWidth + 28; height: 28; radius: 14
+                opacity: scene.progress
+                color: arrangeOver.containsMouse ? "#3d5267" : "#263648"
+                Text {
+                    id: arrangeText
+                    anchors.centerIn: parent
+                    text: "Disposer les fenêtres"
+                    color: "#E9EDF2"; font.family: "Inter"; font.pixelSize: 13
+                }
+                MouseArea {
+                    id: arrangeOver
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: scene.arranging = true
                 }
             }
         }

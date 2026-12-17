@@ -89,7 +89,7 @@ public slots:
     void toggle() { desktop.toggleZen(); }
 };
 
-// Touche Super seule : [ModifierOnlyShortcuts] Meta= dans le kwinrc de la session.
+// Appelé par l'effet soraoverview à l'ouverture et à la fermeture de la vue des fenêtres.
 class OverviewControl : public QObject {
     Q_OBJECT
     Q_CLASSINFO("D-Bus Interface", "org.sora.Overview")
@@ -97,7 +97,7 @@ class OverviewControl : public QObject {
 public:
     explicit OverviewControl(Desktop &d) : desktop(d) {}
 public slots:
-    void toggle() { desktop.toggleOverview(); }
+    void shown(bool value) { desktop.setOverview(value); }
 };
 
 int main(int argc, char **argv) {
@@ -131,7 +131,7 @@ int main(int argc, char **argv) {
         if (app.arguments().contains("--selftest") &&
             !bus.registerObject("/AppTest", &apps, QDBusConnection::ExportAllInvokables | QDBusConnection::ExportAllProperties)) return 5;
         if (app.arguments().contains("--selftest") &&
-            !bus.registerObject("/Test", &desktop, QDBusConnection::ExportAllInvokables)) return 5;
+            !bus.registerObject("/Test", &desktop, QDBusConnection::ExportAllInvokables | QDBusConnection::ExportAllProperties)) return 5;
         QuickStatus status(desktop.nativeSession());
         AudioDevices audio;
         QObject::connect(&audio, &AudioDevices::chosen, &status, &QuickStatus::reread);

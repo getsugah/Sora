@@ -1,3 +1,5 @@
+        // Les essais de disposition passent par le mode « Disposer » (deux fenêtres).
+        Item { Component.onCompleted: if (scene.clients.length === 2) scene.arranging = true }
         // Direct layout API checks. No injected keyboard or pointer events.
         Timer {
             interval: 300
