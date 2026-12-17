@@ -64,6 +64,8 @@ DESK
     cp "$here/../../scripts/kvm/sora-mimeapps.list" "$root/"
     mkdir -p "$root/.local/share/color-schemes"
     cp "$here/../../scripts/kvm/share/color-schemes/"*.colors "$root/.local/share/color-schemes/"
+    mkdir -p "$root/.local/share/sora/wallpapers"
+    cp "$here/../../scripts/kvm/share/sora/wallpapers/"*.png "$root/.local/share/sora/wallpapers/"
     mkdir -p "$root/.config"
     if [[ -n ${SORA_APPIMAGE:-} ]]; then cp "$SORA_APPIMAGE" "$root/appimage-under-test"; fi
     local_musubi="$here/../../../musubi-sora/target/debug/musubi"
@@ -380,6 +382,29 @@ setting_value wallpaper | grep -qx dawn
 wallpaper "$HOME/desktop.png" | grep -qx true
 setting_value wallpaper | grep -Fxq "$HOME/desktop.png"
 wallpaper slate | grep -qx true
+# Dossier Fonds d'écran (Musubi) : ajout par copie, sans doublon, liste, choix, image illisible refusée.
+wreq() { qdbus6 org.sora.Settings1 /org/sora/Settings org.sora.Settings1.Request "$1"; }
+wget() { /usr/bin/python3 -I -c 'import json,sys; v=json.loads(sys.argv[1])[sys.argv[2]]; print("\n".join(v) if isinstance(v,list) else v)' "$(wreq '{"key":"read"}')" "$1"; }
+wdir=$(wget wallpaperDir)
+[[ -d $wdir && $wdir == */"Fonds d'écran" ]]
+wreq "{\"key\":\"addWallpaper\",\"value\":\"$HOME/desktop.png\"}" >/dev/null
+[[ -f "$wdir/desktop.png" && $(wget wallpaper) == "$wdir/desktop.png" ]]
+wreq "{\"key\":\"addWallpaper\",\"value\":\"$HOME/desktop.png\"}" >/dev/null
+[[ ! -e "$wdir/desktop (2).png" ]]
+cp "$HOME/aube.png" "$wdir/aube.png"
+[[ $(wget wallpapers | tr '\n' '|') == "$wdir/aube.png|$wdir/desktop.png|" ]]
+[[ $(wget scenes | grep -c . ) -ge 1 ]]
+wreq "{\"key\":\"wallpaper\",\"value\":\"$wdir/aube.png\"}" >/dev/null
+[[ $(wget wallpaper) == "$wdir/aube.png" ]]
+wreq "{\"key\":\"addWallpaper\",\"value\":\"$HOME/check.sh\"}" >/dev/null
+[[ $(wget wallpaper) == "$wdir/aube.png" && -n $(wget error) ]]
+if [[ -x "$HOME/capture-musubi" ]]; then
+    # Image en portrait (hors liste vérifiée ci-dessus) : vignette recadrée en 16:9.
+    /usr/bin/python3 -I -c 'import sys; from PIL import Image; Image.open(sys.argv[1]).crop((500,0,900,720)).save(sys.argv[2])' \
+        "$HOME/aube.png" "$wdir/portrait.png" 2>/dev/null || true
+    MUSUBI_CAPTURE_FULL=1 "$HOME/capture-musubi" --sora desktop && mv musubi-desktop.png musubi-fonds.png
+fi
+echo "SORA_WALLPAPER_OK" >&2
 settings defaults
 setting_value wallpaper | grep -qx night
 setting_value seconds | grep -qx false

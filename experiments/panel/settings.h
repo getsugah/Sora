@@ -145,6 +145,55 @@ class SessionSettings : public QObject {
         problem = text;
         emit errorChanged();
     }
+    // Fonds d'écran personnels : un dossier visible dans Images, rempli à la main
+    // ou par « Ajouter une image » de Musubi (copie : l'original peut disparaître).
+    static QString wallpaperDir() {
+        return QStandardPaths::writableLocation(QStandardPaths::PicturesLocation) + "/Fonds d'écran";
+    }
+    static bool imageName(const QString &name) {
+        static const QStringList kinds{"jpg", "jpeg", "png", "webp", "avif", "jxl", "bmp", "gif", "tif", "tiff"};
+        return kinds.contains(QFileInfo(name).suffix().toLower());
+    }
+    static QVariantList wallpapers() {
+        QVariantList list;
+        QDir dir(wallpaperDir());
+        const auto files = dir.entryInfoList(QDir::Files | QDir::Readable, QDir::Name | QDir::IgnoreCase);
+        for (const auto &file : files) {
+            if (!imageName(file.fileName())) continue;
+            list << file.absoluteFilePath();
+            if (list.size() >= 200) break;
+        }
+        return list;
+    }
+    static QVariantMap scenePreviews() {
+        QVariantMap map;
+        for (const QString id : {"night", "dawn", "slate"})
+            map[id] = QStandardPaths::locate(QStandardPaths::GenericDataLocation, "sora/wallpapers/" + id + ".png");
+        return map;
+    }
+    bool addWallpaper(const QString &path) {
+        const QFileInfo source(path);
+        if (!source.isAbsolute() || !source.isFile() || !source.isReadable() || !QImageReader(path).canRead()) {
+            report("Cette image ne peut pas être lue.");
+            return false;
+        }
+        const QString folder = wallpaperDir();
+        if (source.absolutePath() == folder) return SetWallpaper(source.absoluteFilePath());
+        if (!QDir().mkpath(folder)) {
+            report("Impossible de créer le dossier Fonds d’écran.");
+            return false;
+        }
+        QString target = folder + "/" + source.fileName();
+        for (int n = 2; QFileInfo::exists(target); ++n) {
+            if (QFileInfo(target).size() == source.size()) return SetWallpaper(target);  // déjà ajoutée
+            target = folder + "/" + source.completeBaseName() + " (" + QString::number(n) + ")." + source.suffix();
+        }
+        if (!QFile::copy(source.absoluteFilePath(), target)) {
+            report("Impossible de copier cette image.");
+            return false;
+        }
+        return SetWallpaper(target);
+    }
 public:
     QString wallpaper() const { return scene; }
     QUrl photo() const { return QDir::isAbsolutePath(scene) ? QUrl::fromLocalFile(scene) : QUrl(); }
@@ -155,6 +204,7 @@ public:
         connect(&shared, &SoraTheme::darkChanged, this, [this] { followToolkits(shared.dark()); notices.setDark(shared.dark()); });
         followKde(shared.dark());  // thème clair choisi avant cette version
         gtkButtons();
+        QDir().mkpath(wallpaperDir());
     }
     Q_INVOKABLE void clockFormat(bool twelve, bool showSeconds) {
         clock12 = twelve;
@@ -214,8 +264,10 @@ public slots:
         if (key != "read") { report({}); clock.clearMessage(); }
         if (key == "read") {}
         else if (key == "refresh") devices.refresh();
-        else if (key == "wallpaper" && QStringList{"night","dawn","slate"}.contains(val.toString()))
-            SetWallpaper(val.toString());
+        else if (key == "wallpaper" && val.isString()) {
+            if (!SetWallpaper(val.toString())) report("Cette image ne peut pas être lue.");
+        }
+        else if (key == "addWallpaper" && val.isString()) addWallpaper(val.toString());
         else if (key == "size" && val.toInt(-1) >= 0 && val.toInt(-1) <= 2)
             dock.customize(val.toInt(), dock.solid(), dock.indicators());
         else if (key == "solid" && val.isBool()) dock.customize(dock.dockSize(), val.toBool(), dock.indicators());
@@ -273,7 +325,8 @@ public slots:
             {"twelve", clock12}, {"dark", shared.dark()}, {"power", energy.state()}, {"keyboard", keys.state()}, {"clock", clock.state()},
             {"notifications", notices.state()}, {"size", dock.dockSize()}, {"solid", dock.solid()},
             {"indicators", dock.indicators()}, {"secondScreen", dock.secondScreen()}, {"autoHide", dock.autoHide()}, {"hardware", devices.state()}, {"busy", devices.busy() || clock.busy()},
-            {"remaining", devices.remaining()}, {"message", clock.message().isEmpty() ? devices.message() : clock.message()}, {"error", problem}};
+            {"remaining", devices.remaining()}, {"message", clock.message().isEmpty() ? devices.message() : clock.message()}, {"error", problem},
+            {"wallpaperDir", wallpaperDir()}, {"wallpapers", wallpapers()}, {"scenes", scenePreviews()}};
         return QString::fromUtf8(QJsonDocument::fromVariant(snapshot).toJson(QJsonDocument::Compact));
     }
     void CurrentDesktop(int index) {

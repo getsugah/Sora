@@ -133,3 +133,7 @@ Hoshi vit dans le shell (org.sora.Hoshi), sans démon ni index : applications pa
 ## 17 décembre 2026 — Surface des îlots plus haute que sa zone réservée
 
 La surface Layer Shell des îlots fait 88 px pour 56 px de zone exclusive : la bande inférieure, transparente et hors du masque d'entrée, accueille les infobulles. LayerShellQt ne sait pas rattacher une fenêtre popup Qt à une surface Layer Shell. Tout ce qui mesure la barre pour placer des fenêtres doit utiliser 56 px (zone exclusive), pas la hauteur de la surface.
+
+## 17 décembre 2026 — Fonds d'écran personnels dans un dossier visible
+
+Les images de fond vivent dans Images/Fonds d'écran (dossier XDG des images), visible et rempli à la main ou par « Ajouter une image… » de Musubi, qui copie l'image pour qu'un fichier déplacé ou supprimé ne fasse pas disparaître le fond. Pas de dossier caché (difficile à remplir) ni de choix du dossier (réglage de plus pour peu d'usage). L'image remplit l'écran en rognant, la même sur tous les écrans. Le shell liste le dossier et valide les chemins ; Musubi n'affiche que la galerie.
