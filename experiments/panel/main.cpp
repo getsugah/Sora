@@ -21,6 +21,7 @@
 #include "snap.h"
 #include "clipboard.h"
 #include "controlcenter.h"
+#include "hoshi.h"
 
 class Bridge : public QObject, protected QDBusContext {
     Q_OBJECT
@@ -150,13 +151,16 @@ int main(int argc, char **argv) {
         if (!bus.registerObject("/Snap", &snap, QDBusConnection::ExportAllSlots | QDBusConnection::ExportAllProperties)) return 5;
         Clipboard clipboard;
         if (!bus.registerObject("/Clipboard", &clipboard, QDBusConnection::ExportAllSlots)) return 5;
-        QQuickView hint, launcher, menu, zen, controlView, dockMenuView, snapView, clipboardView;
+        // Avant les vues : détruit après elles (la vue de Hoshi le lit jusqu'à sa fermeture).
+        Hoshi hoshi(apps, desktop, settings, clipboard);
+        if (!bus.registerObject("/Hoshi", &hoshi, QDBusConnection::ExportAllSlots)) return 5;
+        QQuickView hint, launcher, menu, zen, controlView, dockMenuView, snapView, clipboardView, hoshiView;
         // Sora UI et thème partagé pour chaque surface (un moteur QML par vue).
         auto prepare = [&](QQuickView &view) {
             view.engine()->addImportPath(qEnvironmentVariable("SORA_UI_PATH", QStringLiteral(SORA_UI_DIR)));
             attachSoraTheme(view.engine(), settings.theme());
         };
-        for (auto *view : {&hint, &launcher, &menu, &zen, &controlView, &dockMenuView, &snapView, &clipboardView}) prepare(*view);
+        for (auto *view : {&hint, &launcher, &menu, &zen, &controlView, &dockMenuView, &snapView, &clipboardView, &hoshiView}) prepare(*view);
         launcher.rootContext()->setContextProperty("apps", &apps);
         launcher.engine()->addImageProvider("apps", apps.icons());
         QObject::connect(&settings, &SessionSettings::errorChanged, &desktop, [&] {
@@ -379,6 +383,46 @@ int main(int argc, char **argv) {
         QObject::connect(&control, &ControlCenter::openChanged, &clipboard, [&] { if (control.isOpen()) clipboard.close(); });
         QObject::connect(&desktop, &Desktop::zenChanged, &clipboard, &Clipboard::close);
         QObject::connect(&desktop, &Desktop::overviewChanged, &clipboard, &Clipboard::close);
+        // Hoshi (Super+Espace, frappe dans la vue Super) : surface plein écran transparente,
+        // un clic à côté ferme ; clavier exclusif.
+        hoshiView.rootContext()->setContextProperty("hoshi", &hoshi);
+        hoshiView.engine()->addImageProvider("apps", apps.icons());
+        hoshiView.setColor(Qt::transparent);
+        hoshiView.setResizeMode(QQuickView::SizeRootObjectToView);
+        {
+            auto layer = W::get(&hoshiView);
+            layer->setScope("sora-hoshi");
+            layer->setLayer(W::LayerOverlay);
+            layer->setAnchors(all);
+            layer->setExclusiveZone(-1);
+            layer->setKeyboardInteractivity(W::KeyboardInteractivityExclusive);
+            hoshiView.setSource(QUrl::fromLocalFile(path + "Hoshi.qml"));
+            if (hoshiView.status() != QQuickView::Ready) return 4;
+        }
+        QObject::connect(&apps, &Applications::findRequested, &hoshi, &Hoshi::show);
+        QObject::connect(&hoshi, &Hoshi::openChanged, &hoshiView, [&] {
+            if (hoshi.isOpen() && !hoshiView.isVisible()) {
+                desktop.showHint({});
+                apps.close();
+                control.close();
+                dockMenu.close();
+                snap.close();
+                clipboard.close();
+                if (desktop.sessionOpen()) desktop.toggleSession();
+                outputs.place(hoshiView);
+            }
+            hoshiView.setVisible(hoshi.isOpen());
+        });
+        QObject::connect(&hoshi, &Hoshi::failed, &desktop, [&](const QString &message) {
+            desktop.showHint(message);
+            QTimer::singleShot(3000, &desktop, [&] { desktop.showHint({}); });
+        });
+        QObject::connect(&apps, &Applications::openedChanged, &hoshi, [&] { if (apps.opened()) hoshi.close(); });
+        QObject::connect(&control, &ControlCenter::openChanged, &hoshi, [&] { if (control.isOpen()) hoshi.close(); });
+        QObject::connect(&dockMenu, &DockMenu::changed, &hoshi, [&] { if (dockMenu.isOpen()) hoshi.close(); });
+        QObject::connect(&clipboard, &Clipboard::openChanged, &hoshi, [&] { if (clipboard.isOpen()) hoshi.close(); });
+        QObject::connect(&desktop, &Desktop::sessionChanged, &hoshi, [&] { if (desktop.sessionOpen()) hoshi.close(); });
+        QObject::connect(&desktop, &Desktop::zenChanged, &hoshi, [&] { if (desktop.zen()) hoshi.close(); });
         // Zen : couche au-dessus de tout, clavier exclusif pour en sortir.
         zen.rootContext()->setContextProperty("sessionSettings", &settings);
         zen.rootContext()->setContextProperty("desktop", &desktop);

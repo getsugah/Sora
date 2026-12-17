@@ -33,11 +33,16 @@ public:
     // Fiche (id, name, icon) d'une fenêtre d'après son identifiant d'application ; vide si inconnue.
     Q_INVOKABLE QVariantMap entryFor(QString appId) const;
     QQuickImageProvider *icons();
+    // Hoshi : applications triées (nom qui commence par le texte, puis mot, puis le reste).
+    QVariantList match(const QString &text, int limit) const;
+    // Ouvre un fichier ou un dossier avec l'application par défaut, hors du rôle Layer Shell.
+    bool openUri(const QString &uri);
 public slots:
     void toggle();
-    // Vue des fenêtres : la frappe ouvre la grille avec le texte déjà saisi.
+    // Vue des fenêtres : la frappe ouvre Hoshi avec le texte déjà saisi (findRequested).
     void find(QString text);
 signals:
+    void findRequested(const QString &text);
     void resultsChanged();
     void pinsChanged();
     void openedChanged();

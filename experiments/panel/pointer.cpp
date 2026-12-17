@@ -1,7 +1,7 @@
 // sora-pointer : pointeur simulé pour les essais, par l'interface EIS de KWin
 // (org.kde.KWin.EIS.RemoteDesktop). Commandes sur stdin, une par ligne :
 //   move X Y   (coordonnées globales)   down / up (bouton gauche)   rdown / rup (bouton droit)   wait MS
-//   press K / release K   (touche K : meta, a, escape, tab, enter, down, up, left, right, v)
+//   press K / release K   (touche K : meta, a à z, space, escape, tab, enter, down, up, left, right)
 // Sortie 0 si toutes les commandes ont été envoyées.
 #include <QCoreApplication>
 #include <QDBusConnection>
@@ -65,9 +65,13 @@ int main(int argc, char **argv) {
     for (int i = 0; i < 20 && !with(EI_DEVICE_CAP_KEYBOARD); ++i) pump(50);
     auto *kbd = with(EI_DEVICE_CAP_KEYBOARD);
     const auto code = [](const QString &k) {
-        return k == "meta" ? KEY_LEFTMETA : k == "a" ? KEY_A : k == "escape" ? KEY_ESC
+        // Lettres : positions QWERTY (codes evdev) ; l'agencement actif décide du caractère.
+        static const int letters[26] = {KEY_A, KEY_B, KEY_C, KEY_D, KEY_E, KEY_F, KEY_G, KEY_H, KEY_I, KEY_J,
+            KEY_K, KEY_L, KEY_M, KEY_N, KEY_O, KEY_P, KEY_Q, KEY_R, KEY_S, KEY_T, KEY_U, KEY_V, KEY_W, KEY_X, KEY_Y, KEY_Z};
+        if (k.size() == 1 && k[0] >= 'a' && k[0] <= 'z') return letters[k[0].unicode() - 'a'];
+        return k == "meta" ? KEY_LEFTMETA : k == "escape" ? KEY_ESC : k == "space" ? KEY_SPACE
              : k == "tab" ? KEY_TAB : k == "enter" ? KEY_ENTER : k == "down" ? KEY_DOWN
-             : k == "up" ? KEY_UP : k == "left" ? KEY_LEFT : k == "right" ? KEY_RIGHT : k == "v" ? KEY_V : -1;
+             : k == "up" ? KEY_UP : k == "left" ? KEY_LEFT : k == "right" ? KEY_RIGHT : -1;
     };
     QTextStream in(stdin);
     for (QString line; in.readLineInto(&line);) {

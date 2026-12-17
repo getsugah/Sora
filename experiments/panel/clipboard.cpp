@@ -294,6 +294,17 @@ void Clipboard::copy(int id) {
         emit copied();
     }
 }
+void Clipboard::copyText(const QString &text) {
+    if (text.isEmpty()) return;
+    Entry e;
+    e.kind = "text";
+    e.text = text;
+    e.time = QDateTime::currentDateTime();
+    for (const auto &t : textTypes) e.payload[t] = text.toUtf8();
+    offer(e);
+    if (!paused) add(e);
+    emit copied();
+}
 void Clipboard::remove(int id) {
     for (int i = 0; i < items.size(); ++i) {
         if (items[i].id != id) continue;

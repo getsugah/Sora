@@ -178,8 +178,27 @@ void Applications::toggle() {
     emit openedChanged();
 }
 void Applications::find(QString text) {
-    if (!showing) toggle();
-    search(text);
+    emit findRequested(text);
+}
+QVariantList Applications::match(const QString &text, int limit) const {
+    const auto term = normalized(text.trimmed());
+    if (term.isEmpty()) return {};
+    QList<QPair<int, QVariantMap>> ranked;
+    for (const auto &item : catalog) {
+        const auto map = item.toMap();
+        const auto name = normalized(map["name"].toString());
+        const auto words = map["words"].toString();
+        int score = name.startsWith(term) ? 0 : (" " + name).contains(" " + term) ? 1
+                  : (" " + words).contains(" " + term) ? 2 : words.contains(term) ? 3 : -1;
+        if (score >= 0) ranked.append({score, map});
+    }
+    std::stable_sort(ranked.begin(), ranked.end(), [](const auto &a, const auto &b) { return a.first < b.first; });
+    QVariantList rows;
+    for (const auto &r : ranked) {
+        if (rows.size() >= limit) break;
+        rows << r.second;
+    }
+    return rows;
 }
 namespace {
 // Les applications lancées par le shell ne doivent pas hériter de son rôle Layer Shell.
@@ -218,6 +237,14 @@ bool Applications::startAction(QString id, QString action) {
     }
     g_object_unref(entry);
     return found;
+}
+bool Applications::openUri(const QString &uri) {
+    auto context = launchContext();
+    GError *error = nullptr;
+    const bool ok = g_app_info_launch_default_for_uri(uri.toUtf8().constData(), context, &error);
+    g_object_unref(context);
+    g_clear_error(&error);
+    return ok;
 }
 bool Applications::start(QString id) {
     if (lookup(id).isEmpty()) return false;

@@ -36,6 +36,7 @@ icons = {
     'media-skip-backward': 'M19 5L9 12l10 7Z M5 5v14',
     'go-previous': 'M21 12H4 M10 6l-6 6 6 6',
     'pan-end': 'M9 5l7 7-7 7',
+    'system-search': 'M16 10a6 6 0 1 1-12 0 6 6 0 0 1 12 0 M14.5 14.5L21 21',
     'power-profile': 'M13 2L4 14h7l-1 8 9-12h-7Z',
 }
 icons['view-refresh'] = icons['system-reboot']

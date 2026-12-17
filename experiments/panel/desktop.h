@@ -140,14 +140,19 @@ public:
     Q_INVOKABLE void sessionAction(QString action) {
         if (!menuOpen || !nativeSession()) return;
         toggleSession();
+        systemAction(action);
+    }
+    // Menu de session et Hoshi : verrouiller, se déconnecter, mettre en veille, redémarrer, éteindre.
+    void systemAction(const QString &action) {
+        if (!nativeSession()) return;
         if (action == "logout") return leave();
         const bool lock = action == "lock";
-        if (!lock && action != "poweroff" && action != "reboot") return;
+        if (!lock && action != "poweroff" && action != "reboot" && action != "suspend") return;
         auto bus = lock ? QDBusConnection::sessionBus() : QDBusConnection::systemBus();
         auto msg = lock ? QDBusMessage::createMethodCall("org.freedesktop.ScreenSaver", "/ScreenSaver",
                 "org.freedesktop.ScreenSaver", "Lock") :
             QDBusMessage::createMethodCall("org.freedesktop.login1", "/org/freedesktop/login1",
-                "org.freedesktop.login1.Manager", action == "poweroff" ? "PowerOff" : "Reboot");
+                "org.freedesktop.login1.Manager", action == "poweroff" ? "PowerOff" : action == "suspend" ? "Suspend" : "Reboot");
         if (!lock) msg << true;
         auto reply = new QDBusPendingCallWatcher(bus.asyncCall(msg), this);
         connect(reply, &QDBusPendingCallWatcher::finished, this, [this,reply] {

@@ -51,6 +51,10 @@ DESK
     echo 255 > "$root/backlight/essai/max_brightness"
     echo 128 > "$root/backlight/essai/brightness"
     mkdir -p "$root/.local/share/plasma/shells"
+    # Fichiers personnels pour Hoshi (relus à l'ouverture, au plus une fois par minute).
+    mkdir -p "$root/Documents/Projets"
+    echo essai > "$root/Documents/Rapport annuel 2026.odt"
+    echo essai > "$root/Documents/Projets/feuille de route.md"
     cp -r "$here/../../scripts/kvm/share/plasma/shells/org.kde.plasma.desktop" "$root/.local/share/plasma/shells/"
     # Facultatif : vrai réseau Wi-Fi de test (SORA_WIFI_SSID, SORA_WIFI_PASSWORD).
     if [[ -n ${SORA_WIFI_SSID:-} ]]; then printf '%s\n%s\n' "$SORA_WIFI_SSID" "$SORA_WIFI_PASSWORD" > "$root/wifi-test"; fi
@@ -797,10 +801,12 @@ if [[ -x "$HOME/sora-pointer" ]]; then
     super; overview_on
     keys 'press a' 'wait 40' 'release a' 'wait 700'
     if overview_on; then echo "super : la frappe ne ferme pas la vue" >&2; exit 1; fi
-    [[ $(appprop opened) == true && $(appprop query) == a ]] || { echo "super : grille $(appprop opened) « $(appprop query) »" >&2; exit 1; }
+    hstate() { qdbus6 org.sora.Probe /Hoshi org.sora.Hoshi.describe; }
+    hstate | grep -q '"open":true' && hstate | grep -q '"text":"a"' || { echo "super : Hoshi $(hstate)" >&2; exit 1; }
+    [[ $(appprop opened) == false ]]
     capture super-recherche
     keys 'press escape' 'wait 40' 'release escape' 'wait 400'
-    [[ $(appprop opened) == false ]]
+    hstate | grep -q '"open":false'
     super; overview_on
     keys 'press tab' 'wait 40' 'release tab' 'wait 100' 'press enter' 'wait 40' 'release enter' 'wait 700'
     if overview_on; then echo "super : Entrée n'active pas" >&2; exit 1; fi
@@ -897,6 +903,10 @@ EOF
     from=""
     rclick
     echo "menu de Hako : $(menu)" >&2
+    if ! menu | grep -q '"open":true'; then
+        capture echec-menu-hako
+        echo "menu de Hako : non ouvert, épinglés « $(grep '^pinned=' .config/Sora/Minato.conf) »" >&2
+    fi
     menu | grep -q '"open":true' && menu | grep -q '"pinnable":false'
     menu | grep -q '"windows":\[{"active"'
     menu | grep -q '"name":"Téléchargements"'
@@ -1013,6 +1023,47 @@ if [[ -x "$HOME/sora-pointer" ]] && command -v wl-copy >/dev/null; then
     clip | /usr/bin/python3 -I -c 'import json,sys; e=json.load(sys.stdin)["entries"]; assert [x["text"] for x in e] == ["Second texte"] and e[0]["pinned"], e'
     pkill -x wl-copy || true
     echo "SORA_CLIPBOARD_OK" >&2
+fi
+# Hoshi : Super+Espace au clavier simulé, frappe réelle « fire », puis requêtes par D-Bus :
+# calcul copié, conversion, fichiers, réglages, actions avec confirmation.
+if [[ -x "$HOME/sora-pointer" ]]; then
+    hq() { qdbus6 org.sora.Probe /Hoshi org.sora.Hoshi."$@"; }
+    hfirst() { /usr/bin/python3 -I -c '
+import json, sys
+d = json.loads(sys.argv[1]); want = sys.argv[2]
+rows = [r for r in d["results"] if r["section"] == want] if want else d["results"]
+print(rows[0]["title"] + " | " + rows[0]["detail"] if rows else "-")' "$(hq describe)" "${1:-}"; }
+    keys 'press meta' 'wait 60' 'press space' 'wait 60' 'release space' 'wait 60' 'release meta' 'wait 600'
+    hq describe | grep -q '"open":true' || { echo "hoshi : Super+Espace sans effet" >&2; exit 1; }
+    keys 'press f' 'wait 30' 'release f' 'press i' 'wait 30' 'release i' 'press r' 'wait 30' 'release r' 'press e' 'wait 30' 'release e' 'wait 500'
+    hq describe | grep -q '"text":"fire"' || { echo "hoshi : frappe non reçue $(hq describe)" >&2; exit 1; }
+    [[ $(hfirst Applications) == Firefox* ]] || { echo "hoshi : applications « $(hfirst Applications) »" >&2; exit 1; }
+    capture hoshi-application
+    hq query "2+3*4"; [[ $(hfirst) == "= 14 | "* ]]
+    capture hoshi-calcul
+    hq activate 0
+    sleep .4
+    [[ $(wl-paste -n) == 14 ]] || { echo "hoshi : presse-papiers « $(wl-paste -n) »" >&2; exit 1; }
+    hq describe | grep -q '"open":false'
+    hq show "10 km en mi"; [[ $(hfirst Conversion) == "10 km = 6,21371192237 mi | "* ]]
+    for i in {1..30}; do hq describe | grep -q '"files":0' || break; sleep .2; done
+    hq query rapport; [[ $(hfirst Fichiers) == "Rapport annuel 2026.odt | ~/Documents" ]] || { echo "hoshi : fichiers « $(hfirst Fichiers) »" >&2; exit 1; }
+    hq query "feuille"; [[ $(hfirst Fichiers) == "feuille de route.md | ~/Documents/Projets" ]]
+    hq query "wifi"; [[ $(hfirst Réglages) == "Connexions | Musubi" ]]
+    hq query "sombre"; [[ $(hfirst Actions) == "Passer au thème clair | " ]]
+    hq query "éteindre"; [[ $(hfirst Actions) == "Éteindre | Demande une confirmation" ]]
+    n=$(/usr/bin/python3 -I -c 'import json,sys; print([r["title"] for r in json.loads(sys.argv[1])["results"]].index("Éteindre"))' "$(hq describe)")
+    hq activate "$n"
+    [[ $(hfirst Actions) == "Éteindre | Entrée de nouveau pour confirmer" ]]
+    hq describe | grep -q '"open":true' && ! hq describe | grep -q '"last":"action:poweroff"'
+    capture hoshi-confirmation
+    hq activate "$n"
+    hq describe | grep -q '"last":"action:poweroff"' && hq describe | grep -q '"open":false'
+    hq show "zzzqqq"; [[ $(hfirst) == - ]]
+    keys 'press escape' 'wait 40' 'release escape' 'wait 300'
+    hq describe | grep -q '"open":false'
+    echo "hoshi : Super+Espace, frappe, calcul copié, conversion, fichiers, réglages, confirmation" >&2
+    echo "SORA_HOSHI_OK" >&2
 fi
 # Glisser un fichier de Hako vers Kotoba (pointeur simulé par EIS) : le glisser sort de Hako
 # et devient un glisser du système ; Kotoba reçoit le chemin du fichier.

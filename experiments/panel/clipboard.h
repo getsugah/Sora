@@ -41,6 +41,8 @@ public slots:
     void close();
     // Remet l'élément dans le presse-papiers (Ctrl+V le colle ensuite) et ferme le panneau.
     void copy(int id);
+    // Hoshi : met un texte (résultat de calcul) dans le presse-papiers.
+    void copyText(const QString &text);
     void remove(int id);
     void pin(int id);
     // Efface tout sauf les éléments épinglés.

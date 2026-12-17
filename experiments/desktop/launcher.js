@@ -32,3 +32,7 @@ publishDesktop();
 registerShortcut("SoraClipboard", "Sora — Presse-papiers", "Meta+V", function() {
     callDBus("org.sora.Probe", "/Clipboard", "org.sora.Clipboard", "toggle");
 });
+// Super+Espace : Hoshi, recherche universelle (org.sora.Hoshi).
+registerShortcut("SoraHoshi", "Sora — Recherche (Hoshi)", "Meta+Space", function() {
+    callDBus("org.sora.Probe", "/Hoshi", "org.sora.Hoshi", "toggle");
+});
