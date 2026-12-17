@@ -117,3 +117,7 @@ Super seul ouvre une vue à la GNOME : les fenêtres de l'écran glissent de leu
 ## 17 décembre 2026 — Dispositions depuis la fenêtre : tuilage rapide de KWin
 
 Le menu au survol du bouton agrandir et Super+flèches s'appuient sur le tuilage rapide natif de KWin (moitiés, quarts, restauration de la taille d'origine), sans moteur de tuilage propre. Super+flèches garde les raccourcis par défaut de KWin (Super+↑ = moitié haute, combinable en quart), et non le Super+↑ = agrandir de GNOME/Windows : les quarts au clavier restent ainsi possibles ; à revoir si Getsugah préfère l'usage GNOME. La décoration prévient le shell par D-Bus (org.sora.Snap) ; le shell interroge KWin par un script éphémère (position du pointeur, fenêtre dessous) et applique le choix par un second script. Les dispositions multi-fenêtres (1+2, principale + secondaire) restent dans la vue Super.
+
+## 17 décembre 2026 — Presse-papiers : protocole wlr-data-control dans le shell
+
+L'historique (Super+V) est suivi par le shell lui-même via wlr-data-control (KWin 6.3 l'accorde sans autorisation), sans Klipper ni outil externe. Historique en mémoire seulement ; seuls les épinglés sont écrits sur disque (~/.local/share/sora/presse-papiers.json, mode 600). Choisir un élément le remet dans le presse-papiers sans simuler Ctrl+V (les terminaux collent avec Ctrl+Maj+V) ; collage automatique à reconsidérer si Getsugah le souhaite. Le shell reprend la sélection quand son propriétaire se ferme.

@@ -19,6 +19,7 @@
 #include "outputs.h"
 #include "dockmenu.h"
 #include "snap.h"
+#include "clipboard.h"
 
 class Bridge : public QObject, protected QDBusContext {
     Q_OBJECT
@@ -144,13 +145,15 @@ int main(int argc, char **argv) {
             !bus.registerObject("/DockMenuTest", &dockMenu, QDBusConnection::ExportAllSlots | QDBusConnection::ExportAllProperties)) return 5;
         Snap snap;
         if (!bus.registerObject("/Snap", &snap, QDBusConnection::ExportAllSlots | QDBusConnection::ExportAllProperties)) return 5;
-        QQuickView hint, launcher, menu, zen, sound, dockMenuView, snapView;
+        Clipboard clipboard;
+        if (!bus.registerObject("/Clipboard", &clipboard, QDBusConnection::ExportAllSlots)) return 5;
+        QQuickView hint, launcher, menu, zen, sound, dockMenuView, snapView, clipboardView;
         // Sora UI et thème partagé pour chaque surface (un moteur QML par vue).
         auto prepare = [&](QQuickView &view) {
             view.engine()->addImportPath(qEnvironmentVariable("SORA_UI_PATH", QStringLiteral(SORA_UI_DIR)));
             attachSoraTheme(view.engine(), settings.theme());
         };
-        for (auto *view : {&hint, &launcher, &menu, &zen, &sound, &dockMenuView, &snapView}) prepare(*view);
+        for (auto *view : {&hint, &launcher, &menu, &zen, &sound, &dockMenuView, &snapView, &clipboardView}) prepare(*view);
         launcher.rootContext()->setContextProperty("apps", &apps);
         launcher.engine()->addImageProvider("apps", apps.icons());
         QObject::connect(&settings, &SessionSettings::errorChanged, &desktop, [&] {
@@ -321,6 +324,42 @@ int main(int argc, char **argv) {
         QObject::connect(&dockMenu, &DockMenu::changed, &snap, [&] { if (dockMenu.isOpen()) snap.close(); });
         QObject::connect(&desktop, &Desktop::zenChanged, &snap, &Snap::close);
         QObject::connect(&desktop, &Desktop::overviewChanged, &snap, &Snap::close);
+        // Presse-papiers (Super+V, script launcher.js) : centré sur l'écran du pointeur, clavier exclusif.
+        clipboardView.rootContext()->setContextProperty("clipboard", &clipboard);
+        clipboardView.engine()->addImageProvider("clip", clipboard.images());
+        clipboardView.setColor(Qt::transparent);
+        {
+            auto layer = W::get(&clipboardView);
+            layer->setScope("sora-clipboard");
+            layer->setLayer(W::LayerOverlay);
+            layer->setAnchors(W::Anchors());
+            layer->setExclusiveZone(0);
+            layer->setKeyboardInteractivity(W::KeyboardInteractivityExclusive);
+            clipboardView.setSource(QUrl::fromLocalFile(path + "ClipboardPanel.qml"));
+            if (clipboardView.status() != QQuickView::Ready) return 4;
+        }
+        QObject::connect(&clipboard, &Clipboard::openChanged, &clipboardView, [&] {
+            if (clipboard.isOpen()) {
+                desktop.showHint({});
+                apps.close();
+                audio.close();
+                dockMenu.close();
+                snap.close();
+                if (desktop.sessionOpen()) desktop.toggleSession();
+                outputs.place(clipboardView);
+            }
+            clipboardView.setVisible(clipboard.isOpen());
+        });
+        QObject::connect(&clipboard, &Clipboard::copied, &desktop, [&] {
+            desktop.showHint(QStringLiteral("Copié"));
+            QTimer::singleShot(1500, &desktop, [&] { if (desktop.hint() == QStringLiteral("Copié")) desktop.showHint({}); });
+        });
+        QObject::connect(&apps, &Applications::openedChanged, &clipboard, [&] { if (apps.opened()) clipboard.close(); });
+        QObject::connect(&dockMenu, &DockMenu::changed, &clipboard, [&] { if (dockMenu.isOpen()) clipboard.close(); });
+        QObject::connect(&desktop, &Desktop::sessionChanged, &clipboard, [&] { if (desktop.sessionOpen()) clipboard.close(); });
+        QObject::connect(&audio, &AudioDevices::openChanged, &clipboard, [&] { if (audio.isOpen()) clipboard.close(); });
+        QObject::connect(&desktop, &Desktop::zenChanged, &clipboard, &Clipboard::close);
+        QObject::connect(&desktop, &Desktop::overviewChanged, &clipboard, &Clipboard::close);
         // Zen : couche au-dessus de tout, clavier exclusif pour en sortir.
         zen.rootContext()->setContextProperty("sessionSettings", &settings);
         zen.rootContext()->setContextProperty("desktop", &desktop);

@@ -867,6 +867,50 @@ JS
     sleep .5
     echo "SORA_SNAP_OK" >&2
 fi
+# Presse-papiers (Super+V) : copies réelles par wl-copy (texte, image, fichiers), panneau
+# ouvert au clavier, élément remis dans le presse-papiers, reprise quand la source se ferme,
+# épinglage enregistré, pause, effacement.
+if [[ -x "$HOME/sora-pointer" ]] && command -v wl-copy >/dev/null; then
+    clip() { qdbus6 org.sora.Probe /Clipboard org.sora.Clipboard.describe; }
+    clipid() { clip | /usr/bin/python3 -I -c 'import json,sys; print(next(e["id"] for e in json.load(sys.stdin)["entries"] if e["text"] == sys.argv[1]))' "$1"; }
+    has() { for i in {1..30}; do clip | grep -qF "$1" && return 0; sleep .1; done; echo "presse-papiers : « $1 » absent : $(clip)" >&2; return 1; }
+    clip | grep -q '"available":true' || { echo "presse-papiers : protocole indisponible $(clip)" >&2; exit 1; }
+    wl-copy "Premier texte"; has '"text":"Premier texte"'
+    wl-copy "Second texte"; has '"text":"Second texte"'
+    /usr/bin/python3 -I -c 'from PIL import Image; Image.new("RGB", (40, 20), (96, 155, 197)).save("clip.png")'
+    wl-copy --type image/png < clip.png; has '"text":"Image 40 × 20"'
+    printf 'file://%s/home/Documents/Lire%%20ici.txt\r\n' "$HOME" | wl-copy --type text/uri-list
+    has '"kind":"files"'
+    clip | grep -qF "home/Documents/Lire ici.txt"
+    printf '%s\n' 'press meta' 'wait 40' 'press v' 'wait 40' 'release v' 'wait 40' 'release meta' 'wait 600' | "$HOME/sora-pointer"
+    clip | grep -q '"open":true' || { echo "presse-papiers : Super+V sans effet" >&2; exit 1; }
+    capture presse-papiers
+    # Deuxième ligne (l'image) puis Entrée : l'image revient dans le presse-papiers.
+    printf '%s\n' 'press down' 'wait 40' 'release down' 'wait 100' 'press enter' 'wait 40' 'release enter' 'wait 600' | "$HOME/sora-pointer"
+    clip | grep -q '"open":false'
+    wl-paste --list-types | grep -qx image/png || { echo "presse-papiers : image non remise ($(wl-paste --list-types | tr '\n' ' '))" >&2; exit 1; }
+    qdbus6 org.sora.Probe /Clipboard org.sora.Clipboard.copy "$(clipid 'Premier texte')"
+    sleep .4
+    [[ $(wl-paste --no-newline) == "Premier texte" ]] || { echo "presse-papiers : collage « $(wl-paste) »" >&2; exit 1; }
+    clip | /usr/bin/python3 -I -c 'import json,sys; assert json.load(sys.stdin)["entries"][0]["text"] == "Premier texte"'
+    # Application source fermée : le shell reprend le dernier élément.
+    wl-copy "Texte éphémère"; has '"text":"Texte éphémère"'
+    pkill -x wl-copy; sleep .6
+    [[ $(wl-paste --no-newline 2>/dev/null) == "Texte éphémère" ]] || { echo "presse-papiers : pas de reprise après fermeture" >&2; exit 1; }
+    qdbus6 org.sora.Probe /Clipboard org.sora.Clipboard.pin "$(clipid 'Second texte')"
+    [[ $(stat -c %a .local/share/sora/presse-papiers.json) == 600 ]] && grep -q 'Second texte' .local/share/sora/presse-papiers.json
+    # Marque des gestionnaires de mots de passe (KeePassXC…) : jamais retenu.
+    printf secret | wl-copy --type x-kde-passwordManagerHint; sleep .6
+    if clip | grep -q '"text":"secret"'; then echo "presse-papiers : secret enregistré" >&2; exit 1; fi
+    qdbus6 org.sora.Probe /Clipboard org.sora.Clipboard.setPaused true
+    wl-copy "Pendant la pause"; sleep .6
+    if clip | grep -q "Pendant la pause"; then echo "presse-papiers : enregistré pendant la pause" >&2; exit 1; fi
+    qdbus6 org.sora.Probe /Clipboard org.sora.Clipboard.setPaused false
+    qdbus6 org.sora.Probe /Clipboard org.sora.Clipboard.clear
+    clip | /usr/bin/python3 -I -c 'import json,sys; e=json.load(sys.stdin)["entries"]; assert [x["text"] for x in e] == ["Second texte"] and e[0]["pinned"], e'
+    pkill -x wl-copy || true
+    echo "SORA_CLIPBOARD_OK" >&2
+fi
 # Glisser un fichier de Hako vers Kotoba (pointeur simulé par EIS) : le glisser sort de Hako
 # et devient un glisser du système ; Kotoba reçoit le chemin du fichier.
 if [[ -x "$HOME/sora-pointer" ]]; then

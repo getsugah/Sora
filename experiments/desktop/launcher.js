@@ -27,3 +27,8 @@ function publishDesktop() {
 workspace.currentDesktopChanged.connect(publishDesktop);
 workspace.desktopsChanged.connect(publishDesktop);
 publishDesktop();
+
+// Super+V : historique du presse-papiers (panneau du shell, org.sora.Clipboard).
+registerShortcut("SoraClipboard", "Sora — Presse-papiers", "Meta+V", function() {
+    callDBus("org.sora.Probe", "/Clipboard", "org.sora.Clipboard", "toggle");
+});

@@ -15,3 +15,6 @@ Préférence de Getsugah pour Sora — indicateur des bureaux virtuels facultati
 ## Plusieurs écrans
 
 Fond d'écran sur chaque écran. Écran principal (priorité 1 dans la page Écrans) : îlots et dock. Autres écrans, réglage « Autres écrans » de la page Écrans : dock (par défaut), dock et îlots, ou fond seul. Avec un dock par écran, chacun ne montre que les fenêtres placées sur son écran ; les applications épinglées restent sur tous les docks. Les fenêtres du shell (applications, session, son, info-bulle) s'ouvrent sur l'écran où le pointeur est passé en dernier ; Zen couvre l'écran principal.
+
+## Presse-papiers
+Super+V : historique de ce qui a été copié (textes, images, fichiers), au centre de l'écran du pointeur. Saisir filtre les textes ; flèches et Entrée remettent l'élément dans le presse-papiers (Ctrl+V le colle ensuite, rien n'est collé automatiquement) ; Suppr ou × l'efface ; l'épingle le garde en tête et d'une session à l'autre ; « Pause » arrête l'enregistrement ; « Tout effacer » garde les épinglés. 50 éléments non épinglés au plus, en mémoire seulement. Les contenus marqués secrets par les gestionnaires de mots de passe ne sont jamais retenus. Quand l'application d'où vient la copie se ferme, le dernier élément reste collable.
