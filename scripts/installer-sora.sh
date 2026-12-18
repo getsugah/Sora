@@ -113,18 +113,36 @@ packages=(
     xdg-utils xdg-user-dirs mako-notifier libnotify-bin
     # applications de départ
     firefox-esr firefox-esr-l10n-fr mousepad imv
+    # Installation sans les paquets « recommandés » : ceux de KWin entraînaient tout Plasma
+    # (bureau, Discover, KDE Connect, Paramètres système…), ceux de lxqt-policykit une partie
+    # de LXQt, soit environ 900 paquets inutiles. Les recommandés utiles sont repris ici.
+    # son des portables, Wi-Fi (réglementation, micrologiciels), disques chiffrés, partage de connexion
+    alsa-ucm-conf alsa-topology-conf wireless-regdb firmware-intel-misc firmware-mediatek
+    firmware-ath9k-htc firmware-carl9170 systemd-cryptsetup dnsmasq-base usb-modeswitch
+    # vidéo accélérée et lecture dans Firefox, icônes SVG et images (WebP…) des applications Qt
+    mesa-va-drivers mesa-vdpau-drivers libavcodec61 qt6-svg-plugins qt6-image-formats-plugins
+    # portail des applications (dialogues de fichiers, thème sombre à chaud, Flatpak)
+    xdg-desktop-portal xdg-desktop-portal-gtk
+    # éditeurs proposés par le centre de contrôle, clés USB et téléphones, Bluetooth (fichiers)
+    nm-connection-editor blueman gvfs-fuse bluez-obexd usbmuxd pkexec
+    # polices pour les pages en d'autres écritures (dont le japonais), correcteur français
+    fonts-noto-core fonts-noto-cjk hunspell-fr
+    # outils courants
+    git rsync less fdisk e2fsprogs pciutils usbutils zstd fwupd smartmontools
+    # applications AppImage, lecture audio et vidéo des applications GTK
+    libfuse2t64 gstreamer1.0-plugins-good
 )
 case $cpu in
-    GenuineIntel) packages+=(intel-microcode) ;;
+    GenuineIntel) packages+=(intel-microcode intel-media-va-driver firmware-intel-graphics) ;;
     AuthenticAMD) packages+=(amd64-microcode) ;;
 esac
 if $nvidia; then
-    packages+=(linux-headers-amd64 nvidia-driver firmware-misc-nonfree)
+    packages+=(linux-headers-amd64 nvidia-driver firmware-misc-nonfree firmware-nvidia-graphics nvidia-vulkan-icd)
 fi
-apt-get install -y "${packages[@]}"
+apt-get install -y --no-install-recommends "${packages[@]}"
 
 say "Bureau Sora et Musubi (avec leurs dépendances)"
-apt-get install -y "$musubi" "$session"
+apt-get install -y --no-install-recommends "$musubi" "$session"
 
 # ---------------------------------------------------------------- configuration
 say "Compte $user"
@@ -139,7 +157,7 @@ fi
 
 if [[ $rootfs == btrfs ]] && $snapshots; then
     say "Instantanés Btrfs (Snapper)"
-    apt-get install -y btrfs-progs snapper
+    apt-get install -y --no-install-recommends btrfs-progs snapper
     install -m755 "$here/sora-instantanes" /usr/sbin/sora-instantanes
     cat >/etc/systemd/system/sora-instantanes.service <<'EOT'
 [Unit]

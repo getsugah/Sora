@@ -145,3 +145,7 @@ L'écran texte agreety est remplacé par sora-greeter, client greetd en Qt Quick
 ## 18 décembre 2026 — Démarrage graphique : thème GRUB et Plymouth « script »
 
 GRUB garde le menu (5 s) avec un thème Sora (paysage de nuit, carte, Inter) ; Plymouth utilise le module script (logo et trois points), sans dépendre de plymouth-themes. Activation par /usr/lib/sora/sora-boot-theme (installateur), réglages dans /etc/default/grub.d/sora.cfg : /etc/default/grub reste celui de Debian et la suppression du fichier ramène le menu texte. Le nom des entrées reste celui de Debian (GRUB_DISTRIBUTOR non modifié : il sert aussi d'identifiant EFI à grub-install). Pas de « plymouth quit --retain-splash » : greetd ne prenait plus l'écran.
+
+## 18 décembre 2026 — Installation sans paquets « recommandés »
+
+installer-sora.sh installe avec --no-install-recommends et une liste explicite des recommandés utiles. Raison : les recommandés de KWin et de LXQt entraînaient Plasma et ses applications (≈750 paquets de plus sur un système vierge). KDE se limite aux dépendances obligatoires de KWin (kded6, kio6, kwallet6, plasma-desktoptheme). Les installations faites ensuite par l'utilisateur (apt, Musubi) gardent le comportement normal de Debian.
