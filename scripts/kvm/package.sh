@@ -9,9 +9,10 @@ lib="$root/usr/lib/sora"
 effect="$root/usr/share/kwin/effects/soraoverview"
 mkdir -p "$root"/{DEBIAN,usr/bin,usr/share/wayland-sessions,usr/share/applications,etc/xdg/menus} "$lib" "$effect"
 cp -r experiments/desktop/symbols "$lib/"
-# Sora UI : module QML partagé, trouvé via SORA_UI_PATH (sora-session).
-mkdir -p "$lib/ui/Sora"
-cp -r ui/Sora/UI "$lib/ui/Sora/"
+# Sora UI : module QML compilé (un greffon, QML précompilé), trouvé via SORA_UI_PATH (sora-session).
+mkdir -p "$lib/ui/Sora/UI"
+install -m644 "$build/qml/Sora/UI/qmldir" "$build/qml/Sora/UI/soraui.qmltypes" "$lib/ui/Sora/UI/"
+install -m755 -s "$build/qml/Sora/UI/libsoraui.so" "$lib/ui/Sora/UI/"
 # Accès du shell à org_kde_plasma_window_management (docs/KWIN.md) : fiche
 # déclarant l'interface et menu XDG pour que KService l'indexe.
 cp experiments/wm-probe/sora-applications.menu "$root/etc/xdg/menus/"
@@ -225,7 +226,7 @@ DesktopNames=Sora
 EOT
 cat > "$root/DEBIAN/control" <<'EOT'
 Package: sora-session
-Version: 0.1~preview47
+Version: 0.1~preview48
 Section: x11
 Priority: optional
 Architecture: amd64

@@ -11,11 +11,11 @@ if(AMDGPU_FOUND)
 endif()
 add_executable(myaku main.cpp ../common/soratheme.h ../common/sorathemeqml.h)
 target_link_libraries(myaku PRIVATE myaku-core Qt6::OpenGL)
-target_compile_definitions(myaku PRIVATE SORA_UI_DIR="${CMAKE_CURRENT_SOURCE_DIR}/../../ui"
+target_compile_definitions(myaku PRIVATE SORA_UI_DIR="${SORA_UI_IMPORT_DIR}"
                                          MYAKU_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
 add_executable(myaku-test myaku-test.cpp ../common/soratheme.h)
 target_link_libraries(myaku-test PRIVATE myaku-core Qt6::Test)
-target_compile_definitions(myaku-test PRIVATE SORA_UI_DIR="${CMAKE_CURRENT_SOURCE_DIR}/../../ui"
+target_compile_definitions(myaku-test PRIVATE SORA_UI_DIR="${SORA_UI_IMPORT_DIR}"
                                               MYAKU_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
 add_test(NAME myaku COMMAND myaku-test)
 set_tests_properties(myaku PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")

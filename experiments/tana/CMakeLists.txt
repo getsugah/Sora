@@ -10,7 +10,7 @@ target_link_libraries(tana-core PUBLIC Qt6::Quick Qt6::Concurrent Qt6::DBus PkgC
 target_compile_definitions(tana-core PRIVATE QT_NO_KEYWORDS)
 add_executable(tana main.cpp ../common/soratheme.h ../common/sorathemeqml.h)
 target_link_libraries(tana PRIVATE tana-core)
-target_compile_definitions(tana PRIVATE SORA_UI_DIR="${CMAKE_CURRENT_SOURCE_DIR}/../../ui"
+target_compile_definitions(tana PRIVATE SORA_UI_DIR="${SORA_UI_IMPORT_DIR}"
                                         TANA_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
 add_executable(tana-test tana-test.cpp)
 target_link_libraries(tana-test PRIVATE tana-core Qt6::Test)
