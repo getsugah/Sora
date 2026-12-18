@@ -36,3 +36,8 @@ registerShortcut("SoraClipboard", "Sora — Presse-papiers", "Meta+V", function(
 registerShortcut("SoraHoshi", "Sora — Recherche (Hoshi)", "Meta+Space", function() {
     callDBus("org.sora.Probe", "/Hoshi", "org.sora.Hoshi", "toggle");
 });
+// Impr. écran : capture d'écran et vidéo (sora-capture, lancé par activation D-Bus au besoin ;
+// pendant un enregistrement, la même touche l'arrête).
+registerShortcut("SoraCapture", "Sora — Capture d'écran", "Print", function() {
+    callDBus("org.sora.Capture", "/Capture", "org.sora.Capture", "Activate");
+});

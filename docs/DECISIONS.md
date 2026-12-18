@@ -149,3 +149,7 @@ GRUB garde le menu (5 s) avec un thème Sora (paysage de nuit, carte, Inter) ; P
 ## 18 décembre 2026 — Installation sans paquets « recommandés »
 
 installer-sora.sh installe avec --no-install-recommends et une liste explicite des recommandés utiles. Raison : les recommandés de KWin et de LXQt entraînaient Plasma et ses applications (≈750 paquets de plus sur un système vierge). KDE se limite aux dépendances obligatoires de KWin (kded6, kio6, kwallet6, plasma-desktoptheme). Les installations faites ensuite par l'utilisateur (apt, Musubi) gardent le comportement normal de Debian.
+
+## 18 décembre 2026 — Capture d'écran et vidéo : sora-capture
+
+Outil propre à Sora, sur le modèle de GNOME (calque sur l'écran, Sélection/Écran/Fenêtre, photo ou vidéo), plutôt que Spectacle (application KDE complète, interface étrangère au shell). Briques de KWin et de Debian : ScreenShot2 pour les photos, zkde_screencast + PipeWire + KPipeWire pour la vidéo (sans xdg-desktop-portal-kde), wl-copy pour le presse-papiers. Programme séparé du shell, lancé par activation D-Bus à la touche Impr. écran : un plantage de la capture n'atteint pas le bureau.

@@ -49,3 +49,14 @@ add_test(NAME hoshi COMMAND hoshi-test)
 # Écran de connexion graphique (greetd + cage).
 add_executable(sora-greeter ../greeter/greeter.cpp)
 target_link_libraries(sora-greeter PRIVATE Qt6::Quick Qt6::DBus Qt6::Network)
+# Capture d'écran et enregistrement vidéo (KWin ScreenShot2, zkde_screencast, KPipeWire).
+find_package(KPipeWire)
+find_package(PlasmaWaylandProtocols)
+if(KPipeWire_FOUND AND PlasmaWaylandProtocols_FOUND)
+    add_executable(sora-capture ../capture/capture.cpp)
+    qt6_generate_wayland_protocol_client_sources(sora-capture FILES
+        ${PLASMA_WAYLAND_PROTOCOLS_DIR}/zkde-screencast-unstable-v1.xml)
+    target_compile_definitions(sora-capture PRIVATE SORA_UI_DIR="${CMAKE_CURRENT_SOURCE_DIR}/../../ui")
+    target_link_libraries(sora-capture PRIVATE Qt6::Quick Qt6::DBus Qt6::WaylandClient LayerShellQt::Interface
+        Plasma::KWaylandClient K::KPipeWireRecord)
+endif()
