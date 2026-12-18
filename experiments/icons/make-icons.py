@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Icônes d'applications de Sora : carré arrondi, dégradé, symbole blanc.
-Usage : make-icons.py [dossier des SVG] [--theme]
+Usage : make-icons.py [dossier des SVG] [--theme] [--dock <dossier>]
 Avec --theme, le dossier est <thème>/scalable/apps et index.theme est écrit dans <thème>."""
 import os, sys
 
-OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(__file__), "scalable")
+OUT = sys.argv[1] if len(sys.argv) > 1 and not sys.argv[1].startswith("--") else os.path.join(os.path.dirname(__file__), "scalable")
 
 def tile(name, top, bottom, glyph):
     return f'''<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
@@ -80,7 +80,34 @@ icons = {
     <g fill="{W}">
       <circle cx="78" cy="44" r="10"/><circle cx="48" cy="64" r="10"/><circle cx="70" cy="84" r="10"/>
     </g>'''),
+  # Grille des applications (dock)
+  "org.sora.Applications": ("#6a7f99", "#2c394b", f'''
+    <g fill="{W}">
+      <circle cx="42" cy="42" r="8"/><circle cx="64" cy="42" r="8"/><circle cx="86" cy="42" r="8"/>
+      <circle cx="42" cy="64" r="8"/><circle cx="64" cy="64" r="8"/><circle cx="86" cy="64" r="8"/>
+      <circle cx="42" cy="86" r="8"/><circle cx="64" cy="86" r="8"/><circle cx="86" cy="86" r="8"/>
+    </g>'''),
+  # Kagami (鏡) : photos, montagnes et soleil dans un cadre
+  "org.sora.Kagami": ("#ff86b8", "#c43d8c", f'''
+    <rect x="28" y="34" width="72" height="60" rx="10" fill="{W}"/>
+    <circle cx="80" cy="52" r="7" fill="#c43d8c" opacity=".75"/>
+    <path d="M34 88 l20 -26 l14 17 l8 -9 l18 18 z" fill="#c43d8c" opacity=".85"/>'''),
+  # Fude (筆) : pinceau à encre sur papier
+  "org.sora.Fude": ("#f6ead4", "#d2b98e", '''
+    <path d="M86 28 a7 7 0 0 1 10 10 l-30 34 l-10 -10 z" fill="#2b313c"/>
+    <path d="M54 64 l10 10 c-4 10 -14 16 -28 16 c4 -6 4 -12 8 -18 c3 -5 6 -7 10 -8 z" fill="#2b313c"/>
+    <path d="M40 100 h48" stroke="#2b313c" stroke-width="5" stroke-linecap="round" opacity=".35"/>'''),
+  # Session et alimentation (dock)
+  "org.sora.Session": ("#7a8394", "#3b424f", f'''
+    <g fill="none" stroke="{W}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M60 34 h-18 a8 8 0 0 0 -8 8 v44 a8 8 0 0 0 8 8 h18"/>
+      <path d="M56 64 h38"/><path d="M80 50 l14 14 l-14 14"/>
+    </g>'''),
 }
+
+# Icônes fixes du dock (Glyph.qml), dans l'ordre des emplacements
+DOCK = ["org.sora.Applications", "org.sora.Hako", "org.sora.Kagami", "org.sora.Fude", "org.musubi.Musubi", "org.sora.Session"]
+MUSUBI = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "musubi-sora", "data", "icons", "org.musubi.Musubi.svg")
 
 # Noms génériques utilisés par les fichiers .desktop (alias dans le thème Sora)
 ALIASES = {
@@ -113,6 +140,14 @@ for alias, target in ALIASES.items():
     link = os.path.join(OUT, alias + ".svg")
     if os.path.lexists(link): os.remove(link)
     os.symlink(target + ".svg", link)
-with open(os.path.join(OUT, "..", "..", "index.theme") if len(sys.argv) > 2 else os.devnull, "w") as f:
+with open(os.path.join(OUT, "..", "..", "index.theme") if "--theme" in sys.argv else os.devnull, "w") as f:
     f.write(INDEX)
+# --dock <dossier> : copies des icônes fixes du dock, à côté des QML du shell
+if "--dock" in sys.argv:
+    import shutil
+    dock = sys.argv[sys.argv.index("--dock") + 1]
+    os.makedirs(dock, exist_ok=True)
+    for i, name in enumerate(DOCK):
+        src = MUSUBI if name == "org.musubi.Musubi" else os.path.join(OUT, name + ".svg")
+        shutil.copyfile(src, os.path.join(dock, f"{i}.svg"))
 print(" ".join(icons))

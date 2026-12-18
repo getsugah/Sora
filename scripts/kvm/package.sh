@@ -26,6 +26,7 @@ EOT
 cp -r experiments/overview/{metadata.json,contents} "$effect/"
 cp experiments/desktop/*.qml experiments/desktop/launcher.js experiments/panel/windows.js design/maquettes/Landscape.qml \
    experiments/overview/contents/ui/DockLayout.js "$lib/"
+cp -r experiments/desktop/dock "$lib/"
 install -m755 "$build"/{sora-probe,sora-sample} ../musubi-sora/target/debug/musubi scripts/kvm/start-desktop "$lib/"
 install -m755 scripts/kvm/sora-session "$root/usr/bin/"
 # Thèmes de démarrage (GRUB, Plymouth), activés par sora-boot-theme (installateur).
@@ -106,7 +107,7 @@ DesktopNames=Sora
 EOT
 cat > "$root/DEBIAN/control" <<'EOT'
 Package: sora-session
-Version: 0.1~preview30
+Version: 0.1~preview31
 Section: x11
 Priority: optional
 Architecture: amd64

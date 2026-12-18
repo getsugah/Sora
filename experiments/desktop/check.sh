@@ -21,6 +21,7 @@ if [[ ${1:-} != --client ]]; then
     cp "$dest/contents/ui/DockLayout.js" "$root/"
     cp "$here"/*.qml "$here"/launcher.js "$here"/check.sh "$here"/../panel/windows.js "$here"/../../design/maquettes/Landscape.qml \
        "${1:?Indiquer le répertoire de compilation}"/{sora-probe,sora-sample} "$root/"
+    cp -r "$here"/dock "$root/"
     # Accès du shell à la gestion des fenêtres : déclaration X-KDE-Wayland-Interfaces
     # et menu XDG pour que KService indexe la fiche (docs/KWIN.md).
     mkdir -p "$root/.local/share/applications" "$root/.config/menus"
