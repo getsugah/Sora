@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Icônes d'applications de Sora : carré arrondi, dégradé, symbole blanc.
-Écrit les SVG dans le dossier donné (par défaut ./scalable)."""
+Usage : make-icons.py [dossier des SVG] [--theme]
+Avec --theme, le dossier est <thème>/scalable/apps et index.theme est écrit dans <thème>."""
 import os, sys
 
 OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(__file__), "scalable")
@@ -50,13 +51,17 @@ icons = {
       <path d="M50 96 h-8 a10 10 0 0 1 -10 -10 v-8"/>
     </g>
     <circle cx="64" cy="64" r="14" fill="{W}"/>'''),
-  # Réseau : ondes Wi-Fi
+  # Réseau : prise Ethernet (filaire) et ondes (Wi-Fi), une seule app pour les deux
   "nm-connection-editor": ("#6aa8ff", "#2f5fd6", f'''
-    <g fill="none" stroke="{W}" stroke-width="9" stroke-linecap="round">
-      <path d="M30 56 a48 48 0 0 1 68 0"/>
-      <path d="M42 69 a31 31 0 0 1 44 0"/>
+    <g fill="none" stroke="{W}" stroke-width="7" stroke-linecap="round">
+      <path d="M22 56 a34 34 0 0 1 48 0"/>
+      <path d="M32 67 a20 20 0 0 1 28 0"/>
     </g>
-    <circle cx="64" cy="86" r="8" fill="{W}"/>'''),
+    <circle cx="46" cy="80" r="6" fill="{W}"/>
+    <path d="M74 48 a6 6 0 0 1 6 -6 h20 a6 6 0 0 1 6 6 v26 a6 6 0 0 1 -6 6 h-4 v7 h-12 v-7 h-4 a6 6 0 0 1 -6 -6 z" fill="{W}"/>
+    <g stroke="#2f5fd6" stroke-width="3" stroke-linecap="round" opacity=".8">
+      <path d="M83 50 v9"/><path d="M90 50 v9"/><path d="M97 50 v9"/>
+    </g>'''),
   # Bluetooth
   "blueman": ("#8f8cff", "#4d3fc4", f'''
     <path d="M46 46 L80 78 L64 94 V34 L80 50 L46 82" fill="none" stroke="{W}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>'''),
@@ -67,10 +72,47 @@ icons = {
     <g stroke="#2c9a68" stroke-width="5" stroke-linecap="round" opacity=".8">
       <path d="M42 58 h36"/><path d="M42 70 h36"/><path d="M42 82 h22"/>
     </g>'''),
+  # Apparence des applications Qt (qt6ct) : réglettes
+  "qt6ct": ("#8fa3b8", "#4a5d72", f'''
+    <g stroke="{W}" stroke-width="7" stroke-linecap="round" opacity=".55">
+      <path d="M34 44 h60"/><path d="M34 64 h60"/><path d="M34 84 h60"/>
+    </g>
+    <g fill="{W}">
+      <circle cx="78" cy="44" r="10"/><circle cx="48" cy="64" r="10"/><circle cx="70" cy="84" r="10"/>
+    </g>'''),
 }
+
+# Noms génériques utilisés par les fichiers .desktop (alias dans le thème Sora)
+ALIASES = {
+  "system-file-manager": "org.sora.Hako",
+  "utilities-terminal": "org.sora.Kotoba",
+  "applets-screenshooter": "org.sora.Capture",
+  "preferences-system-network": "nm-connection-editor",
+  "preferences-desktop-theme": "qt6ct",
+}
+
+INDEX = """[Icon Theme]
+Name=Sora
+Comment=Icônes d'applications de Sora, le reste vient d'Adwaita
+Inherits=Adwaita,hicolor
+Directories=scalable/apps
+
+[scalable/apps]
+Context=Applications
+Size=128
+MinSize=16
+MaxSize=512
+Type=Scalable
+"""
 
 os.makedirs(OUT, exist_ok=True)
 for name, (top, bottom, glyph) in icons.items():
     with open(os.path.join(OUT, name + ".svg"), "w") as f:
         f.write(tile(name, top, bottom, glyph))
+for alias, target in ALIASES.items():
+    link = os.path.join(OUT, alias + ".svg")
+    if os.path.lexists(link): os.remove(link)
+    os.symlink(target + ".svg", link)
+with open(os.path.join(OUT, "..", "..", "index.theme") if len(sys.argv) > 2 else os.devnull, "w") as f:
+    f.write(INDEX)
 print(" ".join(icons))

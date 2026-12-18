@@ -153,3 +153,6 @@ installer-sora.sh installe avec --no-install-recommends et une liste explicite d
 ## 18 décembre 2026 — Capture d'écran et vidéo : sora-capture
 
 Outil propre à Sora, sur le modèle de GNOME (calque sur l'écran, Sélection/Écran/Fenêtre, photo ou vidéo), plutôt que Spectacle (application KDE complète, interface étrangère au shell). Briques de KWin et de Debian : ScreenShot2 pour les photos, zkde_screencast + PipeWire + KPipeWire pour la vidéo (sans xdg-desktop-portal-kde), wl-copy pour le presse-papiers. Programme séparé du shell, lancé par activation D-Bus à la touche Impr. écran : un plantage de la capture n'atteint pas le bureau.
+
+## Thème d'icônes Sora (18 décembre 2026)
+Thème « Sora » dans /usr/share/icons/Sora, qui hérite d'Adwaita puis hicolor : il ne contient que les icônes d'applications redessinées (carré arrondi, dégradé propre à chaque app, symbole blanc, gabarit de l'icône Musubi) et des alias pour les noms génériques des fiches .desktop. Les icônes de marque (Firefox, etc.) ne sont pas redessinées. Activé pour Qt par qt6ct (icon_theme=Sora) ; une configuration existante encore sur l'ancien défaut Adwaita est basculée une seule fois. GTK reste sur Adwaita.

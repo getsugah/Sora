@@ -4,8 +4,8 @@ set -euo pipefail
 cd "$(dirname "$0")"
 out=${1:-planche.png}
 tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
-names=(org.musubi.Musubi org.sora.Hako org.sora.Kotoba org.sora.Capture nm-connection-editor blueman org.xfce.mousepad)
-labels=(Musubi Hako Kotoba "Capture d'écran" Réseau Bluetooth "Éditeur de texte")
+names=(org.musubi.Musubi org.sora.Hako org.sora.Kotoba org.sora.Capture nm-connection-editor blueman org.xfce.mousepad qt6ct)
+labels=(Musubi Hako Kotoba "Capture d'écran" Réseau Bluetooth "Éditeur de texte" "Apparence Qt")
 cp /home/kaji/Dev/musubi-sora/data/icons/org.musubi.Musubi.svg "$tmp/" 2>/dev/null || true
 for bg in "#151D28:#E9EDF2" "#E9EDF2:#151D28"; do
   b=${bg%%:*}; fg=${bg##*:}; row=()

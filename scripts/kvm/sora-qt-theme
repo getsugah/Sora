@@ -5,7 +5,15 @@
 set -eu
 colors=${1:-/usr/lib/sora/share/qt6ct/colors}
 conf="${XDG_CONFIG_HOME:-$HOME/.config}/qt6ct/qt6ct.conf"
-[[ -e $conf ]] && exit 0
+if [[ -e $conf ]]; then
+    # Une seule fois : l'ancien défaut Adwaita passe au thème d'icônes Sora (qui en hérite).
+    mark="${XDG_CONFIG_HOME:-$HOME/.config}/sora/icones-sora"
+    if [[ ! -e $mark ]] && [[ -d /usr/share/icons/Sora ]]; then
+        grep -qx 'icon_theme=Adwaita' "$conf" && sed -i 's/^icon_theme=Adwaita$/icon_theme=Sora/' "$conf"
+        mkdir -p "$(dirname "$mark")" && : > "$mark"
+    fi
+    exit 0
+fi
 dark=true
 theme="${XDG_CONFIG_HOME:-$HOME/.config}/sora/theme.conf"
 if [[ -f $theme ]] && grep -qiE '^dark *= *false' "$theme"; then dark=false; fi
@@ -16,7 +24,7 @@ cat > "$conf" <<EOT
 [Appearance]
 color_scheme_path=$colors/$scheme.conf
 custom_palette=true
-icon_theme=Adwaita
+icon_theme=Sora
 standard_dialogs=default
 style=Fusion
 

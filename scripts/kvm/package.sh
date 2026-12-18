@@ -81,6 +81,11 @@ install -D -m644 /dev/stdin "$lib/xdg/kcminputrc" <<'EOT'
 NumLock=0
 EOT
 install -D -m644 scripts/kvm/sora-session.target "$root/usr/lib/systemd/user/sora-session.target"
+# Thème d'icônes Sora (hérite d'Adwaita) ; icônes des apps Sora aussi dans hicolor
+python3 experiments/icons/make-icons.py "$root/usr/share/icons/Sora/scalable/apps" --theme >/dev/null
+chmod -R u=rwX,go=rX "$root/usr/share/icons/Sora"
+install -D -m644 -t "$root/usr/share/icons/hicolor/scalable/apps" \
+    "$root"/usr/share/icons/Sora/scalable/apps/org.sora.{Hako,Kotoba,Capture}.svg
 mkdir -p "$lib/share/applications"
 install -m644 scripts/kvm/share/applications/org.sora.Hako.desktop scripts/kvm/share/applications/org.sora.Kotoba.desktop "$lib/share/applications/"
 # Écran de verrouillage de Sora pour le verrou de KWin (paquet « Plasma/Shell » limité à
@@ -101,7 +106,7 @@ DesktopNames=Sora
 EOT
 cat > "$root/DEBIAN/control" <<'EOT'
 Package: sora-session
-Version: 0.1~preview28
+Version: 0.1~preview29
 Section: x11
 Priority: optional
 Architecture: amd64
