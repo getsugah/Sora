@@ -98,7 +98,7 @@ say "Système de base, micrologiciels et matériel"
 packages=(
     # session et services
     systemd-timesyncd dbus-user-session libpam-systemd sudo locales console-setup kbd
-    greetd cage polkitd lxqt-policykit at-spi2-core udisks2 upower
+    greetd cage plymouth polkitd lxqt-policykit at-spi2-core udisks2 upower
     network-manager wpasupplicant bluez power-profiles-daemon
     pipewire-audio pipewire-pulse wireplumber rtkit pulseaudio-utils
     # graphique
@@ -170,6 +170,9 @@ EOT
 usermod -aG video,render _greetd
 systemctl enable greetd
 systemctl set-default graphical.target
+
+say "Démarrage graphique (GRUB et Plymouth)"
+/usr/lib/sora/sora-boot-theme
 
 say "Réseau par NetworkManager (au prochain démarrage)"
 # Les interfaces déclarées par l'installeur Debian dans /etc/network/interfaces restent

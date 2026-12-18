@@ -28,6 +28,11 @@ cp experiments/desktop/*.qml experiments/desktop/launcher.js experiments/panel/w
    experiments/overview/contents/ui/DockLayout.js "$lib/"
 install -m755 "$build"/{sora-probe,sora-sample} ../musubi-sora/target/debug/musubi scripts/kvm/start-desktop "$lib/"
 install -m755 scripts/kvm/sora-session "$root/usr/bin/"
+# Thèmes de démarrage (GRUB, Plymouth), activés par sora-boot-theme (installateur).
+mkdir -p "$root/usr/share/sora/boot"
+cp -r experiments/boot/grub/sora "$root/usr/share/sora/boot/grub"
+cp -r experiments/boot/plymouth/sora "$root/usr/share/sora/boot/plymouth"
+install -m755 experiments/boot/sora-boot-theme "$lib/"
 # Écran de connexion graphique (greetd + cage), avec retour à agreety en cas d'échec.
 install -m755 "$build"/sora-greeter experiments/greeter/sora-greeter-session "$lib/"
 install -m644 experiments/greeter/Greeter.qml "$lib/"
@@ -90,7 +95,7 @@ DesktopNames=Sora
 EOT
 cat > "$root/DEBIAN/control" <<'EOT'
 Package: sora-session
-Version: 0.1~preview25
+Version: 0.1~preview26
 Section: x11
 Priority: optional
 Architecture: amd64

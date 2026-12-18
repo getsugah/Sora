@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=Sora
+Description=Démarrage et arrêt de Sora : logo et trois points.
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/sora
+ScriptFile=/usr/share/plymouth/themes/sora/sora.script

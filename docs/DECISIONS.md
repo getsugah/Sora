@@ -141,3 +141,7 @@ Les images de fond vivent dans Images/Fonds d'écran (dossier XDG des images), v
 ## 17 décembre 2026 — Écran de connexion graphique : greetd + cage + sora-greeter
 
 L'écran texte agreety est remplacé par sora-greeter, client greetd en Qt Quick affiché dans cage (compositeur kiosque wlroots, paquet Debian). greetd et PAM restent seuls juges du mot de passe ; le greeter ne stocke rien. Choisi plutôt que SDDM ou LightDM (gestionnaires complets, thèmes et services en plus) ou que gtkgreet (hors du langage visuel de Sora). L'écran graphique lit le clavier par libinput : l'état des modificateurs de la console texte (cause de l'incident du 17 décembre) ne le touche plus. Sécurité de repli : sora-greeter-session relance agreety dès que l'écran graphique ne finit pas sur une ouverture de session.
+
+## 18 décembre 2026 — Démarrage graphique : thème GRUB et Plymouth « script »
+
+GRUB garde le menu (5 s) avec un thème Sora (paysage de nuit, carte, Inter) ; Plymouth utilise le module script (logo et trois points), sans dépendre de plymouth-themes. Activation par /usr/lib/sora/sora-boot-theme (installateur), réglages dans /etc/default/grub.d/sora.cfg : /etc/default/grub reste celui de Debian et la suppression du fichier ramène le menu texte. Le nom des entrées reste celui de Debian (GRUB_DISTRIBUTOR non modifié : il sert aussi d'identifiant EFI à grub-install). Pas de « plymouth quit --retain-splash » : greetd ne prenait plus l'écran.

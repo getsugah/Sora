@@ -1,0 +1,37 @@
+#!/bin/bash
+# Active les thèmes de démarrage de Sora : menu GRUB graphique et Plymouth.
+# Usage : sudo /usr/lib/sora/sora-boot-theme   (relançable sans risque)
+set -euo pipefail
+[[ $EUID == 0 ]] || { echo "À lancer avec sudo." >&2; exit 1; }
+src=/usr/share/sora/boot
+# GRUB lit le thème dans /boot (même système de fichiers que le noyau).
+rm -rf /boot/grub/themes/sora
+mkdir -p /boot/grub/themes
+cp -r "$src/grub" /boot/grub/themes/sora
+mkdir -p /etc/default/grub.d
+cat >/etc/default/grub.d/sora.cfg <<'EOT'
+# Thème graphique de Sora (sora-boot-theme). Supprimer ce fichier puis update-grub pour revenir au menu texte.
+GRUB_THEME=/boot/grub/themes/sora/theme.txt
+GRUB_GFXMODE=auto
+GRUB_TIMEOUT_STYLE=menu
+GRUB_GFXPAYLOAD_LINUX=keep
+case " $GRUB_CMDLINE_LINUX_DEFAULT " in
+    *" splash "*) ;;
+    *) GRUB_CMDLINE_LINUX_DEFAULT="$GRUB_CMDLINE_LINUX_DEFAULT splash" ;;
+esac
+EOT
+if [[ -d /usr/share/plymouth/themes ]]; then
+    rm -rf /usr/share/plymouth/themes/sora
+    cp -r "$src/plymouth" /usr/share/plymouth/themes/sora
+    # greetd attend la fin de Plymouth pour prendre l'écran. Pas de « plymouth quit --retain-splash » :
+    # essayé en VM, greetd ne basculait plus sur sa console et la console texte tty1 restait affichée.
+    rm -f /etc/systemd/system/plymouth-quit.service.d/sora.conf
+    mkdir -p /etc/systemd/system/greetd.service.d
+    printf '[Unit]\nAfter=plymouth-quit.service plymouth-quit-wait.service\n' \
+        >/etc/systemd/system/greetd.service.d/sora-plymouth.conf
+    systemctl daemon-reload
+    plymouth-set-default-theme sora
+    update-initramfs -u
+fi
+update-grub
+echo "Thèmes de démarrage de Sora actifs."

@@ -1,0 +1,66 @@
+// Démarrage de Sora : fond graphite, logo au centre, trois points qui respirent.
+Window.SetBackgroundTopColor(0.051, 0.086, 0.141);
+Window.SetBackgroundBottomColor(0.106, 0.165, 0.247);
+
+w = Window.GetWidth();
+h = Window.GetHeight();
+cx = Window.GetX() + w / 2;
+cy = Window.GetY() + h * 0.44;
+
+logo.image = Image("logo.png");
+logo.sprite = Sprite(logo.image);
+logo.sprite.SetPosition(cx - logo.image.GetWidth() / 2, cy - logo.image.GetHeight() / 2, 1);
+
+point = Image("point.png");
+for (i = 0; i < 3; i++) {
+    dots[i] = Sprite(point);
+    dots[i].SetPosition(cx + (i - 1) * 28 - point.GetWidth() / 2, cy + logo.image.GetHeight() / 2 + 70, 1);
+    dots[i].SetOpacity(0.25);
+}
+
+tick = 0;
+fun refresh() {
+    tick++;
+    for (i = 0; i < 3; i++) {
+        wave = Math.Sin(tick / 50 * 2 * Math.Pi - i * 0.9);
+        dots[i].SetOpacity(0.25 + 0.75 * (0.5 + 0.5 * wave));
+    }
+}
+Plymouth.SetRefreshFunction(refresh);
+
+// Mot de passe (disque chiffré) : champ sous le logo, points masqués.
+fun show_dots(visible) {
+    for (i = 0; i < 3; i++) dots[i].SetOpacity(visible * 0.25);
+}
+fun display_password(prompt, bullets) {
+    field.image = Image("champ.png");
+    field.sprite = Sprite(field.image);
+    field.x = cx - field.image.GetWidth() / 2;
+    field.y = cy + logo.image.GetHeight() / 2 + 48;
+    field.sprite.SetPosition(field.x, field.y, 2);
+    label.image = Image.Text(prompt, 0.91, 0.92, 0.94, 1, "Sans 12");
+    label.sprite = Sprite(label.image);
+    label.sprite.SetPosition(cx - label.image.GetWidth() / 2, field.y - label.image.GetHeight() - 12, 2);
+    text = "";
+    for (i = 0; i < bullets && i < 24; i++) text += "•";
+    secret.image = Image.Text(text, 0.91, 0.92, 0.94, 1, "Sans 16");
+    secret.sprite = Sprite(secret.image);
+    secret.sprite.SetPosition(field.x + 16, field.y + field.image.GetHeight() / 2 - secret.image.GetHeight() / 2, 3);
+    show_dots(0);
+}
+fun display_normal() {
+    field.sprite = NULL;
+    label.sprite = NULL;
+    secret.sprite = NULL;
+    show_dots(1);
+}
+Plymouth.SetDisplayPasswordFunction(display_password);
+Plymouth.SetDisplayNormalFunction(display_normal);
+
+// Messages du système (rares) sous les points.
+fun message(text) {
+    note.image = Image.Text(text, 0.56, 0.6, 0.65, 1, "Sans 11");
+    note.sprite = Sprite(note.image);
+    note.sprite.SetPosition(cx - note.image.GetWidth() / 2, Window.GetY() + h * 0.9, 2);
+}
+Plymouth.SetMessageFunction(message);

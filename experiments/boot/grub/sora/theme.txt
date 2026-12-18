@@ -1,0 +1,52 @@
+# Thème GRUB de Sora : paysage de nuit assombri, logo, menu dans une carte.
+# Images et polices produites par experiments/boot/make-assets.sh.
+title-text: ""
+desktop-image: "fond.png"
+desktop-image-scale-method: "crop"
+desktop-color: "#0d1624"
+terminal-font: "Sora Regular 20"
+terminal-box: "menu_*.png"
+
++ image {
+    left = 50%-38
+    top = 16%
+    file = "logo.png"
+}
++ label {
+    left = 0
+    top = 16%+80
+    width = 100%
+    align = "center"
+    text = "Sora"
+    font = "Sora Light Regular 40"
+    color = "#e7eaef"
+}
++ boot_menu {
+    left = 50%-380
+    width = 760
+    top = 33%
+    height = 38%
+    menu_pixmap_style = "menu_*.png"
+    item_font = "Sora Regular 26"
+    item_color = "#b8c2ce"
+    selected_item_font = "Sora Regular 26"
+    selected_item_color = "#ffffff"
+    selected_item_pixmap_style = "select_*.png"
+    item_height = 48
+    item_padding = 16
+    item_spacing = 24
+    icon_width = 0
+    icon_height = 0
+    item_icon_space = 0
+    scrollbar = false
+}
++ label {
+    id = "__timeout__"
+    left = 0
+    top = 84%
+    width = 100%
+    align = "center"
+    font = "Sora Regular 20"
+    color = "#8e98a6"
+    text = "Démarrage dans %d s"
+}
