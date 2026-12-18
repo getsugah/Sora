@@ -953,3 +953,6 @@ Saccade au déplacement (même soir) : mesure sur le PC par /tmp/mesure.py (copi
 
 ## 19 décembre 2026 — Claude Code, dock cliquable dans la vue des fenêtres (preview45)
 Fait : voir STATUS.md (même date). Méthode VM : la VM avait redémarré (essai Plymouth), /tmp/sora-pointer manquait → recopié depuis /tmp/tmp.gEWF9DZ2oA/sora-pointer (vp.sh échoue sinon sans bruit visible). Piège : KWin.DBusCall (effets QML) envoie des nombres QML avec un type que QtDBus ne fait correspondre ni à int ni à double → passer une chaîne.
+
+## 19 décembre 2026 — Claude Code, maquette de l'agent polkit
+Demande de Getsugah : remplacer lxqt-policykit (anglais, style étranger) par un agent Sora. Proposition : agent intégré au shell (comme GNOME Shell), surface au-dessus de tout avec voile, mot de passe transmis à polkit-agent (PolkitQt6-1 Agent::Listener / Session), jamais vérifié par le shell. Maquette design/maquettes/polkit/Polkit.qml, rendu `bash design/maquettes/polkit/render.sh` (icône Tana convertie en PNG par rsvg-convert : pas de module SVG d'images Qt sur Kaji) → 01-demande, 02-erreur, 03-details, 04-comptes, 05-verification. En attente de l'avis de Getsugah.
