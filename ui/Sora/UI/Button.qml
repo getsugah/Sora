@@ -26,7 +26,7 @@ Rectangle {
         anchors.centerIn: parent
         text: root.text
         font.weight: Font.Medium
-        color: !root.enabled ? Theme.textDisabled : root.primary ? "#ffffff" : Theme.text
+        color: !root.enabled ? Theme.textDisabled : root.primary ? Theme.accentText : Theme.text
     }
     HoverHandler { id: hover; enabled: root.enabled }
     TapHandler { id: tap; enabled: root.enabled; onTapped: root.clicked() }

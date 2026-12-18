@@ -14,8 +14,13 @@ QtObject {
     readonly property color view:            dark ? "#1f232a" : "#ffffff"
     readonly property color menu:            dark ? "#363c47" : "#ffffff"
     readonly property color menuBorder:      dark ? "#1affffff" : "#1f000000"
+    readonly property color tooltip:         dark ? "#101318" : "#202a38"
+    readonly property color tooltipText:     "#ffffff"
     readonly property color shadow:          dark ? "#000000" : "#1b2a40"
+    readonly property color scrim:           dark ? "#80000000" : "#40000000"
     readonly property color raised:          dark ? "#454c58" : "#ffffff"
+    readonly property color track:           dark ? "#3c434d" : "#d3d8e1"
+    readonly property color knob:            "#ffffff"
     readonly property color control:         dark ? "#14ffffff" : "#0f000000"
     readonly property color hover:           dark ? "#24ffffff" : "#14000000"
     readonly property color island:          dark ? "#c41b1f26" : "#d2f5f6fa"
@@ -38,6 +43,7 @@ QtObject {
     readonly property color link:            dark ? "#8bbbe0" : "#3a74a3"
     readonly property color visited:         dark ? "#c49bd9" : "#8a55a8"
     readonly property color danger:          "#e06c6c"
+    readonly property color dangerSoft:      "#33e06c6c"
     readonly property color warning:         "#e6aa50"
     readonly property color success:         "#6ebe8c"
     readonly property color warm:            dark ? "#ffcdaf" : "#c4683f"
@@ -48,6 +54,9 @@ QtObject {
     readonly property color bevelDark:       dark ? "#16191e" : "#b9c1cd"
     readonly property color bevelShadow:     dark ? "#000000" : "#7a8494"
     readonly property color alternateBase:   dark ? "#252a32" : "#f0f3f8"
+
+    // Noms des couleurs (Gallery, essais)
+    readonly property var colorNames: ["window", "sidebar", "card", "cardHover", "field", "view", "menu", "menuBorder", "tooltip", "tooltipText", "shadow", "scrim", "raised", "track", "knob", "control", "hover", "island", "dock", "titlebar", "header", "line", "border", "sideEdge", "islandLine", "text", "textSecondary", "textDisabled", "placeholder", "accent", "accentText", "accentAlternate", "selection", "selectionText", "link", "visited", "danger", "dangerSoft", "warning", "success", "warm", "glyph", "bevelLight", "bevelMidlight", "bevelMid", "bevelDark", "bevelShadow", "alternateBase"]
 
     // Pastels des rubriques (Musubi, réglages)
     readonly property var tints: ({ home: "#8fa6c2", dock: "#6fa9d8", appearance: "#b89ad8", network: "#5fb0e6", screen: "#6cc0a0", sound: "#e8998a", input: "#9aa6b8", notifications: "#e3b264", power: "#7cbf7a" })

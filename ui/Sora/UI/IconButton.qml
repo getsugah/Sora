@@ -28,7 +28,7 @@ Rectangle {
         width: root.round ? 12 : 16; height: width
         kind: root.icon
         ink: !root.enabled ? Theme.textDisabled
-           : (hover.hovered && root.destructive) ? "#ffffff"
+           : (hover.hovered && root.destructive) ? Theme.accentText
            : hover.hovered ? Theme.text : Theme.textSecondary
     }
     HoverHandler { id: hover; enabled: root.enabled }
@@ -39,7 +39,7 @@ Rectangle {
         z: 10; visible: false
         y: parent.height + 6; x: (parent.width - width) / 2
         width: tipText.implicitWidth + 16; height: 24; radius: 6
-        color: Theme.dark ? "#101318" : "#202a38"
-        Label { id: tipText; anchors.centerIn: parent; text: parent.text; font.pixelSize: Theme.fontSmall; color: "#ffffff" }
+        color: Theme.tooltip
+        Label { id: tipText; anchors.centerIn: parent; text: parent.text; font.pixelSize: Theme.fontSmall; color: Theme.tooltipText }
     }
 }

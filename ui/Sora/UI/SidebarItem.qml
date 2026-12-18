@@ -30,7 +30,7 @@ Rectangle {
     Rectangle {
         visible: root.tiled; x: 6; anchors.verticalCenter: parent.verticalCenter
         width: 21; height: 21; radius: 6; color: root.tint
-        Glyph { anchors.centerIn: parent; width: 13; height: 13; kind: root.icon; ink: "#ffffff" }
+        Glyph { anchors.centerIn: parent; width: 13; height: 13; kind: root.icon; ink: Theme.accentText }
     }
     Glyph {
         visible: !root.tiled; x: 9; anchors.verticalCenter: parent.verticalCenter; kind: root.icon

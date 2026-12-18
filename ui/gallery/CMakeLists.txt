@@ -1,0 +1,11 @@
+# Sora UI Gallery : banc d'essai visuel de Sora UI et du style Sora.Controls.
+find_package(Qt6 REQUIRED COMPONENTS QuickControls2)
+qt_add_executable(sora-gallery main.cpp ../../experiments/common/soratheme.h)
+set_target_properties(sora-gallery PROPERTIES AUTOMOC ON)
+qt_policy(SET QTP0001 NEW)
+qt_add_qml_module(sora-gallery URI SoraGallery VERSION 1.0 QML_FILES Gallery.qml)
+target_compile_definitions(sora-gallery PRIVATE SORA_UI_DIR="${SORA_UI_IMPORT_DIR}")
+target_link_libraries(sora-gallery PRIVATE Qt6::Quick Qt6::QuickControls2)
+add_dependencies(sora-gallery soraui sorastyle)
+add_test(NAME gallery COMMAND sora-gallery --capture ${CMAKE_CURRENT_BINARY_DIR}/captures)
+set_tests_properties(gallery PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_SCALE_FACTOR=1")

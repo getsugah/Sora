@@ -13,6 +13,11 @@ cp -r experiments/desktop/symbols "$lib/"
 mkdir -p "$lib/ui/Sora/UI"
 install -m644 "$build/qml/Sora/UI/qmldir" "$build/qml/Sora/UI/soraui.qmltypes" "$lib/ui/Sora/UI/"
 install -m755 -s "$build/qml/Sora/UI/libsoraui.so" "$lib/ui/Sora/UI/"
+# Style Qt Quick Controls de Sora (QQuickStyle « Sora.Controls ») et Gallery (banc d'essai : /usr/lib/sora/sora-gallery).
+mkdir -p "$lib/ui/Sora/Controls"
+install -m644 "$build/qml/Sora/Controls/qmldir" "$build/qml/Sora/Controls/sorastyle.qmltypes" "$lib/ui/Sora/Controls/"
+install -m755 -s "$build/qml/Sora/Controls/libsorastyle.so" "$lib/ui/Sora/Controls/"
+install -m755 -s "$build/gallery/sora-gallery" "$lib/"
 # Accès du shell à org_kde_plasma_window_management (docs/KWIN.md) : fiche
 # déclarant l'interface et menu XDG pour que KService l'indexe.
 cp experiments/wm-probe/sora-applications.menu "$root/etc/xdg/menus/"
@@ -226,7 +231,7 @@ DesktopNames=Sora
 EOT
 cat > "$root/DEBIAN/control" <<'EOT'
 Package: sora-session
-Version: 0.1~preview48
+Version: 0.1~preview49
 Section: x11
 Priority: optional
 Architecture: amd64

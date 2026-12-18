@@ -5,6 +5,7 @@ find_package(Qt6 REQUIRED COMPONENTS Quick DBus Network Concurrent WaylandClient
 # Sora UI compilé : <build>/qml/Sora/UI (SORA_UI_DIR des programmes en développement).
 set(SORA_UI_IMPORT_DIR ${CMAKE_BINARY_DIR}/qml CACHE INTERNAL "")
 add_subdirectory(../../ui/Sora/UI soraui)
+add_subdirectory(../../ui/Sora/Controls sorastyle)
 find_package(LayerShellQt REQUIRED)
 find_package(KWayland REQUIRED)
 find_package(KF6IdleTime REQUIRED)
@@ -33,6 +34,7 @@ target_link_libraries(hako PUBLIC Qt6::Concurrent Qt6::Gui Qt6::DBus)
 target_include_directories(hako PUBLIC ../common)
 target_link_libraries(sora-sample PRIVATE hako)
 enable_testing()
+add_subdirectory(../../ui/gallery gallery)
 pkg_check_modules(LIBEI QUIET IMPORTED_TARGET libei-1.0)
 if(LIBEI_FOUND)
     # Pointeur simulé pour les essais (glisser-déposer, retour du dock).
@@ -83,6 +85,6 @@ set_tests_properties(tray PROPERTIES ENVIRONMENT QT_QPA_PLATFORM=offscreen)
 # Les programmes qui chargent Sora UI attendent le module compilé.
 foreach(user sora-probe sora-sample sora-capture hako-test kagami kagami-test tana tsutsumi tsutsumi-test myaku myaku-test)
     if(TARGET ${user})
-        add_dependencies(${user} soraui)
+        add_dependencies(${user} soraui sorastyle)
     endif()
 endforeach()

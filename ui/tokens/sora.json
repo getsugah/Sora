@@ -33,14 +33,28 @@
       "dark": "#1affffff",
       "light": "#1f000000"
     },
+    "tooltip": {
+      "dark": "#101318",
+      "light": "#202a38"
+    },
+    "tooltipText": "#ffffff",
     "shadow": {
       "dark": "#000000",
       "light": "#1b2a40"
+    },
+    "scrim": {
+      "dark": "#80000000",
+      "light": "#40000000"
     },
     "raised": {
       "dark": "#454c58",
       "light": "#ffffff"
     },
+    "track": {
+      "dark": "#3c434d",
+      "light": "#d3d8e1"
+    },
+    "knob": "#ffffff",
     "control": {
       "dark": "#14ffffff",
       "light": "#0f000000"
@@ -117,6 +131,7 @@
       "light": "#8a55a8"
     },
     "danger": "#e06c6c",
+    "dangerSoft": "#33e06c6c",
     "warning": "#e6aa50",
     "success": "#6ebe8c",
     "warm": {

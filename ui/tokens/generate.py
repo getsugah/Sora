@@ -70,6 +70,8 @@ def theme_qml():
             out.append(f'    readonly property color {name}dark ? "{qml_color(value, "dark")}" : "{qml_color(value, "light")}"')
         else:
             out.append(f'    readonly property color {name}"{qml_color(value, "dark")}"')
+    names = ", ".join(f'"{k}"' for k in COLOR)
+    out += ["", "    // Noms des couleurs (Gallery, essais)", f"    readonly property var colorNames: [{names}]"]
     tints = ", ".join(f'{k}: "{v}"' for k, v in TOKENS["tints"].items())
     out += ["", "    // Pastels des rubriques (Musubi, réglages)", f"    readonly property var tints: ({{ {tints} }})", ""]
     r, s, f, m = TOKENS["radius"], TOKENS["size"], TOKENS["font"], TOKENS["motion"]
