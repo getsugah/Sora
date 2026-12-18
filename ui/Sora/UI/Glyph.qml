@@ -66,6 +66,9 @@ Canvas {
         case "copy": R(5.5,5.5,8,8,1.5); L([10.5,3.5, 10.5,2.5, 2.5,2.5, 2.5,10.5, 3.5,10.5]); break
         case "play": c.beginPath(); c.moveTo(5,3); c.lineTo(13,8); c.lineTo(5,13); c.closePath(); c.fill(); break
         case "bell": L([4,11.5,4,7.5]); c.beginPath(); c.arc(8,7.5,4,Math.PI,0); c.stroke(); L([12,7.5,12,11.5]); L([3,11.5,13,11.5]); L([7,13.5,9,13.5]); break
+        case "game": R(1.5,4.5,13,8,4); L([4.8,7,4.8,10]); L([3.3,8.5,6.3,8.5]); O(10.6,7.6,0.9,true); O(12,9.6,0.9,true); break
+        case "brush": L([13.5,2.5, 8,8]); c.beginPath(); c.moveTo(8,8); c.bezierCurveTo(9.5,9.5, 8.5,12.5, 5.5,12.8); c.bezierCurveTo(4,13, 2.8,13.4, 2.5,13.5); c.bezierCurveTo(2.8,12.5, 2.8,11.2, 3.5,10); c.bezierCurveTo(4.5,8.5, 6.5,6.8, 8,8); c.fill(); break
+        case "tool": L([2.8,13.2, 8.8,7.2]); c.beginPath(); c.arc(10.8,5.2,2.8,-0.29,5.0); c.stroke(); break
         }
     }
 }

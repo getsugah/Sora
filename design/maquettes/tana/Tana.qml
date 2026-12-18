@@ -7,7 +7,17 @@ Rectangle {
     id: root
     width: 1240; height: 800
     color: "#0f1217"
-    property int page: 0          // 0 découvrir, 1 fiche, 2 mises à jour, 3 installées, 4 sources, 5 .deb
+    property int page: 0          // 0 découvrir, 1 fiche, 2 mises à jour, 3 installées, 4 sources, 5 .deb, 6 catégorie
+    property bool tiles: false    // variante B : catégories en tuiles sur Découvrir, absentes de la barre latérale
+    readonly property var categories: [
+        ["network", "Internet", "#4f9fd6", "Navigateurs, messageries, téléchargement"],
+        ["game", "Jeux", "#8b6fd0", "Lanceurs, émulateurs, jeux libres"],
+        ["brush", "Graphisme et photo", "#d86a8f", "Retouche, dessin, 3D"],
+        ["video", "Audio et vidéo", "#e09a4a", "Lecteurs, montage, enregistrement"],
+        ["doc", "Bureautique", "#4fae8c", "Traitement de texte, tableur, PDF"],
+        ["terminal", "Développement", "#6f86a8", "Éditeurs de code, outils, conteneurs"],
+        ["tool", "Outils", "#6da864", "Utilitaires et système"]
+    ]
     readonly property var pageNames: ["Découvrir", "Fiche", "Mises à jour", "Installées", "Sources", "Découvrir"]
 
     // ---------- petits composants ----------
@@ -46,6 +56,25 @@ Rectangle {
     readonly property color debian: "#d77a95"
     readonly property color appimage: "#9fb6c9"
     component Heading: Txt { font.pixelSize: S.Theme.fontTitle; font.weight: Font.DemiBold }
+    // Tuile de catégorie : dégradé de sa couleur, grand pictogramme en filigrane.
+    component CategoryTile: Rectangle {
+        property var info
+        radius: S.Theme.radiusCard; clip: true
+        gradient: Gradient {
+            orientation: Gradient.Horizontal
+            GradientStop { position: 0; color: Qt.darker(info[2], 1.15) }
+            GradientStop { position: 1; color: Qt.lighter(info[2], 1.12) }
+        }
+        S.Glyph { x: parent.width - 86; y: (parent.height - 70) / 2; width: 70; height: 70; kind: info[0]; ink: "#30ffffff"; rotation: -12 }
+        Rectangle {
+            x: 14; y: 14; width: 30; height: 30; radius: 8; color: "#2bffffff"
+            S.Glyph { anchors.centerIn: parent; width: 17; height: 17; kind: info[0]; ink: "#ffffff" }
+        }
+        Text {
+            x: 14; y: parent.height - 32; width: parent.width - 28; text: info[1]; elide: Text.ElideRight
+            color: "#ffffff"; font.family: S.Theme.font; font.pixelSize: S.Theme.fontBody + 1; font.weight: Font.DemiBold
+        }
+    }
 
     // ---------- fenêtre ----------
     Rectangle {
@@ -62,7 +91,7 @@ Rectangle {
             Rectangle { anchors.right: parent.right; width: 1; height: parent.height; color: S.Theme.sideEdge }
             Column {
                 x: 10; y: 52; width: parent.width - 20; spacing: 2
-                S.SidebarItem { icon: "star"; label: "Découvrir"; selected: root.page === 0 || root.page === 1 || root.page === 5 }
+                S.SidebarItem { icon: "star"; label: "Découvrir"; selected: root.page === 0 || root.page === 1 || root.page === 5 || (root.page === 6 && root.tiles) }
                 Item {
                     width: parent.width; height: upd.height
                     S.SidebarItem { id: upd; icon: "refresh"; label: "Mises à jour"; selected: root.page === 2 }
@@ -74,14 +103,15 @@ Rectangle {
                 }
                 S.SidebarItem { icon: "list"; label: "Installées"; selected: root.page === 3 }
                 S.SidebarItem { icon: "sliders"; label: "Sources"; selected: root.page === 4 }
-                S.SidebarHeading { text: "Catégories"; topPadding: 12 }
-                S.SidebarItem { icon: "network"; label: "Internet" }
-                S.SidebarItem { icon: "play"; label: "Jeux" }
-                S.SidebarItem { icon: "image"; label: "Graphisme et photo" }
-                S.SidebarItem { icon: "video"; label: "Audio et vidéo" }
-                S.SidebarItem { icon: "doc"; label: "Bureautique" }
-                S.SidebarItem { icon: "terminal"; label: "Développement" }
-                S.SidebarItem { icon: "sliders"; label: "Outils" }
+                S.SidebarHeading { visible: !root.tiles; text: "Catégories"; topPadding: 12 }
+                Repeater {
+                    model: root.tiles ? [] : root.categories
+                    S.SidebarItem {
+                        required property var modelData
+                        icon: modelData[0]; label: modelData[1]; tint: modelData[2]
+                        selected: root.page === 6 && modelData[1] === "Jeux"
+                    }
+                }
             }
         }
 
@@ -146,8 +176,18 @@ Rectangle {
                         }
                     }
                 }
-                Heading { text: "Nouveautés et mises à jour notables" }
+                Heading { visible: root.tiles; text: "Catégories" }
+                Grid {
+                    visible: root.tiles
+                    columns: 4; columnSpacing: 12; rowSpacing: 12; width: parent.width
+                    Repeater {
+                        model: root.categories.concat([["grid", "Toutes les applications", "#59606c", ""]])
+                        CategoryTile { required property var modelData; info: modelData; width: (parent.width - 36) / 4; height: 92 }
+                    }
+                }
+                Heading { visible: !root.tiles; text: "Nouveautés et mises à jour notables" }
                 Row {
+                    visible: !root.tiles
                     spacing: 12
                     Repeater {
                         model: [["Blender", "4.3", "B", "#d9853b"], ["Inkscape", "1.4", "I", "#4f4f4f"], ["Bottles", "51", "B", "#c44f4f"], ["Shotcut", "25.01", "S", "#3f7fb6"]]
@@ -403,6 +443,74 @@ Rectangle {
                         spacing: 8
                         S.Button { text: "Autres dépôts d'éditeurs…" }
                         S.Button { text: "Ajouter une source manuellement…" }
+                    }
+                }
+            }
+        }
+
+        // ===== 6 : page d'une catégorie (Jeux) =====
+        Item {
+            visible: root.page === 6
+            x: side.width; y: head.height; width: parent.width - side.width; height: parent.height - head.height
+            clip: true
+            Rectangle {
+                id: banner
+                x: 28; y: 6; width: parent.width - 56; height: 150; radius: S.Theme.radiusCard; clip: true
+                gradient: Gradient {
+                    orientation: Gradient.Horizontal
+                    GradientStop { position: 0; color: "#5b45a0" }
+                    GradientStop { position: 0.6; color: "#8b6fd0" }
+                    GradientStop { position: 1; color: "#b493e6" }
+                }
+                S.Glyph { x: parent.width - 230; y: -30; width: 220; height: 220; kind: "game"; ink: "#26ffffff"; rotation: -14 }
+                S.Glyph { x: parent.width - 350; y: 70; width: 110; height: 110; kind: "game"; ink: "#14ffffff"; rotation: 10 }
+                Rectangle {
+                    x: 24; y: 24; width: 44; height: 44; radius: 12; color: "#2bffffff"
+                    S.Glyph { anchors.centerIn: parent; width: 26; height: 26; kind: "game"; ink: "#ffffff" }
+                }
+                Text { x: 24; y: 82; text: "Jeux"; color: "#ffffff"; font.family: S.Theme.font; font.pixelSize: 26; font.weight: Font.Bold }
+                Text { x: 24; y: 116; text: "Lanceurs, émulateurs et jeux libres · 214 applications"; color: "#e6ffffff"; font.family: S.Theme.font; font.pixelSize: S.Theme.fontBody }
+            }
+            Row {
+                x: 28; y: banner.y + banner.height + 16; spacing: 8
+                Repeater {
+                    model: ["Tout", "Lanceurs", "Jeux libres", "Émulateurs", "Stratégie", "Action", "Outils de jeu"]
+                    Rectangle {
+                        required property string modelData
+                        required property int index
+                        width: chip.implicitWidth + 26; height: 30; radius: 15
+                        color: index === 0 ? "#8b6fd0" : S.Theme.control
+                        Text { id: chip; anchors.centerIn: parent; text: modelData; color: index === 0 ? "#ffffff" : S.Theme.text; font.family: S.Theme.font; font.pixelSize: S.Theme.fontBody; font.weight: index === 0 ? Font.DemiBold : Font.Normal }
+                    }
+                }
+            }
+            Grid {
+                x: 28; y: banner.y + banner.height + 64; width: parent.width - 56
+                columns: 3; columnSpacing: 12; rowSpacing: 12
+                Repeater {
+                    model: [
+                        ["Steam", "Boutique et bibliothèque de jeux", "S", "#2f4a68", "Flathub", false],
+                        ["Heroic Games Launcher", "Jeux Epic, GOG et Amazon", "H", "#4a5d7c", "AppImage", true],
+                        ["Lutris", "Tous vos jeux au même endroit", "L", "#d18a3c", "Flathub", false],
+                        ["Bottles", "Programmes Windows dans des bouteilles", "B", "#c44f4f", "Flathub", false],
+                        ["RetroArch", "Émulateurs de consoles", "R", "#4b4b5a", "Flathub", false],
+                        ["SuperTuxKart", "Course de karts libre", "S", "#3f8f4f", "Debian", false],
+                        ["0 A.D.", "Stratégie historique en temps réel", "0", "#8a6a3c", "Flathub", false],
+                        ["ProtonUp-Qt", "Versions de Proton et Wine-GE", "P", "#5e6f8f", "Flathub", false],
+                        ["MangoHud", "Images par seconde et températures en jeu", "M", "#6b8f3c", "Debian", false]
+                    ]
+                    Rectangle {
+                        required property var modelData
+                        width: (parent.width - 24) / 3; height: 78; radius: S.Theme.radiusCard
+                        color: S.Theme.card; border.color: S.Theme.line
+                        AppIcon { x: 14; anchors.verticalCenter: parent.verticalCenter; letter: modelData[2]; tint: modelData[3] }
+                        Txt { x: 70; y: 15; width: parent.width - 84; text: modelData[0]; font.weight: Font.Medium }
+                        Dim { x: 70; y: 34; width: parent.width - 84; text: modelData[1] }
+                        Row {
+                            x: 70; y: 52; spacing: 6
+                            Badge { text: modelData[4]; tone: modelData[4] === "Flathub" ? root.flathub : modelData[4] === "Debian" ? root.debian : root.appimage }
+                            Dim { visible: modelData[5]; text: "✓ Installée"; anchors.verticalCenter: parent.verticalCenter; color: "#7cbf7a" }
+                        }
                     }
                 }
             }
