@@ -918,3 +918,4 @@ Fait : experiments/desktop/transfers.{h,cpp} (ajoutés à la bibliothèque hako 
 Méthode VM : clé FAT32 de 8 Go (truncate + mkfs.vfat -F 32) ; pour simuler une vraie clé lente : `block_set_io_throttle usbkey 20000000 0 0 0 0 0` dans le moniteur QEMU (sans cela la VM copie 2,6 Go en 3 s) ; gros fichiers par head -c /dev/urandom et fallocate.
 Pièges : QClipboard::dataChanged arrive aussi après notre propre setMimeData sous Wayland (état local perdu) ; le cache d'écriture du noyau absorbe des centaines de Mo vers une clé (barre fausse, annulation lente) d'où sync_file_range ; Keys ne s'attache pas à un Dialog (le mettre sur le contentItem) ; le composant Label local de Hako s'ancre au centre vertical de son parent (inutilisable comme header).
 Résultats et limites : STATUS.md (même date).
+Complément : débit ajouté à la ligne de transfert (transfers.cpp, jobs()), vérifié en VM avec la clé bridée.

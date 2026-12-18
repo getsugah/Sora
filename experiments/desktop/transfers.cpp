@@ -378,6 +378,7 @@ QVariantList Transfers::jobs() const {
             progress = j.total > 0 ? double(j.done) / double(j.total) : 1;
             detail = sizeText(j.done) + " sur " + sizeText(j.total);
             if (j.rate > 0 && j.total > j.done && j.clock.elapsed() > 1500) {
+                detail += " · " + sizeText(qint64(j.rate)) + "/s";
                 const qint64 left = qint64(double(j.total - j.done) / j.rate);
                 detail += left < 5 ? QString(" · quelques secondes")
                         : left < 60 ? QString(" · environ %1 s").arg((left + 4) / 5 * 5)
