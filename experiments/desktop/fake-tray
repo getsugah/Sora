@@ -1,0 +1,153 @@
+#!/usr/bin/python3 -I
+"""Icône de notification d'essai (StatusNotifierItem + com.canonical.dbusmenu) pour check.sh.
+
+Usage : fake-tray <journal> [ayatana]
+Id « soratest », titre « Nuage » ; icône dessinée (IconPixmap, carré orange) ;
+menu : « Ouvrir Nuage », trait, « Synchroniser » (case cochée), sous-menu « Comptes » (« Maison »),
+« Désactivé » (inactif), « Quitter ». Activate, SecondaryActivate, Scroll et Event sont écrits
+dans le journal. Avec « ayatana », l'enregistrement passe le chemin d'objet (libappindicator).
+L'appel « Quitter » termine le programme (l'icône doit disparaître).
+"""
+import os, sys
+from gi.repository import Gio, GLib
+
+LOG = sys.argv[1]
+AYATANA = len(sys.argv) > 2 and sys.argv[2] == "ayatana"
+ITEM_PATH = "/org/ayatana/NotificationItem/soratest" if AYATANA else "/StatusNotifierItem"
+MENU_PATH = "/MenuBar"
+
+ITEM_XML = """<node><interface name="org.kde.StatusNotifierItem">
+  <method name="Activate"><arg type="i" direction="in"/><arg type="i" direction="in"/></method>
+  <method name="SecondaryActivate"><arg type="i" direction="in"/><arg type="i" direction="in"/></method>
+  <method name="ContextMenu"><arg type="i" direction="in"/><arg type="i" direction="in"/></method>
+  <method name="Scroll"><arg type="i" direction="in"/><arg type="s" direction="in"/></method>
+  <property name="Category" type="s" access="read"/>
+  <property name="Id" type="s" access="read"/>
+  <property name="Title" type="s" access="read"/>
+  <property name="Status" type="s" access="read"/>
+  <property name="IconName" type="s" access="read"/>
+  <property name="IconPixmap" type="a(iiay)" access="read"/>
+  <property name="ToolTip" type="(sa(iiay)ss)" access="read"/>
+  <property name="ItemIsMenu" type="b" access="read"/>
+  <property name="Menu" type="o" access="read"/>
+  <signal name="NewIcon"/><signal name="NewStatus"><arg type="s"/></signal>
+</interface></node>"""
+
+MENU_XML = """<node><interface name="com.canonical.dbusmenu">
+  <method name="GetLayout"><arg type="i" direction="in"/><arg type="i" direction="in"/><arg type="as" direction="in"/>
+    <arg type="u" direction="out"/><arg type="(ia{sv}av)" direction="out"/></method>
+  <method name="Event"><arg type="i" direction="in"/><arg type="s" direction="in"/><arg type="v" direction="in"/><arg type="u" direction="in"/></method>
+  <method name="AboutToShow"><arg type="i" direction="in"/><arg type="b" direction="out"/></method>
+  <property name="Version" type="u" access="read"/>
+</interface></node>"""
+
+status = "Active"
+
+
+def log(line):
+    with open(LOG, "a") as f:
+        f.write(line + "\n")
+
+
+def pixmap(size, rgb):
+    r, g, b = rgb
+    return (size, size, bytes([255, r, g, b]) * (size * size))
+
+
+def node(id_, props, children=()):
+    return GLib.Variant("(ia{sv}av)", (id_, props, [GLib.Variant("(ia{sv}av)", c) for c in children]))
+
+
+def leaf(id_, props, children=()):
+    return (id_, props, [GLib.Variant("(ia{sv}av)", c) for c in children])
+
+
+def layout():
+    s = lambda v: GLib.Variant("s", v)
+    b = lambda v: GLib.Variant("b", v)
+    i = lambda v: GLib.Variant("i", v)
+    return (0, {"children-display": s("submenu")}, [GLib.Variant("(ia{sv}av)", c) for c in [
+        leaf(1, {"label": s("_Ouvrir Nuage")}),
+        leaf(2, {"type": s("separator")}),
+        leaf(3, {"label": s("Synchroniser"), "toggle-type": s("checkmark"), "toggle-state": i(1)}),
+        leaf(4, {"label": s("Comptes"), "children-display": s("submenu")}, [leaf(5, {"label": s("Maison")})]),
+        leaf(6, {"label": s("Désactivé"), "enabled": b(False)}),
+        leaf(7, {"label": s("Masqué"), "visible": b(False)}),
+        leaf(8, {"label": s("Quitter")}),
+    ]])
+
+
+def item_call(conn, sender, path, iface, method, params, inv):
+    log(f"{method} {params.unpack()}")
+    inv.return_value(None)
+
+
+def item_prop(conn, sender, path, iface, name):
+    return {
+        "Category": GLib.Variant("s", "ApplicationStatus"),
+        "Id": GLib.Variant("s", "soratest"),
+        "Title": GLib.Variant("s", "Nuage"),
+        "Status": GLib.Variant("s", status),
+        "IconName": GLib.Variant("s", ""),
+        "IconPixmap": GLib.Variant("a(iiay)", [pixmap(16, (240, 140, 50)), pixmap(32, (240, 140, 50))]),
+        "ToolTip": GLib.Variant("(sa(iiay)ss)", ("", [], "Nuage", "À jour")),
+        "ItemIsMenu": GLib.Variant("b", False),
+        "Menu": GLib.Variant("o", MENU_PATH),
+    }[name]
+
+
+def menu_call(conn, sender, path, iface, method, params, inv):
+    if method == "GetLayout":
+        inv.return_value(GLib.Variant("(u(ia{sv}av))", (1, layout())))
+    elif method == "AboutToShow":
+        log("AboutToShow")
+        inv.return_value(GLib.Variant("(b)", (False,)))
+    elif method == "Event":
+        id_, kind, _data, _ts = params.unpack()
+        log(f"Event {id_} {kind}")
+        inv.return_value(None)
+        if id_ == 8:
+            GLib.timeout_add(100, loop.quit)
+
+
+def menu_prop(conn, sender, path, iface, name):
+    return GLib.Variant("u", 3)
+
+
+def register(conn):
+    arg = ITEM_PATH if AYATANA else conn.get_unique_name()
+    if not AYATANA:
+        arg = NAME
+    try:
+        conn.call_sync("org.kde.StatusNotifierWatcher", "/StatusNotifierWatcher", "org.kde.StatusNotifierWatcher",
+                       "RegisterStatusNotifierItem", GLib.Variant("(s)", (arg,)), None, 0, 2000, None)
+        log("registered")
+    except GLib.Error as e:
+        log(f"register-error {e.message}")
+    return False
+
+
+NAME = f"org.kde.StatusNotifierItem-{os.getpid()}-1"
+loop = GLib.MainLoop()
+bus = Gio.bus_get_sync(Gio.BusType.SESSION)
+item_info = Gio.DBusNodeInfo.new_for_xml(ITEM_XML).interfaces[0]
+menu_info = Gio.DBusNodeInfo.new_for_xml(MENU_XML).interfaces[0]
+bus.register_object(ITEM_PATH, item_info, item_call, item_prop, None)
+bus.register_object(MENU_PATH, menu_info, menu_call, menu_prop, None)
+if AYATANA:
+    GLib.idle_add(register, bus)
+else:
+    Gio.bus_own_name_on_connection(bus, NAME, Gio.BusNameOwnerFlags.NONE, lambda c, n: register(c), None)
+
+
+def attention(*_):
+    global status
+    status = "NeedsAttention"
+    bus.emit_signal(None, ITEM_PATH, "org.kde.StatusNotifierItem", "NewStatus", GLib.Variant("(s)", (status,)))
+    log("attention")
+    return False
+
+
+# SIGUSR1 : passe en « NeedsAttention » (pastille).
+GLib.unix_signal_add(GLib.PRIORITY_DEFAULT, 10, attention)
+loop.run()

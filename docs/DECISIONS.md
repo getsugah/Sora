@@ -156,3 +156,6 @@ Outil propre à Sora, sur le modèle de GNOME (calque sur l'écran, Sélection/�
 
 ## Thème d'icônes Sora (18 décembre 2026)
 Thème « Sora » dans /usr/share/icons/Sora, qui hérite d'Adwaita puis hicolor : il ne contient que les icônes d'applications redessinées (carré arrondi, dégradé propre à chaque app, symbole blanc, gabarit de l'icône Musubi) et des alias pour les noms génériques des fiches .desktop. Les icônes de marque (Firefox, etc.) ne sont pas redessinées. Activé pour Qt par qt6ct (icon_theme=Sora) ; une configuration existante encore sur l'ancien défaut Adwaita est basculée une seule fois. GTK reste sur Adwaita.
+
+## Zone de notification (18 décembre 2026)
+Le shell fournit lui-même org.kde.StatusNotifierWatcher (s'il est libre) et l'hôte StatusNotifierItem, sans plasma-workspace ni bibliothèque dbusmenu : protocole lu directement en Qt D-Bus (tray.h). Les icônes vont dans l'îlot de droite, avant la date ; les menus des applications réutilisent la surface et le style du menu du dock. Sous-menus aplatis (en-tête + trait) plutôt qu'imbriqués. nm-applet et blueman sont masqués par défaut, l'îlot et le centre de contrôle couvrant déjà réseau et Bluetooth. Pas de XEmbed (applications X11 anciennes sans SNI).

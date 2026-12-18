@@ -18,6 +18,7 @@
 #include "audiodevices.h"
 #include "outputs.h"
 #include "dockmenu.h"
+#include "tray.h"
 #include "snap.h"
 #include "clipboard.h"
 #include "controlcenter.h"
@@ -145,6 +146,9 @@ int main(int argc, char **argv) {
         if (app.arguments().contains("--selftest") &&
             !bus.registerObject("/AudioTest", &audio, QDBusConnection::ExportAllInvokables | QDBusConnection::ExportAllProperties)) return 5;
         DockMenu dockMenu;
+        Tray tray;
+        if (app.arguments().contains("--selftest") &&
+            !bus.registerObject("/TrayTest", &tray, QDBusConnection::ExportAllSlots)) return 5;
         if (app.arguments().contains("--selftest") &&
             !bus.registerObject("/DockMenuTest", &dockMenu, QDBusConnection::ExportAllSlots | QDBusConnection::ExportAllProperties)) return 5;
         Snap snap;
@@ -180,6 +184,8 @@ int main(int argc, char **argv) {
             context->setContextProperty("apps", &apps);
             view.engine()->addImageProvider("apps", apps.icons());
             if (kind == "top") {
+                context->setContextProperty("tray", &tray);
+                view.engine()->addImageProvider("tray", tray.icons());
                 context->setContextProperty("quickStatus", &status);
                 context->setContextProperty("control", &control);
             }
@@ -199,6 +205,7 @@ int main(int argc, char **argv) {
             QObject::connect(&bridge, &Bridge::changed, &view, updateMask);
             QObject::connect(&view, &QWindow::widthChanged, &view, updateMask);
             QObject::connect(&status, &QuickStatus::changed, &view, updateMask);
+            QObject::connect(&tray, &Tray::changed, &view, [updateMask] { QTimer::singleShot(0, updateMask); });
             updateMask();
         };
         Outputs outputs(desktop, bridge, path, before, after);
@@ -290,6 +297,7 @@ int main(int argc, char **argv) {
         dockMenuView.rootContext()->setContextProperty("apps", &apps);
         dockMenuView.rootContext()->setContextProperty("bridge", &bridge);
         dockMenuView.rootContext()->setContextProperty("desktop", &desktop);
+        dockMenuView.rootContext()->setContextProperty("tray", &tray);
         dockMenuView.engine()->addImageProvider("apps", apps.icons());
         dockMenuView.setColor(Qt::transparent);
         dockMenuView.setResizeMode(QQuickView::SizeRootObjectToView);

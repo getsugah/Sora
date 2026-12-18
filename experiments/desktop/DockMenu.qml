@@ -1,7 +1,7 @@
 import QtQuick
 import Sora.UI as S
 
-// Menu du clic droit sur une icône du dock : actions rapides de l'application (fiche
+// Menu du clic droit sur une icône du dock (ou d'une icône de la zone de notification, entry.tray) : actions rapides de l'application (fiche
 // .desktop, même fermée), fenêtres ouvertes, épingler, fermer. La surface couvre l'écran :
 // un clic hors du menu le referme. Flèches et Entrée au clavier, Échap pour fermer.
 Item {
@@ -10,6 +10,7 @@ Item {
     readonly property var windows: entry.windows || []
     // Lignes du menu, groupes séparés par un trait.
     readonly property var rows: {
+        if (entry.tray) return entry.rows || []
         const groups = [], actions = (entry.actions || []).map(a => ({kind: "action", label: a.name, id: a.id}))
         if (actions.length) groups.push(actions)
         if (windows.length > 1) groups.push(windows.map(w => ({kind: "window", label: w.title || entry.title, id: w.id, active: w.active})))
@@ -25,12 +26,15 @@ Item {
     function step(delta) {
         for (let i = 1; i <= rows.length; ++i) {
             const next = (current + delta * i + rows.length * 2) % rows.length
-            if (rows[next].kind !== "line") { current = next; return }
+            if (selectable(rows[next])) { current = next; return }
         }
     }
+    // Lignes actives : ni trait, ni en-tête de sous-menu, ni entrée désactivée (menus des icônes de l'îlot).
+    function selectable(row) { return !!row && row.kind !== "line" && row.kind !== "heading" && row.enabled !== false }
     function trigger(row) {
-        if (!row || row.kind === "line") return
-        if (row.kind === "action") apps.startAction(entry.app, row.id)
+        if (!selectable(row)) return
+        if (row.kind === "tray") tray.event(entry.tray, row.id)
+        else if (row.kind === "action") apps.startAction(entry.app, row.id)
         else if (row.kind === "window") bridge.activate(row.id)
         else if (row.kind === "pin") {
             apps.pin(entry.app)
@@ -70,14 +74,15 @@ Item {
         width: 260
         height: content.implicitHeight + 12
         x: Math.max(8, Math.min(root.width - width - 8, (root.entry.x || root.width / 2) - width / 2))
-        y: root.height - 84 - 6 - height
+        // Menu d'une icône de l'îlot : sous l'îlot ; sinon au-dessus du dock.
+        y: root.entry.top ? 52 : root.height - 84 - 6 - height
         radius: 14; color: S.Theme.menu; border.color: S.Theme.menuBorder
         S.Shadow { anchors.fill: parent; radius: parent.radius }
         transform: Translate { id: lift; y: 0 }
         ParallelAnimation {
             id: appear
             NumberAnimation { target: panel; property: "opacity"; from: 0; to: 1; duration: 120; easing.type: Easing.OutCubic }
-            NumberAnimation { target: lift; property: "y"; from: 6; to: 0; duration: 160; easing.type: Easing.OutCubic }
+            NumberAnimation { target: lift; property: "y"; from: root.entry.top ? -6 : 6; to: 0; duration: 160; easing.type: Easing.OutCubic }
         }
         MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons }  // les clics dans le menu ne le ferment pas
         Accessible.role: Accessible.PopupMenu
@@ -99,8 +104,10 @@ Item {
                     required property var modelData
                     required property int index
                     readonly property bool line: modelData.kind === "line"
+                    readonly property bool heading: modelData.kind === "heading"
+                    readonly property bool active: root.selectable(modelData)
                     readonly property bool lit: root.current === index
-                    width: parent.width; height: line ? 9 : 34
+                    width: parent.width; height: line ? 9 : heading ? 28 : 34
                     Accessible.role: line ? Accessible.Separator : Accessible.MenuItem
                     Accessible.name: modelData.label || ""
                     Accessible.onPressAction: root.trigger(modelData)
@@ -112,7 +119,7 @@ Item {
                     Rectangle {
                         visible: !row.line
                         anchors.fill: parent; radius: 9
-                        color: row.lit ? S.Theme.hover : "transparent"
+                        color: row.lit && row.active ? S.Theme.hover : "transparent"
                     }
                     Rectangle {
                         visible: row.modelData.kind === "window" && !!row.modelData.active
@@ -120,19 +127,26 @@ Item {
                         width: 4; height: 14; radius: 2; color: S.Theme.accent
                     }
                     Text {
+                        visible: !!row.modelData.checkable && !!row.modelData.checked
+                        x: parent.width - 26; anchors.verticalCenter: parent.verticalCenter
+                        text: "✓"; font.pixelSize: S.Theme.fontBody; color: S.Theme.accent
+                    }
+                    Text {
                         visible: !row.line
-                        anchors.fill: parent; leftPadding: 14; rightPadding: 10
+                        anchors.fill: parent; leftPadding: row.heading ? 10 : 14; rightPadding: row.modelData.checkable ? 30 : 10
+                        opacity: row.active || row.heading ? 1 : .45
                         verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight; textFormat: Text.PlainText
                         text: row.modelData.label || ""
-                        font.family: S.Theme.font; font.pixelSize: S.Theme.fontBody
-                        color: S.Theme.text
+                        font.family: S.Theme.font; font.pixelSize: row.heading ? S.Theme.fontSmall : S.Theme.fontBody
+                        font.weight: row.heading ? Font.DemiBold : Font.Normal
+                        color: row.heading ? S.Theme.textSecondary : S.Theme.text
                     }
                     HoverHandler {
-                        enabled: !row.line
+                        enabled: row.active
                         cursorShape: Qt.PointingHandCursor
                         onHoveredChanged: if (hovered) root.current = row.index
                     }
-                    TapHandler { enabled: !row.line; onTapped: root.trigger(row.modelData) }
+                    TapHandler { enabled: row.active; onTapped: root.trigger(row.modelData) }
                 }
             }
         }

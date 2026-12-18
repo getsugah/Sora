@@ -8,7 +8,7 @@ find_package(KF6IdleTime REQUIRED)
 set(CMAKE_AUTOMOC ON)
 find_package(PkgConfig REQUIRED)
 pkg_check_modules(GIO REQUIRED IMPORTED_TARGET gio-unix-2.0)
-add_executable(sora-probe main.cpp ../common/soratheme.h status.h desktop.h devices.cpp devices.h connections.cpp connections.h settings.h applications.cpp applications.h windowtracker.h audiodevices.h power.h preferences.h outputs.h dockmenu.h snap.h controlcenter.h hoshi.cpp hoshi.h hoshicalc.h clipboard.cpp clipboard.h)
+add_executable(sora-probe main.cpp ../common/soratheme.h status.h desktop.h devices.cpp devices.h connections.cpp connections.h settings.h applications.cpp applications.h windowtracker.h audiodevices.h power.h preferences.h outputs.h dockmenu.h tray.h snap.h controlcenter.h hoshi.cpp hoshi.h hoshicalc.h clipboard.cpp clipboard.h)
 # Presse-papiers suivi sans focus (wlr-data-control, accordé par KWin sans autorisation).
 qt6_generate_wayland_protocol_client_sources(sora-probe FILES ${CMAKE_CURRENT_SOURCE_DIR}/protocols/wlr-data-control-unstable-v1.xml)
 target_compile_definitions(sora-probe PRIVATE SORA_UI_DIR="${CMAKE_CURRENT_SOURCE_DIR}/../../ui")
@@ -60,3 +60,9 @@ if(KPipeWire_FOUND AND PlasmaWaylandProtocols_FOUND)
     target_link_libraries(sora-capture PRIVATE Qt6::Quick Qt6::DBus Qt6::WaylandClient LayerShellQt::Interface
         Plasma::KWaylandClient K::KPipeWireRecord)
 endif()
+
+# Zone de notification : essai avec deux fausses icônes, sur un bus de session isolé.
+add_executable(tray-test tray-test.cpp tray.h)
+target_link_libraries(tray-test PRIVATE Qt6::Quick Qt6::DBus)
+add_test(NAME tray COMMAND dbus-run-session -- ${CMAKE_CURRENT_BINARY_DIR}/tray-test ${CMAKE_CURRENT_SOURCE_DIR}/../desktop/fake-tray)
+set_tests_properties(tray PROPERTIES ENVIRONMENT QT_QPA_PLATFORM=offscreen)

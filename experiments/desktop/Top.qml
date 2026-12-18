@@ -108,6 +108,82 @@ Item {
         Row {
             id: row
             anchors.centerIn: parent
+            // Zone de notification (StatusNotifierItem) : clic pour l'application, clic droit
+            // pour son menu, clic du milieu pour l'action secondaire, molette transmise.
+            Repeater {
+                model: tray.items
+                C.ToolButton {
+                    id: item
+                    required property var modelData
+                    width: 32; height: 32
+                    anchors.verticalCenter: parent.verticalCenter
+                    Accessible.name: modelData.title
+                    function openMenu() {
+                        if (!tray.hasMenu(modelData.key)) return false
+                        const rows = tray.menu(modelData.key)
+                        if (!rows.length) return false
+                        apps.close()
+                        dockMenu.show({title: modelData.title, tray: modelData.key, rows: rows, top: true,
+                                       x: Math.round(item.mapToItem(root, item.width / 2, 0).x)})
+                        return true
+                    }
+                    Connections {
+                        target: tray
+                        function onMenuWanted(key) { if (key === item.modelData.key && item.pressedHere) item.openMenu() }
+                    }
+                    property bool pressedHere: false
+                    contentItem: Image {
+                        source: item.modelData.icon
+                        sourceSize: Qt.size(36, 36)
+                        width: 18; height: 18
+                        fillMode: Image.PreserveAspectFit
+                        cache: false; smooth: true
+                    }
+                    background: Rectangle {
+                        radius: 9
+                        color: item.hovered ? S.Theme.hover : "transparent"
+                        Rectangle {
+                            visible: !!item.modelData.attention
+                            anchors.right: parent.right; anchors.top: parent.top; anchors.margins: 4
+                            width: 6; height: 6; radius: 3; color: S.Theme.warm
+                        }
+                    }
+                    C.ToolTip {
+                        visible: item.hovered && !dockMenu.open
+                        delay: 450
+                        y: item.height + 6
+                        padding: 0; leftPadding: 10; rightPadding: 10; topPadding: 6; bottomPadding: 6
+                        contentItem: Text {
+                            text: item.modelData.tooltip && item.modelData.tooltip !== item.modelData.title
+                                  ? item.modelData.title + " · " + item.modelData.tooltip : item.modelData.title
+                            textFormat: Text.PlainText
+                            font.family: "Inter"; font.pixelSize: 12
+                            color: S.Theme.text
+                        }
+                        background: Rectangle { radius: 8; color: S.Theme.menu; border.color: S.Theme.menuBorder }
+                    }
+                    TapHandler {
+                        acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
+                        onTapped: (point, button) => {
+                            if (button === Qt.RightButton) { item.openMenu(); return }
+                            apps.close()
+                            const at = item.mapToGlobal(item.width / 2, item.height)
+                            if (button === Qt.MiddleButton) { tray.secondary(item.modelData.key, at.x, at.y); return }
+                            item.pressedHere = true
+                            releaseMark.restart()
+                            tray.activate(item.modelData.key, at.x, at.y)
+                        }
+                    }
+                    Timer { id: releaseMark; interval: 1500; onTriggered: item.pressedHere = false }
+                    WheelHandler { onWheel: event => tray.scroll(item.modelData.key, event.angleDelta.y) }
+                }
+            }
+            Rectangle {
+                visible: tray.items.length > 0
+                anchors.verticalCenter: parent.verticalCenter
+                width: 1; height: 16; color: S.Theme.border
+            }
+            Item { visible: tray.items.length > 0; width: 6; height: 1 }
             Text {
                 anchors.verticalCenter: parent.verticalCenter
                 text: (root.width > 660 ? Qt.locale("fr_FR").toString(root.now,"ddd d MMM") + "    " : "") +
