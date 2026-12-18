@@ -16,13 +16,18 @@ int main(int argc, char **argv) {
     view.setSource(QUrl::fromLocalFile(QString(argv[1]) + "/Myaku.qml"));
     if (view.status() != QQuickView::Ready) return 1;
     view.show();
-    const QStringList names{"01-apercu", "02-applications", "03-processus", "04-materiel", "05-forcer-fermeture"};
+    // Aperçu (une image par ressource), puis les autres pages.
+    const QStringList names{"01a-apercu-processeur", "01b-apercu-memoire", "01c-apercu-carte-graphique", "01d-apercu-disque", "01e-apercu-ethernet",
+                            "02-applications", "03-processus", "04-materiel", "05-forcer-fermeture"};
+    const QList<int> pages{0, 0, 0, 0, 0, 1, 2, 3, 4};
+    const QList<int> res{0, 1, 2, 3, 6, 0, 0, 0, 0};
     int page = 0;
     QTimer clock;
     QObject::connect(&clock, &QTimer::timeout, [&] {
         if (!view.grabWindow().save(QString(argv[1]) + "/" + names[page] + ".png")) return app.exit(2);
         if (++page == names.size()) return app.quit();
-        view.rootObject()->setProperty("page", page);
+        view.rootObject()->setProperty("page", pages[page]);
+        view.rootObject()->setProperty("res", res[page]);
     });
     clock.start(500);
     return app.exec();

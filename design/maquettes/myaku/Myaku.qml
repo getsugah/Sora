@@ -8,6 +8,7 @@ Rectangle {
     width: 1240; height: 800
     color: "#0f1217"
     property int page: 0          // 0 aperçu, 1 applications, 2 processus, 3 matériel, 4 forcer la fermeture
+    property int res: 0           // ressource choisie dans l'aperçu
     // Une teinte par ressource (mêmes familles que les catégories de Tana).
     readonly property color cpu: "#4f9fd6"
     readonly property color mem: "#8b6fd0"
@@ -15,6 +16,54 @@ Rectangle {
     readonly property color disk: "#e09a4a"
     readonly property color net: "#4fae8c"
     readonly property color warn: "#e3b264"
+
+    // Ressources de l'aperçu (matériel réel du PC de Getsugah, mesures fictives).
+    // specs : libellé, valeur, libellé, valeur… (lu en deux colonnes)
+    readonly property var resources: [
+        { name: "Processeur", sub: "Ryzen 7 7800X3D", line: "38 %  4,62 GHz", tint: cpu, base: 0.33, amp: 0.18, seed: 3, spikes: 17,
+          model: "AMD Ryzen 7 7800X3D", curveLabel: "Utilisation", scale: "100 %", extra: "cores",
+          live: [["Utilisation", "38 %"], ["Fréquence", "4,62 GHz"], ["Température", "61 °C"], ["Processus", "384"], ["Fils d'exécution", "1 069"], ["Allumé depuis", "12:17:40"]],
+          specs: ["Fréquence de base", "4,20 GHz", "Fréquence maximale", "5,05 GHz", "Cœurs", "8", "Processeurs logiques", "16",
+                  "Cache L1", "512 Ko", "Cache L2", "8 Mo", "Cache L3", "96 Mo (3D V-Cache)", "Virtualisation", "AMD-V activée",
+                  "Support", "AM5", "Carte mère", "Gigabyte B650 Gaming X AX V2"] },
+        { name: "Mémoire", sub: "DDR5 · 32 Go", line: "14,6 / 32 Go (46 %)", tint: mem, base: 0.45, amp: 0.03, seed: 5, spikes: 0,
+          model: "32 Go DDR5", curveLabel: "Utilisation", scale: "32 Go", extra: "mem",
+          parts: [["Applications 14,6 Go", 0.456, mem], ["Cache 9,9 Go (libérable)", 0.31, Qt.rgba(0.545, 0.435, 0.816, 0.4)], ["Libre 7,5 Go", 0.234, "transparent"]],
+          live: [["Utilisée", "14,6 Go"], ["Disponible", "17,4 Go"], ["Cache", "9,9 Go"], ["Échange utilisé", "0 / 31,6 Go"], ["Mémoire partagée", "1,2 Go"], ["Tampons", "412 Mo"]],
+          specs: ["Type", "DDR5", "Vitesse", "6000 MT/s", "Emplacements", "2 sur 4 utilisés", "Barrettes", "2 × 16 Go Corsair Vengeance",
+                  "Référence", "CMK32GX5M2E6000Z36", "Format", "DIMM", "Capacité maximale", "128 Go", "Échange", "partition de 31,6 Go"] },
+        { name: "Carte graphique", sub: "Radeon RX 7800 XT", line: "12 %  48 °C", tint: gpu, base: 0.12, amp: 0.08, seed: 11, spikes: 23, base2: 0.19,
+          model: "AMD Radeon RX 7800 XT", curveLabel: "Utilisation 3D", scale: "100 %", extra: "vram", legend: ["3D", "Mémoire vidéo"],
+          parts: [["Mémoire vidéo 3,1 Go", 0.19, gpu], ["Libre 12,9 Go", 0.81, "transparent"]],
+          live: [["Utilisation", "12 %"], ["Mémoire vidéo", "3,1 / 16 Go"], ["Température", "48 °C"], ["Point chaud", "58 °C"], ["Ventilateur", "arrêté"], ["Consommation", "34 / 263 W"]],
+          specs: ["Fréquence graphique", "92 MHz (max. 2 124)", "Fréquence mémoire", "1 218 MHz", "Mémoire", "16 Go GDDR6", "Bus", "PCIe 4.0 ×16",
+                  "Pilote", "amdgpu (noyau 6.12)", "Mesa", "25.0.7", "OpenGL", "4.6", "Vulkan", "1.4 (RADV)"] },
+        { name: "Système", sub: "SSD SATA · 960 Go", line: "Lecture 42 Mo/s", tint: disk, base: 0.22, amp: 0.16, seed: 7, spikes: 13, base2: 0.08,
+          model: "EMTEC X150 960 Go", curveLabel: "Débit", scale: "550 Mo/s", extra: "", legend: ["Lecture", "Écriture"],
+          live: [["Activité", "12 %"], ["Temps de réponse", "0,4 ms"], ["Température", "41 °C"], ["Lecture", "42 Mo/s"], ["Écriture", "6 Mo/s"], ["Espace libre", "662 Go"]],
+          specs: ["Type", "SSD SATA", "Capacité", "960 Go", "Utilisé", "298 Go (31 %)", "Système de fichiers", "btrfs",
+                  "Contient", "Debian, échange", "Santé", "bonne", "Usure", "4 %", "Heures d'utilisation", "1 830 h"] },
+        { name: "Windows", sub: "SSD NVMe · 1 To", line: "0 Mo/s  (non monté)", tint: disk, base: 0.03, amp: 0.01, seed: 9, spikes: 0,
+          model: "WD_BLACK SN770 1 To", curveLabel: "Débit", scale: "5 Go/s", extra: "", legend: ["Lecture", "Écriture"],
+          live: [["Activité", "0 %"], ["Temps de réponse", "—"], ["Température", "71 °C", true], ["Lecture", "0 Mo/s"], ["Écriture", "0 Mo/s"], ["Espace libre", "—"]],
+          specs: ["Type", "SSD NVMe (PCIe 4.0)", "Capacité", "1 To", "Système de fichiers", "NTFS", "État", "non monté",
+                  "Santé", "bonne", "Usure", "11 %", "Heures d'utilisation", "6 412 h", "Limite de température", "80 °C"] },
+        { name: "fedora", sub: "SSD NVMe · 1 To", line: "0 Mo/s  (non monté)", tint: disk, base: 0.03, amp: 0.01, seed: 15, spikes: 0,
+          model: "Samsung SSD 980 1 To", curveLabel: "Débit", scale: "3,5 Go/s", extra: "", legend: ["Lecture", "Écriture"],
+          live: [["Activité", "0 %"], ["Temps de réponse", "—"], ["Température", "38 °C"], ["Lecture", "0 Mo/s"], ["Écriture", "0 Mo/s"], ["Espace libre", "—"]],
+          specs: ["Type", "SSD NVMe (PCIe 3.0)", "Capacité", "1 To", "Système de fichiers", "btrfs", "État", "non monté",
+                  "Santé", "bonne", "Usure", "2 %", "Heures d'utilisation", "940 h", "Limite de température", "80 °C"] },
+        { name: "Ethernet", sub: "Filaire · 2,5 Gbit/s", line: "↓ 3,4 Mo/s  ↑ 0,2 Mo/s", tint: net, base: 0.15, amp: 0.12, seed: 21, spikes: 11, base2: 0.04,
+          model: "Realtek RTL8125 2.5GbE", curveLabel: "Débit", scale: "10 Mo/s", extra: "", legend: ["Réception", "Envoi"],
+          live: [["Réception", "3,4 Mo/s"], ["Envoi", "0,2 Mo/s"], ["Reçu depuis l'allumage", "18,2 Go"], ["Envoyé", "1,1 Go"], ["Liaison", "2,5 Gbit/s"], ["Connexions", "142"]],
+          specs: ["Interface", "enp10s0", "Adresse IPv4", "192.168.1.5", "Passerelle", "192.168.1.1", "Adresse IPv6", "fe80::3256:fff:fe20",
+                  "DNS", "192.168.1.1", "Duplex", "intégral", "Connexion", "Filaire (Sora)", "Route par défaut", "oui"] },
+        { name: "Wi-Fi", sub: "Wi-Fi 6E", line: "Déconnecté", tint: net, base: 0.02, amp: 0.0, seed: 23, spikes: 0,
+          model: "Intel Wi-Fi 6E AX210", curveLabel: "Débit", scale: "10 Mo/s", extra: "", legend: ["Réception", "Envoi"],
+          live: [["Réception", "—"], ["Envoi", "—"], ["État", "déconnecté"], ["Signal", "—"], ["Bande", "—"], ["Liaison", "—"]],
+          specs: ["Interface", "wlp9s0", "Norme", "Wi-Fi 6E (802.11ax)", "Bandes", "2,4 / 5 / 6 GHz", "Bluetooth", "5.3 (même carte)",
+                  "Adresse MAC", "aléatoire", "État", "activé, non connecté"] }
+    ]
 
     // Courbe d'essai reproductible : base + ondulations + pics.
     function series(n, base, amp, seed, spikes) {
@@ -46,6 +95,9 @@ Rectangle {
         property var values2: []          // seconde courbe (envoi, écriture), en trait seul
         property color tint: root.cpu
         property bool grid: true
+        onValuesChanged: requestPaint()
+        onValues2Changed: requestPaint()
+        onTintChanged: requestPaint()
         onPaint: {
             const c = getContext("2d"), w = width, h = height
             c.reset()
@@ -203,54 +255,135 @@ Rectangle {
             x: side.width; y: head.height; width: parent.width - side.width; height: parent.height - head.height
             clip: true
 
-            // ===== Aperçu =====
+            // ===== Aperçu : liste des ressources + fiche détaillée =====
             Item {
+                id: ov
                 visible: root.page === 0
                 anchors.fill: parent; anchors.margins: 24; anchors.topMargin: 4
+                readonly property var r: root.resources[root.res]
                 // Le plus gros consommateur, en une ligne
                 Rectangle {
                     id: verdict
-                    width: parent.width; height: 48; radius: S.Theme.radiusCard; color: S.Theme.card; border.color: S.Theme.line
-                    Rectangle { x: 16; anchors.verticalCenter: parent.verticalCenter; width: 26; height: 26; radius: 7; color: "#e8622c"
-                        Txt { anchors.centerIn: parent; text: "F"; color: "#fff"; font.weight: Font.Bold } }
-                    Txt { x: 54; anchors.verticalCenter: parent.verticalCenter
+                    width: parent.width; height: 40; radius: S.Theme.radiusCard; color: S.Theme.card; border.color: S.Theme.line
+                    Rectangle { x: 12; anchors.verticalCenter: parent.verticalCenter; width: 22; height: 22; radius: 6; color: "#e8622c"
+                        Txt { anchors.centerIn: parent; text: "F"; color: "#fff"; font.weight: Font.Bold; font.pixelSize: 12 } }
+                    Txt { x: 44; anchors.verticalCenter: parent.verticalCenter
                           text: "Firefox utilise le plus de ressources : 21 % du processeur et 2,1 Go de mémoire" }
-                    S.Button { anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter; text: "Voir" }
+                    Txt { anchors.right: parent.right; anchors.rightMargin: 14; anchors.verticalCenter: parent.verticalCenter
+                          text: "Voir les applications ›"; color: S.Theme.accent; font.weight: Font.Medium }
                 }
-                Grid {
-                    y: verdict.height + 16; width: parent.width; columns: 2; columnSpacing: 16; rowSpacing: 16
-                    readonly property real cw: (width - 16) / 2
-                    readonly property real ch: (body.height - 24 - 4 - verdict.height - 16 - 16 * 2) / 2
-                    ResourceCard {
-                        width: parent.cw; height: parent.ch; tint: root.cpu; title: "Processeur"; extra: "AMD Ryzen 7 7800X3D · 16 cœurs logiques"
-                        value: "38"; unit: "%"; detail: "4,62 GHz · 61 °C"
-                        values: root.series(60, 0.33, 0.18, 3, 17)
-                    }
-                    ResourceCard {
-                        width: parent.cw; height: parent.ch; tint: root.mem; title: "Mémoire"; extra: "32 Go"
-                        value: "14,6"; unit: "Go utilisés"; detail: ""
-                        values: root.series(60, 0.45, 0.03, 5, 0)
-                        Meter { x: 18; y: 92; width: parent.width - 36; value: 0.46; cache: 0.31; tint: root.mem }
-                        Dim { x: 18; y: 106; text: "Applications 14,6 Go · cache 9,9 Go (libérable) · libre 7,5 Go" }
-                    }
-                    ResourceCard {
-                        width: parent.cw; height: parent.ch; tint: root.gpu; title: "Carte graphique"; extra: "AMD Radeon RX 7800 XT"
-                        value: "12"; unit: "%"; detail: "Mémoire vidéo 3,1 / 16 Go · 48 °C · ventilateur arrêté · 34 W"
-                        values: root.series(60, 0.12, 0.08, 11, 23)
-                    }
-                    ResourceCard {
-                        width: parent.cw; height: parent.ch; tint: root.disk; title: "Disques et réseau"; extra: ""
-                        value: "42"; unit: "Mo/s"; detail: ""
-                        values: root.series(60, 0.22, 0.16, 7, 13)
-                        values2: root.series(60, 0.1, 0.07, 13, 0)
-                        Dim { x: 18; y: 84; text: "lecture 42 · écriture 6 Mo/s" }
-                        Row {
-                            anchors.right: parent.right; anchors.rightMargin: 18; y: 42; spacing: 6
-                            Rectangle { width: 10; height: 10; radius: 5; color: root.net; anchors.verticalCenter: parent.verticalCenter }
-                            Big { text: "3,4"; color: root.net }
-                            Txt { text: "Mo/s"; color: S.Theme.textSecondary; font.pixelSize: 15; anchors.baseline: parent.children[1].baseline }
+                // Liste des ressources
+                Column {
+                    id: resList
+                    y: verdict.height + 12; width: 238; spacing: 4
+                    Repeater {
+                        model: root.resources
+                        Rectangle {
+                            id: ri
+                            required property var modelData
+                            required property int index
+                            readonly property bool sel: index === root.res
+                            width: resList.width; height: 64; radius: S.Theme.radiusControl
+                            color: sel ? S.Theme.selection : "transparent"
+                            border.color: sel ? Qt.rgba(1, 1, 1, 0.08) : "transparent"
+                            Rectangle {
+                                x: 8; anchors.verticalCenter: parent.verticalCenter; width: 70; height: 46; radius: 5
+                                color: Qt.rgba(0, 0, 0, 0.18); border.color: Qt.rgba(ri.modelData.tint.r, ri.modelData.tint.g, ri.modelData.tint.b, 0.45)
+                                Curve { anchors.fill: parent; anchors.margins: 1; tint: ri.modelData.tint; grid: false
+                                        values: root.series(40, ri.modelData.base, ri.modelData.amp, ri.modelData.seed, ri.modelData.spikes) }
+                            }
+                            Column {
+                                x: 90; anchors.verticalCenter: parent.verticalCenter; width: parent.width - 98; spacing: 1
+                                Txt { text: ri.modelData.name; font.weight: Font.DemiBold; width: parent.width }
+                                Dim { text: ri.modelData.sub; width: parent.width }
+                                Dim { text: ri.modelData.line; width: parent.width; color: S.Theme.text; font.features: { "tnum": 1 } }
+                            }
                         }
-                        Dim { anchors.right: parent.right; anchors.rightMargin: 18; y: 84; text: "réception 3,4 · envoi 0,2 Mo/s" }
+                    }
+                }
+                // Fiche détaillée
+                Rectangle {
+                    id: detail
+                    x: resList.width + 14; y: verdict.height + 12
+                    width: parent.width - x; height: parent.height - y
+                    radius: S.Theme.radiusCard; color: S.Theme.card; border.color: S.Theme.line
+                    Item {
+                        x: 20; y: 14; width: parent.width - 40; height: 30
+                        Row { spacing: 10
+                            Rectangle { width: 12; height: 12; radius: 6; color: ov.r.tint; anchors.verticalCenter: parent.verticalCenter }
+                            Txt { text: ov.r.name; font.pixelSize: 20; font.weight: Font.DemiBold } }
+                        Txt { anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; text: ov.r.model; color: S.Theme.textSecondary; font.pixelSize: 14 }
+                    }
+                    // Grande courbe avec repères
+                    Item {
+                        id: chart
+                        x: 20; y: 54; width: parent.width - 40; height: ov.r.extra === "cores" ? 170 : ov.r.extra ? 206 : 240
+                        Dim { text: ov.r.curveLabel; font.pixelSize: 11 }
+                        Dim { anchors.right: parent.right; text: ov.r.scale; font.pixelSize: 11 }
+                        Rectangle {
+                            y: 18; width: parent.width; height: parent.height - 36; radius: 6
+                            color: Qt.rgba(0, 0, 0, 0.16); border.color: Qt.rgba(ov.r.tint.r, ov.r.tint.g, ov.r.tint.b, 0.35)
+                            Curve { anchors.fill: parent; anchors.margins: 1; tint: ov.r.tint
+                                    values: root.series(90, ov.r.base, ov.r.amp, ov.r.seed, ov.r.spikes)
+                                    values2: ov.r.base2 ? root.series(90, ov.r.base2, ov.r.amp * 0.5, ov.r.seed + 4, 0) : [] }
+                        }
+                        Dim { anchors.bottom: parent.bottom; text: "il y a 60 s"; font.pixelSize: 11 }
+                        Row {
+                            anchors.right: parent.right; anchors.bottom: parent.bottom; spacing: 14
+                            visible: !!ov.r.legend
+                            Repeater { model: ov.r.legend || []
+                                Row { required property var modelData; required property int index; spacing: 5
+                                    Rectangle { width: 14; height: 2; color: index === 0 ? ov.r.tint : Qt.lighter(ov.r.tint, 1.5); anchors.verticalCenter: parent.verticalCenter }
+                                    Dim { text: modelData; font.pixelSize: 11 } } }
+                        }
+                    }
+                    // Extra : cœurs logiques (processeur) ou composition (mémoire, mémoire vidéo)
+                    Item {
+                        id: extraBox
+                        x: 20; y: chart.y + chart.height + 6; width: parent.width - 40
+                        height: ov.r.extra === "cores" ? 44 : ov.r.extra ? 34 : 0
+                        Row {
+                            visible: ov.r.extra === "cores"; spacing: 4; width: parent.width
+                            Repeater { model: 16
+                                Item { required property int index; width: (extraBox.width - 15 * 4) / 16; height: 44
+                                    readonly property real u: [0.62, 0.18, 0.44, 0.09, 0.81, 0.23, 0.35, 0.12, 0.55, 0.07, 0.29, 0.66, 0.14, 0.38, 0.05, 0.47][index]
+                                    Rectangle { width: parent.width; height: 32; radius: 3; color: S.Theme.control
+                                        Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: parent.height * u; radius: 3; color: root.cpu; opacity: 0.55 + u * 0.45 } }
+                                    Dim { anchors.bottom: parent.bottom; anchors.horizontalCenter: parent.horizontalCenter; text: index; font.pixelSize: 9 } } }
+                        }
+                        Column {
+                            visible: ov.r.extra === "mem" || ov.r.extra === "vram"; width: parent.width; spacing: 6
+                            Rectangle {
+                                width: parent.width; height: 14; radius: 4; color: S.Theme.control; clip: true
+                                Row { Repeater { model: ov.r.parts || []
+                                    Rectangle { required property var modelData; width: extraBox.width * modelData[1]; height: 14; color: modelData[2] } } }
+                            }
+                            Row { spacing: 16
+                                Repeater { model: ov.r.parts || []
+                                    Row { required property var modelData; spacing: 5
+                                        Rectangle { width: 8; height: 8; radius: 2; color: modelData[2]; anchors.verticalCenter: parent.verticalCenter }
+                                        Dim { text: modelData[0]; font.pixelSize: 11 } } } }
+                        }
+                    }
+                    // Valeurs en direct (gauche) et caractéristiques (droite)
+                    Rectangle { x: 20; y: extraBox.y + extraBox.height + 10; width: parent.width - 40; height: 1; color: S.Theme.line }
+                    Grid {
+                        id: live
+                        x: 20; y: extraBox.y + extraBox.height + 24; columns: 3; columnSpacing: 16; rowSpacing: 12
+                        Repeater { model: ov.r.live
+                            Column { required property var modelData; width: (detail.width - 40 - 32) / 3; spacing: 2
+                                Dim { text: modelData[0]; font.pixelSize: 11 }
+                                Txt { text: modelData[1]; font.pixelSize: 19; font.weight: Font.DemiBold; font.features: { "tnum": 1 }
+                                      color: modelData[2] ? root.warn : S.Theme.text } } }
+                    }
+                    Rectangle { x: 20; y: live.y + live.height + 14; width: parent.width - 40; height: 1; color: S.Theme.line }
+                    Grid {
+                        x: 20; y: live.y + live.height + 28; columns: 4; columnSpacing: 12; rowSpacing: 8
+                        Repeater { model: ov.r.specs
+                            Item { required property var modelData; required property int index
+                                width: index % 2 === 0 ? 140 : (detail.width - 40 - 36 - 280) / 2; height: 16
+                                Txt { width: parent.width; text: modelData; color: index % 2 === 0 ? S.Theme.textSecondary : S.Theme.text
+                                      font.pixelSize: index % 2 === 0 ? 12 : 13 } } }
                     }
                 }
             }
