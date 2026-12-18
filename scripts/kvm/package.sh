@@ -169,6 +169,15 @@ if [[ $SORA_DECORATION_BUILD != aucune ]]; then
 library=org.sora.decoration
 EOT
 fi
+# Pas de barrière aux bords des écrans : avec la valeur de KWin (100 px), le curseur bute
+# à la jonction de deux écrans (« un trottoir », Getsugah). ~/.config/kwinrc reste prioritaire.
+mkdir -p "$lib/xdg"
+cat >>"$lib/xdg/kwinrc" <<'EOT'
+
+[EdgeBarrier]
+EdgeBarrier=0
+CornerBarrier=false
+EOT
 # Pavé numérique actif à l'ouverture de la session (KWin : 0 = allumé). ~/.config/kcminputrc reste prioritaire.
 install -D -m644 /dev/stdin "$lib/xdg/kcminputrc" <<'EOT'
 [Keyboard]
