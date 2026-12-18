@@ -18,9 +18,9 @@ int main(int argc, char **argv) {
     view.show();
     // Aperçu (une image par ressource), puis les autres pages.
     const QStringList names{"01a-apercu-processeur", "01b-apercu-memoire", "01c-apercu-carte-graphique", "01d-apercu-disque", "01e-apercu-ethernet",
-                            "02-applications", "03-processus", "04-materiel", "05-forcer-fermeture"};
-    const QList<int> pages{0, 0, 0, 0, 0, 1, 2, 3, 4};
-    const QList<int> res{0, 1, 2, 3, 6, 0, 0, 0, 0};
+                            "02-applications", "03-processus", "04-forcer-fermeture"};
+    const QList<int> pages{0, 0, 0, 0, 0, 1, 2, 4};
+    const QList<int> res{0, 1, 2, 3, 6, 0, 0, 0};
     int page = 0;
     QTimer clock;
     QObject::connect(&clock, &QTimer::timeout, [&] {

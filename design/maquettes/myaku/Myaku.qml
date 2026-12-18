@@ -7,7 +7,7 @@ Rectangle {
     id: root
     width: 1240; height: 800
     color: "#0f1217"
-    property int page: 0          // 0 aperçu, 1 applications, 2 processus, 3 matériel, 4 forcer la fermeture
+    property int page: 0          // 0 aperçu, 1 applications, 2 processus, 4 forcer la fermeture
     property int res: 0           // ressource choisie dans l'aperçu
     // Une teinte par ressource (mêmes familles que les catégories de Tana).
     readonly property color cpu: "#4f9fd6"
@@ -33,7 +33,9 @@ Rectangle {
           specs: ["Type", "DDR5", "Vitesse", "6000 MT/s", "Emplacements", "2 sur 4 utilisés", "Barrettes", "2 × 16 Go Corsair Vengeance",
                   "Référence", "CMK32GX5M2E6000Z36", "Format", "DIMM", "Capacité maximale", "128 Go", "Échange", "partition de 31,6 Go"] },
         { name: "Carte graphique", sub: "Radeon RX 7800 XT", line: "12 %  48 °C", tint: gpu, base: 0.12, amp: 0.08, seed: 11, spikes: 23, base2: 0.19,
-          model: "AMD Radeon RX 7800 XT", curveLabel: "Utilisation 3D", scale: "100 %", extra: "vram", legend: ["3D", "Mémoire vidéo"],
+          model: "AMD Radeon RX 7800 XT", curveLabel: "", scale: "", extra: "engines",
+          engines: [["3D", "12 %", 0.12, 0.08, 11, 23], ["Calcul", "0 %", 0.02, 0.0, 2, 0],
+                    ["Décodage vidéo", "18 %", 0.18, 0.04, 31, 0], ["Encodage vidéo", "6 %", 0.06, 0.03, 37, 29]],
           parts: [["Mémoire vidéo 3,1 Go", 0.19, gpu], ["Libre 12,9 Go", 0.81, "transparent"]],
           live: [["Utilisation", "12 %"], ["Mémoire vidéo", "3,1 / 16 Go"], ["Température", "48 °C"], ["Point chaud", "58 °C"], ["Ventilateur", "arrêté"], ["Consommation", "34 / 263 W"]],
           specs: ["Fréquence graphique", "92 MHz (max. 2 124)", "Fréquence mémoire", "1 218 MHz", "Mémoire", "16 Go GDDR6", "Bus", "PCIe 4.0 ×16",
@@ -200,37 +202,7 @@ Rectangle {
         radius: S.Theme.radiusWindow; color: S.Theme.window; clip: true
         border.color: S.Theme.border
 
-        // Barre latérale : pages et résumé permanent
-        Rectangle {
-            id: side
-            width: 216; height: parent.height; color: S.Theme.sidebar; radius: S.Theme.radiusWindow
-            Rectangle { anchors.right: parent.right; width: 12; height: parent.height; color: parent.color }
-            Rectangle { anchors.right: parent.right; width: 1; height: parent.height; color: S.Theme.sideEdge }
-            Column {
-                x: 10; y: 52; width: parent.width - 20; spacing: 2
-                SideItem { kind: "pulse"; label: "Aperçu"; selected: root.page === 0 }
-                SideItem { kind: "apps"; label: "Applications"; selected: root.page === 1 || root.page === 4 }
-                SideItem { kind: "procs"; label: "Processus"; selected: root.page === 2 }
-                SideItem { kind: "chip"; label: "Matériel"; selected: root.page === 3 }
-            }
-            // Mini-jauges toujours visibles en bas de la barre latérale
-            Column {
-                x: 20; anchors.bottom: parent.bottom; anchors.bottomMargin: 22; width: parent.width - 40; spacing: 12
-                Repeater {
-                    model: [["Processeur", root.cpu, 0.38, "38 %"], ["Mémoire", root.mem, 0.46, "14,6 Go"], ["Carte graphique", root.gpu, 0.12, "12 %"]]
-                    Column {
-                        required property var modelData
-                        width: parent.width; spacing: 5
-                        Item {
-                            width: parent.width; height: 14
-                            Dim { text: modelData[0] }
-                            Dim { anchors.right: parent.right; text: modelData[3]; color: S.Theme.text }
-                        }
-                        Meter { width: parent.width; value: modelData[2]; tint: modelData[1] }
-                    }
-                }
-            }
-        }
+        Item { id: side; width: 0 }   // plus de barre latérale : onglets dans l'en-tête
 
         // En-tête : titre de page, période, recherche sur les listes
         Item {
@@ -238,15 +210,14 @@ Rectangle {
             x: side.width; width: parent.width - side.width; height: S.Theme.headerHeight
             Rectangle {
                 visible: root.page === 1 || root.page === 2 || root.page === 4
-                anchors.centerIn: parent; width: 340; height: 32; radius: S.Theme.radiusControl
+                x: 16; anchors.verticalCenter: parent.verticalCenter; width: 250; height: 32; radius: S.Theme.radiusControl
                 color: S.Theme.field; border.color: S.Theme.border
                 S.Glyph { x: 10; anchors.verticalCenter: parent.verticalCenter; kind: "search" }
                 Txt { x: 34; anchors.verticalCenter: parent.verticalCenter; text: root.page === 2 ? "Filtrer les processus" : "Filtrer les applications"; color: S.Theme.textDisabled }
             }
             S.Segmented {
-                visible: root.page === 0
                 anchors.centerIn: parent
-                options: ["1 min", "5 min", "15 min"]; currentIndex: 0; segmentWidth: 70
+                options: ["Aperçu", "Applications", "Processus"]; currentIndex: root.page === 4 ? 1 : root.page; segmentWidth: 116
             }
         }
 
@@ -275,7 +246,7 @@ Rectangle {
                 // Liste des ressources
                 Column {
                     id: resList
-                    y: verdict.height + 12; width: 238; spacing: 4
+                    y: verdict.height + 12; width: 270; spacing: 4
                     Repeater {
                         model: root.resources
                         Rectangle {
@@ -304,7 +275,7 @@ Rectangle {
                 // Fiche détaillée
                 Rectangle {
                     id: detail
-                    x: resList.width + 14; y: verdict.height + 12
+                    x: resList.width + 16; y: verdict.height + 12
                     width: parent.width - x; height: parent.height - y
                     radius: S.Theme.radiusCard; color: S.Theme.card; border.color: S.Theme.line
                     Item {
@@ -317,20 +288,33 @@ Rectangle {
                     // Grande courbe avec repères
                     Item {
                         id: chart
-                        x: 20; y: 54; width: parent.width - 40; height: ov.r.extra === "cores" ? 170 : ov.r.extra ? 206 : 240
+                        x: 20; y: 54; width: parent.width - 40; height: ov.r.extra === "cores" ? 170 : ov.r.extra === "engines" ? 262 : ov.r.extra ? 206 : 240
                         Dim { text: ov.r.curveLabel; font.pixelSize: 11 }
                         Dim { anchors.right: parent.right; text: ov.r.scale; font.pixelSize: 11 }
+                        Grid {
+                            visible: ov.r.extra === "engines"; columns: 2; spacing: 12; width: parent.width; height: parent.height
+                            Repeater { model: ov.r.engines || []
+                                Item { required property var modelData
+                                    width: (chart.width - 12) / 2; height: (chart.height - 12) / 2
+                                    Dim { text: modelData[0]; font.pixelSize: 11 }
+                                    Dim { anchors.right: parent.right; text: modelData[1]; color: S.Theme.text; font.pixelSize: 11; font.weight: Font.DemiBold }
+                                    Rectangle { y: 17; width: parent.width; height: parent.height - 17; radius: 6
+                                        color: Qt.rgba(0, 0, 0, 0.16); border.color: Qt.rgba(root.gpu.r, root.gpu.g, root.gpu.b, 0.35)
+                                        Curve { anchors.fill: parent; anchors.margins: 1; tint: root.gpu
+                                                values: root.series(60, modelData[2], modelData[3], modelData[4], modelData[5]) } } } }
+                        }
                         Rectangle {
+                            visible: ov.r.extra !== "engines"
                             y: 18; width: parent.width; height: parent.height - 36; radius: 6
                             color: Qt.rgba(0, 0, 0, 0.16); border.color: Qt.rgba(ov.r.tint.r, ov.r.tint.g, ov.r.tint.b, 0.35)
                             Curve { anchors.fill: parent; anchors.margins: 1; tint: ov.r.tint
                                     values: root.series(90, ov.r.base, ov.r.amp, ov.r.seed, ov.r.spikes)
                                     values2: ov.r.base2 ? root.series(90, ov.r.base2, ov.r.amp * 0.5, ov.r.seed + 4, 0) : [] }
                         }
-                        Dim { anchors.bottom: parent.bottom; text: "il y a 60 s"; font.pixelSize: 11 }
+                        Dim { visible: ov.r.extra !== "engines"; anchors.bottom: parent.bottom; text: "il y a 60 s"; font.pixelSize: 11 }
                         Row {
                             anchors.right: parent.right; anchors.bottom: parent.bottom; spacing: 14
-                            visible: !!ov.r.legend
+                            visible: !!ov.r.legend && ov.r.extra !== "engines"
                             Repeater { model: ov.r.legend || []
                                 Row { required property var modelData; required property int index; spacing: 5
                                     Rectangle { width: 14; height: 2; color: index === 0 ? ov.r.tint : Qt.lighter(ov.r.tint, 1.5); anchors.verticalCenter: parent.verticalCenter }
@@ -341,7 +325,7 @@ Rectangle {
                     Item {
                         id: extraBox
                         x: 20; y: chart.y + chart.height + 6; width: parent.width - 40
-                        height: ov.r.extra === "cores" ? 44 : ov.r.extra ? 34 : 0
+                        height: ov.r.extra === "cores" ? 44 : ov.r.parts ? 34 : 0
                         Row {
                             visible: ov.r.extra === "cores"; spacing: 4; width: parent.width
                             Repeater { model: 16
@@ -352,7 +336,7 @@ Rectangle {
                                     Dim { anchors.bottom: parent.bottom; anchors.horizontalCenter: parent.horizontalCenter; text: index; font.pixelSize: 9 } } }
                         }
                         Column {
-                            visible: ov.r.extra === "mem" || ov.r.extra === "vram"; width: parent.width; spacing: 6
+                            visible: !!ov.r.parts; width: parent.width; spacing: 6
                             Rectangle {
                                 width: parent.width; height: 14; radius: 4; color: S.Theme.control; clip: true
                                 Row { Repeater { model: ov.r.parts || []
@@ -523,83 +507,9 @@ Rectangle {
                 }
             }
 
-            // ===== Matériel =====
-            Item {
-                visible: root.page === 3
-                anchors.fill: parent; anchors.margins: 24; anchors.topMargin: 4
-                Row {
-                    width: parent.width; spacing: 16
-                    // Températures
-                    Rectangle {
-                        width: (parent.width - 16) * 0.5; height: tempCol.height + 32; radius: S.Theme.radiusCard; color: S.Theme.card; border.color: S.Theme.line
-                        Column {
-                            id: tempCol
-                            x: 18; y: 16; width: parent.width - 36; spacing: 14
-                            Row { spacing: 8; Pict { kind: "temp"; ink: S.Theme.text } Heading { text: "Températures" } }
-                            Repeater {
-                                model: [["Processeur", "61 °C", 61, 89, root.cpu, ""], ["Carte graphique", "48 °C", 48, 100, root.gpu, "point chaud 58 °C"],
-                                        ["Mémoire vidéo", "62 °C", 62, 100, root.gpu, ""], ["SSD Windows (WD_BLACK)", "71 °C", 71, 80, root.warn, "proche de la limite de 80 °C"],
-                                        ["SSD Fedora (Samsung 980)", "38 °C", 38, 80, root.disk, ""], ["Carte mère", "36 °C", 36, 90, "#6f86a8", ""]]
-                                Column {
-                                    required property var modelData
-                                    width: tempCol.width; spacing: 6
-                                    Item { width: parent.width; height: 18
-                                        Txt { text: modelData[0] }
-                                        Dim { anchors.right: parent.right; anchors.rightMargin: 60; visible: !!modelData[5]; text: modelData[5]; color: modelData[4] === root.warn ? root.warn : S.Theme.textSecondary; anchors.verticalCenter: parent.verticalCenter }
-                                        Txt { anchors.right: parent.right; text: modelData[1]; font.weight: Font.DemiBold; color: modelData[4] === root.warn ? root.warn : S.Theme.text } }
-                                    Meter { width: parent.width; value: modelData[2] / modelData[3]; tint: modelData[4] }
-                                }
-                            }
-                            Dim { text: "Barres : part de la température maximale admise par chaque composant." }
-                        }
-                    }
-                    Column {
-                        width: (parent.width - 16) * 0.5; spacing: 16
-                        // Composants
-                        Rectangle {
-                            width: parent.width; height: compCol.height + 32; radius: S.Theme.radiusCard; color: S.Theme.card; border.color: S.Theme.line
-                            Column {
-                                id: compCol
-                                x: 18; y: 16; width: parent.width - 36; spacing: 10
-                                Row { spacing: 8; Pict { kind: "chip"; ink: S.Theme.text } Heading { text: "Composants" } }
-                                Grid {
-                                    columns: 2; columnSpacing: 24; rowSpacing: 8
-                                    Dim { text: "Processeur" } Txt { text: "AMD Ryzen 7 7800X3D, 8 cœurs, 16 fils" }
-                                    Dim { text: "Mémoire" } Txt { text: "32 Go DDR5" }
-                                    Dim { text: "Carte graphique" } Txt { text: "AMD Radeon RX 7800 XT, 16 Go" }
-                                    Dim { text: "Pilote graphique" } Txt { text: "amdgpu · Mesa 25.0" }
-                                    Dim { text: "Système" } Txt { text: "Debian 13 · noyau 6.12" }
-                                    Dim { text: "Allumé depuis" } Txt { text: "3 h 12 min" }
-                                }
-                            }
-                        }
-                        // Disques
-                        Rectangle {
-                            width: parent.width; height: diskCol.height + 32; radius: S.Theme.radiusCard; color: S.Theme.card; border.color: S.Theme.line
-                            Column {
-                                id: diskCol
-                                x: 18; y: 16; width: parent.width - 36; spacing: 12
-                                Row { spacing: 8; S.Glyph { kind: "drive"; ink: S.Theme.text } Heading { text: "Disques" } }
-                                Repeater {
-                                    model: [["Système", "SSD EMTEC 960 Go · santé bonne · 4 % d'usure", 0.31, "298 Go sur 960 Go"],
-                                            ["Windows", "WD_BLACK SN770 1 To · santé bonne", 0.58, "540 Go sur 1 To"],
-                                            ["fedora", "Samsung 980 1 To · santé bonne", 0.22, "205 Go sur 1 To"]]
-                                    Column {
-                                        required property var modelData
-                                        width: diskCol.width; spacing: 5
-                                        Item { width: parent.width; height: 18
-                                            Txt { text: modelData[0]; font.weight: Font.Medium }
-                                            Dim { anchors.right: parent.right; text: modelData[3]; anchors.verticalCenter: parent.verticalCenter } }
-                                        Meter { width: parent.width; value: modelData[2]; tint: root.disk }
-                                        Dim { text: modelData[1] }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
         }
+
+
 
         // ===== Confirmation : forcer la fermeture =====
         Rectangle {
