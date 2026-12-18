@@ -2,3 +2,21 @@
 # Le fichier ~/.config/mimeapps.list de l'utilisateur reste prioritaire.
 [Default Applications]
 inode/directory=org.sora.Hako.desktop
+text/plain=org.sora.Fude.desktop
+text/markdown=org.sora.Fude.desktop
+text/x-log=org.sora.Fude.desktop
+text/x-shellscript=org.sora.Fude.desktop
+application/x-shellscript=org.sora.Fude.desktop
+text/x-python=org.sora.Fude.desktop
+text/x-python3=org.sora.Fude.desktop
+application/json=org.sora.Fude.desktop
+application/xml=org.sora.Fude.desktop
+text/xml=org.sora.Fude.desktop
+application/x-yaml=org.sora.Fude.desktop
+application/toml=org.sora.Fude.desktop
+text/x-csrc=org.sora.Fude.desktop
+text/x-c++src=org.sora.Fude.desktop
+text/x-chdr=org.sora.Fude.desktop
+text/css=org.sora.Fude.desktop
+text/x-patch=org.sora.Fude.desktop
+text/x-diff=org.sora.Fude.desktop

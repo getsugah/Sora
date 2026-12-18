@@ -43,6 +43,7 @@ add_executable(connections-test connections-test.cpp connections.cpp connections
 target_link_libraries(connections-test PRIVATE Qt6::DBus)
 add_test(NAME connections COMMAND connections-test)
 add_subdirectory(../kotoba kotoba)
+add_subdirectory(../fude fude)
 add_executable(hoshi-test hoshi-test.cpp)
 target_link_libraries(hoshi-test PRIVATE Qt6::Core)
 add_test(NAME hoshi COMMAND hoshi-test)

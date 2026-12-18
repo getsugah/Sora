@@ -5,6 +5,7 @@
 #include <QDBusMessage>
 #include <QGuiApplication>
 #include <QNetworkInformation>
+#include <QFileInfo>
 #include <QProcess>
 #include <QQmlContext>
 #include <QQuickView>
@@ -98,10 +99,20 @@ public:
     }
     Q_INVOKABLE void resetDock() { customize(1, false, true); }
     Q_INVOKABLE void launch(int index) {
-        if (index < 0 || index >= 3 || samples[index].state() != QProcess::NotRunning) return;
+        if (index < 0 || index >= 3) return;
         // Only the shell uses Layer Shell. Demo windows need regular xdg-shell roles.
         auto environment = QProcessEnvironment::systemEnvironment();
         environment.remove("QT_WAYLAND_SHELL_INTEGRATION");
+        // Fude : l'éditeur réel (instance unique, il se met au premier plan s'il tourne déjà).
+        const QString fude = QCoreApplication::applicationDirPath() + "/fude";
+        if (index == 2 && QFileInfo(fude).isExecutable()) {
+            QProcess process;
+            process.setProgram(fude);
+            process.setProcessEnvironment(environment);
+            process.startDetached();
+            return;
+        }
+        if (samples[index].state() != QProcess::NotRunning) return;
         samples[index].setProcessEnvironment(environment);
         samples[index].start(QCoreApplication::applicationDirPath()+"/sora-sample",
                              {QString::number(index)});

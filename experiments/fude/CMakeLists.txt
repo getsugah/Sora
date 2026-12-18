@@ -1,0 +1,11 @@
+# Fude, éditeur de texte de Sora (inclus par experiments/panel/CMakeLists.txt).
+find_package(Qt6 REQUIRED COMPONENTS Widgets DBus Svg Test)
+find_package(KF6SyntaxHighlighting REQUIRED)
+add_library(fude-core STATIC fude.cpp fude.h page.cpp page.h textio.h ../common/sorapalette.h)
+target_link_libraries(fude-core PUBLIC Qt6::Widgets Qt6::DBus Qt6::Svg KF6::SyntaxHighlighting)
+add_executable(fude main.cpp ../common/soratheme.h)
+target_link_libraries(fude PRIVATE fude-core)
+add_executable(fude-test fude-test.cpp)
+target_link_libraries(fude-test PRIVATE fude-core Qt6::Test)
+add_test(NAME fude COMMAND fude-test)
+set_tests_properties(fude PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")

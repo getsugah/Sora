@@ -11,7 +11,7 @@ Ordre de priorité fixé par Getsugah (18 décembre 2026) : Fude (éditeur de te
 | Eiga 映画 | Vidéo | libmpv, FFmpeg, VA-API, intégration OpenGL à tester |
 | Oto 音 | Audio | Qt Multimedia/FFmpeg, TagLib, MPRIS |
 | Tegami 手紙 | Mail | Rust IMAP/SMTP/MIME, SQLite FTS5, OAuth2, Secret Service |
-| Fude 筆 | Texte simple | Qt6 |
+| Fude 筆 | Texte simple | Qt Widgets + KSyntaxHighlighting, première version dans experiments/fude (preview37) |
 | Kotoba 言葉 | Terminal | QTermWidget 6 (moteur de QTerminal, issu de Konsole), première version dans experiments/kotoba |
 | Myaku 脈 | Moniteur système | procfs/sysfs, Rust |
 | Kazu 数 | Calculatrice | Rust/Qt |
