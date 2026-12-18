@@ -85,9 +85,10 @@ Rectangle {
                     // damier sous les couleurs translucides
                     Rectangle {
                         x: 8; y: 8; width: parent.width - 16; height: 40; radius: 6; clip: true
-                        color: S.Theme.dark ? "#ffffff" : "#000000"
+                        // Couleurs translucides : vues sur la fenêtre, là où elles servent (damier discret).
+                        color: S.Theme.window
                         Grid {
-                            columns: 18; Repeater { model: 72; Rectangle { width: 8; height: 8; color: (index + Math.floor(index / 18)) % 2 ? (S.Theme.dark ? "#d0d0d0" : "#303030") : "transparent" } }
+                            columns: 18; Repeater { model: 72; Rectangle { width: 8; height: 8; color: (index + Math.floor(index / 18)) % 2 ? S.Theme.line : "transparent" } }
                         }
                         Rectangle { anchors.fill: parent; color: S.Theme[modelData] }
                     }
