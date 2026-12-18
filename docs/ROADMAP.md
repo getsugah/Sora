@@ -15,6 +15,6 @@ Hako en premier, puis applications selon besoins. Réutiliser Sora UI et les int
 ## 4 — Distribution
 Paquets DEB, dépôt APT signé, ISO live/installable, Calamares, GRUB/Plymouth, mises à jour de sécurité, éventuelle restauration Btrfs/Snapper. Profil x86-64-v3 ensuite, édition générique éventuelle. Recompilation plus large de Debian uniquement si bénéfices et maintenance justifiés.
 
-État au 18 décembre 2026 : multi-écrans utilisé au quotidien par Getsugah (deux écrans), tiling essayé rapidement ; calendrier simple fait ; Fude (éditeur de texte), Kagami (visionneuse de photos) et Tsutsumi (archives) en première version ; l'accessibilité est traitée en tout dernier ; ordre des applications dans APPLICATIONS.md.
+État au 18 décembre 2026 : multi-écrans utilisé au quotidien par Getsugah (deux écrans), tiling essayé rapidement ; calendrier simple fait ; Fude (éditeur de texte), Kagami (visionneuse de photos), Tsutsumi (archives) et Tana (logithèque) en première version ; l'accessibilité est traitée en tout dernier ; ordre des applications dans APPLICATIONS.md.
 
 Les phases donnent une direction, pas un découpage rigide : les agents peuvent résoudre les dépendances techniques dans l’ordre le plus efficace.

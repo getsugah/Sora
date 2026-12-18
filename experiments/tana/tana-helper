@@ -1,0 +1,84 @@
+#!/bin/bash
+# tana-helper : modifications des sources de logiciels pour Tana, lancé par pkexec
+# (action polkit org.sora.tana.sources). Chaque commande est vérifiée avant écriture.
+#   backports on|off           Debian Backports (fichier sora-backports.sources)
+#   repo-enable|repo-disable N dépôt d'éditeur de la liste extrepo
+#   source-add "deb …"         source ajoutée à la main (sora-manuel-*.list)
+#   source-remove FICHIER      retire un fichier de /etc/apt/sources.list.d
+#   security-auto on|off       correctifs de sécurité automatiques (unattended-upgrades)
+set -euo pipefail
+export LC_ALL=C.UTF-8
+die() { echo "$*" >&2; exit 1; }
+[ "$(id -u)" = 0 ] || die "Autorisation administrateur nécessaire."
+dir=/etc/apt/sources.list.d
+codename=$(. /etc/os-release && echo "${VERSION_CODENAME:-trixie}")
+
+case "${1:-}" in
+backports)
+    file=$dir/sora-backports.sources
+    if [ "${2:-}" = on ]; then
+        cat > "$file.tmp" <<EOF
+# Ajouté par Tana (Sora). Les paquets des Backports ne s'installent que sur demande.
+Types: deb
+URIs: http://deb.debian.org/debian
+Suites: $codename-backports
+Components: main contrib non-free non-free-firmware
+Signed-By: /usr/share/keyrings/debian-archive-keyring.gpg
+EOF
+        mv "$file.tmp" "$file"
+    elif [ "${2:-}" = off ]; then
+        rm -f "$file"
+        # Backports déclarés ailleurs : lignes commentées, pas supprimées.
+        for f in /etc/apt/sources.list $dir/*.list; do
+            [ -f "$f" ] && sed -i -E "/^deb(-src)?[[:space:]].*[[:space:]]$codename-backports([[:space:]]|\$)/s/^/# /" "$f"
+        done
+        for f in $dir/*.sources; do
+            [ -f "$f" ] && grep -q "^Suites:.*$codename-backports" "$f" && [ "$f" != "$file" ] && \
+                sed -i "/^Suites:.*$codename-backports/s/ $codename-backports//" "$f"
+        done
+    else die "backports on|off"; fi ;;
+repo-enable|repo-disable)
+    name=${2:-}
+    [[ "$name" =~ ^[A-Za-z0-9._-]+$ ]] || die "Nom de dépôt invalide."
+    command -v extrepo >/dev/null || die "extrepo n'est pas installé."
+    if [ "$1" = repo-enable ]; then
+        # Politiques contrib et non-free acceptées : le choix se fait dépôt par dépôt.
+        conf=/etc/extrepo/config.yaml
+        if [ -f "$conf" ] && ! grep -q "^- non-free" "$conf"; then
+            sed -i -E 's/^#[[:space:]]*- (contrib|non-free)$/- \1/' "$conf"
+            grep -q "^- contrib" "$conf" || sed -i '/^enabled_policies:/a - contrib' "$conf"
+            grep -q "^- non-free" "$conf" || sed -i '/^enabled_policies:/a - non-free' "$conf"
+        fi
+        if [ -f "$dir/extrepo_$name.sources" ]; then
+            sed -i '/^Enabled:[[:space:]]*no/d' "$dir/extrepo_$name.sources"
+        else
+            extrepo enable "$name" >&2 || die "Activation du dépôt « $name » impossible (réseau ?)."
+        fi
+    else
+        [ -f "$dir/extrepo_$name.sources" ] && extrepo disable "$name" >&2 || true
+    fi ;;
+source-add)
+    line=${2:-}
+    [[ "$line" =~ ^deb[[:space:]]+(\[[^]]*\][[:space:]]+)?(https?|tor\+https?)://[^[:space:]]+[[:space:]]+[^[:space:]]+([[:space:]]+[^[:space:]]+)*[[:space:]]*$ ]] \
+        || die "Ligne non reconnue."
+    sum=$(printf '%s' "$line" | sha256sum | cut -c1-8)
+    file=$dir/sora-manuel-$sum.list
+    [ -e "$file" ] && die "Cette source existe déjà."
+    printf '# Ajouté à la main dans Tana (Sora).\n%s\n' "$line" > "$file" ;;
+source-remove)
+    file=${2:-}
+    case "$file" in $dir/*.list|$dir/*.sources) ;; *) die "Fichier refusé." ;; esac
+    [[ "$file" != *..* ]] || die "Fichier refusé."
+    [ -f "$file" ] || die "Source introuvable."
+    rm -f "$file" ;;
+security-auto)
+    if [ "${2:-}" = on ]; then
+        if ! [ -x /usr/bin/unattended-upgrade ]; then
+            apt-get install -y -q unattended-upgrades >/dev/null 2>&1 || die "Installation de unattended-upgrades impossible."
+        fi
+        printf 'APT::Periodic::Update-Package-Lists "1";\nAPT::Periodic::Unattended-Upgrade "1";\n' > /etc/apt/apt.conf.d/20auto-upgrades
+    elif [ "${2:-}" = off ]; then
+        printf 'APT::Periodic::Update-Package-Lists "1";\nAPT::Periodic::Unattended-Upgrade "0";\n' > /etc/apt/apt.conf.d/20auto-upgrades
+    else die "security-auto on|off"; fi ;;
+*) die "Commande inconnue." ;;
+esac

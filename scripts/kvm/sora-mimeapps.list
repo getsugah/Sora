@@ -52,3 +52,5 @@ application/x-cpio=org.sora.Tsutsumi.desktop
 application/vnd.ms-cab-compressed=org.sora.Tsutsumi.desktop
 application/x-lzma=org.sora.Tsutsumi.desktop
 application/x-lzip=org.sora.Tsutsumi.desktop
+# Paquets Debian téléchargés : installation par Tana (Tsutsumi reste proposé pour les ouvrir).
+application/vnd.debian.binary-package=org.sora.Tana.desktop

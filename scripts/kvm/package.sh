@@ -67,6 +67,39 @@ cp experiments/kagami/Kagami.qml "$lib/"
 # Tsutsumi : archives (libarchive, 7-Zip pour le 7z), application par défaut des archives.
 install -m755 "$build/tsutsumi/tsutsumi" "$lib/"
 cp experiments/tsutsumi/Tsutsumi.qml "$lib/"
+# Tana : logithèque (PackageKit, Flatpak système, extrepo), paquets .deb ouverts depuis Hako.
+install -m755 "$build/tana/tana" experiments/tana/tana-helper "$lib/"
+cp experiments/tana/Tana.qml "$lib/"
+install -D -m644 experiments/tana/org.sora.tana.policy "$root/usr/share/polkit-1/actions/org.sora.tana.policy"
+# Icônes AppStream de Debian téléchargées avec les listes (les adresses distantes sont souvent périmées).
+install -D -m644 /dev/stdin "$root/etc/apt/apt.conf.d/60sora-appstream-icons" <<'EOT'
+Acquire::IndexTargets::deb::DEP-11-icons-small::DefaultEnabled "true";
+Acquire::IndexTargets::deb::DEP-11-icons::DefaultEnabled "true";
+Acquire::IndexTargets::deb::DEP-11-icons-hidpi::DefaultEnabled "true";
+EOT
+# Vérification des mises à jour : 10 min après l'ouverture de session puis toutes les 6 h
+# (notification une fois par jour au plus, réglable dans Tana).
+install -D -m644 /dev/stdin "$root/usr/lib/systemd/user/sora-tana-check.service" <<'EOT'
+[Unit]
+Description=Tana : recherche des mises à jour
+PartOf=sora-session.target
+
+[Service]
+Type=simple
+ExecStart=/usr/lib/sora/tana --check
+Nice=10
+IOSchedulingClass=idle
+EOT
+install -D -m644 /dev/stdin "$root/usr/lib/systemd/user/sora-tana-check.timer" <<'EOT'
+[Unit]
+Description=Tana : recherche régulière des mises à jour
+PartOf=sora-session.target
+
+[Timer]
+OnActiveSec=10min
+OnUnitActiveSec=6h
+RandomizedDelaySec=5min
+EOT
 install -m644 scripts/kvm/sora-mimeapps.list "$root/etc/xdg/"
 # Décorations Sora : SORA_DECORATION_BUILD=<compilation de experiments/decoration>, obligatoire
 # (sans elles KWin prend Breeze clair) ; SORA_DECORATION_BUILD=aucune pour un paquet d'essai.
@@ -94,16 +127,16 @@ install -D -m644 scripts/kvm/sora-session.target "$root/usr/lib/systemd/user/sor
 python3 experiments/icons/make-icons.py "$root/usr/share/icons/Sora/scalable/apps" --theme >/dev/null
 chmod -R u=rwX,go=rX "$root/usr/share/icons/Sora"
 install -D -m644 -t "$root/usr/share/icons/hicolor/scalable/apps" \
-    "$root"/usr/share/icons/Sora/scalable/apps/org.sora.{Hako,Kotoba,Capture,Fude,Kagami,Tsutsumi}.svg
+    "$root"/usr/share/icons/Sora/scalable/apps/org.sora.{Hako,Kotoba,Capture,Fude,Kagami,Tsutsumi,Tana}.svg
 mkdir -p "$lib/share/applications"
-install -m644 scripts/kvm/share/applications/org.sora.{Hako,Kotoba,Fude,Kagami,Tsutsumi}.desktop "$lib/share/applications/"
+install -m644 scripts/kvm/share/applications/org.sora.{Hako,Kotoba,Fude,Kagami,Tsutsumi,Tana}.desktop "$lib/share/applications/"
 # Écran de verrouillage de Sora pour le verrou de KWin (paquet « Plasma/Shell » limité à
 # l'écran de verrouillage, trouvé grâce à XDG_DATA_DIRS de la session Sora seulement).
 mkdir -p "$lib/share/plasma/shells"
 cp -r scripts/kvm/share/plasma/shells/org.kde.plasma.desktop "$lib/share/plasma/shells/"
 sed 's|^Exec=/usr/bin/musubi|Exec=/usr/lib/sora/musubi|' /usr/share/applications/org.musubi.Musubi.desktop > "$lib/share/applications/org.musubi.Musubi.desktop"
-strip --strip-debug "$lib"/{musubi,sora-sample,sora-probe,kotoba,fude,kagami,tsutsumi,sora-greeter,sora-capture}
-for file in "$lib"/{musubi,sora-sample,sora-probe,kotoba,fude,kagami,tsutsumi,sora-greeter,sora-capture}; do
+strip --strip-debug "$lib"/{musubi,sora-sample,sora-probe,kotoba,fude,kagami,tsutsumi,tana,sora-greeter,sora-capture}
+for file in "$lib"/{musubi,sora-sample,sora-probe,kotoba,fude,kagami,tsutsumi,tana,sora-greeter,sora-capture}; do
     LC_ALL=C readelf -n "$file" | grep 'x86 ISA needed: x86-64-baseline'
 done
 cat > "$root/usr/share/wayland-sessions/sora.desktop" <<'EOT'
@@ -115,13 +148,13 @@ DesktopNames=Sora
 EOT
 cat > "$root/DEBIAN/control" <<'EOT'
 Package: sora-session
-Version: 0.1~preview41
+Version: 0.1~preview42
 Section: x11
 Priority: optional
 Architecture: amd64
 Maintainer: Sora <sora@localhost>
-Depends: musubi (>= 0.5.2), cage, kwin-wayland, kwin-common, kwin-data, xwayland, qdbus-qt6, libkscreen-bin, layer-shell-qt, liblayershellqtinterface6, qt6-wayland, libqt6waylandclient6, libqt6svg6, qml6-module-qtquick, qml6-module-qtquick-controls, qml6-module-qtquick-templates, qml6-module-qtquick-window, qml6-module-qtqml-workerscript, libgdk-pixbuf-2.0-0, libkwaylandclient6, libkf6service-bin, libkdecorations3-6, libkf6idletime6, libqtermwidget6-2, libkf6syntaxhighlighting6, libexiv2-28, kimageformat6-plugins, qt6-image-formats-plugins, libheif-plugin-libde265, libarchive13t64, 7zip, qml6-module-qtquick-dialogs, qt6ct, fonts-jetbrains-mono, qt6-translations-l10n, nano, squashfs-tools, dbus-user-session, xdg-user-dirs, wl-clipboard, libkpipewirerecord6
-Recommends: libfuse2t64, wireplumber, pipewire-pulse, pulseaudio-utils, fonts-inter, mako-notifier, lxqt-policykit, bluez, network-manager, wpasupplicant, power-profiles-daemon, network-manager-gnome, blueman
+Depends: musubi (>= 0.5.2), cage, kwin-wayland, kwin-common, kwin-data, xwayland, qdbus-qt6, libkscreen-bin, layer-shell-qt, liblayershellqtinterface6, qt6-wayland, libqt6waylandclient6, libqt6svg6, qml6-module-qtquick, qml6-module-qtquick-controls, qml6-module-qtquick-templates, qml6-module-qtquick-window, qml6-module-qtqml-workerscript, libgdk-pixbuf-2.0-0, libkwaylandclient6, libkf6service-bin, libkdecorations3-6, libkf6idletime6, libqtermwidget6-2, libkf6syntaxhighlighting6, libexiv2-28, kimageformat6-plugins, qt6-image-formats-plugins, libheif-plugin-libde265, libarchive13t64, 7zip, qml6-module-qtquick-dialogs, qt6ct, fonts-jetbrains-mono, qt6-translations-l10n, nano, squashfs-tools, dbus-user-session, xdg-user-dirs, wl-clipboard, libkpipewirerecord6, packagekit, libpackagekitqt6-1, libappstreamqt3, appstream, flatpak, libflatpak0, extrepo, pkexec
+Recommends: unattended-upgrades, libfuse2t64, wireplumber, pipewire-pulse, pulseaudio-utils, fonts-inter, mako-notifier, lxqt-policykit, bluez, network-manager, wpasupplicant, power-profiles-daemon, network-manager-gnome, blueman
 Description: Experimental Sora Wayland session with Musubi on Debian 13
 EOT
 dpkg-deb --root-owner-group --build "$root" "$out/sora-session.deb"

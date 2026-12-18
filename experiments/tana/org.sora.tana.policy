@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE policyconfig PUBLIC "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN"
+ "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
+<policyconfig>
+  <vendor>Sora</vendor>
+  <action id="org.sora.tana.sources">
+    <description>Modifier les sources de logiciels</description>
+    <message>Tana doit modifier la configuration des logiciels du système (sources, mises à jour automatiques).</message>
+    <icon_name>org.sora.Tana</icon_name>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin_keep</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/lib/sora/tana-helper</annotate>
+  </action>
+</policyconfig>

@@ -19,7 +19,7 @@ Ordre de priorité fixé par Getsugah (18 décembre 2026) : Fude (éditeur de te
 | Tsutsumi 包み | Archives | libarchive et 7-Zip ; experiments/tsutsumi (preview40), menu de Hako |
 | Utsushi 写し | Capture | KWin/portails XDG |
 | Kami 紙 | PDF | Poppler Qt6 |
-| Tana 棚 | Applications | APT/PackageKit, Flatpak si retenu |
+| Tana 棚 | Applications | PackageKit (Debian), libflatpak (Flathub), AppStream, extrepo ; experiments/tana (preview42) |
 | Musubi 結び | Administration | Projet existant indépendant |
 
 Hako : sidebar favoris/périphériques/réseau, dossiers bleus, grille/liste, onglets, chemin éditable, panneau détails facultatif, espace libre, opérations asynchrones annulables, aperçu Espace, terminal ici, SMB/NFS/SFTP et Hashi selon support. Recherche sans indexation permanente imposée.

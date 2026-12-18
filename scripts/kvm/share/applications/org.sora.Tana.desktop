@@ -1,0 +1,17 @@
+[Desktop Entry]
+Type=Application
+Name=Tana
+GenericName=Logithèque
+Comment=Installer, mettre à jour et retirer des applications
+Exec=/usr/lib/sora/tana %f
+Icon=org.sora.Tana
+Terminal=false
+Categories=System;PackageManager;
+MimeType=application/vnd.debian.binary-package;
+StartupWMClass=org.sora.Tana
+Keywords=logiciels;applications;installer;mises à jour;paquets;flatpak;flathub;deb;
+Actions=updates;
+
+[Desktop Action updates]
+Name=Mises à jour
+Exec=/usr/lib/sora/tana --updates

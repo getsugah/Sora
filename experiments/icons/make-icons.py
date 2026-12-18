@@ -104,6 +104,15 @@ icons = {
     <path d="M67 50 c9 -1 24 -6 26 -16 c1 -7 -10 -8 -30 10 z" fill="{W}" opacity=".85"/>
     <circle cx="64" cy="49" r="7" fill="{W}"/>
     <circle cx="64" cy="49" r="7" fill="#4c8a3c" opacity=".35"/>'''),
+  # Tana (棚) : étagère garnie (logithèque)
+  "org.sora.Tana": ("#ffc66e", "#d9772e", f'''
+    <rect x="30" y="38" width="20" height="22" rx="4" fill="{W}"/>
+    <rect x="54" y="32" width="16" height="28" rx="4" fill="{W}" opacity=".9"/>
+    <rect x="74" y="42" width="24" height="18" rx="4" fill="{W}"/>
+    <circle cx="44" cy="80" r="10" fill="{W}" opacity=".9"/>
+    <rect x="60" y="72" width="30" height="18" rx="4" fill="{W}"/>
+    <path d="M24 64 h80 M24 94 h80" stroke="{W}" stroke-width="6" stroke-linecap="round"/>
+    <path d="M28 64 v34 M100 64 v34" stroke="{W}" stroke-width="4" stroke-linecap="round" opacity=".6"/>'''),
   # Session et alimentation (dock)
   "org.sora.Session": ("#7a8394", "#3b424f", f'''
     <g fill="none" stroke="{W}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">
