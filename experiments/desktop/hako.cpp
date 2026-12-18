@@ -19,6 +19,7 @@
 #include "appimage.h"
 #include "sendto.h"
 #include "volumes.h"
+#include "transfers.h"
 #include <QLocale>
 #include <QStandardPaths>
 #include <QProcess>
@@ -76,10 +77,15 @@ Listing scan(const QString &path) {
 }
 
 Hako::Hako(QObject *parent) : QObject(parent) {
-    connect(QGuiApplication::clipboard(), &QClipboard::dataChanged, this, [this] { cut.clear(); });
     connect(&watcher, &QFileSystemWatcher::directoryChanged, this, [this] {
         if (busy) pending = true;
         else refresh();
+    });
+    connect(Transfers::shared(), &Transfers::finished, this, [this](int id, QString kind, QStringList sources, QString error) {
+        if (!jobs.remove(id)) return;
+        if (kind == "move" && cut == sources) { QGuiApplication::clipboard()->clear(); cut.clear(); }
+        if (!busy) refresh();   // espace libre à jour, même si seul un fichier caché a changé
+        if (!error.isEmpty()) emit failed(error);
     });
     volumes = new Volumes(false, this);
     connect(volumes, &Volumes::changed, this, &Hako::updatePlaces);
@@ -241,7 +247,12 @@ void Hako::archive(QString action, QStringList targets) {
 }
 
 void Hako::openVolume(QString id) { volumes->mount(id); }
+QObject *Hako::transfers() const { return Transfers::shared(); }
+
 void Hako::ejectVolume(QString id) {
+    for (const auto &v : volumes->list())
+        if (const auto t = v.toMap()["target"].toString(); v.toMap()["id"] == id && !t.isEmpty() && Transfers::shared()->touches(t))
+            return emit failed("Une copie vers « " + v.toMap()["label"].toString() + " » est en cours. Attendez la fin ou annulez-la.");
     // Quitter le support avant de l'éjecter, sinon il resterait occupé par la surveillance.
     for (const auto &v : volumes->list())
         if (const auto t = v.toMap()["target"].toString(); v.toMap()["id"] == id && !t.isEmpty()
@@ -318,45 +329,20 @@ void Hako::integrate(QString target) {
 }
 
 namespace {
-namespace fs = std::filesystem;
-QString execute(const QString &action, const QStringList &sources, const QString &path,
-                const QString &name) {
+// Créer un dossier, renommer : immédiats. Copier, déplacer, corbeille : Transfers.
+QString execute(const QString &action, const QStringList &sources, const QString &path, const QString &name) {
     QDir dir(path);
-    if (action == "mkdir" || action == "rename") {
-        if (name.trimmed().isEmpty() || name == "." || name == ".." ||
-            name.contains('/') || name.contains(QChar::Null))
-            return "Nom invalide";
-        if (action == "mkdir")
-            return dir.mkdir(name) ? QString() : "Création impossible. Vérifiez le nom et les droits.";
-    }
-    for (const auto &source : sources) {
-        const QFileInfo file(source);
-        if (action == "trash") {
-            if (!QDir().mkpath(QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation)))
-                return "Dossier de données inaccessible pour la corbeille."; 
-            if (!QFile::moveToTrash(source)) return "Mise à la corbeille impossible pour " + file.fileName();
-            continue;
-        }
-        const auto dest = dir.filePath(action == "rename" ? name : file.fileName());
-        if (QFileInfo::exists(dest) || QFileInfo(dest).isSymLink())
-            return "Ce nom existe déjà dans le dossier. Aucun remplacement de " + QFileInfo(dest).fileName();
-        if (action == "copy") {
-            if (file.isDir() && !file.isSymLink()) {
-                const auto from = file.canonicalFilePath();
-                const auto to = dir.canonicalPath();
-                if (from.isEmpty() || to.isEmpty() || from == "/" || to == from || to.startsWith(from + "/"))
-                    return "Impossible de copier un dossier dans lui-même.";
-            }
-            std::error_code ec;
-            fs::copy(file.filesystemFilePath(), QFileInfo(dest).filesystemFilePath(),
-                     fs::copy_options::recursive | fs::copy_options::copy_symlinks, ec);
-            if (ec) return "Copie incomplète de " + file.fileName() + " — " + QString::fromStdString(ec.message());
-        } else if (::renameat2(AT_FDCWD, QFile::encodeName(source).constData(),
-                               AT_FDCWD, QFile::encodeName(dest).constData(), RENAME_NOREPLACE) != 0) {
-            if (errno == EXDEV) return "Entre deux volumes, utilisez Copier puis vérifiez la copie.";
-            return "Déplacement ou renommage impossible pour " + file.fileName();
-        }
-    }
+    if (name.trimmed().isEmpty() || name == "." || name == ".." || name.contains('/') || name.contains(QChar::Null))
+        return "Nom invalide";
+    if (action == "mkdir")
+        return dir.mkdir(name) ? QString() : "Création impossible. Vérifiez le nom et les droits.";
+    const QFileInfo file(sources.value(0));
+    const auto dest = dir.filePath(name);
+    if (QFileInfo::exists(dest) || QFileInfo(dest).isSymLink())
+        return "Ce nom existe déjà dans le dossier. Aucun remplacement de " + QFileInfo(dest).fileName();
+    if (::renameat2(AT_FDCWD, QFile::encodeName(file.absoluteFilePath()).constData(),
+                    AT_FDCWD, QFile::encodeName(dest).constData(), RENAME_NOREPLACE) != 0)
+        return "Renommage impossible pour " + file.fileName();
     return {};
 }
 }
@@ -374,7 +360,13 @@ void Hako::act(QString action, QStringList targets, QString name) {
             if (QDir::isAbsolutePath(local) && local != "/") targets << local;
         }
         if (targets.isEmpty()) return emit failed("Aucun fichier local à coller.");
-        action = targets == cut ? "move" : "copy";
+        // « Couper » est marqué dans le presse-papiers lui-même (formats KDE et GNOME) : sous
+        // Wayland, le presse-papiers signale des changements à tout moment, un état gardé ici
+        // se perdait et le collage devenait une copie.
+        const bool moving = data->data("application/x-kde-cutselection").startsWith('1')
+                         || data->data("x-special/gnome-copied-files").startsWith("cut");
+        action = moving ? "move" : "copy";
+        cut = moving ? targets : QStringList{};
     } else if (action == "importCopy") {
         // Glisser venu d'une autre application : copie, comme « Coller », vers le dossier visé.
         QStringList local;
@@ -400,8 +392,11 @@ void Hako::act(QString action, QStringList targets, QString name) {
             QList<QUrl> urls;
             for (const auto &target : targets) urls << QUrl::fromLocalFile(target);
             data->setUrls(urls);
+            QByteArray gnome = action == "cut" ? "cut" : "copy";
+            for (const auto &url : urls) gnome += "\n" + url.toEncoded();
+            data->setData("x-special/gnome-copied-files", gnome);
+            if (action == "cut") data->setData("application/x-kde-cutselection", "1");
             clipboard->setMimeData(data);
-            cut = action == "cut" ? targets : QStringList{};
             return;
         }
         if (action == "dropCopy" || action == "dropMove") {
@@ -411,14 +406,19 @@ void Hako::act(QString action, QStringList targets, QString name) {
             action = action == "dropCopy" ? "copy" : "move";
         } else if (action != "mkdir" && action != "trash" && !(action == "rename" && targets.size() == 1)) return;
     }
+    if (action == "copy" || action == "move" || action == "trash") {
+        // En arrière-plan, progression en bas de la fenêtre ; Hako reste utilisable.
+        if (action == "trash") destination = path;
+        jobs.insert(Transfers::shared()->start(action, targets, destination));
+        return;
+    }
     busy = true;
     message.clear();
     emit changed();
     auto job = new QFutureWatcher<QString>(this);
-    connect(job, &QFutureWatcher<QString>::finished, this, [this,job,action,targets] {
+    connect(job, &QFutureWatcher<QString>::finished, this, [this,job] {
         const auto error = job->result();
         job->deleteLater();
-        if (action == "move" && cut == targets) QGuiApplication::clipboard()->clear();
         busy = pending = false;
         refresh();
         if (!error.isEmpty()) emit failed(error);

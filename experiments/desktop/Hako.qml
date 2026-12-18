@@ -354,21 +354,36 @@ Rectangle {
         Option { text: "Modifier l’adresse"; keyHint: "Ctrl+L"; glyph: "document-edit-symbolic"; onTriggered: root.edit() }
         Option { text: "Actualiser"; keyHint: "F5"; glyph: "view-refresh-symbolic"; onTriggered: browser.refresh() }
     }
+    // Boîte de confirmation, de saisie ou d'erreur, aux couleurs de Sora (le style Qt de base
+    // donnait un fond blanc sous un texte clair, illisible en thème sombre).
     C.Dialog {
         id: dialog
         property string action
         property string reason
         property var targets: []
         readonly property bool naming: action === "rename" || action === "mkdir"
+        readonly property bool single: action === "error" || action === "info"
         anchors.centerIn: parent
-        width: Math.min(380, root.width - 16)
+        width: Math.min(400, root.width - 16)
         modal: true; focus: true
+        padding: 20; topPadding: 4
         title: action === "error" ? "Opération interrompue" : action === "info" ? "Applications"
                : action === "run" ? "Lancer ce programme ?" : action === "rename" ? "Renommer"
                : action === "trash" ? "Mettre à la corbeille ?" : "Créer un dossier"
-        standardButtons: action === "error" || action === "info" ? C.Dialog.Ok : C.Dialog.Ok | C.Dialog.Cancel
+        background: Rectangle {
+            color: S.Theme.window; radius: S.Theme.radiusWindow; border.color: S.Theme.border
+        }
+        C.Overlay.modal: Rectangle { color: "#66000000" }
+        header: Text {
+            text: dialog.title; padding: 20; bottomPadding: 8; elide: Text.ElideRight
+            font.family: S.Theme.font
+            font.pixelSize: S.Theme.fontBody + 1; font.weight: Font.DemiBold; color: S.Theme.text
+        }
         contentItem: Column {
-            C.TextField {
+            id: dialogBody
+            Keys.onReturnPressed: dialog.accept()
+            Keys.onEnterPressed: dialog.accept()
+            S.TextField {
                 id: field
                 width: parent.width; visible: dialog.naming
                 onAccepted: dialog.accept()
@@ -376,11 +391,26 @@ Rectangle {
             Text {
                 visible: !dialog.naming; width: parent.width; wrapMode: Text.Wrap
                 color: S.Theme.text; textFormat: Text.PlainText
+                font.family: S.Theme.font; font.pixelSize: S.Theme.fontBody
                 text: ["error", "info", "run"].includes(dialog.action) ? dialog.reason : dialog.targets.length === 1 ?
                       dialog.targets[0].split("/").pop() : dialog.targets.length + " éléments"
             }
         }
-        onOpened: if (naming) { field.forceActiveFocus(); field.selectAll() }
+        footer: Item {
+            implicitHeight: 64
+            Row {
+                anchors.right: parent.right; anchors.rightMargin: 20; anchors.verticalCenter: parent.verticalCenter
+                spacing: 8
+                S.Button { visible: !dialog.single; text: "Annuler"; onClicked: dialog.reject() }
+                S.Button {
+                    primary: true
+                    text: dialog.single ? "OK" : dialog.action === "trash" ? "Mettre à la corbeille"
+                        : dialog.action === "run" ? "Lancer" : dialog.action === "rename" ? "Renommer" : "Créer"
+                    onClicked: dialog.accept()
+                }
+            }
+        }
+        onOpened: if (naming) field.focusAndSelect(); else dialogBody.forceActiveFocus()
         onAccepted: {
             if (action === "run") browser.allowRun(targets[0])
             else if (action !== "error" && action !== "info") browser.act(action, targets, field.text)
@@ -617,7 +647,7 @@ Rectangle {
         Destination { folder: browser.path }
         GridView {
             id: grid
-            anchors.fill: parent; anchors.margins: 12; anchors.topMargin: 4; anchors.bottomMargin: 34
+            anchors.fill: parent; anchors.margins: 12; anchors.topMargin: 4; anchors.bottomMargin: 34 + transfersPanel.height
             clip: true
             cellWidth: root.listMode ? width : width / Math.max(1, Math.floor(width / (root.zoom + 62)))
             cellHeight: root.listMode ? root.iconSize + 14 : root.zoom + 42
@@ -737,8 +767,63 @@ Rectangle {
                 text: root.query ? "Aucun résultat" : "Dossier vide"; color: S.Theme.textSecondary
             }
         }
+        // Transferts en cours ou en attente : progression, temps restant, annulation.
+        Column {
+            id: transfersPanel
+            anchors.bottom: statusBar.top
+            width: parent.width
+            visible: root.currentPane || !root.splitActive
+            Repeater {
+                model: transfersPanel.visible ? browser.transfers.jobs : []
+                Item {
+                    id: job
+                    required property var modelData
+                    width: transfersPanel.width; height: 48
+                    Rectangle { width: parent.width; height: 1; color: S.Theme.line }
+                    Label {
+                        x: 16; y: 8; width: parent.width - detail.implicitWidth - 84; elide: Text.ElideMiddle
+                        text: job.modelData.title; font.pixelSize: S.Theme.fontSmall; font.weight: Font.Medium
+                        color: job.modelData.waiting ? S.Theme.textSecondary : S.Theme.text
+                    }
+                    Label {
+                        id: detail
+                        anchors.right: cancelJob.left; anchors.rightMargin: 12; y: 8
+                        text: job.modelData.detail; font.pixelSize: S.Theme.fontSmall; color: S.Theme.textSecondary
+                    }
+                    Rectangle {
+                        id: bar
+                        x: 16; y: 30; width: parent.width - 16 - 52; height: 5; radius: 2.5
+                        color: S.Theme.control
+                        Accessible.role: Accessible.ProgressBar
+                        Accessible.name: job.modelData.title + ", " + job.modelData.detail
+                        Rectangle {
+                            id: fill
+                            readonly property bool known: job.modelData.progress >= 0
+                            height: parent.height; radius: parent.radius
+                            color: job.modelData.waiting ? S.Theme.textDisabled : S.Theme.accent
+                            width: known ? Math.max(height, bar.width * Math.min(1, job.modelData.progress)) : bar.width * 0.25
+                            visible: known || !job.modelData.waiting
+                            Behavior on width { enabled: fill.known; NumberAnimation { duration: 200 } }
+                            SequentialAnimation on x {
+                                running: !fill.known && fill.visible
+                                loops: Animation.Infinite
+                                NumberAnimation { from: 0; to: bar.width * 0.75; duration: 900; easing.type: Easing.InOutQuad }
+                                NumberAnimation { from: bar.width * 0.75; to: 0; duration: 900; easing.type: Easing.InOutQuad }
+                            }
+                        }
+                    }
+                    S.IconButton {
+                        id: cancelJob
+                        anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter
+                        width: 26; height: 26; icon: "close"; name: "Annuler"
+                        onClicked: browser.transfers.cancel(job.modelData.id)
+                    }
+                }
+            }
+        }
         // Barre d'état discrète
         Item {
+            id: statusBar
             anchors.bottom: parent.bottom; width: parent.width; height: 30
             Rectangle { width: parent.width; height: 1; color: S.Theme.line }
             Label {

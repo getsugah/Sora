@@ -3,6 +3,7 @@
 #include <QDir>
 #include <QVariant>
 #include <QFileSystemWatcher>
+#include <QSet>
 
 class Volumes;
 
@@ -29,9 +30,11 @@ class Hako : public QObject {
     Q_PROPERTY(bool back READ back NOTIFY changed)
     Q_PROPERTY(bool forward READ forward NOTIFY changed)
     Q_PROPERTY(bool busy MEMBER busy NOTIFY changed)
+    Q_PROPERTY(QObject *transfers READ transfers CONSTANT)
 public:
     explicit Hako(QObject *parent = nullptr);
     QObject *favorites() const;
+    QObject *transfers() const;
     Q_INVOKABLE void wallpaper(QString target);
     Q_INVOKABLE void inspect(QString target, bool preview);
     QString home() const { return QDir::homePath(); }
@@ -78,4 +81,5 @@ private:
     bool checkingPlaces = false, placesPending = false, busy = false, pending = false, dragging = false;
     QFileSystemWatcher watcher;
     Volumes *volumes;
+    QSet<int> jobs;   // transferts demandés par ce panneau (erreurs affichées ici)
 };

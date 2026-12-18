@@ -2,6 +2,7 @@
 #include "appimage.h"
 #include "sendto.h"
 #include "volumes.h"
+#include "transfers.h"
 #include <QDBusObjectPath>
 #include <QProcess>
 #include <QStandardPaths>
@@ -24,8 +25,10 @@ public:
 #include <QTimer>
 #include <QElapsedTimer>
 #include <QEventLoop>
+#include <sys/stat.h>
 
 #define CHECK(expr) do { if (!(expr)) { qCritical() << #expr << __LINE__; return 1; } } while (false)
+#define CHECK_VOID(expr) do { if (!(expr)) qFatal("%s %d", #expr, __LINE__); } while (false)
 int main(int argc, char **argv) {
     QTemporaryDir home;
     CHECK(argc == 2 && home.isValid());
@@ -209,7 +212,11 @@ int main(int argc, char **argv) {
     auto act = [&](QString action, QStringList targets = {}, QString name = {}) {
         failure.clear();
         h.act(action, targets, name);
-        const bool done = ready();
+        bool done = ready();
+        // Copier, déplacer, corbeille : file de transferts en arrière-plan.
+        QElapsedTimer waited; waited.start();
+        while (!Transfers::shared()->idle() && waited.elapsed() < 10000) app.processEvents(QEventLoop::AllEvents, 50);
+        done = done && Transfers::shared()->idle() && ready();
         if (!done || !failure.isEmpty()) qInfo() << action << failure << done;
         return done && failure.isEmpty();
     };
@@ -292,6 +299,71 @@ int main(int argc, char **argv) {
     QFile trashed(mounts.filePath("data/Trash/files/Archives/Été ici.txt"));
     CHECK(trashed.open(QIODevice::ReadOnly) && trashed.readAll() == "hako");
     CHECK(file.exists());
+
+    // Transferts : progression, annulation sans reste, déplacement entre deux volumes, refus d'écraser.
+    {
+        QTemporaryDir area;
+        CHECK(area.isValid());
+        QDir t(area.path());
+        CHECK(t.mkpath("src/Photos/2025") && t.mkpath("dst"));
+        for (int i = 0; i < 6; ++i) {
+            QFile f(t.filePath(QString("src/Photos/2025/img%1.jpg").arg(i)));
+            CHECK(f.open(QIODevice::WriteOnly) && f.write(QByteArray(3 << 20, char('a' + i))) == (3 << 20));
+        }
+        CHECK(QFile::link("2025/img0.jpg", t.filePath("src/Photos/lien.jpg")));
+        QList<qint64> seen;
+        int phases = 0;
+        Transfers::Progress p;
+        p.report = [&](qint64 done, qint64 total, int phase) { if (phase == 1) seen << done; phases |= 1 << phase; CHECK_VOID(total == -1 || total == (18 << 20)); };
+        auto r = Transfers::perform("copy", {t.filePath("src/Photos")}, t.filePath("dst"), p);
+        CHECK(r.error.isEmpty() && !r.cancelled && phases == 7 && !seen.isEmpty() && seen.last() == (18 << 20));
+        QFile copied(t.filePath("dst/Photos/2025/img5.jpg"));
+        CHECK(copied.open(QIODevice::ReadOnly) && copied.readAll() == QByteArray(3 << 20, 'f'));
+        CHECK(QFileInfo(t.filePath("dst/Photos/lien.jpg")).isSymLink());
+        CHECK(QDir(t.filePath("dst")).entryList(QDir::AllEntries | QDir::Hidden | QDir::NoDotAndDotDot) == QStringList{"Photos"});
+        // Même nom : refus, rien de touché.
+        r = Transfers::perform("copy", {t.filePath("src/Photos")}, t.filePath("dst"), {});
+        CHECK(r.error.startsWith("Ce nom existe déjà"));
+        // Annulation au milieu : aucun fichier, pas même caché.
+        std::atomic_bool stop{false};
+        Transfers::Progress c;
+        c.cancel = &stop;
+        c.report = [&](qint64 done, qint64, int phase) { if (phase == 1 && done >= (6 << 20)) stop = true; };
+        CHECK(t.mkpath("dst2"));
+        r = Transfers::perform("copy", {t.filePath("src/Photos")}, t.filePath("dst2"), c);
+        CHECK(r.cancelled && r.error.isEmpty());
+        CHECK(QDir(t.filePath("dst2")).entryList(QDir::AllEntries | QDir::Hidden | QDir::NoDotAndDotDot).isEmpty());
+        // Dossier dans lui-même.
+        r = Transfers::perform("copy", {t.filePath("src/Photos")}, t.filePath("src/Photos/2025"), {});
+        CHECK(!r.error.isEmpty());
+        // Déplacement entre deux volumes (/dev/shm est un autre système de fichiers) : copie puis
+        // suppression de l'original.
+        struct stat a, b;
+        if (stat("/dev/shm", &a) == 0 && stat(QFile::encodeName(area.path()).constData(), &b) == 0 && a.st_dev != b.st_dev) {
+            QTemporaryDir other("/dev/shm/hako-test-XXXXXX");
+            CHECK(other.isValid());
+            r = Transfers::perform("move", {t.filePath("src/Photos")}, other.path(), {});
+            CHECK(r.error.isEmpty() && !QFileInfo::exists(t.filePath("src/Photos"))
+                  && QFileInfo(other.filePath("Photos/2025/img3.jpg")).size() == (3 << 20));
+            qInfo("SORA_TRANSFERS_MOVE_OK");
+        }
+        // File d'attente : deux opérations, la seconde attend ; annulation d'une opération en attente.
+        Transfers *q = Transfers::shared();
+        CHECK(t.mkpath("q1") && t.mkpath("q2"));
+        QStringList finished;
+        auto conn = QObject::connect(q, &Transfers::finished, [&](int, QString kind, QStringList, QString error) { finished << kind + ":" + error; });
+        const int first = q->start("copy", {t.filePath("dst/Photos")}, t.filePath("q1"));
+        const int second = q->start("copy", {t.filePath("dst/Photos")}, t.filePath("q2"));
+        CHECK(first != second && q->jobs().size() == 2 && q->jobs()[1].toMap()["waiting"].toBool());
+        CHECK(q->jobs()[1].toMap()["detail"] == "En attente");
+        q->cancel(second);
+        QElapsedTimer w; w.start();
+        while (!q->idle() && w.elapsed() < 10000) app.processEvents(QEventLoop::AllEvents, 50);
+        QObject::disconnect(conn);
+        CHECK(q->idle() && finished == QStringList({"copy:", "copy:"}));
+        CHECK(QFileInfo(t.filePath("q1/Photos/2025/img1.jpg")).size() == (3 << 20) && !QFileInfo::exists(t.filePath("q2/Photos")));
+        qInfo("SORA_TRANSFERS_OK");
+    }
 
     // AppImage : faux AppImage (exécutable ELF marqué AI\x02 + SquashFS), deux versions.
     QTemporaryDir fixture;
