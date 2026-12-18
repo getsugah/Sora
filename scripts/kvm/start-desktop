@@ -49,7 +49,7 @@ if systemctl --user daemon-reload 2>/dev/null; then
     err=$(systemctl --user start sora-session.target 2>&1) || logger -t sora-session "autostart XDG indisponible : $err" 2>/dev/null || true
 fi
 # mako n'est lancé ici qu'à défaut de son service (système sans mako.service).
-for service in mako lxqt-policykit-agent spice-vdagent; do
+for service in mako spice-vdagent; do
     if [[ $service == mako && $mako_service == true ]]; then continue; fi
     if command -v "$service" >/dev/null; then start "$service"; fi
 done

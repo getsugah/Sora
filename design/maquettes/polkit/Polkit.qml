@@ -71,6 +71,8 @@ Item {
             // Compte (choix seulement s'il y a plusieurs administrateurs)
             Rectangle {
                 id: account
+                // Seulement s'il y a plusieurs comptes administrateurs (état 3) : sinon, rien à choisir.
+                visible: root.step === 3
                 width: parent.width; height: 44; radius: S.Theme.radiusControl
                 color: root.step === 3 ? S.Theme.hover : S.Theme.control
                 Row {
@@ -87,7 +89,7 @@ Item {
                 }
                 S.Glyph { visible: root.step === 3; kind: "up"; width: 16; height: 16; anchors.right: parent.right; anchors.rightMargin: 12; anchors.verticalCenter: parent.verticalCenter; ink: S.Theme.textSecondary }
             }
-            Item { width: 1; height: 10; visible: root.step !== 3 }
+
             // Liste des comptes (état 3)
             Rectangle {
                 visible: root.step === 3
@@ -125,7 +127,7 @@ Item {
                 x: root.step === 1 ? 4 : 0   // secousse figée à mi-course
                 S.Label {
                     x: 12; anchors.verticalCenter: parent.verticalCenter
-                    text: root.step === 0 || root.step === 3 ? "Mot de passe" : "••••••••••"
+                    text: root.step === 0 ? "Mot de passe de Getsugah" : root.step === 3 ? "Mot de passe" : "••••••••••"
                     color: root.step === 0 || root.step === 3 ? S.Theme.textDisabled : S.Theme.text
                     font.pixelSize: root.step === 0 || root.step === 3 ? S.Theme.fontBody : 15
                 }

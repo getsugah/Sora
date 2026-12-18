@@ -23,6 +23,7 @@
 #include "clipboard.h"
 #include "controlcenter.h"
 #include "hoshi.h"
+#include "polkitagent.h"
 #include "volumes.h"
 
 class Bridge : public QObject, protected QDBusContext {
@@ -166,13 +167,15 @@ int main(int argc, char **argv) {
         // Avant les vues : détruit après elles (la vue de Hoshi le lit jusqu'à sa fermeture).
         Hoshi hoshi(apps, desktop, settings, clipboard);
         if (!bus.registerObject("/Hoshi", &hoshi, QDBusConnection::ExportAllSlots)) return 5;
-        QQuickView hint, launcher, menu, zen, controlView, dockMenuView, snapView, clipboardView, hoshiView;
+        // Agent polkit : avant les vues, sa fenêtre le lit jusqu'à la fin.
+        PolkitAgent polkit;
+        QQuickView hint, launcher, menu, zen, controlView, dockMenuView, snapView, clipboardView, hoshiView, polkitView;
         // Sora UI et thème partagé pour chaque surface (un moteur QML par vue).
         auto prepare = [&](QQuickView &view) {
             view.engine()->addImportPath(qEnvironmentVariable("SORA_UI_PATH", QStringLiteral(SORA_UI_DIR)));
             attachSoraTheme(view.engine(), settings.theme());
         };
-        for (auto *view : {&hint, &launcher, &menu, &zen, &controlView, &dockMenuView, &snapView, &clipboardView, &hoshiView}) prepare(*view);
+        for (auto *view : {&hint, &launcher, &menu, &zen, &controlView, &dockMenuView, &snapView, &clipboardView, &hoshiView, &polkitView}) prepare(*view);
         launcher.rootContext()->setContextProperty("apps", &apps);
         launcher.engine()->addImageProvider("apps", apps.icons());
         QObject::connect(&settings, &SessionSettings::errorChanged, &desktop, [&] {
@@ -443,6 +446,38 @@ int main(int argc, char **argv) {
         QObject::connect(&clipboard, &Clipboard::openChanged, &hoshi, [&] { if (clipboard.isOpen()) hoshi.close(); });
         QObject::connect(&desktop, &Desktop::sessionChanged, &hoshi, [&] { if (desktop.sessionOpen()) hoshi.close(); });
         QObject::connect(&desktop, &Desktop::zenChanged, &hoshi, [&] { if (desktop.zen()) hoshi.close(); });
+        // Demandes d'autorisation administrateur (polkit) : au-dessus de tout, clavier exclusif,
+        // sur l'écran de la souris. Le mot de passe va à polkit-agent-helper, jamais vérifié ici.
+        polkitView.rootContext()->setContextProperty("polkit", &polkit);
+        polkitView.engine()->addImageProvider("apps", apps.icons());
+        polkitView.setColor(Qt::transparent);
+        polkitView.setResizeMode(QQuickView::SizeRootObjectToView);
+        {
+            auto layer = W::get(&polkitView);
+            layer->setScope(popupScope);  // sora-polkit
+            layer->setLayer(W::LayerOverlay);
+            layer->setAnchors(all);
+            layer->setExclusiveZone(-1);
+            layer->setKeyboardInteractivity(W::KeyboardInteractivityExclusive);
+            polkitView.setSource(QUrl::fromLocalFile(path + "PolkitDialog.qml"));
+            if (polkitView.status() != QQuickView::Ready) return 4;
+        }
+        QObject::connect(&polkit, &PolkitAgent::changed, &polkitView, [&] {
+            if (polkit.isOpen() && !polkitView.isVisible()) {
+                desktop.showHint({});
+                apps.close();
+                control.close();
+                dockMenu.close();
+                snap.close();
+                clipboard.close();
+                hoshi.close();
+                if (desktop.sessionOpen()) desktop.toggleSession();
+                outputs.place(polkitView);
+                polkitView.show();
+                polkitView.requestActivate();
+            } else if (!polkit.isOpen() && polkitView.isVisible()) polkitView.hide();
+        });
+        if (!app.arguments().contains("--selftest")) polkit.start();
         // Zen : couche au-dessus de tout, clavier exclusif pour en sortir.
         zen.rootContext()->setContextProperty("sessionSettings", &settings);
         zen.rootContext()->setContextProperty("desktop", &desktop);

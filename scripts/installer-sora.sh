@@ -98,7 +98,7 @@ say "Système de base, micrologiciels et matériel"
 packages=(
     # session et services
     systemd-timesyncd dbus-user-session libpam-systemd sudo locales console-setup kbd
-    greetd cage plymouth plymouth-label polkitd lxqt-policykit at-spi2-core udisks2 upower
+    greetd cage plymouth plymouth-label polkitd at-spi2-core udisks2 upower
     network-manager wpasupplicant bluez power-profiles-daemon
     pipewire-audio pipewire-pulse wireplumber rtkit pulseaudio-utils
     # graphique
@@ -114,7 +114,7 @@ packages=(
     # applications de départ
     firefox-esr firefox-esr-l10n-fr mousepad imv
     # Installation sans les paquets « recommandés » : ceux de KWin entraînaient tout Plasma
-    # (bureau, Discover, KDE Connect, Paramètres système…), ceux de lxqt-policykit une partie
+    # (bureau, Discover, KDE Connect, Paramètres système…), ceux de lxqt-policykit (ancien agent polkit) une partie
     # de LXQt, soit environ 900 paquets inutiles. Les recommandés utiles sont repris ici.
     # son des portables, Wi-Fi (réglementation, micrologiciels), disques chiffrés, partage de connexion
     alsa-ucm-conf alsa-topology-conf wireless-regdb firmware-intel-misc firmware-mediatek

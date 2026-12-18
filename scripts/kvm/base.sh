@@ -6,7 +6,7 @@ packages=(
 linux-image-amd64 initramfs-tools grub-pc-bin grub-efi-amd64-bin grub-common grub2-common
 systemd-sysv systemd-timesyncd dbus-user-session dbus-x11 libpam-systemd sudo locales tzdata
 keyboard-configuration console-setup kbd ca-certificates network-manager iproute2 iputils-ping
-greetd at-spi2-core polkitd lxqt-policykit qemu-guest-agent spice-vdagent pciutils bash-completion
+greetd at-spi2-core polkitd qemu-guest-agent spice-vdagent pciutils bash-completion
 kwin-wayland kwin-common kwin-data xwayland libkscreen-bin qdbus-qt6 qt6-wayland layer-shell-qt liblayershellqtinterface6
 qml6-module-org-kde-layershell qml6-module-org-kde-kcmutils qml6-module-qtquick-controls qml6-module-qtquick-layouts qml6-module-qtquick-templates qml6-module-qtquick-window qml6-module-qtqml-workerscript qml6-module-qtquick
 libqt6svg6 libgtk-4-1 libadwaita-1-0 libgl1-mesa-dri mesa-utils mesa-vulkan-drivers libegl-mesa0
