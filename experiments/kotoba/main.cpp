@@ -1,6 +1,7 @@
 // kotoba [--working-directory DOSSIER] [-e COMMANDE…] [-- COMMANDE…] [COMMANDE…]
 // -e et la forme nue couvrent x-terminal-emulator et xdg-terminal-exec.
 #include "kotoba.h"
+#include "../common/sorapalette.h"
 #include "../common/soratheme.h"
 #include <qtermwidget.h>
 #include <QApplication>
@@ -40,25 +41,7 @@ static Launch parse(const QStringList &args) {
     return launch;
 }
 
-static void applyPalette(QApplication &app, bool dark) {
-    app.setStyle(QStyleFactory::create("Fusion"));
-    QPalette p;
-    const QColor window(dark ? "#2a2f37" : "#ffffff"), base(dark ? "#1f232a" : "#fbfcfe"),
-        text(dark ? "#e7eaef" : "#202a38"), button(dark ? "#323843" : "#f5f7fb"), accent("#609bc5");
-    p.setColor(QPalette::Window, window);
-    p.setColor(QPalette::WindowText, text);
-    p.setColor(QPalette::Base, base);
-    p.setColor(QPalette::AlternateBase, button);
-    p.setColor(QPalette::Text, text);
-    p.setColor(QPalette::Button, button);
-    p.setColor(QPalette::ButtonText, text);
-    p.setColor(QPalette::Highlight, accent);
-    p.setColor(QPalette::HighlightedText, QColor("#ffffff"));
-    p.setColor(QPalette::ToolTipBase, button);
-    p.setColor(QPalette::ToolTipText, text);
-    p.setColor(QPalette::PlaceholderText, QColor(dark ? "#8b94a1" : "#8792a2"));
-    app.setPalette(p);
-}
+static void applyPalette(QApplication &app, bool dark) { applySoraPalette(app, dark); }
 
 int main(int argc, char **argv) {
     QApplication app(argc, argv);

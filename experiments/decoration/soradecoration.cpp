@@ -1,5 +1,6 @@
 #include "../common/soratheme.h"
 #include "soradecoration.h"
+#include "../common/soratokens.h"
 #include <KDecoration3/DecoratedWindow>
 #include <KDecoration3/DecorationSettings>
 #include <KDecoration3/DecorationShadow>
@@ -15,16 +16,13 @@ K_PLUGIN_FACTORY_WITH_JSON(SoraDecorationFactory, "sora.json", registerPlugin<So
 
 namespace Sora {
 
-Palette Palette::dark() {
-    return {QColor("#2a2f37"), QColor("#23272e"), QColor("#e7eaef"), QColor("#8b94a1"),
-            QColor("#c3cad4"), QColor(255, 255, 255, 26), QColor(255, 255, 255, 46),
-            QColor("#e06c6c"), QColor(0, 0, 0, 110)};
+// Couleurs : ui/tokens/sora.json, section « decoration » (soratokens.h, généré).
+static Palette fromTokens(const SoraTokens::Decoration &d) {
+    auto c = [](QRgb v) { return QColor::fromRgba(v); };
+    return {c(d.bar), c(d.barInactive), c(d.text), c(d.textInactive), c(d.glyph), c(d.hover), c(d.press), c(d.danger), c(d.edge)};
 }
-Palette Palette::light() {
-    return {QColor("#ffffff"), QColor("#f3f5f9"), QColor("#202a38"), QColor("#8792a2"),
-            QColor("#4a5566"), QColor(0, 0, 0, 18), QColor(0, 0, 0, 34),
-            QColor("#e06c6c"), QColor(0, 0, 0, 40)};
-}
+Palette Palette::dark() { return fromTokens(SoraTokens::decorationDark); }
+Palette Palette::light() { return fromTokens(SoraTokens::decorationLight); }
 
 // Thème partagé de Sora (~/.config/sora/theme.conf), surveillé une fois pour
 // toutes les fenêtres décorées par ce module dans KWin.

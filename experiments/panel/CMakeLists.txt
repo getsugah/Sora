@@ -45,6 +45,8 @@ target_link_libraries(devices-test PRIVATE Qt6::DBus Qt6::Concurrent)
 add_executable(connections-test connections-test.cpp connections.cpp connections.h)
 target_link_libraries(connections-test PRIVATE Qt6::DBus)
 add_test(NAME connections COMMAND connections-test)
+# Copies du design (Theme.qml, C++, qt6ct, KDE) à jour avec ui/tokens/sora.json.
+add_test(NAME tokens COMMAND python3 ${CMAKE_CURRENT_SOURCE_DIR}/../../ui/tokens/generate.py --check)
 add_subdirectory(../kotoba kotoba)
 add_subdirectory(../fude fude)
 add_subdirectory(../kagami kagami)

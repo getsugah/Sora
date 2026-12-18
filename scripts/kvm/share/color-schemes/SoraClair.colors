@@ -1,3 +1,4 @@
+# Généré par ui/tokens/generate.py depuis ui/tokens/sora.json : ne pas modifier à la main.
 [ColorEffects:Disabled]
 Color=154,165,179
 ColorAmount=0
@@ -23,7 +24,7 @@ ForegroundNegative=224,108,108
 ForegroundNeutral=230,170,80
 ForegroundNormal=32,42,56
 ForegroundPositive=110,190,140
-ForegroundVisited=160,130,200
+ForegroundVisited=138,85,168
 
 [Colors:Complementary]
 BackgroundNormal=227,232,241
@@ -37,7 +38,7 @@ ForegroundNegative=224,108,108
 ForegroundNeutral=230,170,80
 ForegroundNormal=32,42,56
 ForegroundPositive=110,190,140
-ForegroundVisited=160,130,200
+ForegroundVisited=138,85,168
 
 [Colors:Header]
 BackgroundNormal=227,232,241
@@ -51,7 +52,7 @@ ForegroundNegative=224,108,108
 ForegroundNeutral=230,170,80
 ForegroundNormal=32,42,56
 ForegroundPositive=110,190,140
-ForegroundVisited=160,130,200
+ForegroundVisited=138,85,168
 
 [Colors:Selection]
 BackgroundNormal=96,155,197
@@ -65,7 +66,7 @@ ForegroundNegative=224,108,108
 ForegroundNeutral=230,170,80
 ForegroundNormal=255,255,255
 ForegroundPositive=110,190,140
-ForegroundVisited=160,130,200
+ForegroundVisited=138,85,168
 
 [Colors:Tooltip]
 BackgroundNormal=255,255,255
@@ -79,7 +80,7 @@ ForegroundNegative=224,108,108
 ForegroundNeutral=230,170,80
 ForegroundNormal=32,42,56
 ForegroundPositive=110,190,140
-ForegroundVisited=160,130,200
+ForegroundVisited=138,85,168
 
 [Colors:View]
 BackgroundNormal=255,255,255
@@ -93,7 +94,7 @@ ForegroundNegative=224,108,108
 ForegroundNeutral=230,170,80
 ForegroundNormal=32,42,56
 ForegroundPositive=110,190,140
-ForegroundVisited=160,130,200
+ForegroundVisited=138,85,168
 
 [Colors:Window]
 BackgroundNormal=255,255,255
@@ -107,7 +108,7 @@ ForegroundNegative=224,108,108
 ForegroundNeutral=230,170,80
 ForegroundNormal=32,42,56
 ForegroundPositive=110,190,140
-ForegroundVisited=160,130,200
+ForegroundVisited=138,85,168
 
 [General]
 ColorScheme=SoraClair

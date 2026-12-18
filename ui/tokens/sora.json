@@ -1,0 +1,260 @@
+{
+  "_doc": "Source unique du design de Sora. Ne pas recopier ces valeurs : python3 ui/tokens/generate.py régénère Theme.qml, le C++ (décoration, Qt Widgets), qt6ct, KDE et GTK. Couleurs : une valeur, ou {dark, light}. #AARRGGBB pour la transparence.",
+  "color": {
+    "window": {
+      "dark": "#2a2f37",
+      "light": "#ffffff"
+    },
+    "sidebar": {
+      "dark": "#1a1e25",
+      "light": "#e3e8f1"
+    },
+    "card": {
+      "dark": "#323843",
+      "light": "#f5f7fb"
+    },
+    "cardHover": {
+      "dark": "#3b414c",
+      "light": "#ebeff5"
+    },
+    "field": {
+      "dark": "#1f232a",
+      "light": "#f5f7fb"
+    },
+    "view": {
+      "dark": "#1f232a",
+      "light": "#ffffff"
+    },
+    "menu": {
+      "dark": "#363c47",
+      "light": "#ffffff"
+    },
+    "menuBorder": {
+      "dark": "#1affffff",
+      "light": "#1f000000"
+    },
+    "shadow": {
+      "dark": "#000000",
+      "light": "#1b2a40"
+    },
+    "raised": {
+      "dark": "#454c58",
+      "light": "#ffffff"
+    },
+    "control": {
+      "dark": "#14ffffff",
+      "light": "#0f000000"
+    },
+    "hover": {
+      "dark": "#24ffffff",
+      "light": "#14000000"
+    },
+    "island": {
+      "dark": "#c41b1f26",
+      "light": "#d2f5f6fa"
+    },
+    "dock": {
+      "dark": "#b01b1f26",
+      "light": "#bff5f6fa"
+    },
+    "titlebar": {
+      "dark": "#23272e",
+      "light": "#f3f5f9"
+    },
+    "header": {
+      "dark": "#1f232a",
+      "light": "#e3e8f1"
+    },
+    "line": {
+      "dark": "#14ffffff",
+      "light": "#14000000"
+    },
+    "border": {
+      "dark": "#2effffff",
+      "light": "#1f000000"
+    },
+    "sideEdge": {
+      "dark": "#66000000",
+      "light": "#24000000"
+    },
+    "islandLine": {
+      "dark": "#24ffffff",
+      "light": "#80ffffff"
+    },
+    "text": {
+      "dark": "#e7eaef",
+      "light": "#202a38"
+    },
+    "textSecondary": {
+      "dark": "#8e98a6",
+      "light": "#687789"
+    },
+    "textDisabled": {
+      "dark": "#6b7480",
+      "light": "#9aa5b3"
+    },
+    "placeholder": {
+      "dark": "#8b94a1",
+      "light": "#8792a2"
+    },
+    "accent": "#609bc5",
+    "accentText": "#ffffff",
+    "accentAlternate": "#4f86ad",
+    "selection": {
+      "dark": "#4d609bc5",
+      "light": "#40609bc5"
+    },
+    "selectionText": {
+      "dark": "#ffffff",
+      "light": "#1d4f75"
+    },
+    "link": {
+      "dark": "#8bbbe0",
+      "light": "#3a74a3"
+    },
+    "visited": {
+      "dark": "#c49bd9",
+      "light": "#8a55a8"
+    },
+    "danger": "#e06c6c",
+    "warning": "#e6aa50",
+    "success": "#6ebe8c",
+    "warm": {
+      "dark": "#ffcdaf",
+      "light": "#c4683f"
+    },
+    "glyph": {
+      "dark": "#c3cad4",
+      "light": "#4a5566"
+    },
+    "bevelLight": {
+      "dark": "#3d434e",
+      "light": "#ffffff"
+    },
+    "bevelMidlight": {
+      "dark": "#383e49",
+      "light": "#eef1f6"
+    },
+    "bevelMid": {
+      "dark": "#2c313a",
+      "light": "#d5dbe4"
+    },
+    "bevelDark": {
+      "dark": "#16191e",
+      "light": "#b9c1cd"
+    },
+    "bevelShadow": {
+      "dark": "#000000",
+      "light": "#7a8494"
+    },
+    "alternateBase": {
+      "dark": "#252a32",
+      "light": "#f0f3f8"
+    }
+  },
+  "tints": {
+    "home": "#8fa6c2",
+    "dock": "#6fa9d8",
+    "appearance": "#b89ad8",
+    "network": "#5fb0e6",
+    "screen": "#6cc0a0",
+    "sound": "#e8998a",
+    "input": "#9aa6b8",
+    "notifications": "#e3b264",
+    "power": "#7cbf7a"
+  },
+  "radius": {
+    "window": 12,
+    "card": 10,
+    "control": 7
+  },
+  "size": {
+    "spacing": 8,
+    "headerHeight": 52,
+    "rowHeight": 44,
+    "sidebarItemHeight": 28,
+    "titleBar": 32
+  },
+  "font": {
+    "family": "Inter",
+    "mono": "JetBrains Mono",
+    "small": 12,
+    "body": 13,
+    "title": 15,
+    "page": 19
+  },
+  "motion": {
+    "fast": 120,
+    "normal": 200
+  },
+  "qtPalette": {
+    "_doc": "Rôles QPalette des applications Qt Widgets (qt6ct, Fude, Kotoba) : références aux jetons ci-dessus.",
+    "roles": {
+      "WindowText": "text",
+      "Button": {
+        "dark": "menu",
+        "light": "card"
+      },
+      "Light": "bevelLight",
+      "Midlight": "bevelMidlight",
+      "Dark": "bevelDark",
+      "Mid": "bevelMid",
+      "Text": "text",
+      "BrightText": "#ffffff",
+      "ButtonText": "text",
+      "Base": "view",
+      "Window": {
+        "dark": "window",
+        "light": "card"
+      },
+      "Shadow": "bevelShadow",
+      "Highlight": "accent",
+      "HighlightedText": "accentText",
+      "Link": "link",
+      "LinkVisited": "visited",
+      "AlternateBase": "alternateBase",
+      "NoRole": "text",
+      "ToolTipBase": "menu",
+      "ToolTipText": "text",
+      "PlaceholderText": "placeholder"
+    },
+    "disabled": {
+      "WindowText": {
+        "dark": "textDisabled",
+        "light": "#a3acb9"
+      },
+      "Text": {
+        "dark": "textDisabled",
+        "light": "#a3acb9"
+      },
+      "ButtonText": {
+        "dark": "textDisabled",
+        "light": "#a3acb9"
+      },
+      "NoRole": {
+        "dark": "textDisabled",
+        "light": "#a3acb9"
+      }
+    }
+  },
+  "decoration": {
+    "bar": "window",
+    "barInactive": "titlebar",
+    "text": "text",
+    "textInactive": "placeholder",
+    "glyph": "glyph",
+    "hover": {
+      "dark": "#1affffff",
+      "light": "#12000000"
+    },
+    "press": {
+      "dark": "#2effffff",
+      "light": "#22000000"
+    },
+    "danger": "danger",
+    "edge": {
+      "dark": "#6e000000",
+      "light": "#28000000"
+    }
+  }
+}

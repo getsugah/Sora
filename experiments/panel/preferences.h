@@ -5,6 +5,7 @@
 // - Clock : fuseau horaire et heure automatique (systemd-timedated ; polkit demande le mot
 //   de passe administrateur, d'où l'appel asynchrone) ;
 // - Notices : notifications de mako (ne pas déranger, durée, couleurs de Sora).
+#include "../common/soratokens.h"
 #include <QDBusConnection>
 #include <QDBusMetaType>
 #include <QFileInfo>
@@ -280,14 +281,19 @@ private:
     bool write() const {
         if (!managed()) return false;
         QDir().mkpath(QFileInfo(path()).path());
-        // Couleurs de Sora UI (Theme.qml), au format #RRGGBBAA de mako.
+        // Couleurs de Sora UI (ui/tokens/sora.json), au format #RRGGBBAA de mako.
+        const auto &c = SoraTokens::colors(dark);
+        auto mako = [](QRgb v, int alpha = -1) {
+            if (alpha < 0 && qAlpha(v) == 255) return QString::asprintf("#%06x", v & 0xffffff);
+            return QString::asprintf("#%06x%02x", v & 0xffffff, alpha < 0 ? qAlpha(v) : alpha);
+        };
         const QString text = QStringList{
             marker,
-            "font=Inter 11",
-            QString("background-color=%1").arg(dark ? "#2a2f37f2" : "#fffffff2"),
-            QString("text-color=%1").arg(dark ? "#e7eaef" : "#202a38"),
-            QString("border-color=%1").arg(dark ? "#ffffff2e" : "#0000001f"),
-            "progress-color=over #609bc5",
+            QString("font=%1 11").arg(SoraTokens::fontFamily),
+            QString("background-color=%1").arg(mako(c.window, 0xf2)),
+            QString("text-color=%1").arg(mako(c.text)),
+            QString("border-color=%1").arg(mako(c.border)),
+            QString("progress-color=over %1").arg(mako(c.accent).left(7)),
             "border-size=1",
             "border-radius=12",
             "padding=12,14",
@@ -300,7 +306,7 @@ private:
             "",
             "[urgency=critical]",
             "default-timeout=0",
-            "border-color=#ffcdaf",
+            QString("border-color=%1").arg(mako(SoraTokens::dark.warm).left(7)),
             "",
             "# Ne pas déranger : rien ne s'affiche, sauf l'urgent.",
             "[mode=do-not-disturb]",
