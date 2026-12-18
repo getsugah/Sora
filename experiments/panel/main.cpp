@@ -23,6 +23,7 @@
 #include "clipboard.h"
 #include "controlcenter.h"
 #include "hoshi.h"
+#include "volumes.h"
 
 class Bridge : public QObject, protected QDBusContext {
     Q_OBJECT
@@ -155,6 +156,8 @@ int main(int argc, char **argv) {
         if (!bus.registerObject("/Snap", &snap, QDBusConnection::ExportAllSlots | QDBusConnection::ExportAllProperties)) return 5;
         Clipboard clipboard;
         if (!bus.registerObject("/Clipboard", &clipboard, QDBusConnection::ExportAllSlots)) return 5;
+        // Clés et disques amovibles montés au branchement (UDisks2), visibles dans Hako.
+        Volumes automount(!app.arguments().contains("--selftest"));
         // Avant les vues : détruit après elles (la vue de Hoshi le lit jusqu'à sa fermeture).
         Hoshi hoshi(apps, desktop, settings, clipboard);
         if (!bus.registerObject("/Hoshi", &hoshi, QDBusConnection::ExportAllSlots)) return 5;

@@ -4,6 +4,8 @@
 #include <QVariant>
 #include <QFileSystemWatcher>
 
+class Volumes;
+
 class HakoFavorites : public QObject {
     Q_OBJECT
     Q_PROPERTY(QStringList paths READ paths NOTIFY changed)
@@ -51,6 +53,9 @@ public:
     // Glisser sorti de la fenêtre : vrai glisser-déposer du système (text/uri-list), reçu
     // par les autres applications (Kotoba, navigateur…). Fin signalée par dragOutDone.
     Q_INVOKABLE void dragOut(QStringList targets);
+    // Disques et clés (UDisks2) : ouvrir monte au besoin ; éjecter démonte et éteint le support.
+    Q_INVOKABLE void openVolume(QString id);
+    Q_INVOKABLE void ejectVolume(QString id);
 signals:
     void dragOutDone();
     void changed();
@@ -68,6 +73,7 @@ private:
     QStringList history;
     inline static QStringList cut;
     int position = -1;
-    bool checkingPlaces = false, busy = false, pending = false, dragging = false;
+    bool checkingPlaces = false, placesPending = false, busy = false, pending = false, dragging = false;
     QFileSystemWatcher watcher;
+    Volumes *volumes;
 };

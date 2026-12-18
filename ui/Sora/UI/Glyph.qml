@@ -45,6 +45,8 @@ Canvas {
         case "music": L([6,12, 6,4, 12,2.8, 12,10.5]); O(4.4,12,1.7,true); O(10.4,10.5,1.7,true); break
         case "video": R(2.5,4,8,8,1.5); L([10.5,7, 13.5,5, 13.5,11, 10.5,9]); break
         case "drive": R(2,5,12,6,1.5); O(11,8,0.9,true); break
+        case "usb": R(4.5,5.5,7,8.5,1.5); L([6,5.5,6,2.5,10,2.5,10,5.5]); L([7.3,3.8,7.3,4.2]); L([8.7,3.8,8.7,4.2]); break
+        case "eject": c.beginPath(); c.moveTo(8,3.5); c.lineTo(12.5,9); c.lineTo(3.5,9); c.closePath(); c.stroke(); L([3.5,12.5,12.5,12.5]); break
         case "trash": L([3,4.5,13,4.5]); L([6.5,4.5,6.5,3,9.5,3,9.5,4.5]); L([4,4.5,5,13.5,11,13.5,12,4.5]); break
         case "network": O(8,8,5.5); c.beginPath(); c.ellipse(5.5,2.5,5,11); c.stroke(); L([2.5,8,13.5,8]); break
         case "sliders": L([2.5,4,13.5,4]); L([2.5,8,13.5,8]); L([2.5,12,13.5,12]); O(10,4,1.6,true); O(5.5,8,1.6,true); O(9,12,1.6,true); break

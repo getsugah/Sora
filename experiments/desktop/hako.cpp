@@ -17,6 +17,7 @@
 #include <QFutureWatcher>
 #include "appimage.h"
 #include "sendto.h"
+#include "volumes.h"
 #include <QLocale>
 #include <QStandardPaths>
 #include <QProcess>
@@ -67,6 +68,10 @@ Hako::Hako(QObject *parent) : QObject(parent) {
         if (busy) pending = true;
         else refresh();
     });
+    volumes = new Volumes(false, this);
+    connect(volumes, &Volumes::changed, this, &Hako::updatePlaces);
+    connect(volumes, &Volumes::ready, this, [this](QString, QString target) { open(target); });
+    connect(volumes, &Volumes::failed, this, &Hako::failed);
     auto timer = new QTimer(this);
     connect(timer, &QTimer::timeout, this, &Hako::updatePlaces);
     timer->start(10000);
@@ -129,7 +134,7 @@ void Hako::load(QString target, int index) {
     job->setFuture(QtConcurrent::run(scan, target));
 }
 
-static QVariantList listPlaces() {
+static QVariantList listPlaces(const QVariantList &volumes) {
     QVariantList next;
     auto add = [&](QString label, QString icon = {}, QString target = {}) {
         next.append(QVariantMap{{"label", label}, {"icon", icon}, {"target", target}});
@@ -149,10 +154,21 @@ static QVariantList listPlaces() {
     favorite(QStandardPaths::MoviesLocation,"Vidéos","folder-videos");
     add("Périphériques");
     add("Système", "drive-harddisk", "/");
+    // Disques et clés connus d'UDisks2, montés ou non (montés au clic).
+    QStringList listed;
+    for (const auto &v : volumes) {
+        auto entry = v.toMap();
+        entry["volume"] = entry.take("id");
+        listed << entry["target"].toString();
+        next.append(entry);
+    }
     QStringList network;
     for (const auto &disk : QStorageInfo::mountedVolumes()) {
         const auto root = disk.rootPath();
-        if (root == "/" || root == "/boot" || root.startsWith("/boot/") || root == "/efi" || !disk.isReady() || !QFileInfo(root).isDir()) continue;
+        if (listed.contains(root)) continue;
+        // Montages du système (dont /home, sous-volume btrfs du disque système) : déjà sous « Système ».
+        static const QStringList system{"/", "/home", "/usr", "/var", "/srv", "/opt", "/tmp", "/root", "/efi", "/boot"};
+        if (system.contains(root) || root.startsWith("/boot/") || !disk.isReady() || !QFileInfo(root).isDir()) continue;
         const auto fs = disk.fileSystemType();
         if (fs.startsWith("nfs") || fs.startsWith("smb") || fs == "cifs" ||
             fs.contains("sshfs") || fs.contains("davfs") || fs == "ceph")
@@ -179,7 +195,7 @@ static QVariantList listPlaces() {
 }
 
 void Hako::updatePlaces() {
-    if (checkingPlaces) return;
+    if (checkingPlaces) { placesPending = true; return; }
     checkingPlaces = true;
     auto job = new QFutureWatcher<QVariantList>(this);
     connect(job, &QFutureWatcher<QVariantList>::finished, this, [this,job] {
@@ -189,8 +205,23 @@ void Hako::updatePlaces() {
             places = job->result();
             emit placesChanged();
         }
+        // Support retiré ou démonté sous le dossier affiché : retour à l'accueil.
+        if (!path.isEmpty() && !QFileInfo(path).isDir() && !busy) open(QDir::homePath());
+        if (placesPending) { placesPending = false; updatePlaces(); }
     });
-    job->setFuture(QtConcurrent::run(listPlaces));
+    job->setFuture(QtConcurrent::run(listPlaces, volumes->list()));
+}
+
+void Hako::openVolume(QString id) { volumes->mount(id); }
+void Hako::ejectVolume(QString id) {
+    // Quitter le support avant de l'éjecter, sinon il resterait occupé par la surveillance.
+    for (const auto &v : volumes->list())
+        if (const auto t = v.toMap()["target"].toString(); v.toMap()["id"] == id && !t.isEmpty()
+            && (path == t || path.startsWith(t + "/"))) {
+            if (!watcher.directories().isEmpty()) watcher.removePaths(watcher.directories());
+            open(QDir::homePath());
+        }
+    volumes->eject(id);
 }
 
 void Hako::activate(QString target) {

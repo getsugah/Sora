@@ -1,6 +1,8 @@
 #include "hako.h"
 #include "appimage.h"
 #include "sendto.h"
+#include "volumes.h"
+#include <QDBusObjectPath>
 #include <QProcess>
 #include <QStandardPaths>
 #include <QGuiApplication>
@@ -73,6 +75,52 @@ int main(int argc, char **argv) {
     }
     CHECK(sections["smb-share:server=nas,share=photos"] == "Réseau");
     CHECK(sections["mtp:host=telephone"] == "Périphériques");
+
+    // Disques vus par UDisks2 : reproduction du PC de Getsugah (clé Ventoy, Windows, Fedora, Debian).
+    {
+        using I = Volumes::Interfaces;
+        Volumes::Objects disks;
+        const QString B = "org.freedesktop.UDisks2.Block", F = "org.freedesktop.UDisks2.Filesystem",
+                      P = "org.freedesktop.UDisks2.Partition";
+        auto part = [&](QString name, QString drive, QString label, qulonglong size, bool system,
+                        QString type, QByteArrayList mounts = {}, QString usage = "filesystem") {
+            I ifs;
+            ifs[B] = QVariantMap{{"IdUsage", usage}, {"IdLabel", label}, {"Size", size}, {"HintSystem", system},
+                                 {"HintAuto", !system}, {"HintIgnore", false},
+                                 {"Drive", QVariant::fromValue(QDBusObjectPath("/org/freedesktop/UDisks2/drives/" + drive))}};
+            ifs[F] = QVariantMap{{"MountPoints", QVariant::fromValue(mounts)}};
+            ifs[P] = QVariantMap{{"Type", type}};
+            disks[QDBusObjectPath("/org/freedesktop/UDisks2/block_devices/" + name)] = ifs;
+        };
+        const qulonglong M = 1ull << 20, G = 1ull << 30;
+        part("sda1", "ssd", "", 976 * M, true, "c12a7328-f81f-11d2-ba4b-00a0c93ec93b", {"/boot/efi"});
+        part("sda2", "ssd", "", 861 * G, true, "0fc63daf-8483-4772-8e79-3d69d8477de4", {"/", "/home"});
+        part("sdb1", "usb", "Ventoy", 7 * G, false, "0x07");
+        part("sdb2", "usb", "VTOYEFI", 32 * M, false, "0xef");
+        part("nvme1n1p1", "win", "", 100 * M, true, "c12a7328-f81f-11d2-ba4b-00a0c93ec93b");
+        part("nvme1n1p3", "win", "", 930 * G, true, "ebd0a0a2-b9e5-4433-87c0-68b6b72699c7");
+        part("nvme1n1p4", "win", "", 754 * M, true, "de94bba4-06d1-4d40-a16a-bfd50179d6ac");
+        part("nvme0n1p1", "fed", "", 600 * M, true, "c12a7328-f81f-11d2-ba4b-00a0c93ec93b");
+        part("nvme0n1p2", "fed", "", 2 * G, true, "0fc63daf-8483-4772-8e79-3d69d8477de4");
+        part("nvme0n1p3", "fed", "fedora", 929 * G, true, "0fc63daf-8483-4772-8e79-3d69d8477de4");
+        part("sda3", "ssd", "", 31 * G, true, "0657fd6d-a4ab-43c4-84e5-0933c84b4f4f", {}, "other");
+        QStringList labels;
+        for (const auto &v : Volumes::describe(disks)) labels << v.toMap()["label"].toString();
+        if (labels != QStringList({"Ventoy", "fedora", "Volume de 999 Go"})) qCritical() << labels;
+        CHECK(labels == QStringList({"Ventoy", "fedora", "Volume de 999 Go"}));
+        const auto ventoy = Volumes::describe(disks).first().toMap();
+        CHECK(ventoy["removable"].toBool() && !ventoy["mounted"].toBool() && ventoy["target"].toString().isEmpty()
+              && ventoy["drive"] == "/org/freedesktop/UDisks2/drives/usb");
+        // Montage automatique : seulement les supports amovibles nouvellement apparus.
+        QSet<QString> known;
+        CHECK(Volumes::automountable(disks, known) == QStringList({"/org/freedesktop/UDisks2/block_devices/sdb1"}));
+        known.insert("/org/freedesktop/UDisks2/block_devices/sdb1");
+        CHECK(Volumes::automountable(disks, known).isEmpty());
+        part("sdb1", "usb", "Ventoy", 7 * G, false, "0x07", {QByteArray("/media/getsugah/Ventoy\0", 23)});
+        const auto mounted = Volumes::describe(disks).first().toMap();
+        CHECK(mounted["mounted"].toBool() && mounted["target"] == "/media/getsugah/Ventoy");
+        qInfo("SORA_VOLUMES_OK");
+    }
     qmlRegisterType<Hako>("Sora.Files", 1, 0, "HakoModel");
     QQmlEngine engine;
     QQmlComponent component(&engine, QUrl::fromLocalFile(QString::fromUtf8(argv[1])));

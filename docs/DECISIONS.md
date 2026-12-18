@@ -165,3 +165,6 @@ Qt Widgets (QPlainTextEdit) plutôt que QML : édition de gros fichiers, sélect
 
 ## Kagami, visionneuse de photos (18 décembre 2026)
 Visionneuse d'abord, photothèque ensuite (choix de Getsugah). Qt Quick + Sora UI comme Hako, socle C++ séparé de l'interface pour la photothèque : liste de photos alimentée par n'importe quelle source (dossier aujourd'hui, index plus tard), miniatures au format freedesktop partagées avec les autres applications, EXIF par Exiv2 (Debian). Formats par les greffons Qt et KDE de Debian (kimageformats : HEIC, AVIF, JPEG XL, RAW…), pas de décodeur maison. Rotation sans perte uniquement (balise EXIF pour JPEG/TIFF, réécriture pour les formats sans perte) ; aucune réécriture avec perte. Suppression vers la corbeille, annulable. Lancé sans fichier, Kagami montre la grille du dossier Images : amorce de la future photothèque.
+
+## Disques et clés USB (18 décembre 2026)
+UDisks2 et polkit, comme GNOME et Plasma : pas de montage maison ni de règle fstab. Le shell monte automatiquement les supports amovibles au branchement (sans mot de passe, règle polkit par défaut de Debian) ; les disques internes restent démontés et se montent au clic dans Hako (mot de passe administrateur). Code commun experiments/common/volumes.* partagé par Hako et le shell. Éjecter démonte toutes les partitions du support puis le met hors tension.

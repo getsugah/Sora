@@ -900,3 +900,9 @@ Fait : experiments/kagami (photos.*, kagami.h, Kagami.qml, main.cpp, kagami-test
 Méthode : même démarche que Fude (tests hors écran, captures KAGAMI_CAPTURE, puis session VM avec sora-pointer et touches QEMU). Photos d'essai : paysages Sora en JPEG avec EXIF écrits par un petit programme Exiv2 (scratchpad), portrait par orientation 6, HEIC converti par ImageMagick.
 Pièges : QString::arg sur une chaîne contenant un chemin encodé ; QImageReader::text et les clés « Thumb::… » ; QFile::moveToTrash échoue si XDG_DATA_HOME n'existe pas (test : HOME et XDG_DATA_HOME temporaires, jamais la vraie corbeille) ; en VM, `timeout` autour de xdg-open tue l'application ouverte.
 Résultats et limites : voir STATUS.md (même date).
+
+## 18 décembre 2026 — Claude Code, Hako : disques et clés USB (preview39)
+Fait : experiments/common/volumes.{h,cpp} (lié à la bibliothèque hako et à sora-probe), hako.{h,cpp} (openVolume, ejectVolume, placesPending, filtre des montages système), Hako.qml (clic de montage, bouton Éjecter, glyphe usb), main.cpp du shell (Volumes en mode montage automatique, désactivé avec --selftest), Glyph.qml (usb, eject), hako-test (tri sur la configuration du PC), package.sh preview39.
+Méthode VM : disque supplémentaire `-drive if=virtio,format=raw,file=donnees.img` (mkfs.ext4 -L Données sur un fichier) ; clé USB à chaud par le moniteur : `drive_add 0 if=none,id=usbkey,format=raw,file=cle.img` puis `device_add usb-storage,id=key,drive=usbkey,removable=on,bus=xhci.0` (lancer QEMU avec `-device qemu-xhci,id=xhci`), retrait `device_del key`. Image de clé : truncate + mkfs.vfat -n + mcopy.
+Pièges : `pkill -f motif` dans une commande ssh tue aussi le shell distant dont la ligne contient le motif (la suite ne s'exécute pas) ; une mise à jour d'emplacements arrivée pendant un calcul était perdue.
+Résultats et limites : STATUS.md (même date).

@@ -386,6 +386,7 @@ Rectangle {
         if (icon.includes("trash")) return "trash"
         if (icon.includes("phone") || icon.includes("mtp")) return "phone"
         if (icon.includes("network") || icon.includes("server") || icon.includes("share")) return "network"
+        if (icon.includes("removable")) return "usb"
         if (icon.includes("drive") || icon.includes("media") || icon.includes("disk")) return "drive"
         return "folder"
     }
@@ -426,15 +427,23 @@ Rectangle {
                     width: parent.width
                     icon: root.glyphFor(parent.modelData.icon)
                     label: parent.modelData.label
-                    dim: !parent.modelData.target || browser.busy
+                    dim: (!parent.modelData.target && !parent.modelData.volume) || browser.busy
                     selected: !!parent.modelData.target && parent.modelData.target === browser.path
                     muted: !root.currentPane
-                    onClicked: browser.open(parent.modelData.target)
+                    // Volume démonté : monté au clic (mot de passe demandé pour un disque interne).
+                    onClicked: parent.modelData.volume ? browser.openVolume(parent.modelData.volume)
+                                                       : browser.open(parent.modelData.target)
                     S.IconButton {
                         visible: !!parent.parent.modelData.pinned
                         anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
                         width: 24; height: 24; icon: "close"; name: "Retirer des favoris"
                         onClicked: root.bookmark(parent.parent.modelData.target)
+                    }
+                    S.IconButton {
+                        visible: !!parent.parent.modelData.removable
+                        anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
+                        width: 24; height: 24; icon: "eject"; name: "Éjecter"
+                        onClicked: browser.ejectVolume(parent.parent.modelData.volume)
                     }
                 }
                 Destination { folder: parent.heading ? "" : parent.modelData.target }
