@@ -32,9 +32,34 @@ class QuickStatus : public QObject {
         timeout.start(1500);
         audio.start("wpctl",args,QIODevice::ReadOnly);
     }
+    // Interface de la route par défaut (métrique la plus basse, IPv4 puis IPv6) : celle qui sert vraiment.
+    static QString defaultRoute() {
+        QString best; quint64 metric = ~0ull;
+        QFile v4("/proc/net/route");
+        if (v4.open(QIODevice::ReadOnly)) {
+            v4.readLine();
+            while (!v4.atEnd()) {
+                const auto f = QString::fromLatin1(v4.readLine()).split(QRegularExpression("\\s+"), Qt::SkipEmptyParts);
+                if (f.size() < 7 || f[1] != "00000000" || !(f[3].toUInt(nullptr,16) & 1)) continue;
+                if (f[6].toULongLong() < metric) { metric = f[6].toULongLong(); best = f[0]; }
+            }
+        }
+        if (!best.isEmpty()) return best;
+        QFile v6("/proc/net/ipv6_route");
+        if (v6.open(QIODevice::ReadOnly)) {
+            while (!v6.atEnd()) {
+                const auto f = QString::fromLatin1(v6.readLine()).split(QRegularExpression("\\s+"), Qt::SkipEmptyParts);
+                if (f.size() < 10 || f[1] != "00" || f[9] == "lo" || f[0] != QString(32,'0')) continue;
+                if (f[5].toULongLong(nullptr,16) < metric) { metric = f[5].toULongLong(nullptr,16); best = f[9]; }
+            }
+        }
+        return best;
+    }
     void readStatus() {
         link = "Hors connexion";
         icon = "network-offline-symbolic";
+        const QString route = defaultRoute();
+        bool wifi = false, wired = false, routeWifi = false, routeWired = false;
         for (const auto &iface : QNetworkInterface::allInterfaces()) {
             if (!(iface.flags() & QNetworkInterface::IsRunning) || iface.flags() & QNetworkInterface::IsLoopBack) continue;
             bool address = false;
@@ -42,15 +67,20 @@ class QuickStatus : public QObject {
                 if (entry.ip().isGlobal()) address = true;
             if (!address) continue;
             if (iface.type()==QNetworkInterface::Wifi) {
-                link = "Wi-Fi connecté";
-                icon = "network-wireless-symbolic";
-                break;
-            }
-            if (iface.type()==QNetworkInterface::Ethernet && !iface.name().startsWith("virbr")
+                wifi = true; if (iface.name()==route) routeWifi = true;
+            } else if (iface.type()==QNetworkInterface::Ethernet && !iface.name().startsWith("virbr")
                 && !iface.name().startsWith("docker") && !iface.name().startsWith("veth")) {
-                link = "Ethernet connecté";
-                icon = "network-wired-symbolic";
+                wired = true; if (iface.name()==route) routeWired = true;
             }
+        }
+        // Sans route identifiée, le filaire passe avant (priorité habituelle de NetworkManager).
+        const bool useWired = routeWired || (!routeWifi && wired);
+        if (useWired) {
+            link = wifi ? "Ethernet connecté · Wi-Fi en secours" : "Ethernet connecté";
+            icon = "network-wired-symbolic";
+        } else if (wifi) {
+            link = wired ? "Wi-Fi connecté · Ethernet en secours" : "Wi-Fi connecté";
+            icon = "network-wireless-symbolic";
         }
         charge.clear();
         QDir power("/sys/class/power_supply");
