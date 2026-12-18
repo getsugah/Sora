@@ -5,6 +5,11 @@ export QT_QPA_PLATFORM=wayland
 dbus-update-activation-environment --systemd WAYLAND_DISPLAY DISPLAY XDG_CURRENT_DESKTOP XDG_SESSION_TYPE PATH || true
 xdg-user-dirs-update || true
 /usr/lib/sora/sora-qt-theme || true
+# mako avant le shell, par son service (Type=dbus : prêt quand le nom est pris). Sinon le premier
+# appel du shell (makoctl) le faisait lancer par activation D-Bus, et mako.service, démarré ensuite
+# par graphical-session.target, échouait (« Failed to acquire service name ») : deux lanceurs.
+mako_service=false
+systemctl --user start mako.service 2>/dev/null && mako_service=true
 children=()
 start() { "$@" & children+=("$!"); }
 finish() {
@@ -40,11 +45,9 @@ done
 if systemctl --user daemon-reload 2>/dev/null; then
     err=$(systemctl --user start sora-session.target 2>&1) || logger -t sora-session "autostart XDG indisponible : $err" 2>/dev/null || true
 fi
-# mako : Debian l'active avec graphical-session.target (mako.service, entraîné par
-# sora-session.target) ; le lancer ici aussi faisait échouer le service (nom D-Bus pris).
-# On demande le service (sans effet s'il tourne déjà) et on ne lance mako soi-même qu'à défaut.
+# mako n'est lancé ici qu'à défaut de son service (système sans mako.service).
 for service in mako lxqt-policykit-agent spice-vdagent; do
-    if [[ $service == mako ]] && systemctl --user start mako.service 2>/dev/null; then continue; fi
+    if [[ $service == mako && $mako_service == true ]]; then continue; fi
     if command -v "$service" >/dev/null; then start "$service"; fi
 done
 wait "$panel"

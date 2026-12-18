@@ -832,3 +832,10 @@ Modifications : experiments/boot/make-assets.sh (génère les images : paysage d
 Essais VM (copie jetable) : apt-get install plymouth + preview26, sora-boot-theme ; image de test installée par console série (GRUB_TERMINAL=serial ajouté par l'installateur Debian, retiré pour l'essai seulement) ; captures toutes les 0,5 s : menu GRUB graphique, Plymouth (logo, points), ~0,5 s de noir, écran de connexion. Premier essai avec « plymouth quit --retain-splash » : greetd démarre mais ne bascule jamais sur sa console, tty1 reste affichée → option retirée. Retouches : sélection centrée (coins de 10 px, GRUB agrandit la sélection de la taille des coins), carte plus basse.
 PC (sudo) : apt-get install --no-install-recommends plymouth (24.004.60-5) et preview26 ; sora-boot-theme : thème trouvé par update-grub, Windows Boot Manager toujours détecté (12 entrées), splash ajouté, initramfs avec amdgpu, ses micrologiciels et le thème (128 Mo, sur la partition système). Actif au prochain démarrage.
 Non vérifié : sur le PC (GRUB en 2560×1440 sur deux écrans, Plymouth avec amdgpu, passage Plymouth → écran de connexion) ; écran d'extinction (service plymouth-poweroff vu démarré dans la VM, non capturé) ; invite de mot de passe (pas de disque chiffré).
+
+## 18 décembre 2026 — mako lancé une seule fois (preview27)
+
+Constat sur le PC : mako.service en échec (« Failed to acquire service name ») alors qu'un mako tournait, lancé par activation D-Bus (cgroup dbus.service, fichier fr.emersion.mako.service sans SystemdService=) au premier appel de makoctl par le shell, avant que graphical-session.target ne démarre le service.
+Correction : scripts/kvm/start-desktop démarre mako.service avant le shell (Type=dbus, rend la main quand le nom est pris) ; mako n'est lancé directement qu'à défaut de service.
+Essai VM : preview27 par dpkg, connexion par l'écran graphique (essai/test), bureau affiché ; journal : un seul « Started mako.service », aucune erreur, aucun autre mako.
+PC : preview27 installé (apt=0). Effet à la prochaine connexion, non vérifié sur le PC.
