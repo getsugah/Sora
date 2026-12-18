@@ -73,6 +73,18 @@ KWin.SceneEffect {
             service: "org.sora.Probe"; path: "/Overview"
             dbusInterface: "org.sora.Overview"; method: "shown"
         }
+        KWin.DBusCall {
+            id: tellDock
+            service: "org.sora.Probe"; path: "/Overview"
+            dbusInterface: "org.sora.Overview"; method: "dock"
+        }
+        // Le dock n'est ici qu'une image : le clic est rejoué par le vrai dock de cet écran.
+        function useDock(index) {
+            const g = screen ? screen.geometry : Qt.rect(0, 0, 1, 1)
+            tellDock.arguments = [index + " " + Math.round(g.x + g.width / 2) + " " + Math.round(g.y + g.height / 2)]
+            tellDock.call()
+            dismiss()
+        }
         function announce(value) {
             tellShell.arguments = [value]
             tellShell.call()
@@ -649,7 +661,7 @@ KWin.SceneEffect {
                             TapHandler {
                                 onTapped: {
                                     if (target >= 0) scene.accept(target)
-                                    else scene.dismiss()
+                                    else scene.useDock(index)
                                 }
                             }
                         }

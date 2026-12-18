@@ -90,6 +90,7 @@ Item {
             id: icons
             anchors.centerIn: parent
             Repeater {
+                id: buttons
                 model: root.count
                 Item {
                     id: icon
@@ -149,21 +150,31 @@ Item {
                         running: hover.hovered && !apps.opened && !dockMenu.open
                         onTriggered: desktop.showHint(icon.title)
                     }
-                    TapHandler { onTapped: icon.activate() }
-                    Accessible.onPressAction: activate()
-                    function activate() {
+                    TapHandler { onTapped: icon.activate(false) }
+                    Accessible.onPressAction: activate(false)
+                    // fromOverview : clic venu de la vue des fenêtres, la fenêtre active est montrée, pas réduite.
+                    function activate(fromOverview) {
                         desktop.showHint("")
                         if (kind !== 0) apps.close()
                         if (kind === 0) apps.toggle()
                         else if (kind === 4) sessionSettings.openMusubi("desktop")
                         else if (kind === 5) { if (desktop.nativeSession) desktop.toggleSession(); else desktop.leave() }
-                        else if (client && client.active && bridge.native) bridge.minimize(client.id)
+                        else if (client && client.active && bridge.native && !fromOverview) bridge.minimize(client.id)
                         else if (client) bridge.activate(client.id)
                         else if (app) apps.start(app.id)
                         else desktop.launch(kind-1)
                     }
                 }
             }
+        }
+    }
+    Connections {
+        target: desktop
+        function onDockRequested(index, x, y) {
+            if (perScreen && !(x >= Screen.virtualX && x < Screen.virtualX + Screen.width &&
+                               y >= Screen.virtualY && y < Screen.virtualY + Screen.height)) return
+            const icon = buttons.itemAt(index)
+            if (icon) icon.activate(true)
         }
     }
 }
