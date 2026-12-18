@@ -960,3 +960,4 @@ Retour de Getsugah : pas de ligne de compte quand il n'y a qu'un administrateur 
 
 ## 19 décembre 2026 — Claude Code, audit Sora UI
 Audit en lecture seule : docs/AUDIT-UI.md (architecture de Sora UI, intégration Qt/GTK/portails, éléments KDE visibles, feuille de route P0–P3). Constat principal : color-scheme GTK/portail à « default » sur le PC alors que Sora est sombre (écrit seulement lors d’une bascule). Alt+Tab de KWin non vérifié (la VM ne maintient pas Alt).
+P0 (preview47) : bug trouvé en route — `g_settings_set_enum(color-scheme, 2)` donne prefer-light (ordre : default, prefer-dark, prefer-light) → `g_settings_set_string`. « Adwaita-dark » n'existe pas sans gnome-themes-extra-data : thèmes Sora/Sora-sombre créés (import de resource:///org/gtk/libgtk/theme/Adwaita/gtk-contained[-dark].css). Essai VM : Mousepad (GTK3, Wayland) puis Ctrl+O → sélecteur sombre.

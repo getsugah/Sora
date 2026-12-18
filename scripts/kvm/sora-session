@@ -9,6 +9,8 @@ export XDG_CURRENT_DESKTOP=Sora XDG_SESSION_DESKTOP=sora XDG_SESSION_TYPE=waylan
 export XDG_DATA_DIRS="/usr/lib/sora/share:${XDG_DATA_DIRS:-/usr/local/share:/usr/share}"
 export MUSUBI_DATA_DIR=/usr/share/musubi MUSUBI_LIBEXEC_DIR=/usr/libexec/musubi
 export XKB_DEFAULT_LAYOUT=fr
+# Curseur commun (KWin : kcminputrc ; GTK : GSettings ; XWayland : ces variables).
+export XCURSOR_THEME=Adwaita XCURSOR_SIZE=24
 # Éditeur en mode texte : nano partout (git, crontab, sudoedit, sensible-editor), jamais vi.
 export EDITOR=nano VISUAL=nano
 # Applications Qt aux couleurs de Sora (qt6ct, palette créée par sora-qt-theme).

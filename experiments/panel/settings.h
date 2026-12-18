@@ -4,6 +4,7 @@
 #include "../common/soratheme.h"
 #include "power.h"
 #include "preferences.h"
+#include "toolkits.h"
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QObject>
@@ -121,10 +122,7 @@ class SessionSettings : public QObject {
             }
         }
         followKde(dark);
-        const QString gsettings = QStandardPaths::findExecutable("gsettings");
-        if (!gsettings.isEmpty())
-            QProcess::startDetached(gsettings, {"set", "org.gnome.desktop.interface", "color-scheme",
-                                                dark ? "prefer-dark" : "default"});
+        syncGtk(dark);
     }
     // Applications GTK : réduire, agrandir et fermer, comme la décoration Sora.
     // Seul le réglage par défaut de GNOME (fermer seul) est remplacé.
@@ -202,7 +200,7 @@ public:
     SessionSettings(Desktop &desktop, Devices &hardware) : dock(desktop), devices(hardware) {
         connect(&dock, &Desktop::saveFailed, this, [this] { report("Échec de l’enregistrement du dock."); });
         connect(&shared, &SoraTheme::darkChanged, this, [this] { followToolkits(shared.dark()); notices.setDark(shared.dark()); });
-        followKde(shared.dark());  // thème clair choisi avant cette version
+        followToolkits(shared.dark());  // à chaque ouverture : GTK et portail n'étaient réglés qu'à la bascule
         gtkButtons();
         QDir().mkpath(wallpaperDir());
     }

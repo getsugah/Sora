@@ -49,6 +49,10 @@ mkdir -p "$lib/share/qt6ct"
 cp -r scripts/kvm/share/qt6ct/colors "$lib/share/qt6ct/"
 # Applications KDE : couleurs Sora (KF6 lit les groupes [Colors:*] de kdeglobals). Sombre par
 # défaut pour la session (XDG_CONFIG_DIRS) ; en clair, le bureau écrit ~/.config/kdeglobals.
+# Thèmes GTK3 de Sora (clair et sombre), choisis par le shell (toolkits.cpp).
+mkdir -p "$root/usr/share/themes"
+cp -r scripts/kvm/share/themes/Sora scripts/kvm/share/themes/Sora-sombre "$root/usr/share/themes/"
+chmod -R go-w "$root/usr/share/themes"
 install -D -m644 -t "$root/usr/share/color-schemes" scripts/kvm/share/color-schemes/SoraSombre.colors \
     scripts/kvm/share/color-schemes/SoraClair.colors
 install -D -m644 scripts/kvm/share/color-schemes/SoraSombre.colors "$lib/xdg/kdeglobals"
@@ -182,6 +186,18 @@ EOT
 install -D -m644 /dev/stdin "$lib/xdg/kcminputrc" <<'EOT'
 [Keyboard]
 NumLock=0
+
+[Mouse]
+cursorTheme=Adwaita
+cursorSize=24
+EOT
+# Portails : choix explicite pour XDG_CURRENT_DESKTOP=Sora (sinon xdg-desktop-portal choisit
+# au hasard des fichiers installés, LXQt compris). Fichiers, choix d'application, réglages : GTK
+# en attendant les portails de Sora ; secrets : trousseau GNOME.
+install -D -m644 /dev/stdin "$root/usr/share/xdg-desktop-portal/sora-portals.conf" <<'EOT'
+[preferred]
+default=gtk
+org.freedesktop.impl.portal.Secret=gnome-keyring
 EOT
 install -D -m644 scripts/kvm/sora-session.target "$root/usr/lib/systemd/user/sora-session.target"
 # Thème d'icônes Sora (hérite d'Adwaita) ; icônes des apps Sora aussi dans hicolor
@@ -209,7 +225,7 @@ DesktopNames=Sora
 EOT
 cat > "$root/DEBIAN/control" <<'EOT'
 Package: sora-session
-Version: 0.1~preview46
+Version: 0.1~preview47
 Section: x11
 Priority: optional
 Architecture: amd64
