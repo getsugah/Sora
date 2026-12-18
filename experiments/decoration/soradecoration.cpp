@@ -77,7 +77,7 @@ bool Decoration::init() {
 void Decoration::layout() {
     const qreal width = window()->width();
     setTitleBar(QRectF(0, 0, width, titleHeight));
-    buttons->setPos(QPointF(width - buttons->geometry().width() - 12, (titleHeight - Button::size) / 2));
+    buttons->setPos(QPointF(width - buttons->geometry().width() - 8, (titleHeight - Button::size) / 2));
 }
 
 void Decoration::updateShadow() {
@@ -195,7 +195,7 @@ void Button::paint(QPainter *painter, const QRectF &repaintArea) {
     painter->setPen(pen);
     painter->setBrush(Qt::NoBrush);
     const QPointF m = r.center();
-    const qreal s = 3.6;
+    const qreal s = 3.3;
     using T = KDecoration3::DecorationButtonType;
     switch (type()) {
     case T::Minimize:

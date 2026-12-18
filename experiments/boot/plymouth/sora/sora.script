@@ -2,24 +2,39 @@
 Window.SetBackgroundTopColor(0.051, 0.086, 0.141);
 Window.SetBackgroundBottomColor(0.106, 0.165, 0.247);
 
-w = Window.GetWidth();
-h = Window.GetHeight();
-cx = Window.GetX() + w / 2;
-cy = Window.GetY() + h * 0.44;
-
+// Plusieurs écrans : Plymouth dessine sur une zone de la taille du plus grand et y centre
+// chacun (Window.GetX() sans indice donne le décalage du plus petit, pas une origine).
+// Centre = milieu de cette zone ; hauteurs relatives au plus petit écran, pour que tout
+// reste visible partout. Recalculé si un écran arrive après le début (pilote chargé tard).
 logo.image = Image("logo.png");
 logo.sprite = Sprite(logo.image);
-logo.sprite.SetPosition(cx - logo.image.GetWidth() / 2, cy - logo.image.GetHeight() / 2, 1);
-
 point = Image("point.png");
 for (i = 0; i < 3; i++) {
     dots[i] = Sprite(point);
-    dots[i].SetPosition(cx + (i - 1) * 28 - point.GetWidth() / 2, cy + logo.image.GetHeight() / 2 + 70, 1);
     dots[i].SetOpacity(0.25);
 }
 
+fun layout() {
+    global.w = Window.GetWidth();
+    global.h = Window.GetHeight();
+    small = h;
+    for (i = 0; i < 8; i++) {
+        hi = Window.GetHeight(i);
+        if (hi && hi < small) small = hi;
+    }
+    global.cx = w / 2;
+    global.cy = h / 2 - small * 0.06;
+    global.bottom = h / 2 + small * 0.4;
+    logo.sprite.SetPosition(cx - logo.image.GetWidth() / 2, cy - logo.image.GetHeight() / 2, 1);
+    for (i = 0; i < 3; i++)
+        dots[i].SetPosition(cx + (i - 1) * 28 - point.GetWidth() / 2, cy + logo.image.GetHeight() / 2 + 70, 1);
+    global.laid = w * 100000 + h;
+}
+layout();
+
 tick = 0;
 fun refresh() {
+    if (Window.GetWidth() * 100000 + Window.GetHeight() != laid) layout();
     tick++;
     for (i = 0; i < 3; i++) {
         wave = Math.Sin(tick / 50 * 2 * Math.Pi - i * 0.9);
@@ -33,25 +48,25 @@ fun show_dots(visible) {
     for (i = 0; i < 3; i++) dots[i].SetOpacity(visible * 0.25);
 }
 fun display_password(prompt, bullets) {
-    field.image = Image("champ.png");
-    field.sprite = Sprite(field.image);
-    field.x = cx - field.image.GetWidth() / 2;
-    field.y = cy + logo.image.GetHeight() / 2 + 48;
-    field.sprite.SetPosition(field.x, field.y, 2);
-    label.image = Image.Text(prompt, 0.91, 0.92, 0.94, 1, "Sans 12");
-    label.sprite = Sprite(label.image);
-    label.sprite.SetPosition(cx - label.image.GetWidth() / 2, field.y - label.image.GetHeight() - 12, 2);
+    global.field.image = Image("champ.png");
+    global.field.sprite = Sprite(field.image);
+    global.field.x = cx - field.image.GetWidth() / 2;
+    global.field.y = cy + logo.image.GetHeight() / 2 + 48;
+    global.field.sprite.SetPosition(field.x, field.y, 2);
+    global.label.image = Image.Text(prompt, 0.91, 0.92, 0.94, 1, "Sans 12");
+    global.label.sprite = Sprite(label.image);
+    global.label.sprite.SetPosition(cx - label.image.GetWidth() / 2, field.y - label.image.GetHeight() - 12, 2);
     text = "";
     for (i = 0; i < bullets && i < 24; i++) text += "•";
-    secret.image = Image.Text(text, 0.91, 0.92, 0.94, 1, "Sans 16");
-    secret.sprite = Sprite(secret.image);
-    secret.sprite.SetPosition(field.x + 16, field.y + field.image.GetHeight() / 2 - secret.image.GetHeight() / 2, 3);
+    global.secret.image = Image.Text(text, 0.91, 0.92, 0.94, 1, "Sans 16");
+    global.secret.sprite = Sprite(secret.image);
+    global.secret.sprite.SetPosition(field.x + 16, field.y + field.image.GetHeight() / 2 - secret.image.GetHeight() / 2, 3);
     show_dots(0);
 }
 fun display_normal() {
-    field.sprite = NULL;
-    label.sprite = NULL;
-    secret.sprite = NULL;
+    global.field.sprite = NULL;
+    global.label.sprite = NULL;
+    global.secret.sprite = NULL;
     show_dots(1);
 }
 Plymouth.SetDisplayPasswordFunction(display_password);
@@ -59,8 +74,8 @@ Plymouth.SetDisplayNormalFunction(display_normal);
 
 // Messages du système (rares) sous les points.
 fun message(text) {
-    note.image = Image.Text(text, 0.56, 0.6, 0.65, 1, "Sans 11");
-    note.sprite = Sprite(note.image);
-    note.sprite.SetPosition(cx - note.image.GetWidth() / 2, Window.GetY() + h * 0.9, 2);
+    global.note.image = Image.Text(text, 0.56, 0.6, 0.65, 1, "Sans 11");
+    global.note.sprite = Sprite(note.image);
+    global.note.sprite.SetPosition(cx - note.image.GetWidth() / 2, bottom, 2);
 }
 Plymouth.SetMessageFunction(message);

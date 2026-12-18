@@ -19,6 +19,12 @@ case " $GRUB_CMDLINE_LINUX_DEFAULT " in
     *" splash "*) ;;
     *) GRUB_CMDLINE_LINUX_DEFAULT="$GRUB_CMDLINE_LINUX_DEFAULT splash" ;;
 esac
+# Erreurs du noyau au journal seulement, pas à l'écran avant Plymouth (ex. clé USB lente
+# à répondre : « device descriptor read/64, error -110 », sans conséquence).
+case " $GRUB_CMDLINE_LINUX_DEFAULT " in
+    *" loglevel="*) ;;
+    *) GRUB_CMDLINE_LINUX_DEFAULT="$GRUB_CMDLINE_LINUX_DEFAULT loglevel=3" ;;
+esac
 EOT
 if [[ -d /usr/share/plymouth/themes ]]; then
     rm -rf /usr/share/plymouth/themes/sora
@@ -34,4 +40,7 @@ if [[ -d /usr/share/plymouth/themes ]]; then
     update-initramfs -u
 fi
 update-grub
+# Empreinte des thèmes installés : le paquet relance ce script quand ils changent.
+mkdir -p /var/lib/sora
+(cd "$src" && find . -type f -print0 | sort -z | xargs -0 sha256sum) | sha256sum >/var/lib/sora/boot-theme.sum
 echo "Thèmes de démarrage de Sora actifs."

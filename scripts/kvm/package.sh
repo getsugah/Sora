@@ -142,6 +142,14 @@ if [ "$1" = configure ] && [ -d /run/systemd/system ]; then
     systemctl daemon-reload || true
     systemctl start sora-hardware-info.timer sora-hardware-info.service || true
 fi
+# Thèmes de démarrage déjà activés (sora-boot-theme) : recopiés si le paquet les a changés
+# (Plymouth vit dans l'initramfs, GRUB dans /boot).
+if [ "$1" = configure ] && [ -f /etc/default/grub.d/sora.cfg ]; then
+    sum=$(cd /usr/share/sora/boot && find . -type f -print0 | sort -z | xargs -0 sha256sum | sha256sum)
+    if [ "$sum" != "$(cat /var/lib/sora/boot-theme.sum 2>/dev/null)" ]; then
+        /usr/lib/sora/sora-boot-theme || true
+    fi
+fi
 exit 0
 EOT
 install -m644 scripts/kvm/sora-mimeapps.list "$root/etc/xdg/"
@@ -192,13 +200,13 @@ DesktopNames=Sora
 EOT
 cat > "$root/DEBIAN/control" <<'EOT'
 Package: sora-session
-Version: 0.1~preview43
+Version: 0.1~preview44
 Section: x11
 Priority: optional
 Architecture: amd64
 Maintainer: Sora <sora@localhost>
 Depends: musubi (>= 0.5.2), cage, kwin-wayland, kwin-common, kwin-data, xwayland, qdbus-qt6, libkscreen-bin, layer-shell-qt, liblayershellqtinterface6, qt6-wayland, libqt6waylandclient6, libqt6svg6, qml6-module-qtquick, qml6-module-qtquick-controls, qml6-module-qtquick-templates, qml6-module-qtquick-window, qml6-module-qtqml-workerscript, libgdk-pixbuf-2.0-0, libkwaylandclient6, libkf6service-bin, libkdecorations3-6, libkf6idletime6, libqtermwidget6-2, libkf6syntaxhighlighting6, libexiv2-28, kimageformat6-plugins, qt6-image-formats-plugins, libheif-plugin-libde265, libarchive13t64, 7zip, qml6-module-qtquick-dialogs, qt6ct, fonts-jetbrains-mono, qt6-translations-l10n, nano, squashfs-tools, dbus-user-session, xdg-user-dirs, wl-clipboard, libkpipewirerecord6, packagekit, libpackagekitqt6-1, libappstreamqt3, appstream, flatpak, libflatpak0, extrepo, pkexec, libqt6opengl6, libdrm-amdgpu1
-Recommends: unattended-upgrades, smartmontools, dmidecode, libfuse2t64, wireplumber, pipewire-pulse, pulseaudio-utils, fonts-inter, mako-notifier, lxqt-policykit, bluez, network-manager, wpasupplicant, power-profiles-daemon, network-manager-gnome, blueman
+Recommends: plymouth-label, unattended-upgrades, smartmontools, dmidecode, libfuse2t64, wireplumber, pipewire-pulse, pulseaudio-utils, fonts-inter, mako-notifier, lxqt-policykit, bluez, network-manager, wpasupplicant, power-profiles-daemon, network-manager-gnome, blueman
 Description: Experimental Sora Wayland session with Musubi on Debian 13
 EOT
 dpkg-deb --root-owner-group --build "$root" "$out/sora-session.deb"

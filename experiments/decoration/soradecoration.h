@@ -25,7 +25,7 @@ public:
     bool init() override;
     void paint(QPainter *painter, const QRectF &repaintArea) override;
     const Palette &palette() const { return colors; }
-    static constexpr qreal titleHeight = 40;
+    static constexpr qreal titleHeight = 32;
     static constexpr qreal radius = 10;
 
 private:
@@ -41,7 +41,7 @@ class Button : public KDecoration3::DecorationButton {
 public:
     Button(KDecoration3::DecorationButtonType type, Decoration *decoration, QObject *parent);
     void paint(QPainter *painter, const QRectF &repaintArea) override;
-    static constexpr qreal size = 22;
+    static constexpr qreal size = 20;
 
 private:
     // Agrandir : pointeur posé un instant, le shell propose les dispositions (org.sora.Snap).

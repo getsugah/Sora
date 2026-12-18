@@ -98,7 +98,7 @@ say "Système de base, micrologiciels et matériel"
 packages=(
     # session et services
     systemd-timesyncd dbus-user-session libpam-systemd sudo locales console-setup kbd
-    greetd cage plymouth polkitd lxqt-policykit at-spi2-core udisks2 upower
+    greetd cage plymouth plymouth-label polkitd lxqt-policykit at-spi2-core udisks2 upower
     network-manager wpasupplicant bluez power-profiles-daemon
     pipewire-audio pipewire-pulse wireplumber rtkit pulseaudio-utils
     # graphique
