@@ -322,7 +322,12 @@ int main(int argc, char **argv) {
     sender.send(targets[0].toMap()["exec"].toString(), {downloads + "/Essai-1.AppImage", downloads});
     QElapsedTimer wait;
     wait.start();
-    while (!QFile::exists(fake + ".txt") && wait.elapsed() < 3000) app.processEvents();
+    // Le fichier apparaît (redirection du shell) avant d'être rempli : attendre ses quatre lignes.
+    auto lines = [&] {
+        QFile f(fake + ".txt");
+        return f.open(QIODevice::ReadOnly) ? f.readAll().count('\n') : 0;
+    };
+    while (lines() < 4 && wait.elapsed() < 3000) app.processEvents();
     QFile recorded(fake + ".txt");
     CHECK(recorded.open(QIODevice::ReadOnly));
     CHECK(QString::fromUtf8(recorded.readAll()).split('\n', Qt::SkipEmptyParts)

@@ -103,11 +103,13 @@ public:
         // Only the shell uses Layer Shell. Demo windows need regular xdg-shell roles.
         auto environment = QProcessEnvironment::systemEnvironment();
         environment.remove("QT_WAYLAND_SHELL_INTEGRATION");
-        // Fude : l'éditeur réel (instance unique, il se met au premier plan s'il tourne déjà).
+        // Kagami et Fude : les applications réelles (Fude est à instance unique).
         const QString fude = QCoreApplication::applicationDirPath() + "/fude";
-        if (index == 2 && QFileInfo(fude).isExecutable()) {
+        const QString kagami = QCoreApplication::applicationDirPath() + "/kagami";
+        const QString real = index == 2 ? fude : index == 1 ? kagami : QString();
+        if (!real.isEmpty() && QFileInfo(real).isExecutable()) {
             QProcess process;
-            process.setProgram(fude);
+            process.setProgram(real);
             process.setProcessEnvironment(environment);
             process.startDetached();
             return;

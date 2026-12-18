@@ -61,6 +61,9 @@ cp -r experiments/kotoba/color-schemes "$lib/"
 ln -sf kotoba "$lib/x-terminal-emulator"
 # Fude : éditeur de texte, application par défaut des fichiers texte (sora-mimeapps.list).
 install -m755 "$build/fude/fude" "$lib/"
+# Kagami : visionneuse de photos, application par défaut des images (sora-mimeapps.list).
+install -m755 "$build/kagami/kagami" "$lib/"
+cp experiments/kagami/Kagami.qml "$lib/"
 install -m644 scripts/kvm/sora-mimeapps.list "$root/etc/xdg/"
 # Décorations Sora : SORA_DECORATION_BUILD=<compilation de experiments/decoration>, obligatoire
 # (sans elles KWin prend Breeze clair) ; SORA_DECORATION_BUILD=aucune pour un paquet d'essai.
@@ -88,16 +91,16 @@ install -D -m644 scripts/kvm/sora-session.target "$root/usr/lib/systemd/user/sor
 python3 experiments/icons/make-icons.py "$root/usr/share/icons/Sora/scalable/apps" --theme >/dev/null
 chmod -R u=rwX,go=rX "$root/usr/share/icons/Sora"
 install -D -m644 -t "$root/usr/share/icons/hicolor/scalable/apps" \
-    "$root"/usr/share/icons/Sora/scalable/apps/org.sora.{Hako,Kotoba,Capture,Fude}.svg
+    "$root"/usr/share/icons/Sora/scalable/apps/org.sora.{Hako,Kotoba,Capture,Fude,Kagami}.svg
 mkdir -p "$lib/share/applications"
-install -m644 scripts/kvm/share/applications/org.sora.{Hako,Kotoba,Fude}.desktop "$lib/share/applications/"
+install -m644 scripts/kvm/share/applications/org.sora.{Hako,Kotoba,Fude,Kagami}.desktop "$lib/share/applications/"
 # Écran de verrouillage de Sora pour le verrou de KWin (paquet « Plasma/Shell » limité à
 # l'écran de verrouillage, trouvé grâce à XDG_DATA_DIRS de la session Sora seulement).
 mkdir -p "$lib/share/plasma/shells"
 cp -r scripts/kvm/share/plasma/shells/org.kde.plasma.desktop "$lib/share/plasma/shells/"
 sed 's|^Exec=/usr/bin/musubi|Exec=/usr/lib/sora/musubi|' /usr/share/applications/org.musubi.Musubi.desktop > "$lib/share/applications/org.musubi.Musubi.desktop"
-strip --strip-debug "$lib"/{musubi,sora-sample,sora-probe,kotoba,fude,sora-greeter,sora-capture}
-for file in "$lib"/{musubi,sora-sample,sora-probe,kotoba,fude,sora-greeter,sora-capture}; do
+strip --strip-debug "$lib"/{musubi,sora-sample,sora-probe,kotoba,fude,kagami,sora-greeter,sora-capture}
+for file in "$lib"/{musubi,sora-sample,sora-probe,kotoba,fude,kagami,sora-greeter,sora-capture}; do
     LC_ALL=C readelf -n "$file" | grep 'x86 ISA needed: x86-64-baseline'
 done
 cat > "$root/usr/share/wayland-sessions/sora.desktop" <<'EOT'
@@ -109,12 +112,12 @@ DesktopNames=Sora
 EOT
 cat > "$root/DEBIAN/control" <<'EOT'
 Package: sora-session
-Version: 0.1~preview37
+Version: 0.1~preview38
 Section: x11
 Priority: optional
 Architecture: amd64
 Maintainer: Sora <sora@localhost>
-Depends: musubi (>= 0.5.2), cage, kwin-wayland, kwin-common, kwin-data, xwayland, qdbus-qt6, libkscreen-bin, layer-shell-qt, liblayershellqtinterface6, qt6-wayland, libqt6waylandclient6, libqt6svg6, qml6-module-qtquick, qml6-module-qtquick-controls, qml6-module-qtquick-templates, qml6-module-qtquick-window, qml6-module-qtqml-workerscript, libgdk-pixbuf-2.0-0, libkwaylandclient6, libkf6service-bin, libkdecorations3-6, libkf6idletime6, libqtermwidget6-2, libkf6syntaxhighlighting6, qt6ct, fonts-jetbrains-mono, qt6-translations-l10n, nano, squashfs-tools, dbus-user-session, xdg-user-dirs, wl-clipboard, libkpipewirerecord6
+Depends: musubi (>= 0.5.2), cage, kwin-wayland, kwin-common, kwin-data, xwayland, qdbus-qt6, libkscreen-bin, layer-shell-qt, liblayershellqtinterface6, qt6-wayland, libqt6waylandclient6, libqt6svg6, qml6-module-qtquick, qml6-module-qtquick-controls, qml6-module-qtquick-templates, qml6-module-qtquick-window, qml6-module-qtqml-workerscript, libgdk-pixbuf-2.0-0, libkwaylandclient6, libkf6service-bin, libkdecorations3-6, libkf6idletime6, libqtermwidget6-2, libkf6syntaxhighlighting6, libexiv2-28, kimageformat6-plugins, qt6-image-formats-plugins, libheif-plugin-libde265, qt6ct, fonts-jetbrains-mono, qt6-translations-l10n, nano, squashfs-tools, dbus-user-session, xdg-user-dirs, wl-clipboard, libkpipewirerecord6
 Recommends: libfuse2t64, wireplumber, pipewire-pulse, pulseaudio-utils, fonts-inter, mako-notifier, lxqt-policykit, bluez, network-manager, wpasupplicant, power-profiles-daemon, network-manager-gnome, blueman
 Description: Experimental Sora Wayland session with Musubi on Debian 13
 EOT

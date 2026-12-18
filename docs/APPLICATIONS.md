@@ -7,7 +7,7 @@ Ordre de priorité fixé par Getsugah (18 décembre 2026) : Fude (éditeur de te
 | Application | Fonction | Fondation envisagée |
 |---|---|---|
 | Hako 箱 | Fichiers | Qt6/QML, Rust, UDisks2, XDG, miniatures |
-| Kagami 鏡 | Photos | QImageReader, Qt Image Formats, libheif/LibRaw/Exiv2 si utiles |
+| Kagami 鏡 | Photos | Qt Quick, greffons d'images Qt/KDE, Exiv2 ; visionneuse dans experiments/kagami (preview38), photothèque ensuite |
 | Eiga 映画 | Vidéo | libmpv, FFmpeg, VA-API, intégration OpenGL à tester |
 | Oto 音 | Audio | Qt Multimedia/FFmpeg, TagLib, MPRIS |
 | Tegami 手紙 | Mail | Rust IMAP/SMTP/MIME, SQLite FTS5, OAuth2, Secret Service |

@@ -57,6 +57,12 @@ Canvas {
         case "battery": R(2,5,11,6,1.5); c.fillRect(3.5,6.5,6.5,3); c.fillRect(13.5,7,1.2,2); break
         case "power": c.beginPath(); c.arc(8,8.5,5,-1.05,4.19); c.stroke(); L([8,2.5,8,7.5]); break
         case "terminal": L([4,5.5,7,8,4,10.5]); L([8.5,11,12,11]); break
+        case "rotate-right": c.beginPath(); c.arc(8,9,4.5,Math.PI,Math.PI*1.65); c.stroke(); c.beginPath(); c.arc(8,9,4.5,Math.PI*0.35,Math.PI); c.stroke(); L([9.3,2.6, 10.1,5, 7.7,5.8]); break
+        case "rotate-left": c.beginPath(); c.arc(8,9,4.5,Math.PI*1.35,0); c.stroke(); c.beginPath(); c.arc(8,9,4.5,0,Math.PI*0.65); c.stroke(); L([6.7,2.6, 5.9,5, 8.3,5.8]); break
+        case "info": O(8,8,5.5); L([8,7.3,8,11]); O(8,5.1,0.8,true); break
+        case "fullscreen": L([2.5,6,2.5,2.5,6,2.5]); L([10,2.5,13.5,2.5,13.5,6]); L([13.5,10,13.5,13.5,10,13.5]); L([6,13.5,2.5,13.5,2.5,10]); break
+        case "copy": R(5.5,5.5,8,8,1.5); L([10.5,3.5, 10.5,2.5, 2.5,2.5, 2.5,10.5, 3.5,10.5]); break
+        case "play": c.beginPath(); c.moveTo(5,3); c.lineTo(13,8); c.lineTo(5,13); c.closePath(); c.fill(); break
         case "bell": L([4,11.5,4,7.5]); c.beginPath(); c.arc(8,7.5,4,Math.PI,0); c.stroke(); L([12,7.5,12,11.5]); L([3,11.5,13,11.5]); L([7,13.5,9,13.5]); break
         }
     }

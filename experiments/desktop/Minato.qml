@@ -40,7 +40,7 @@ Item {
     function fixedKind(w) {
         const name = w.name.toLowerCase()
         if (name === "org.sora.hako" || name === "sora-sample-0") return 1
-        if (name === "sora-sample-1") return 2
+        if (name === "org.sora.kagami" || name === "sora-sample-1") return 2
         if (name === "org.sora.fude" || name === "sora-sample-2") return 3
         if (name === "org.musubi.musubi") return 4
         return -1
