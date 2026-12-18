@@ -23,7 +23,7 @@ class ControlCenter : public QObject {
     Q_OBJECT
     Q_CLASSINFO("D-Bus Interface", "org.sora.ControlCenter")
     Q_PROPERTY(bool open READ isOpen NOTIFY openChanged)
-    // "" (page principale), "wifi", "bluetooth" ou "son".
+    // "" (page principale), "wifi", "bluetooth", "son" ou "calendrier" (clic sur la date).
     Q_PROPERTY(QString page READ page NOTIFY openChanged)
     Q_PROPERTY(QVariantMap state READ state NOTIFY stateChanged)
     // title, artist, art (file:// seulement), playing, canNext, canPrevious, player ; vide sans lecteur.
@@ -78,7 +78,7 @@ public slots:
         if (level != percent) { level = percent; emit brightnessChanged(); }
     }
     void setPage(const QString &value) {
-        static const QStringList pages{"", "wifi", "bluetooth", "son"};
+        static const QStringList pages{"", "wifi", "bluetooth", "son", "calendrier"};
         if (!pages.contains(value) || value == current) return;
         current = value;
         if (value == "wifi") scan();

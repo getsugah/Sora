@@ -2,6 +2,8 @@
 
 Noms et bibliothèques proposés, à valider au moment du développement.
 
+Ordre de priorité fixé par Getsugah (18 décembre 2026) : Fude (éditeur de texte), Kagami (photos), Tsutsumi (archives), Tana (logithèque, avec Flatpak et ajout de sources), Myaku (moniteur système), Kazu (calculatrice), puis le reste. Koyomi est pour l'instant remplacé par le calendrier du centre de contrôle (clic sur la date).
+
 | Application | Fonction | Fondation envisagée |
 |---|---|---|
 | Hako 箱 | Fichiers | Qt6/QML, Rust, UDisks2, XDG, miniatures |

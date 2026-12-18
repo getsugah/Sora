@@ -184,8 +184,25 @@ Item {
                 width: 1; height: 16; color: S.Theme.border
             }
             Item { visible: tray.items.length > 0; width: 6; height: 1 }
+            // Date et heure : clic pour le calendrier.
             Text {
+                id: clock
                 anchors.verticalCenter: parent.verticalCenter
+                Accessible.role: Accessible.Button
+                Accessible.name: "Calendrier"
+                Rectangle {
+                    z: -1; anchors.fill: parent; anchors.topMargin: -7; anchors.bottomMargin: -7
+                    anchors.leftMargin: 0; anchors.rightMargin: 6
+                    radius: 9; color: clockHover.hovered ? S.Theme.hover : "transparent"
+                }
+                HoverHandler { id: clockHover; cursorShape: Qt.PointingHandCursor }
+                TapHandler {
+                    onTapped: {
+                        apps.close()
+                        if (control.open && control.page === "calendrier") control.close()
+                        else control.show("calendrier")
+                    }
+                }
                 text: (root.width > 660 ? Qt.locale("fr_FR").toString(root.now,"ddd d MMM") + "    " : "") +
                     Qt.formatTime(root.now, "hh:mm" + (sessionSettings.seconds ? ":ss" : "") + (sessionSettings.twelveHour ? " AP" : ""))
                 font.family: "Inter"; font.pixelSize: 13; color: S.Theme.text

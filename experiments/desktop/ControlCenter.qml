@@ -3,7 +3,7 @@ import QtQuick.Controls.Basic as C
 import Sora.UI as S
 
 // Centre de contrôle, ouvert depuis l'îlot de droite. Surface transparente sur tout l'écran :
-// un clic hors du panneau le ferme. Pages : principale, Wi-Fi, Bluetooth, Son.
+// un clic hors du panneau le ferme. Pages : principale, Wi-Fi, Bluetooth, Son, Calendrier.
 Item {
     id: root
     readonly property var hw: control.state.hardware || ({})
@@ -18,12 +18,13 @@ Item {
     property bool wasOpen: false
     function focusPage() {
         if (control.page === "") (first.visible ? first.main : wired.main).forceActiveFocus()
+        else if (control.page === "calendrier") calendar.forceActiveFocus()
         else ({wifi: wifiHead, bluetooth: btHead, son: soundHead})[control.page].focusBack()
     }
 
     function ask(object) { control.request(JSON.stringify(object)) }
     function back() {
-        if (control.page !== "") control.setPage("")
+        if (control.page !== "" && control.page !== "calendrier") control.setPage("")
         else control.close()
     }
 
@@ -35,6 +36,7 @@ Item {
             root.joining = ""
             if (!control.open) { wasOpen = false; return }
             if (!wasOpen) appear.restart()
+            if (control.page === "calendrier") calendar.reset()
             wasOpen = true
             Qt.callLater(root.focusPage)
         }
@@ -528,6 +530,13 @@ Item {
                         width: parent.width; text: "Associer un appareil…"; glyph: "preferences-system"
                         onClicked: { control.close(); sessionSettings.openMusubi("connections") }
                     }
+                }
+
+                // Calendrier (clic sur la date de l'îlot).
+                MonthCalendar {
+                    id: calendar
+                    visible: control.page === "calendrier"
+                    width: parent.width
                 }
 
                 // Son : sortie et micro (pactl).

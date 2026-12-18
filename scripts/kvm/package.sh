@@ -107,7 +107,7 @@ DesktopNames=Sora
 EOT
 cat > "$root/DEBIAN/control" <<'EOT'
 Package: sora-session
-Version: 0.1~preview33
+Version: 0.1~preview36
 Section: x11
 Priority: optional
 Architecture: amd64
