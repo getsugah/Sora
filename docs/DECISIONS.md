@@ -168,3 +168,6 @@ Visionneuse d'abord, photothèque ensuite (choix de Getsugah). Qt Quick + Sora U
 
 ## Disques et clés USB (18 décembre 2026)
 UDisks2 et polkit, comme GNOME et Plasma : pas de montage maison ni de règle fstab. Le shell monte automatiquement les supports amovibles au branchement (sans mot de passe, règle polkit par défaut de Debian) ; les disques internes restent démontés et se montent au clic dans Hako (mot de passe administrateur). Code commun experiments/common/volumes.* partagé par Hako et le shell. Éjecter démonte toutes les partitions du support puis le met hors tension.
+
+## Tsutsumi, archives (18 décembre 2026)
+Deux moteurs Debian plutôt qu'un format maison : libarchive pour presque tout, 7-Zip pour le 7z (seul moyen de lire et créer des 7z chiffrés). Le travail principal passe par Hako (clic droit : Extraire ici, Extraire dans un dossier, Compresser…), Tsutsumi ne montre une fenêtre que si l'opération dure, demande un mot de passe ou échoue. Extraction jamais destructrice : rien d'écrasé, rien de laissé après une annulation, aucune écriture hors de la destination. Pas de modification d'archive existante dans cette version.

@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Tsutsumi
+GenericName=Gestionnaire d'archives
+Comment=Ouvrir, extraire et créer des archives
+Exec=/usr/lib/sora/tsutsumi %f
+Icon=org.sora.Tsutsumi
+Terminal=false
+Categories=Utility;Archiving;Compression;
+MimeType=application/zip;application/x-7z-compressed;application/vnd.rar;application/x-rar;application/x-tar;application/x-compressed-tar;application/x-bzip2-compressed-tar;application/x-bzip-compressed-tar;application/x-xz-compressed-tar;application/x-zstd-compressed-tar;application/x-lzip-compressed-tar;application/gzip;application/x-xz;application/x-bzip2;application/x-bzip;application/zstd;application/x-zstd;application/x-cd-image;application/vnd.debian.binary-package;application/x-cpio;application/vnd.ms-cab-compressed;application/x-lzma;application/x-lzip;application/java-archive;
+StartupWMClass=org.sora.Tsutsumi
+Keywords=archives;zip;7z;rar;tar;compresser;extraire;décompresser;

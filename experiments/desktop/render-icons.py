@@ -39,6 +39,8 @@ icons = {
     'pan-start': 'M15 5l-7 7 7 7',
     'system-search': 'M16 10a6 6 0 1 1-12 0 6 6 0 0 1 12 0 M14.5 14.5L21 21',
     'power-profile': 'M13 2L4 14h7l-1 8 9-12h-7Z',
+    'package-x-generic': 'M3 7l9-4 9 4v10l-9 4-9-4Z M3 7l9 4 9-4 M12 11v10',
+    'archive-extract': 'M3 9v11h18V9 M2 5h20v4H2Z M12 11v6 M9 14l3 3 3-3',
 }
 icons['view-refresh'] = icons['system-reboot']
 dest = Path(__file__).parent / 'symbols'

@@ -12,3 +12,5 @@ Card 1.0 Card.qml
 SettingRow 1.0 SettingRow.qml
 Shadow 1.0 Shadow.qml
 FocusRing 1.0 FocusRing.qml
+Button 1.0 Button.qml
+TextField 1.0 TextField.qml

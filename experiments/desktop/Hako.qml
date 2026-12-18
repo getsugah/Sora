@@ -178,18 +178,39 @@ Rectangle {
         Rule {}
         Option { text: "Annuler"; keyHint: "Échap"; glyph: "window-close-symbolic" }
     }
+    // Fichiers locaux d'un glisser venu d'une autre application (Tsutsumi, navigateur…).
+    function localPaths(urls) {
+        const out = []
+        for (const u of urls || []) {
+            const t = u.toString()
+            if (t.startsWith("file:///")) out.push(decodeURIComponent(t.substring(7)))
+        }
+        return out
+    }
     component Destination: DropArea {
         required property string folder
         anchors.fill: parent
-        keys: ["sora-hako"]
         enabled: !!folder && !browser.busy
         onEntered: drag => {
-            drag.accepted = !!drag.source && drag.source.sourcePath !== folder && !drag.source.paths.includes(folder)
+            if (drag.source && drag.source.paths !== undefined)
+                drag.accepted = drag.source.sourcePath !== folder && !drag.source.paths.includes(folder)
+            else {
+                // Venu d'ailleurs : accepté s'il apporte des fichiers qui ne sont pas déjà ici.
+                const paths = root.localPaths(drag.urls)
+                drag.accepted = paths.length > 0 && !paths.includes(folder)
+                    && !paths.every(p => p.substring(0, p.lastIndexOf("/")) === folder)
+                if (drag.accepted) drag.action = Qt.CopyAction
+            }
         }
         onDropped: drop => {
-            if (drop.source) {
+            if (drop.source && drop.source.paths !== undefined) {
                 drop.source.offer(folder)
                 drop.acceptProposedAction()
+            } else {
+                const paths = root.localPaths(drop.urls)
+                if (!paths.length) return
+                drop.accept(Qt.CopyAction)
+                browser.act("importCopy", paths, folder)
             }
         }
         Rectangle {
@@ -289,6 +310,21 @@ Rectangle {
             text: root.favorites.includes(folder) ? "Retirer des favoris" : "Ajouter aux favoris"
             glyph: "bookmark-new-symbolic"; keyHint: menu.empty ? "Ctrl+D" : ""
             onTriggered: root.bookmark(folder)
+        }
+        Option {
+            visible: menu.single && !!root.chosen.archive
+            text: "Extraire ici"; glyph: "archive-extract-symbolic"
+            onTriggered: browser.archive("extract-here", [root.chosen.target])
+        }
+        Option {
+            visible: menu.single && !!root.chosen.archive
+            text: "Extraire dans un dossier"; glyph: "folder-new-symbolic"
+            onTriggered: browser.archive("extract-folder", [root.chosen.target])
+        }
+        Option {
+            visible: !menu.empty
+            text: "Compresser…"; glyph: "package-x-generic-symbolic"
+            onTriggered: browser.archive("compress", root.selected)
         }
         Rule { visible: menu.single || menu.empty || menu.sendItems.length > 0 }
         Rule { id: sendEnd; visible: menu.sendItems.length > 0 }

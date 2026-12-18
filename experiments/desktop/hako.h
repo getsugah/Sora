@@ -55,6 +55,8 @@ public:
     Q_INVOKABLE void dragOut(QStringList targets);
     // Disques et clés (UDisks2) : ouvrir monte au besoin ; éjecter démonte et éteint le support.
     Q_INVOKABLE void openVolume(QString id);
+    // Archives (Tsutsumi) : extract-here, extract-folder, compress.
+    Q_INVOKABLE void archive(QString action, QStringList targets);
     Q_INVOKABLE void ejectVolume(QString id);
 signals:
     void dragOutDone();

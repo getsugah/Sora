@@ -7,6 +7,7 @@
 #include <QClipboard>
 #include <QDesktopServices>
 #include <QGuiApplication>
+#include <QCoreApplication>
 #include <QMimeData>
 #include <QDrag>
 #include <filesystem>
@@ -47,10 +48,22 @@ Listing scan(const QString &path) {
         const bool preview = images.contains(file.suffix().toLower()) && file.isFile();
         const bool appimage = file.isFile() && file.suffix().compare("AppImage", Qt::CaseInsensitive) == 0
                               && AppImage::detect(file.absoluteFilePath());
+        // Archive reconnue par Tsutsumi (d'après l'extension, sans lire le fichier).
+        static const QStringList archiveTypes{
+            "application/zip", "application/x-7z-compressed", "application/vnd.rar", "application/x-rar",
+            "application/x-tar", "application/x-compressed-tar", "application/x-bzip2-compressed-tar",
+            "application/x-bzip-compressed-tar", "application/x-xz-compressed-tar", "application/x-zstd-compressed-tar",
+            "application/x-lzip-compressed-tar", "application/gzip", "application/x-xz", "application/x-bzip2",
+            "application/x-bzip", "application/zstd", "application/x-zstd", "application/x-cd-image",
+            "application/vnd.debian.binary-package", "application/x-cpio", "application/vnd.ms-cab-compressed",
+            "application/x-lzma", "application/x-lzip", "application/java-archive"};
+        static const QMimeDatabase mimes;
+        const bool archive = file.isFile() && !appimage
+                             && archiveTypes.contains(mimes.mimeTypeForFile(file, QMimeDatabase::MatchExtension).name());
         out.entries.append(QVariantMap{{"name", file.fileName()}, {"target", file.absoluteFilePath()},
                                        {"preview", preview ? QUrl::fromLocalFile(file.absoluteFilePath()) : QUrl()},
                                        {"size", file.isDir() ? QString("Dossier") : QLocale(QLocale::French).formattedDataSize(file.size())},
-                                       {"folder", file.isDir()}, {"appimage", appimage}});
+                                       {"folder", file.isDir()}, {"appimage", appimage}, {"archive", archive}});
     }
     const QStorageInfo volume(path);
     const auto bytes = volume.bytesAvailable();
@@ -212,6 +225,21 @@ void Hako::updatePlaces() {
     job->setFuture(QtConcurrent::run(listPlaces, volumes->list()));
 }
 
+// Archives : Tsutsumi, dans son propre processus (fenêtre seulement si l'opération dure).
+void Hako::archive(QString action, QStringList targets) {
+    QString program = QCoreApplication::applicationDirPath() + "/tsutsumi";
+    if (!QFileInfo(program).isExecutable()) program = QStandardPaths::findExecutable("tsutsumi");
+    if (program.isEmpty() || targets.isEmpty()) return emit failed("Tsutsumi (archives) n'est pas installé.");
+    const QString flag = action == "extract-folder" ? "--extract-folder" : action == "compress" ? "--compress" : "--extract-here";
+    auto env = QProcessEnvironment::systemEnvironment();
+    env.remove("QT_WAYLAND_SHELL_INTEGRATION");
+    QProcess p;
+    p.setProgram(program);
+    p.setArguments(QStringList{flag} + targets);
+    p.setProcessEnvironment(env);
+    if (!p.startDetached()) emit failed("Tsutsumi n'a pas pu démarrer.");
+}
+
 void Hako::openVolume(QString id) { volumes->mount(id); }
 void Hako::ejectVolume(QString id) {
     // Quitter le support avant de l'éjecter, sinon il resterait occupé par la surveillance.
@@ -347,6 +375,20 @@ void Hako::act(QString action, QStringList targets, QString name) {
         }
         if (targets.isEmpty()) return emit failed("Aucun fichier local à coller.");
         action = targets == cut ? "move" : "copy";
+    } else if (action == "importCopy") {
+        // Glisser venu d'une autre application : copie, comme « Coller », vers le dossier visé.
+        QStringList local;
+        for (const auto &target : targets) {
+            const auto clean = QDir::cleanPath(target);
+            if (QDir::isAbsolutePath(clean) && clean != "/" && QFileInfo::exists(clean)) local << clean;
+        }
+        if (local.isEmpty()) return emit failed("Aucun fichier local à copier.");
+        targets = local;
+        if (!name.isEmpty()) {
+            if (!QDir::isAbsolutePath(name) || !QFileInfo(name).isDir()) return emit failed("Choisissez un autre dossier.");
+            destination = name;
+        }
+        action = "copy";
     } else {
         if (action == "mkdir") targets.clear();
         else if (targets.isEmpty()) return;

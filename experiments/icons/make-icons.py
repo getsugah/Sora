@@ -97,6 +97,13 @@ icons = {
     <path d="M86 28 a7 7 0 0 1 10 10 l-30 34 l-10 -10 z" fill="#2b313c"/>
     <path d="M54 64 l10 10 c-4 10 -14 16 -28 16 c4 -6 4 -12 8 -18 c3 -5 6 -7 10 -8 z" fill="#2b313c"/>
     <path d="M40 100 h48" stroke="#2b313c" stroke-width="5" stroke-linecap="round" opacity=".35"/>'''),
+  # Tsutsumi (包) : baluchon noué (furoshiki)
+  "org.sora.Tsutsumi": ("#a7d36f", "#4c8a3c", f'''
+    <path d="M64 50 c22 0 36 14 36 32 c0 11 -7 16 -18 16 h-36 c-11 0 -18 -5 -18 -16 c0 -18 14 -32 36 -32 z" fill="{W}"/>
+    <path d="M61 50 c-9 -1 -24 -6 -26 -16 c-1 -7 10 -8 30 10 z" fill="{W}" opacity=".85"/>
+    <path d="M67 50 c9 -1 24 -6 26 -16 c1 -7 -10 -8 -30 10 z" fill="{W}" opacity=".85"/>
+    <circle cx="64" cy="49" r="7" fill="{W}"/>
+    <circle cx="64" cy="49" r="7" fill="#4c8a3c" opacity=".35"/>'''),
   # Session et alimentation (dock)
   "org.sora.Session": ("#7a8394", "#3b424f", f'''
     <g fill="none" stroke="{W}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">
