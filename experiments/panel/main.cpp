@@ -207,12 +207,16 @@ int main(int argc, char **argv) {
             !bus.registerObject("/OutputTest", &outputs, QDBusConnection::ExportAllSlots)) return 5;
         // Écran principal changé dans la page Écrans : relire la priorité KScreen.
         QObject::connect(&devices, &Devices::changed, &outputs, [&] { if (!devices.busy()) outputs.queryMain(); });
+        // KWin 6.3 donne le type « normal » à toute portée inconnue, et son effet Échelle agrandit
+        // alors la surface plein écran depuis le centre : les menus arrivaient en biais. « utility »
+        // n'est animé ni par Échelle ni par le fondu des menus ; seule reste l'animation de Sora.
+        static const QString popupScope = QStringLiteral("utility");
         auto aboveDock = [&](QQuickView &view, const QString &name, const QString &file,
                              W::KeyboardInteractivity keyboard) {
             view.rootContext()->setContextProperty("desktop", &desktop);
             view.setColor(Qt::transparent);
             auto popup = W::get(&view);
-            popup->setScope(name);
+            popup->setScope(popupScope);
             popup->setLayer(W::LayerTop);
             const bool upper = name == "sora-session";
             popup->setAnchors(upper ? W::Anchors(W::AnchorTop) | W::AnchorRight : W::Anchors(W::AnchorBottom));
@@ -252,7 +256,7 @@ int main(int argc, char **argv) {
         controlView.setResizeMode(QQuickView::SizeRootObjectToView);
         {
             auto layer = W::get(&controlView);
-            layer->setScope("sora-control");
+            layer->setScope(popupScope);  // sora-control
             layer->setLayer(W::LayerOverlay);
             layer->setAnchors(all);
             layer->setExclusiveZone(-1);
@@ -291,7 +295,7 @@ int main(int argc, char **argv) {
         dockMenuView.setResizeMode(QQuickView::SizeRootObjectToView);
         {
             auto layer = W::get(&dockMenuView);
-            layer->setScope("sora-dock-menu");
+            layer->setScope(popupScope);  // sora-dock-menu
             layer->setLayer(W::LayerOverlay);
             layer->setAnchors(all);
             layer->setExclusiveZone(-1);
@@ -320,7 +324,7 @@ int main(int argc, char **argv) {
         snapView.setColor(Qt::transparent);
         {
             auto layer = W::get(&snapView);
-            layer->setScope("sora-snap");
+            layer->setScope(popupScope);  // sora-snap
             layer->setLayer(W::LayerOverlay);
             layer->setAnchors(W::Anchors(W::AnchorTop) | W::AnchorLeft);
             layer->setExclusiveZone(-1);
@@ -353,7 +357,7 @@ int main(int argc, char **argv) {
         clipboardView.setColor(Qt::transparent);
         {
             auto layer = W::get(&clipboardView);
-            layer->setScope("sora-clipboard");
+            layer->setScope(popupScope);  // sora-clipboard
             layer->setLayer(W::LayerOverlay);
             layer->setAnchors(W::Anchors());
             layer->setExclusiveZone(0);
@@ -391,7 +395,7 @@ int main(int argc, char **argv) {
         hoshiView.setResizeMode(QQuickView::SizeRootObjectToView);
         {
             auto layer = W::get(&hoshiView);
-            layer->setScope("sora-hoshi");
+            layer->setScope(popupScope);  // sora-hoshi
             layer->setLayer(W::LayerOverlay);
             layer->setAnchors(all);
             layer->setExclusiveZone(-1);

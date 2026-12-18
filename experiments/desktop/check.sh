@@ -544,6 +544,21 @@ if [[ -n ${mako_pid:-} ]]; then
 fi
 cc close
 [[ $(ccget open) == False ]]
+# Surfaces surgissantes du shell : type « utilitaire » pour KWin, donc sans l'effet Échelle
+# (agrandissement depuis le centre de l'écran, qui faisait arriver les menus en biais).
+sleep .5
+cc show ""
+sleep .1
+for i in 1 2 3 4 5 6; do WAYLAND_DISPLAY=$(cat parent) grim "ouverture-$i.png"; done
+sleep .5
+printf 'for (const w of workspace.stackingOrder) if (w.resourceClass === "sora-probe" && w.width === 1280 && w.height === 720 && w.layer !== undefined) print("SORA_POPUP_TYPE", w.normalWindow, w.dialog, w.utility, w.popupWindow, w.skipTaskbar)\n' > popuptype.js
+script popuptype
+sleep .5
+grep "SORA_POPUP_TYPE" log | tail -4 >&2
+# Le centre de contrôle ouvert est utilitaire ; seul le fond plein écran reste « normal ».
+grep -q "SORA_POPUP_TYPE false false true false true" log
+[[ $(grep "SORA_POPUP_TYPE true" log | sort -u | wc -l) -le 1 ]]
+cc close
 if [[ -x "$HOME/sora-pointer" ]]; then
     # Infobulle d'un bouton de l'îlot (Zen, 3e depuis la droite) : capture à vérifier à l'œil.
     printf 'move %s 28\nwait 1200\n' $((1280 - 26 - 17 - 68)) | "$HOME/sora-pointer"
