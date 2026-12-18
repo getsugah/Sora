@@ -919,3 +919,7 @@ Méthode VM : clé FAT32 de 8 Go (truncate + mkfs.vfat -F 32) ; pour simuler une
 Pièges : QClipboard::dataChanged arrive aussi après notre propre setMimeData sous Wayland (état local perdu) ; le cache d'écriture du noyau absorbe des centaines de Mo vers une clé (barre fausse, annulation lente) d'où sync_file_range ; Keys ne s'attache pas à un Dialog (le mettre sur le contentItem) ; le composant Label local de Hako s'ancre au centre vertical de son parent (inutilisable comme header).
 Résultats et limites : STATUS.md (même date).
 Complément : débit ajouté à la ligne de transfert (transfers.cpp, jobs()), vérifié en VM avec la clé bridée.
+
+## 18 décembre 2026 — Claude Code, maquette de Tana
+Périmètre validé par Getsugah : installer/supprimer (Debian + Flatpak), sources, plus mises à jour unifiées (notification, correctifs de sécurité automatiques en option), fiche unique quand une application existe dans Debian et Flathub (source recommandée, origine visible), installation des .deb téléchargés, dépôts d'éditeurs via extrepo, liste unique des installées (AppImage comprises), autorisations Flatpak sur la fiche. Écarté : avis et notes, Snap, mises à jour système silencieuses, retour en arrière btrfs (plus tard, Musubi).
+Maquette : design/maquettes/tana/Tana.qml (composants Sora UI, données fictives, icônes provisoires en tuiles), rendu `bash design/maquettes/tana/render.sh` → 01-decouvrir … 06-deb.png. Vérifiée à l'œil ; débordements de la fiche corrigés. En attente de l'avis de Getsugah.
