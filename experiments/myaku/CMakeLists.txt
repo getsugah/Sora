@@ -1,0 +1,21 @@
+# Myaku, moniteur système de Sora (inclus par experiments/panel/CMakeLists.txt).
+find_package(Qt6 REQUIRED COMPONENTS Quick DBus Network OpenGL Test)
+find_package(PkgConfig REQUIRED)
+pkg_check_modules(GIO REQUIRED IMPORTED_TARGET gio-2.0)
+pkg_check_modules(AMDGPU IMPORTED_TARGET libdrm_amdgpu)
+add_library(myaku-core STATIC parse.cpp parse.h monitor.cpp monitor.h rowmodel.h)
+target_link_libraries(myaku-core PUBLIC Qt6::Quick Qt6::DBus Qt6::Network PkgConfig::GIO)
+if(AMDGPU_FOUND)
+    target_link_libraries(myaku-core PUBLIC PkgConfig::AMDGPU)
+    target_compile_definitions(myaku-core PUBLIC MYAKU_AMDGPU)
+endif()
+add_executable(myaku main.cpp ../common/soratheme.h ../common/sorathemeqml.h)
+target_link_libraries(myaku PRIVATE myaku-core Qt6::OpenGL)
+target_compile_definitions(myaku PRIVATE SORA_UI_DIR="${CMAKE_CURRENT_SOURCE_DIR}/../../ui"
+                                         MYAKU_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+add_executable(myaku-test myaku-test.cpp ../common/soratheme.h)
+target_link_libraries(myaku-test PRIVATE myaku-core Qt6::Test)
+target_compile_definitions(myaku-test PRIVATE SORA_UI_DIR="${CMAKE_CURRENT_SOURCE_DIR}/../../ui"
+                                              MYAKU_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+add_test(NAME myaku COMMAND myaku-test)
+set_tests_properties(myaku PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")

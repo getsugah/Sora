@@ -100,6 +100,50 @@ OnActiveSec=10min
 OnUnitActiveSec=6h
 RandomizedDelaySec=5min
 EOT
+# Myaku : moniteur système (Ctrl+Maj+Échap, script KWin), fenêtre unique par D-Bus.
+install -m755 "$build/myaku/myaku" "$lib/"
+cp experiments/myaku/Myaku.qml "$lib/"
+printf '[D-BUS Service]\nName=org.sora.Myaku\nExec=/usr/lib/sora/myaku\n' >"$root/usr/share/dbus-1/services/org.sora.Myaku.service"
+# Relevé matériel réservé à root (mémoire, santé des disques) dans /run/sora/hardware,
+# au démarrage puis toutes les heures ; capteur de température des disques SATA (drivetemp).
+install -m755 experiments/myaku/myaku-hwinfo "$lib/"
+install -D -m644 /dev/stdin "$root/usr/lib/systemd/system/sora-hardware-info.service" <<'EOT'
+[Unit]
+Description=Sora : relevé des informations matérielles pour Myaku
+
+[Service]
+Type=oneshot
+ExecStart=/usr/lib/sora/myaku-hwinfo
+Nice=10
+IOSchedulingClass=idle
+EOT
+install -D -m644 /dev/stdin "$root/usr/lib/systemd/system/sora-hardware-info.timer" <<'EOT'
+[Unit]
+Description=Sora : relevé matériel régulier pour Myaku
+
+[Timer]
+OnBootSec=30s
+OnUnitActiveSec=1h
+
+[Install]
+WantedBy=timers.target
+EOT
+mkdir -p "$root/usr/lib/systemd/system/timers.target.wants"
+ln -sf ../sora-hardware-info.timer "$root/usr/lib/systemd/system/timers.target.wants/sora-hardware-info.timer"
+install -D -m644 /dev/stdin "$root/usr/lib/modules-load.d/sora-drivetemp.conf" <<'EOT'
+# Température des disques SATA (Myaku)
+drivetemp
+EOT
+install -D -m755 /dev/stdin "$root/DEBIAN/postinst" <<'EOT'
+#!/bin/sh
+set -e
+if [ "$1" = configure ] && [ -d /run/systemd/system ]; then
+    modprobe drivetemp 2>/dev/null || true
+    systemctl daemon-reload || true
+    systemctl start sora-hardware-info.timer sora-hardware-info.service || true
+fi
+exit 0
+EOT
 install -m644 scripts/kvm/sora-mimeapps.list "$root/etc/xdg/"
 # Décorations Sora : SORA_DECORATION_BUILD=<compilation de experiments/decoration>, obligatoire
 # (sans elles KWin prend Breeze clair) ; SORA_DECORATION_BUILD=aucune pour un paquet d'essai.
@@ -127,16 +171,16 @@ install -D -m644 scripts/kvm/sora-session.target "$root/usr/lib/systemd/user/sor
 python3 experiments/icons/make-icons.py "$root/usr/share/icons/Sora/scalable/apps" --theme >/dev/null
 chmod -R u=rwX,go=rX "$root/usr/share/icons/Sora"
 install -D -m644 -t "$root/usr/share/icons/hicolor/scalable/apps" \
-    "$root"/usr/share/icons/Sora/scalable/apps/org.sora.{Hako,Kotoba,Capture,Fude,Kagami,Tsutsumi,Tana}.svg
+    "$root"/usr/share/icons/Sora/scalable/apps/org.sora.{Hako,Kotoba,Capture,Fude,Kagami,Tsutsumi,Tana,Myaku}.svg
 mkdir -p "$lib/share/applications"
-install -m644 scripts/kvm/share/applications/org.sora.{Hako,Kotoba,Fude,Kagami,Tsutsumi,Tana}.desktop "$lib/share/applications/"
+install -m644 scripts/kvm/share/applications/org.sora.{Hako,Kotoba,Fude,Kagami,Tsutsumi,Tana,Myaku}.desktop "$lib/share/applications/"
 # Écran de verrouillage de Sora pour le verrou de KWin (paquet « Plasma/Shell » limité à
 # l'écran de verrouillage, trouvé grâce à XDG_DATA_DIRS de la session Sora seulement).
 mkdir -p "$lib/share/plasma/shells"
 cp -r scripts/kvm/share/plasma/shells/org.kde.plasma.desktop "$lib/share/plasma/shells/"
 sed 's|^Exec=/usr/bin/musubi|Exec=/usr/lib/sora/musubi|' /usr/share/applications/org.musubi.Musubi.desktop > "$lib/share/applications/org.musubi.Musubi.desktop"
-strip --strip-debug "$lib"/{musubi,sora-sample,sora-probe,kotoba,fude,kagami,tsutsumi,tana,sora-greeter,sora-capture}
-for file in "$lib"/{musubi,sora-sample,sora-probe,kotoba,fude,kagami,tsutsumi,tana,sora-greeter,sora-capture}; do
+strip --strip-debug "$lib"/{musubi,sora-sample,sora-probe,kotoba,fude,kagami,tsutsumi,tana,myaku,sora-greeter,sora-capture}
+for file in "$lib"/{musubi,sora-sample,sora-probe,kotoba,fude,kagami,tsutsumi,tana,myaku,sora-greeter,sora-capture}; do
     LC_ALL=C readelf -n "$file" | grep 'x86 ISA needed: x86-64-baseline'
 done
 cat > "$root/usr/share/wayland-sessions/sora.desktop" <<'EOT'
@@ -148,13 +192,13 @@ DesktopNames=Sora
 EOT
 cat > "$root/DEBIAN/control" <<'EOT'
 Package: sora-session
-Version: 0.1~preview42
+Version: 0.1~preview43
 Section: x11
 Priority: optional
 Architecture: amd64
 Maintainer: Sora <sora@localhost>
-Depends: musubi (>= 0.5.2), cage, kwin-wayland, kwin-common, kwin-data, xwayland, qdbus-qt6, libkscreen-bin, layer-shell-qt, liblayershellqtinterface6, qt6-wayland, libqt6waylandclient6, libqt6svg6, qml6-module-qtquick, qml6-module-qtquick-controls, qml6-module-qtquick-templates, qml6-module-qtquick-window, qml6-module-qtqml-workerscript, libgdk-pixbuf-2.0-0, libkwaylandclient6, libkf6service-bin, libkdecorations3-6, libkf6idletime6, libqtermwidget6-2, libkf6syntaxhighlighting6, libexiv2-28, kimageformat6-plugins, qt6-image-formats-plugins, libheif-plugin-libde265, libarchive13t64, 7zip, qml6-module-qtquick-dialogs, qt6ct, fonts-jetbrains-mono, qt6-translations-l10n, nano, squashfs-tools, dbus-user-session, xdg-user-dirs, wl-clipboard, libkpipewirerecord6, packagekit, libpackagekitqt6-1, libappstreamqt3, appstream, flatpak, libflatpak0, extrepo, pkexec
-Recommends: unattended-upgrades, libfuse2t64, wireplumber, pipewire-pulse, pulseaudio-utils, fonts-inter, mako-notifier, lxqt-policykit, bluez, network-manager, wpasupplicant, power-profiles-daemon, network-manager-gnome, blueman
+Depends: musubi (>= 0.5.2), cage, kwin-wayland, kwin-common, kwin-data, xwayland, qdbus-qt6, libkscreen-bin, layer-shell-qt, liblayershellqtinterface6, qt6-wayland, libqt6waylandclient6, libqt6svg6, qml6-module-qtquick, qml6-module-qtquick-controls, qml6-module-qtquick-templates, qml6-module-qtquick-window, qml6-module-qtqml-workerscript, libgdk-pixbuf-2.0-0, libkwaylandclient6, libkf6service-bin, libkdecorations3-6, libkf6idletime6, libqtermwidget6-2, libkf6syntaxhighlighting6, libexiv2-28, kimageformat6-plugins, qt6-image-formats-plugins, libheif-plugin-libde265, libarchive13t64, 7zip, qml6-module-qtquick-dialogs, qt6ct, fonts-jetbrains-mono, qt6-translations-l10n, nano, squashfs-tools, dbus-user-session, xdg-user-dirs, wl-clipboard, libkpipewirerecord6, packagekit, libpackagekitqt6-1, libappstreamqt3, appstream, flatpak, libflatpak0, extrepo, pkexec, libqt6opengl6, libdrm-amdgpu1
+Recommends: unattended-upgrades, smartmontools, dmidecode, libfuse2t64, wireplumber, pipewire-pulse, pulseaudio-utils, fonts-inter, mako-notifier, lxqt-policykit, bluez, network-manager, wpasupplicant, power-profiles-daemon, network-manager-gnome, blueman
 Description: Experimental Sora Wayland session with Musubi on Debian 13
 EOT
 dpkg-deb --root-owner-group --build "$root" "$out/sora-session.deb"

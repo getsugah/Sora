@@ -113,6 +113,12 @@ icons = {
     <rect x="60" y="72" width="30" height="18" rx="4" fill="{W}"/>
     <path d="M24 64 h80 M24 94 h80" stroke="{W}" stroke-width="6" stroke-linecap="round"/>
     <path d="M28 64 v34 M100 64 v34" stroke="{W}" stroke-width="4" stroke-linecap="round" opacity=".6"/>'''),
+  # Myaku (脈) : pouls sur un écran de mesure (moniteur système)
+  "org.sora.Myaku": ("#7fd0c4", "#2f7f9c", f'''
+    <rect x="26" y="32" width="76" height="62" rx="10" fill="{W}" opacity=".22"/>
+    <path d="M26 54 h76 M26 74 h76" stroke="{W}" stroke-width="2" opacity=".35"/>
+    <path d="M30 66 h16 l7 -20 l10 38 l9 -28 l6 10 h22" fill="none" stroke="{W}" stroke-width="7"
+          stroke-linecap="round" stroke-linejoin="round"/>'''),
   # Session et alimentation (dock)
   "org.sora.Session": ("#7a8394", "#3b424f", f'''
     <g fill="none" stroke="{W}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">
@@ -129,6 +135,8 @@ MUSUBI = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", ".
 ALIASES = {
   "system-file-manager": "org.sora.Hako",
   "utilities-terminal": "org.sora.Kotoba",
+  "utilities-system-monitor": "org.sora.Myaku",
+  "org.gnome.SystemMonitor": "org.sora.Myaku",
   "applets-screenshooter": "org.sora.Capture",
   "preferences-system-network": "nm-connection-editor",
   "preferences-desktop-theme": "qt6ct",

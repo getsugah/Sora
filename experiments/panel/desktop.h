@@ -1,4 +1,5 @@
 #pragma once
+#include "applications.h"
 #include <QDBusConnection>
 #include <QDBusPendingCall>
 #include <QDBusPendingCallWatcher>
@@ -111,7 +112,8 @@ public:
             QProcess process;
             process.setProgram(real);
             process.setProcessEnvironment(environment);
-            process.startDetached();
+            qint64 pid = 0;
+            if (process.startDetached(&pid)) moveToAppScope(index == 2 ? "org.sora.Fude" : "org.sora.Kagami", pid);
             return;
         }
         if (samples[index].state() != QProcess::NotRunning) return;

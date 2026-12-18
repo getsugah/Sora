@@ -1,0 +1,25 @@
+#!/bin/sh
+# Myaku : relevé des informations matérielles réservées à root, lisibles ensuite par tous
+# dans /run/sora/hardware (type et vitesse de la mémoire, emplacements, support du processeur,
+# santé, usure et heures des disques). Numéros de série retirés.
+# Lancé au démarrage puis toutes les heures (sora-hardware-info.timer).
+set -u
+out=/run/sora/hardware
+mkdir -p "$out"
+chmod 755 /run/sora "$out"
+if command -v dmidecode >/dev/null; then
+    dmidecode -t 4 -t 16 -t 17 2>/dev/null | grep -v -i -E 'serial|asset tag|uuid|part number: *$' >"$out/dmi.txt.new" &&
+        mv "$out/dmi.txt.new" "$out/dmi.txt"
+fi
+if command -v smartctl >/dev/null; then
+    for dev in /sys/block/*; do
+        name=${dev##*/}
+        case $name in loop*|ram*|zram*|sr*|fd*|dm-*|md*|nbd*|zd*) continue ;; esac
+        # -n standby : ne réveille pas un disque dur en veille.
+        smartctl -j -x -n standby "/dev/$name" 2>/dev/null |
+            sed -E 's/("serial_number": )"[^"]*"/\1""/' >"$out/smart-$name.json.new" &&
+            mv "$out/smart-$name.json.new" "$out/smart-$name.json"
+    done
+fi
+chmod 644 "$out"/* 2>/dev/null
+exit 0

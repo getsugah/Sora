@@ -13,7 +13,7 @@ Ordre de priorité fixé par Getsugah (18 décembre 2026) : Fude (éditeur de te
 | Tegami 手紙 | Mail | Rust IMAP/SMTP/MIME, SQLite FTS5, OAuth2, Secret Service |
 | Fude 筆 | Texte simple | Qt Widgets + KSyntaxHighlighting, première version dans experiments/fude (preview37) |
 | Kotoba 言葉 | Terminal | QTermWidget 6 (moteur de QTerminal, issu de Konsole), première version dans experiments/kotoba |
-| Myaku 脈 | Moniteur système | procfs/sysfs, Rust |
+| Myaku 脈 | Moniteur système | procfs/sysfs, fdinfo DRM, C++/Qt ; experiments/myaku (preview43) |
 | Kazu 数 | Calculatrice | Rust/Qt |
 | Koyomi 暦 | Calendrier | CalDAV si nécessaire |
 | Tsutsumi 包み | Archives | libarchive et 7-Zip ; experiments/tsutsumi (preview40), menu de Hako |

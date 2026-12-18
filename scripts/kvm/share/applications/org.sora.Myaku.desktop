@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Myaku
+GenericName=Moniteur système
+Comment=Processeur, mémoire, carte graphique, disques, réseau et applications en cours
+Exec=/usr/lib/sora/myaku
+Icon=org.sora.Myaku
+Terminal=false
+Categories=System;Monitor;
+StartupWMClass=org.sora.Myaku
+Keywords=moniteur;processus;tâches;gestionnaire des tâches;performances;mémoire;processeur;température;

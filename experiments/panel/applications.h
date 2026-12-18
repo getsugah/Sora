@@ -4,6 +4,10 @@
 #include <QVariant>
 #include <QQuickImageProvider>
 
+// Range un processus lancé par le shell dans son propre groupe systemd
+// (app-sora-ID-PID.scope, convention XDG), pour Myaku et la gestion des ressources.
+void moveToAppScope(const QString &appId, qint64 pid);
+
 class Applications : public QObject {
     Q_OBJECT
     Q_CLASSINFO("D-Bus Interface", "org.sora.Applications")

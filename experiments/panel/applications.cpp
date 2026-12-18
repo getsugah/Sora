@@ -10,6 +10,7 @@
 #include <QPainter>
 #include <QRegularExpression>
 #include <algorithm>
+#include <cctype>
 
 namespace {
 QString normalized(QString text) {
@@ -200,10 +201,40 @@ QVariantList Applications::match(const QString &text, int limit) const {
     }
     return rows;
 }
+void moveToAppScope(const QString &appId, qint64 pid) {
+    if (pid <= 0) return;
+    QString id = appId;
+    if (id.endsWith(".desktop")) id.chop(8);
+    // Nom d'unité systemd : tout caractère hors [A-Za-z0-9:_.] (dont « - ») devient \xNN.
+    QByteArray escaped;
+    for (const char c : id.toUtf8()) {
+        if (std::isalnum(static_cast<unsigned char>(c)) || c == ':' || c == '_' || c == '.') escaped += c;
+        else escaped += QByteArray("\\x") + QByteArray::number(static_cast<unsigned char>(c), 16).rightJustified(2, '0');
+    }
+    const QByteArray unit = "app-sora-" + escaped + "-" + QByteArray::number(pid) + ".scope";
+    GDBusConnection *bus = g_bus_get_sync(G_BUS_TYPE_SESSION, nullptr, nullptr);
+    if (!bus) return;
+    GVariantBuilder props;
+    g_variant_builder_init(&props, G_VARIANT_TYPE("a(sv)"));
+    const guint32 pids[] = {guint32(pid)};
+    g_variant_builder_add(&props, "(sv)", "PIDs", g_variant_new_fixed_array(G_VARIANT_TYPE_UINT32, pids, 1, sizeof(guint32)));
+    g_variant_builder_add(&props, "(sv)", "CollectMode", g_variant_new_string("inactive-or-failed"));
+    g_dbus_connection_call(bus, "org.freedesktop.systemd1", "/org/freedesktop/systemd1", "org.freedesktop.systemd1.Manager",
+                           "StartTransientUnit", g_variant_new("(ssa(sv)a(sa(sv)))", unit.constData(), "fail", &props, nullptr),
+                           nullptr, G_DBUS_CALL_FLAGS_NONE, -1, nullptr, nullptr, nullptr);
+    g_object_unref(bus);
+}
+
 namespace {
+void launched(GAppLaunchContext *, GAppInfo *info, GVariant *platform, gpointer) {
+    gint32 pid = 0;
+    if (info && platform && g_variant_lookup(platform, "pid", "i", &pid))
+        moveToAppScope(QString::fromUtf8(g_app_info_get_id(info)), pid);
+}
 // Les applications lancées par le shell ne doivent pas hériter de son rôle Layer Shell.
 GAppLaunchContext *launchContext() {
     auto context = g_app_launch_context_new();
+    g_signal_connect(context, "launched", G_CALLBACK(launched), nullptr);
     g_app_launch_context_unsetenv(context, "QT_WAYLAND_SHELL_INTEGRATION");
     g_app_launch_context_unsetenv(context, "SORA_SAMPLE_HOME");
     return context;

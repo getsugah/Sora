@@ -41,3 +41,7 @@ registerShortcut("SoraHoshi", "Sora — Recherche (Hoshi)", "Meta+Space", functi
 registerShortcut("SoraCapture", "Sora — Capture d'écran", "Print", function() {
     callDBus("org.sora.Capture", "/Capture", "org.sora.Capture", "Activate");
 });
+// Ctrl+Maj+Échap : Myaku, moniteur système (lancé par activation D-Bus au besoin, sinon ramené devant).
+registerShortcut("SoraMyaku", "Sora — Moniteur système (Myaku)", "Ctrl+Shift+Escape", function() {
+    callDBus("org.sora.Myaku", "/Myaku", "org.sora.Myaku", "Activate");
+});
