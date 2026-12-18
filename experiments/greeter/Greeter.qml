@@ -11,6 +11,11 @@ Item {
     property int current: 0
     property string notice: ""
     property bool opening: false
+    readonly property var keypad: ({
+        [Qt.Key_Insert]: "0", [Qt.Key_End]: "1", [Qt.Key_Down]: "2", [Qt.Key_PageDown]: "3",
+        [Qt.Key_Left]: "4", [Qt.Key_Clear]: "5", [Qt.Key_Right]: "6", [Qt.Key_Home]: "7",
+        [Qt.Key_Up]: "8", [Qt.Key_PageUp]: "9", [Qt.Key_Delete]: "."
+    })
     readonly property var user: greetd.users.length ? greetd.users[current] : null
 
     Repeater {
@@ -176,6 +181,14 @@ Item {
             Keys.onReturnPressed: field.accepted()
             Keys.onEnterPressed: field.accepted()
             Keys.onEscapePressed: text = ""
+            // Pavé numérique toujours en chiffres : cage ne sait pas allumer Verr. Num.
+            Keys.onPressed: event => {
+                if (!(event.modifiers & Qt.KeypadModifier) || event.text.length) return
+                const digit = root.keypad[event.key]
+                if (digit === undefined) return
+                input.insert(input.cursorPosition, digit)
+                event.accepted = true
+            }
             Text {
                 anchors.verticalCenter: parent.verticalCenter
                 visible: !input.text.length
@@ -217,6 +230,13 @@ Item {
             password.forceActiveFocus()
         }
         function onStarting() { root.opening = true }
+    }
+    // Fondu au noir avant l'ouverture : la console, noircie par le lanceur, prend le relais sans texte visible.
+    Rectangle {
+        anchors.fill: parent
+        color: "black"
+        opacity: root.opening ? 1 : 0
+        Behavior on opacity { NumberAnimation { duration: 300 } }
     }
     Component.onCompleted: (user ? password : login).forceActiveFocus()
 }

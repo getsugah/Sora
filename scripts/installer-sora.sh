@@ -166,6 +166,8 @@ vt = 7
 command = "/usr/lib/sora/sora-greeter-session"
 user = "_greetd"
 EOT
+# Écran de connexion graphique : accès au processeur graphique pour le compte de greetd.
+usermod -aG video,render _greetd
 systemctl enable greetd
 systemctl set-default graphical.target
 

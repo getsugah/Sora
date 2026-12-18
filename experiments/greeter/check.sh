@@ -25,6 +25,10 @@ grep -q '"type": "create_session", "username": "essai"' "$d/greetd.log"
 grep -q '"response": "<7>ko"' "$d/greetd.log"
 grep -q '"type": "cancel_session"' "$d/greetd.log"
 ! grep -q start_session "$d/greetd.log"
+# Pavé numérique, Verr. Num éteint : chiffres attendus quand même.
+for k in KP_Insert KP_End KP_Down KP_Next KP_Left KP_Begin KP_Right KP_Home KP_Up KP_Prior KP_Delete; do wtype -k $k; done
+wtype -k Return; sleep 3.5
+grep -q '"response": "<11>pave"' "$d/greetd.log"
 wtype "bon"; wtype -k Return
 for i in {1..40}; do [[ -s $d/status ]] && break; sleep .1; done
 [[ $(cat "$d/status") == 0 ]]

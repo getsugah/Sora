@@ -1,5 +1,10 @@
 #!/bin/bash
 set -eu
+# Lancée depuis l'écran de connexion, la session écrit sur la console : ses messages
+# (KWin, Qt…) iraient à l'écran pendant le démarrage. Ils vont au journal (journalctl -t sora-session).
+if [[ -t 2 ]] && command -v systemd-cat >/dev/null; then
+    exec > >(exec systemd-cat -t sora-session) 2>&1
+fi
 export XDG_CURRENT_DESKTOP=Sora XDG_SESSION_DESKTOP=sora XDG_SESSION_TYPE=wayland
 export XDG_DATA_DIRS="/usr/lib/sora/share:${XDG_DATA_DIRS:-/usr/local/share:/usr/share}"
 export MUSUBI_DATA_DIR=/usr/share/musubi MUSUBI_LIBEXEC_DIR=/usr/libexec/musubi

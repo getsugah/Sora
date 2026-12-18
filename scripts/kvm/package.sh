@@ -64,6 +64,11 @@ if [[ $SORA_DECORATION_BUILD != aucune ]]; then
 library=org.sora.decoration
 EOT
 fi
+# Pavé numérique actif à l'ouverture de la session (KWin : 0 = allumé). ~/.config/kcminputrc reste prioritaire.
+install -D -m644 /dev/stdin "$lib/xdg/kcminputrc" <<'EOT'
+[Keyboard]
+NumLock=0
+EOT
 install -D -m644 scripts/kvm/sora-session.target "$root/usr/lib/systemd/user/sora-session.target"
 mkdir -p "$lib/share/applications"
 install -m644 scripts/kvm/share/applications/org.sora.Hako.desktop scripts/kvm/share/applications/org.sora.Kotoba.desktop "$lib/share/applications/"
@@ -85,7 +90,7 @@ DesktopNames=Sora
 EOT
 cat > "$root/DEBIAN/control" <<'EOT'
 Package: sora-session
-Version: 0.1~preview23
+Version: 0.1~preview24
 Section: x11
 Priority: optional
 Architecture: amd64

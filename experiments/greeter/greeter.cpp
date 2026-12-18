@@ -170,7 +170,7 @@ private:
                 send({{"type", "start_session"}, {"cmd", QJsonArray{command}}, {"env", QJsonArray{}}});
             } else {
                 emit starting();
-                QTimer::singleShot(150, qApp, [] { QCoreApplication::exit(0); });
+                QTimer::singleShot(360, qApp, [] { QCoreApplication::exit(0); });
             }
         } else if (type == "error") {
             const bool auth = reply["error_type"].toString() == "auth_error";

@@ -10,6 +10,8 @@ export XKB_DEFAULT_LAYOUT=${XKBLAYOUT:-fr}
 [[ -n ${XKBMODEL:-} ]] && export XKB_DEFAULT_MODEL=$XKBMODEL
 [[ -n ${XKBOPTIONS:-} ]] && export XKB_DEFAULT_OPTIONS=$XKBOPTIONS
 export QT_QPA_PLATFORM=wayland QT_WAYLAND_DISABLE_WINDOWDECORATION=1
+# Console noire, sans curseur : rien ne s'affiche entre l'écran de connexion et le bureau.
+printf '\033[2J\033[H\033[?25l'
 status=$(mktemp)
 if command -v cage >/dev/null; then
     # Messages du compositeur dans le journal (journalctl -t sora-greeter), pas sur l'écran texte.
@@ -20,6 +22,7 @@ code=$(cat "$status" 2>/dev/null)
 rm -f "$status"
 [[ $code == 0 ]] && exit 0
 logger -t sora-greeter "échec (code ${code:-absent}), écran de connexion texte"
+printf '\033[?25h'
 clear
 echo "Écran de connexion graphique indisponible (journalctl -t sora-greeter)."
 exec /usr/sbin/agreety --cmd /usr/bin/sora-session

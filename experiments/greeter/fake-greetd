@@ -20,7 +20,7 @@ while True:
         while True:
             req = json.loads(recv(conn, struct.unpack("=I", recv(conn, 4))[0]))
             shown = dict(req)
-            if "response" in shown and shown["response"]: shown["response"] = "<" + str(len(shown["response"])) + ">" + ("ok" if shown["response"] == "bon" else "ko")
+            if "response" in shown and shown["response"]: shown["response"] = "<" + str(len(shown["response"])) + ">" + ("ok" if shown["response"] == "bon" else "pave" if shown["response"] == "0123456789." else "ko")
             log.write(json.dumps(shown) + "\n")
             t = req["type"]
             if t == "create_session":
