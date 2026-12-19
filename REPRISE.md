@@ -1151,3 +1151,7 @@ Suite : essai sur une vraie machine, puis installation hors connexion éventuell
 ## 19 décembre 2026 — Claude Code, Ventoy (preview80-2)
 
 scripts/iso/sora-disques, appelé par preseed partman/early_command. Vérifier dans /var/log/installer/syslog : « sora-disques: /dev/… : support d'installation, écarté ». Détails dans STATUS.md.
+
+## 19 décembre 2026 — Claude Code, dépôt APT maison
+
+Lecture seule : configuration Compose et nginx, scripts, aptly repo list, aptly publish list. Aucune modification du serveur. Détails dans STATUS.md.

@@ -1036,3 +1036,7 @@ Non vérifié : vraie machine (Wi-Fi, Bluetooth, carte AMD, plusieurs disques), 
 Essai de l'ISO sur une clé Ventoy 1.1.19 virtuelle. Premier passage : le choix présélectionné « utiliser le plus grand espace disponible » visait la clé elle-même. Corrigé par scripts/iso/sora-disques (choix supprimé, support d'installation retiré de la liste des disques). Second passage : installation graphique complète depuis Ventoy en UEFI, avec un deuxième disque resté intact (début comparé avant et après), système démarré sans service en échec, session ouverte. Secure Boot avec Ventoy non essayé.
 
 ISO sora-debian13-preview80-2.iso copiée sur la clé Ventoy de Getsugah (branchée sur son PC), somme relue sur la clé et identique ; les fichiers déjà présents n'ont pas été touchés. Prochaine étape : essai sur une vraie machine.
+
+## 19 décembre 2026 — Claude Code, dépôt APT maison (lecture seule)
+
+Dépôt aptly de Veyra sur le serveur ZimaOS joignable depuis Kaji (clé SSH dédiée) et depuis le PC. Canal alpha signé et valide, 8 paquets Veyra ; canal stable jamais publié. Rien créé ni publié pour Sora. Proposition : dépôt aptly séparé, préfixe « sora » et clé de signature propre, sans modifier nginx, Compose ni les dépôts Veyra. En attente de l'accord de Getsugah.
