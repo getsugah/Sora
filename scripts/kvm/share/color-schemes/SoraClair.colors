@@ -64,7 +64,7 @@ ForegroundInactive=104,119,137
 ForegroundLink=96,155,197
 ForegroundNegative=224,108,108
 ForegroundNeutral=230,170,80
-ForegroundNormal=255,255,255
+ForegroundNormal=19,32,43
 ForegroundPositive=110,190,140
 ForegroundVisited=138,85,168
 

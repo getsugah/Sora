@@ -28,7 +28,7 @@ Rectangle {
         width: root.round ? 12 : 16; height: width
         kind: root.icon
         ink: !root.enabled ? Theme.textDisabled
-           : (hover.hovered && root.destructive) ? Theme.accentText
+           : (hover.hovered && root.destructive) ? Theme.dangerText
            : hover.hovered ? Theme.text : Theme.textSecondary
     }
     HoverHandler { id: hover; enabled: root.enabled }

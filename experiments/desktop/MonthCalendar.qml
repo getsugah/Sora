@@ -178,7 +178,7 @@ Column {
                     text: cell.day.getDate()
                     font.family: S.Theme.font; font.pixelSize: S.Theme.fontBody
                     font.weight: cell.isToday ? Font.DemiBold : Font.Normal
-                    color: cell.isToday ? "white" : !cell.inside ? S.Theme.textDisabled
+                    color: cell.isToday ? S.Theme.accentText : !cell.inside ? S.Theme.textDisabled
                          : cell.day.getDay() === 0 ? S.Theme.textSecondary : S.Theme.text
                 }
                 Rectangle {

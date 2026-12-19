@@ -119,7 +119,7 @@ Rectangle {
         width: chipLabel.implicitWidth + 26; height: 30; radius: 15
         color: active ? tone : chipHover.hovered ? S.Theme.hover : S.Theme.control
         Text {
-            id: chipLabel; anchors.centerIn: parent; text: parent.text; color: parent.active ? "#ffffff" : S.Theme.text
+            id: chipLabel; anchors.centerIn: parent; text: parent.text; color: parent.active ? (Qt.colorEqual(parent.tone, S.Theme.accent) ? S.Theme.accentText : S.Theme.tintText) : S.Theme.text
             font.family: S.Theme.font; font.pixelSize: S.Theme.fontBody; font.weight: parent.active ? Font.DemiBold : Font.Normal
         }
         HoverHandler { id: chipHover; cursorShape: Qt.PointingHandCursor }

@@ -36,7 +36,9 @@ QtObject {
     readonly property color textDisabled:    dark ? "#6b7480" : "#9aa5b3"
     readonly property color placeholder:     dark ? "#8b94a1" : "#8792a2"
     readonly property color accent:          "#609bc5"
-    readonly property color accentText:      "#ffffff"
+    readonly property color accentText:      "#13202b"
+    readonly property color tintText:        "#ffffff"
+    readonly property color dangerText:      "#ffffff"
     readonly property color accentAlternate: "#4f86ad"
     readonly property color selection:       dark ? "#4d609bc5" : "#40609bc5"
     readonly property color selectionText:   dark ? "#ffffff" : "#1d4f75"
@@ -56,7 +58,7 @@ QtObject {
     readonly property color alternateBase:   dark ? "#252a32" : "#f0f3f8"
 
     // Noms des couleurs (Gallery, essais)
-    readonly property var colorNames: ["window", "sidebar", "card", "cardHover", "field", "view", "menu", "menuBorder", "tooltip", "tooltipText", "shadow", "scrim", "raised", "track", "knob", "control", "hover", "island", "dock", "titlebar", "header", "line", "border", "sideEdge", "islandLine", "text", "textSecondary", "textDisabled", "placeholder", "accent", "accentText", "accentAlternate", "selection", "selectionText", "link", "visited", "danger", "dangerSoft", "warning", "success", "warm", "glyph", "bevelLight", "bevelMidlight", "bevelMid", "bevelDark", "bevelShadow", "alternateBase"]
+    readonly property var colorNames: ["window", "sidebar", "card", "cardHover", "field", "view", "menu", "menuBorder", "tooltip", "tooltipText", "shadow", "scrim", "raised", "track", "knob", "control", "hover", "island", "dock", "titlebar", "header", "line", "border", "sideEdge", "islandLine", "text", "textSecondary", "textDisabled", "placeholder", "accent", "accentText", "tintText", "dangerText", "accentAlternate", "selection", "selectionText", "link", "visited", "danger", "dangerSoft", "warning", "success", "warm", "glyph", "bevelLight", "bevelMidlight", "bevelMid", "bevelDark", "bevelShadow", "alternateBase"]
 
     // Pastels des rubriques (Musubi, réglages)
     readonly property var tints: ({ home: "#8fa6c2", dock: "#6fa9d8", appearance: "#b89ad8", network: "#5fb0e6", screen: "#6cc0a0", sound: "#e8998a", input: "#9aa6b8", notifications: "#e3b264", power: "#7cbf7a" })

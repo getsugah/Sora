@@ -1,5 +1,5 @@
 {
-  "_doc": "Source unique du design de Sora. Ne pas recopier ces valeurs : python3 ui/tokens/generate.py régénère Theme.qml, le C++ (décoration, Qt Widgets), qt6ct, KDE et GTK. Couleurs : une valeur, ou {dark, light}. #AARRGGBB pour la transparence.",
+  "_doc": "Source unique du design de Sora. Ne pas recopier ces valeurs : python3 ui/tokens/generate.py régénère Theme.qml, le C++ (décoration, Qt Widgets), qt6ct, KDE et GTK. Couleurs : une valeur, ou {dark, light}. #AARRGGBB pour la transparence. accentText : texte sur l'accent (foncé, WCAG AA) ; tintText / dangerText : blanc sur pastilles colorées et sur le rouge.",
   "color": {
     "window": {
       "dark": "#2a2f37",
@@ -112,7 +112,9 @@
       "light": "#8792a2"
     },
     "accent": "#609bc5",
-    "accentText": "#ffffff",
+    "accentText": "#13202b",
+    "tintText": "#ffffff",
+    "dangerText": "#ffffff",
     "accentAlternate": "#4f86ad",
     "selection": {
       "dark": "#4d609bc5",

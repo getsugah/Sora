@@ -81,7 +81,7 @@ Item {
             Rectangle {
                 width: 20; height: 20; radius: 10; y: 3
                 x: toggle.on ? parent.width - width - 3 : 3
-                color: toggle.on ? "#ffffff" : S.Theme.textSecondary
+                color: toggle.on ? S.Theme.knob : S.Theme.textSecondary
                 Behavior on x { NumberAnimation { duration: S.Theme.durationFast } }
             }
         }
@@ -100,7 +100,7 @@ Item {
         radius: 16
         color: on ? S.Theme.accent : S.Theme.control
         Behavior on color { ColorAnimation { duration: S.Theme.durationFast } }
-        readonly property color ink: on ? "#ffffff" : S.Theme.text
+        readonly property color ink: on ? S.Theme.accentText : S.Theme.text
         C.AbstractButton {
             id: body
             width: tile.more ? parent.width - 34 : parent.width; height: parent.height
@@ -111,7 +111,7 @@ Item {
             background: Rectangle {
                 radius: 16
                 color: body.down ? "#22000000" : body.hovered ? "#14ffffff" : "transparent"
-                border.color: body.visualFocus ? (tile.on ? "#ffffff" : S.Theme.accent) : "transparent"
+                border.color: body.visualFocus ? (tile.on ? S.Theme.accentText : S.Theme.accent) : "transparent"
             }
             contentItem: Item {
                 C.ToolButton {
@@ -124,7 +124,7 @@ Item {
                 Column {
                     x: 42; width: parent.width - 46; anchors.verticalCenter: parent.verticalCenter
                     Label { width: parent.width; text: tile.label; color: tile.ink; font.weight: Font.DemiBold }
-                    Label { width: parent.width; text: tile.detail; color: tile.on ? "#e6ffffff" : S.Theme.textSecondary; font.pixelSize: S.Theme.fontSmall }
+                    Label { width: parent.width; text: tile.detail; color: tile.on ? Qt.alpha(S.Theme.accentText, 0.8) : S.Theme.textSecondary; font.pixelSize: S.Theme.fontSmall }
                 }
             }
         }
@@ -137,7 +137,7 @@ Item {
             background: Rectangle {
                 radius: 16
                 color: arrow.down ? "#22000000" : arrow.hovered ? "#14ffffff" : "transparent"
-                border.color: arrow.visualFocus ? (tile.on ? "#ffffff" : S.Theme.accent) : "transparent"
+                border.color: arrow.visualFocus ? (tile.on ? S.Theme.accentText : S.Theme.accent) : "transparent"
                 Rectangle { width: 1; height: 26; anchors.verticalCenter: parent.verticalCenter; color: tile.on ? "#40ffffff" : S.Theme.border }
             }
             contentItem: Item {
@@ -240,7 +240,7 @@ Item {
                 x: slider.leftPadding + slider.visualPosition * (slider.availableWidth - width)
                 y: slider.topPadding + slider.availableHeight / 2 - height / 2
                 width: 18; height: 18; radius: 9
-                color: "#ffffff"
+                color: S.Theme.knob
                 border.color: slider.visualFocus ? S.Theme.accent : "#33000000"
                 border.width: slider.visualFocus ? 2 : 1
             }
