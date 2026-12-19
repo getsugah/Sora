@@ -1,4 +1,5 @@
 #include "hibiki.h"
+#include "tools.h"
 #include "gameshift.h"
 #include "gaming.h"
 #include "backup.h"
@@ -151,7 +152,7 @@ private:
 
 int main(int argc, char **argv) {
     // Conserver les modules autonomes et les liens encore gérés par GTK.
-    const QStringList routes{"desktop", "notifications", "hako", "power", "home", "machine", "connections", "bluetooth", "sound", "screens", "input", "datetime", "apps", "autostart", "kura", "inku", "services", "hajime", "sobi", "tsunagu", "hashi", "kudo", "mamori", "kaeru", "gaming", "gameshift"};
+    const QStringList routes{"desktop", "notifications", "hako", "power", "home", "machine", "connections", "bluetooth", "sound", "screens", "input", "datetime", "apps", "autostart", "kura", "inku", "services", "hajime", "sobi", "tsunagu", "hashi", "kudo", "mamori", "kaeru", "gaming", "gameshift", "profiles", "history", "modules", "about"};
     QString route = "home";
     QStringList outgoing;
     if (argc > 1) {
@@ -190,6 +191,7 @@ int main(int argc, char **argv) {
     Gaming gaming;
     GameShift gameShift;
     Hibiki hibiki;
+    Tools tools;
     SessionServices sessionServices;
     XdgSettings appSettings;
     AudioDevices soundDevices;
@@ -201,6 +203,7 @@ int main(int argc, char **argv) {
     attachSoraTheme(view.engine(), &theme);
     auto *ctx = view.rootContext();
     ctx->setContextProperty("hibikiApi", &hibiki);
+    ctx->setContextProperty("toolsApi", &tools);
     ctx->setContextProperty("gameShiftApi", &gameShift);
     ctx->setContextProperty("gamingApi", &gaming);
     ctx->setContextProperty("backupApi", &backup);

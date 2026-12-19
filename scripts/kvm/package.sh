@@ -41,7 +41,7 @@ install -m755 "$build"/{sora-probe,sora-sample} scripts/kvm/start-desktop "$lib/
 # Interface Qt de Sora. Repli GTK pour les pages en cours de portage et les commandes Hashi.
 install -m755 "$build/musubi/musubi-qt" "$lib/musubi"
 install -m644 experiments/musubi/Navigation.js experiments/musubi/PageTabs.qml "$lib/"
-install -m644 experiments/musubi/{Musubi,Radios,Sound,Screens,HakoClicks,InputSettings,DateSettings,GameShiftSettings,GamingSettings,BackupSettings,MaintenanceSettings,DriverSettings,HashiSettings,SharingSettings,PeripheralSettings,BootSettings,ServiceSettings,PrintSettings,DiskSettings,ApplicationSettings}.qml "$lib/"
+install -m644 experiments/musubi/{Musubi,ToolSettings,Radios,Sound,Screens,HakoClicks,InputSettings,DateSettings,GameShiftSettings,GamingSettings,BackupSettings,MaintenanceSettings,DriverSettings,HashiSettings,SharingSettings,PeripheralSettings,BootSettings,ServiceSettings,PrintSettings,DiskSettings,ApplicationSettings}.qml "$lib/"
 install -m755 ../musubi-sora/target/debug/musubi "$lib/musubi-gtk"
 install -m755 scripts/kvm/sora-session "$root/usr/bin/"
 # Thèmes de démarrage (GRUB, Plymouth), activés par sora-boot-theme (installateur).

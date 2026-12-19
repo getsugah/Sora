@@ -1,10 +1,10 @@
 add_library(musubi-xdg STATIC xdgsettings.cpp xdgsettings.h)
 target_link_libraries(musubi-xdg PUBLIC Qt6::Core PRIVATE PkgConfig::GIO)
-add_executable(musubi-qt main.cpp hibiki.h gameshift.h gaming.h backup.h maintenance.h drivers.h hashi.h sharing.h peripheralsettings.h bootsettings.h services.h modulesettings.h printsettings.h disksettings.h ../panel/audiodevices.h ../common/soratheme.h)
+add_executable(musubi-qt main.cpp hibiki.h tools.h gameshift.h gaming.h backup.h maintenance.h drivers.h hashi.h sharing.h peripheralsettings.h bootsettings.h services.h modulesettings.h printsettings.h disksettings.h ../panel/audiodevices.h ../common/soratheme.h)
 target_link_libraries(musubi-qt PRIVATE Qt6::Quick Qt6::DBus musubi-xdg)
 target_compile_definitions(musubi-qt PRIVATE SORA_UI_DIR="${SORA_UI_IMPORT_DIR}"
     MUSUBI_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
-foreach(page home desktop hako power notifications machine connections bluetooth sound screens input datetime apps autostart kura inku services hajime sobi tsunagu hashi kudo mamori kaeru gaming gameshift)
+foreach(page home desktop hako power notifications machine connections bluetooth sound screens input datetime apps autostart kura inku services hajime sobi tsunagu hashi kudo mamori kaeru gaming gameshift profiles history modules about)
     add_test(NAME musubi-${page} COMMAND musubi-qt --sora ${page})
     set_tests_properties(musubi-${page} PROPERTIES TIMEOUT 10
         ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QUICK_BACKEND=software;MUSUBI_QT_CAPTURE=${CMAKE_CURRENT_BINARY_DIR}/${page}.png"
@@ -61,6 +61,9 @@ add_test(NAME musubi-gaming-actions COMMAND musubi-gaming-test)
 add_executable(musubi-gameshift-test gameshift-test.cpp gameshift.h)
 target_link_libraries(musubi-gameshift-test PRIVATE Qt6::Core)
 add_test(NAME musubi-gameshift-launch COMMAND musubi-gameshift-test)
+add_executable(musubi-tools-test tools-test.cpp tools.h)
+target_link_libraries(musubi-tools-test PRIVATE Qt6::Core)
+add_test(NAME musubi-tools-actions COMMAND musubi-tools-test)
 add_executable(musubi-navigation-test navigation-test.cpp hibiki.h modulesettings.h)
 target_link_libraries(musubi-navigation-test PRIVATE Qt6::Qml)
 add_test(NAME musubi-navigation COMMAND musubi-navigation-test ${CMAKE_CURRENT_SOURCE_DIR}/Navigation.js)

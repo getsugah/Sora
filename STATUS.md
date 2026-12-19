@@ -1,8 +1,8 @@
 # État du projet
 
-## Résumé (au 19 décembre 2026, preview76)
+## Résumé (au 19 décembre 2026, preview77)
 
-**Version installée sur le PC de Getsugah** — `sora-session 0.1~preview76`. Les changements des previews 56 à 76 sont locaux, sur la base de `d26a7b0`, sans nouveau commit. Les sources de `experiments/musubi/` et plusieurs en-têtes communs sont encore non suivis par Git.
+**Version installée sur le PC de Getsugah** — `sora-session 0.1~preview77`. Les previews 56 à 76 (Codex) sont dans le commit `de432f8`, la preview77 dans le commit suivant. Rien n’est poussé.
 
 **Musubi Qt en cours de portage.** La maquette V2 de `design/maquettes/musubi/v2/` guide l’interface. L’accueil résume la machine et donne accès aux actions courantes. Les six rubriques regroupent les réglages par usage. Le principe reste la détection automatique avec une action directe quand elle est possible.
 
@@ -21,12 +21,11 @@
 - **Preview74** — Entretien → Sauvegarde en Qt avec Kaeru, destination, restauration et conservation.
 - **Preview75** — Applications → Jeux en Qt avec Gaming, Steam et Proton, Vulkan et performances.
 - **Preview76** — Système → Matériel et performances en Qt, détection et lancement de GameShift.
+- **Preview77** — Outils en Qt (profils, historique avec annulation, modules, À propos), fonds d’écran personnels, son avancé, recherche par mots-clés et bouton Retour. Les modules masqués quittent le menu et la recherche.
 
-Dans la preview76 installée, les 25 entrées principales ont une page Qt. Les réglages audio avancés, le mot de passe Samba, certaines options de démarrage et les accès de secours ouvrent encore Musubi GTK. La version GTK est conservée pour les essais ultérieurs sur Fedora. Le journal détaillé des déploiements figure en fin de fichier.
+Les 29 entrées ont une page Qt. Le mot de passe Samba, certaines options de démarrage et les accès de secours ouvrent encore Musubi GTK. La version GTK est conservée pour les essais ultérieurs sur Fedora. Le journal détaillé des déploiements figure en fin de fichier.
 
-**Pause du 19 décembre — preview77 en chantier.** Modifications locales sur `d26a7b0`, sans commit. Ajout de fonds d’écran personnels, son avancé via Hibiki, recherche par mots-clés avec ouverture du bon onglet, bouton Retour et onglets communs. Les réglages du clic et de l’horloge sont regroupés dans Hako et Date et heure. Les 44 tests Musubi passent. Contrôle visuel hors écran sur le PC pour le bureau, les notifications, l’énergie et le son avancé. Aucun paquet preview77 construit ou installé.
-
-**À reprendre** — L’audit de la maquette V2 a révélé que les 25 pages ne couvrent pas encore les outils GTK. Créer la page Qt Outils avec profils, historique et annulation, gestion des modules et À propos. Voir la dernière entrée de `REPRISE.md` pour les commandes et les limites.
+**À reprendre** — Finir l’audit de parité GTK et Qt : mot de passe Samba et options de démarrage encore dans Musubi GTK, puis décider du sort de l’entrée « Musubi GTK » du menu.
 
 **Fondations (14–15 décembre, surtout Codex).** KWin Wayland validé seul, sans Plasma (fenêtres, focus, XWayland, vue d'ensemble). Prototypes du panneau, du dock (Minato) et de la vue des fenêtres (mosaïque, réorganisation). Maquettes V1, V2, puis V3 « Intention » retenue. Dépôt Git et documents de référence (décisions, design, interactions).
 
@@ -990,3 +989,11 @@ Base d26a7b0, sans commit. Page `--sora gaming` via musubictl, onglets Steam et 
 Base d26a7b0, sans commit. Page `--sora gameshift` et `--module gameshift` en Qt. Découverte des exécutables et AppImages locales, choix mémorisé et résumé matériel. GameShift conserve sa propre fenêtre. Les 25 entrées principales de Musubi ont une route Qt.
 
 `cmake --build /tmp/tmp.gEWF9DZ2oA --target musubi-qt musubi-gameshift-test -j3`, puis `ctest --test-dir /tmp/tmp.gEWF9DZ2oA -R '^musubi-' -j4 --output-on-failure` réussis (43/43). Lancement simulé avec exécutable temporaire, détection de l’AppImage dans Téléchargements vérifiée hors écran sur sora sans lancer GameShift. Paquet dérivé de preview75 via dpkg-deb, installé avec apt-get --no-remove. SHA-256 et lancement de la page installée vérifiés. Suite prévue : audit de parité GTK, doublons et harmonisation des pages Qt.
+
+## 19 décembre 2026 — Claude Code, Musubi Qt, Outils (preview77)
+
+Reprise après l’arrêt de Codex. Son travail est d’abord committé tel quel (`de432f8`), avec les cinq couleurs du bandeau d’accueil justifiées (test « couleurs » en échec avant). Ajout de `experiments/musubi/tools.h`, `ToolSettings.qml`, `tools-test.cpp` ; routes `--sora profiles|history|modules|about`. Messages de musubictl débarrassés de leurs conseils de terminal pour toutes les pages de modules.
+
+`cmake --build /tmp/tmp.gEWF9DZ2oA -j8` et `ctest -j4` réussis (62/62). Paquet construit par `scripts/kvm/package.sh`, installé dans la VM et sur le PC (SHA-256 du binaire identique au paquet, page Historique rendue hors écran sur le PC).
+
+Essais réels en VM, avec la fenêtre de mot de passe Sora : masquer puis réafficher Inku (la page quitte la rubrique Appareils), appliquer le profil Développement (échec « Aucun SSD détecté » bien annoncé), annuler la limite des journaux. Non testé : désinstaller et installer un module, annulation d’un réglage personnel. Les actions des autres pages Musubi restent à essayer en VM, comme noté par Codex.

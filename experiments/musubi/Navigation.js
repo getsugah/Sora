@@ -23,6 +23,10 @@ var topics = {
     hajime: ["temps durée","noyau noyaux linux iommu","grub délai menu","journal erreurs"],
     mamori: ["diagnostic rapport","mise à jour mises à jour réparation","nettoyage cache trim journaux","zram ramdisk mémoire compressée swappiness"],
     kudo: ["pilote microcode","opencl rocm hip calcul gpu","sources dépôts non libres"],
+    profiles: ["usage quotidien jeux développement serveur"],
+    history: ["annuler modification journal des réglages"],
+    modules: ["installer désinstaller masquer afficher"],
+    about: ["version licence"],
     kaeru: ["sauvegarde automatique","restaurer restauration récupérer","conservation copies temporaires"]
 }
 function normalize(text) {

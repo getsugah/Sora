@@ -15,10 +15,10 @@ Rectangle {
     readonly property var groups: [
         ["home","Accueil","home"], ["desk","Bureau","desktop"], ["devices","Appareils","screen"],
         ["net","Réseau et partage","network"], ["applications","Applications","grid"],
-        ["system","Système","sliders"], ["care","Entretien","tool"]
+        ["system","Système","sliders"], ["care","Entretien","tool"], ["tools","Outils","more"]
     ]
     // Rubrique, identifiant, titre, icône et description.
-    readonly property var links: [
+    readonly property var allLinks: [
         ["home","machine","Cet ordinateur","info","Processeur, mémoire, stockage"],
         ["desk","desktop","Bureau et dock","palette","Thème, fond d’écran et barre du haut"],
         ["desk","hako","Hako · Fichiers","folder","Simple clic ou double clic"],
@@ -43,9 +43,15 @@ Rectangle {
         ["system","services","Services","tool","Système, session et démarrage automatique"],
         ["care","mamori","Santé et mises à jour","refresh","Diagnostic, mémoire, TRIM et nettoyage"],
         ["care","kudo","Pilotes et micrologiciels","tool","Matériel, microcode, OpenCL, ROCm et sources"],
-        ["care","kaeru","Sauvegarde","drive","Copies automatiques et restauration"]
+        ["care","kaeru","Sauvegarde","drive","Copies automatiques et restauration"],
+        ["tools","profiles","Profils d’utilisation","star","Plusieurs réglages appliqués en une fois"],
+        ["tools","history","Historique des modifications","list","Consulter et annuler"],
+        ["tools","modules","Modules","grid","Installer, masquer ou désinstaller"],
+        ["tools","about","À propos de Musubi","info","Versions"]
     ]
-    readonly property var detail: links.find(x => x[1] === page)
+    // Le son reste accessible : seules ses options avancées dépendent du module Hibiki.
+    readonly property var links: allLinks.filter(x => !toolsApi.hidden.includes(x[1]))
+    readonly property var detail: allLinks.find(x => x[1] === page)
     readonly property string group: detail ? detail[0] : page
     readonly property bool searching: search.text.trim().length > 0
     readonly property var results: searching ? Navigation.search(links,search.text) : links.filter(x => x[0] === page)
@@ -70,7 +76,7 @@ Rectangle {
     function send(key, value) { centerApi.request({key:key, value:value}) }
     function openLink(link) { go(link[1],link[5] || 0) }
     function read() { centerApi.request({key:"read"}) }
-    Component.onCompleted: read()
+    Component.onCompleted: { read(); if (group !== "tools") toolsApi.refresh() }
     Connections {
         target: root.Window.window
         function onActiveChanged() { if (root.Window.active) root.read() }
@@ -125,6 +131,7 @@ Rectangle {
                 onLoaded: if (!root.searching && item && item.tab !== undefined) item.tab = root.requestedTab
                 width: parent.width
                 sourceComponent: root.searching ? listing : root.page === "home" ? home :
+                    root.detail && root.group === "tools" ? toolsPage :
                     root.page === "gameshift" ? gameShiftPage :
                     root.page === "gaming" ? gamingPage :
                     root.page === "kaeru" ? backupPage :
@@ -250,8 +257,8 @@ Rectangle {
             }
             S.Title { text: "Accès rapides" }
             Repeater {
-                model: ["hako","bluetooth","inku","mamori","sound"]
-                Link { required property string modelData; entry: root.links.find(x => x[1] === modelData) }
+                model: ["hako","bluetooth","inku","mamori","sound"].filter(id => root.links.some(x => x[1] === id))
+                Link { required property string modelData; entry: root.allLinks.find(x => x[1] === modelData) }
             }
         }
     }
@@ -266,6 +273,7 @@ Rectangle {
         }
     }
     Component { id: hako; HakoClicks {} }
+    Component { id: toolsPage; ToolSettings { section: root.page } }
     Component { id: gameShiftPage; GameShiftSettings { onNavigate: page => root.go(page) } }
     Component { id: gamingPage; GamingSettings { onNavigate: page => root.go(page) } }
     Component { id: backupPage; BackupSettings {} }

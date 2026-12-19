@@ -4,6 +4,14 @@
 #include <QTimer>
 #include <QVariantMap>
 
+// Compte rendu de musubictl sans ses marques ni ses conseils destinés au terminal.
+inline QString outcomeText(QString text) {
+    text = text.trimmed();
+    if (text.contains("Autorisation refusée")) return "Autorisation refusée ou annulée.";
+    if (text.startsWith("✔") || text.startsWith("✖")) text = text.mid(1).trimmed();
+    return text.replace("\n✔ ", "\n").replace("\n✖ ", "\nÉchec : ");
+}
+
 class ModuleSettings : public QObject {
     Q_OBJECT
     Q_PROPERTY(QVariantMap items READ items NOTIFY changed)
@@ -45,6 +53,7 @@ public:
             if (writing) {
                 feedback = QString::fromUtf8(output).trimmed();
                 if (!ok && !error.isEmpty()) feedback = error;
+                feedback = outcomeText(feedback);
                 if (feedback.isEmpty()) feedback = ok ? "Opération terminée." : "Opération impossible.";
                 start({"show", module, "--json"}, false);
                 return;

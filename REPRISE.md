@@ -1117,3 +1117,11 @@ Compilation ciblée avec `cmake --build /tmp/tmp.gEWF9DZ2oA --target musubi-qt m
 Reprendre avec `design/maquettes/musubi/v2/Inventaire.txt` et les pages profiles, history, modules de `../musubi-sora/crates/musubi-gtk/src/pages/`. La page Outils Qt reste à créer. Prévoir un aperçu des profils et une confirmation avant application ou annulation. `musubictl profiles` produit du texte. `musubictl history 100 --json` et `musubictl modules --json` renvoient des tableaux. Respecter les conditions d’annulation de `musubi-core/src/journal.rs` et masquer les modules désactivés dans la navigation. Ajouter À propos avec `musubictl version`. Poursuivre ensuite l’audit Samba et démarrage.
 
 Le script `scripts/kvm/package.sh` prépare la version 77. Aucun .deb 77 construit ni déployé. Si les temporaires existent encore, `/tmp/sora77-stage-path` indique le dossier contenant p77 dérivé de la preview76. Actualiser le binaire et les fichiers QML et JS depuis les sources avant empaquetage. Ne pas réutiliser la copie distante modifiée pour les captures. Relancer les tests, vérifier le paquet et son installation à la reprise.
+
+## 19 décembre 2026 — Claude Code, Musubi Qt, Outils (preview77)
+
+Commits : `de432f8` (travail de Codex), puis la page Outils. `Tools` lit à la suite `musubictl modules --json`, `history 100 --json`, `profiles` (texte, analysé par `parseProfiles`) et `version` ; ces lectures se font aussi à l’ouverture de Musubi pour masquer les modules absents. Une action n’est lancée que si le dernier relevé l’autorise ; l’annulation suit `HistoryEntry::undoable`. La page Son reste visible même si Hibiki est masqué.
+
+Essai en VM : lancer Musubi par `systemd-run --user -E WAYLAND_DISPLAY=wayland-0 -E QT_QPA_PLATFORM=wayland /usr/lib/sora/musubi --sora modules`. Lancé directement par SSH, il n’appartient pas à la session et polkit refuse sans demander le mot de passe. Dans une commande SSH, `pkill -x musubi`, jamais `pkill -f` (il tue la commande elle-même). La VM est en anglais : le texte polkit y apparaît en anglais, la traduction française existe dans le fichier d’actions.
+
+Installé sur le PC par apt-get --no-remove, session non redémarrée. Suite : parité GTK (mot de passe Samba, options de démarrage), puis greeter et vue d’ensemble KWin sur les jetons.
