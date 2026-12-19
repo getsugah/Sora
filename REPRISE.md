@@ -1179,3 +1179,7 @@ Fichiers : ui/qtstyle/sorastyle.cpp, experiments/kotoba/kotoba.cpp. Paquet : /tm
 ## 19 décembre 2026 — Claude Code, preview83
 
 Fichiers : Minato.qml, panel/applications.cpp, panel/desktop.h, panel/main.cpp, overview (main.qml, DockLayout.js). Publiée avec `scripts/depot/publier.sh`. Détails dans STATUS.md.
+
+## 19 décembre 2026 — Claude Code, Kura et g933ctl
+
+`scripts/depot/publier.sh` accepte aussi kura et g933ctl. Kura est construit dans ../kura/.claude/worktrees/kura-v0.1. Détails dans STATUS.md.
