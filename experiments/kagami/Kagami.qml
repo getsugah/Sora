@@ -542,4 +542,10 @@ Rectangle {
             }
         }
     }
+    // Visionneuse : photo précédente et suivante.
+    NavButtons {
+        enabled: root.viewing && !menu.visible
+        onBack: root.step(-1)
+        onForward: root.step(1)
+    }
 }

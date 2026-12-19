@@ -56,21 +56,35 @@ Rectangle {
     readonly property bool searching: search.text.trim().length > 0
     readonly property var results: searching ? Navigation.search(links,search.text) : links.filter(x => x[0] === page)
     property var history: []
+    property var future: []
     property int requestedTab: 0
     function go(id,tab = 0,remember = true) {
+        if (page !== id) future = []
         if (!remember) history = []
-        else if (page !== id) history = history.concat([{page:page,tab:content.item?.tab || 0}]).slice(-24)
+        else if (page !== id) history = history.concat([place()]).slice(-24)
         requestedTab = tab
         page = id
         search.text = ""
         scroll.contentY = 0
     }
+    function place() { return {page:page,tab:content.item?.tab || 0} }
     function back() {
         if (searching) { search.text = ""; return }
         const previous = history.length ? history[history.length-1] : null
+        if (!previous && page === "home") return
         history = history.slice(0,-1)
+        future = future.concat([place()])
         requestedTab = previous ? previous.tab : 0
         page = previous ? previous.page : detail ? group : "home"
+        scroll.contentY = 0
+    }
+    function forward() {
+        if (searching || !future.length) return
+        const next = future[future.length-1]
+        future = future.slice(0,-1)
+        history = history.concat([place()]).slice(-24)
+        requestedTab = next.tab
+        page = next.page
         scroll.contentY = 0
     }
     function send(key, value) { centerApi.request({key:key, value:value}) }
@@ -83,6 +97,7 @@ Rectangle {
     }
     Shortcut { sequence: "Ctrl+F"; onActivated: search.focusAndSelect() }
     Shortcut { sequence: "Alt+Left"; onActivated: root.back() }
+    Shortcut { sequence: "Alt+Right"; onActivated: root.forward() }
     Rectangle {
         id: side
         width: 226; height: parent.height; color: S.Theme.sidebar
@@ -389,4 +404,5 @@ Rectangle {
             }
         }
     }
+    S.NavButtons { onBack: root.back(); onForward: root.forward() }
 }

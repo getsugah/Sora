@@ -84,6 +84,12 @@ int main(int argc, char **argv) {
         } else if (w[0] == "down" || w[0] == "up" || w[0] == "rdown" || w[0] == "rup") {
             ei_device_button_button(btn, w[0].startsWith('r') ? BTN_RIGHT : BTN_LEFT, w[0].endsWith("down"));
             ei_device_frame(btn, ei_now(ctx));
+        } else if (w[0] == "side" && w.size() == 2) {   // side back|forward : clic d'un bouton latéral
+            for (bool down : {true, false}) {
+                ei_device_button_button(btn, w[1] == "back" ? BTN_SIDE : BTN_EXTRA, down);
+                ei_device_frame(btn, ei_now(ctx));
+                pump(40);
+            }
         } else if ((w[0] == "press" || w[0] == "release") && w.size() == 2 && code(w[1]) >= 0) {
             if (!kbd) { fprintf(stderr, "pas de clavier EIS\n"); return 4; }
             ei_device_keyboard_key(kbd, code(w[1]), w[0] == "press");

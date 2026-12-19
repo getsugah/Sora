@@ -1,8 +1,8 @@
 # État du projet
 
-## Résumé (au 19 décembre 2026, preview77)
+## Résumé (au 19 décembre 2026, preview78)
 
-**Version installée sur le PC de Getsugah** — `sora-session 0.1~preview77`. Les previews 56 à 76 (Codex) sont dans le commit `de432f8`, la preview77 dans le commit suivant. Rien n’est poussé.
+**Version installée sur le PC de Getsugah** — `sora-session 0.1~preview78`. Les previews 56 à 76 (Codex) sont dans le commit `de432f8`, les suivantes ont chacune leur commit. Rien n’est poussé.
 
 **Musubi Qt en cours de portage.** La maquette V2 de `design/maquettes/musubi/v2/` guide l’interface. L’accueil résume la machine et donne accès aux actions courantes. Les six rubriques regroupent les réglages par usage. Le principe reste la détection automatique avec une action directe quand elle est possible.
 
@@ -997,3 +997,9 @@ Reprise après l’arrêt de Codex. Son travail est d’abord committé tel quel
 `cmake --build /tmp/tmp.gEWF9DZ2oA -j8` et `ctest -j4` réussis (62/62). Paquet construit par `scripts/kvm/package.sh`, installé dans la VM et sur le PC (SHA-256 du binaire identique au paquet, page Historique rendue hors écran sur le PC).
 
 Essais réels en VM, avec la fenêtre de mot de passe Sora : masquer puis réafficher Inku (la page quitte la rubrique Appareils), appliquer le profil Développement (échec « Aucun SSD détecté » bien annoncé), annuler la limite des journaux. Non testé : désinstaller et installer un module, annulation d’un réglage personnel. Les actions des autres pages Musubi restent à essayer en VM, comme noté par Codex.
+
+## 19 décembre 2026 — Claude Code, boutons latéraux de la souris (preview78)
+
+Demande de Getsugah : boutons retour et suivant de la souris dans l’interface. Composant `Sora.UI/NavButtons.qml`, branché dans Hako (dossier précédent et suivant, dans le panneau survolé), Musubi, Tana, Kagami (photo précédente et suivante), Tsutsumi (retour : dossier parent) et le centre de contrôle (retour). Musubi et Tana gagnent un historique « suivant » et Alt+Droite. Dans Tana, retour ferme d’abord l’image agrandie.
+
+ctest 62/62. Vérifié en VM par de vrais clics latéraux (retour puis suivant) : Hako, Musubi, Tana, Kagami. Non essayés : Tsutsumi, centre de contrôle, double panneau de Hako. Installé sur le PC ; la MX Master 2S y déclare BTN_SIDE et BTN_EXTRA, appui réel à confirmer par Getsugah. Myaku, Fude et Kotoba n’ont pas de navigation à parcourir.

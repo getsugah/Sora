@@ -9,12 +9,13 @@ Rectangle {
     readonly property string windowTitle: "Tana"
     Window.onWindowChanged: if (Window.window) Window.window.title = windowTitle
 
-    // Navigation : page courante et historique (bouton Retour, Alt+Gauche).
+    // Navigation : page courante et historique (bouton Retour, Alt+Gauche et Alt+Droite, boutons latéraux de la souris).
     property string page: typeof startPage === "string" ? startPage : "discover"
     property string categoryKey
     property string categoryFilter
     property string query
     property var history: []
+    property var future: []
     property string installedFilter: ""
     readonly property color fallbackTint: "#5b6b84"  // fixe : fond de l'icône de repli
     readonly property color flathubTone: "#7aa7e0"  // fixe : couleur d'identité de la source
@@ -22,16 +23,28 @@ Rectangle {
     readonly property color appimageTone: "#9fb6c9"  // fixe : couleur d'identité de la source
 
     function go(p, keepHistory) {
-        if (keepHistory !== false && (p !== page || p === "app")) history = history.concat([{ page: page, key: categoryKey, filter: categoryFilter, id: tana.current.id || "" }])
+        if (keepHistory !== false && (p !== page || p === "app")) { history = history.concat([place()]); future = [] }
         page = p
+    }
+    function place() { return { page: page, key: categoryKey, filter: categoryFilter, id: tana.current.id || "" } }
+    function restore(h) {
+        categoryKey = h.key; categoryFilter = h.filter
+        if (h.page === "app" && h.id) tana.openApp(h.id)
+        page = h.page
     }
     function back() {
         if (!history.length) return
         const h = history[history.length - 1]
         history = history.slice(0, -1)
-        categoryKey = h.key; categoryFilter = h.filter
-        if (h.page === "app" && h.id) tana.openApp(h.id)
-        page = h.page
+        future = future.concat([place()])
+        restore(h)
+    }
+    function forward() {
+        if (!future.length) return
+        const h = future[future.length - 1]
+        future = future.slice(0, -1)
+        history = history.concat([place()])
+        restore(h)
     }
     function openApp(id) { tana.openApp(id); go("app") }
     function openCategory(key) { categoryKey = key; categoryFilter = ""; go("category") }
@@ -40,6 +53,7 @@ Rectangle {
 
     Keys.onPressed: e => {
         if ((e.modifiers & Qt.AltModifier) && e.key === Qt.Key_Left) { back(); e.accepted = true }
+        else if ((e.modifiers & Qt.AltModifier) && e.key === Qt.Key_Right) { forward(); e.accepted = true }
         else if ((e.modifiers & Qt.ControlModifier) && e.key === Qt.Key_F) { searchInput.forceActiveFocus(); e.accepted = true }
     }
     Component.onCompleted: forceActiveFocus()
@@ -132,7 +146,7 @@ Rectangle {
             Column {
                 id: sideColumn
                 x: 10; width: side.width - 20; spacing: 2
-                S.SidebarItem { icon: "star"; label: "Découvrir"; selected: root.page === "discover" || root.page === "search"; onClicked: { root.history = []; root.page = "discover" } }
+                S.SidebarItem { icon: "star"; label: "Découvrir"; selected: root.page === "discover" || root.page === "search"; onClicked: { root.history = []; root.future = []; root.page = "discover" } }
                 Item {
                     width: parent.width; height: updItem.height
                     S.SidebarItem { id: updItem; icon: "refresh"; label: "Mises à jour"; selected: root.page === "updates"; onClicked: root.go("updates") }
@@ -958,5 +972,9 @@ Rectangle {
                 else if (k === "installedFilter") root.installedFilter = v
             }
         }
+    }
+    S.NavButtons {
+        onBack: if (viewer.visible) viewer.visible = false; else root.back()
+        onForward: if (!viewer.visible) root.forward()
     }
 }

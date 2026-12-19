@@ -49,7 +49,7 @@ Rectangle {
             tabs.remove(closing)
         }
         PointHandler {
-            acceptedButtons: Qt.LeftButton | Qt.RightButton
+            acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.BackButton | Qt.ForwardButton
             onActiveChanged: if (active) workspace.active = panel.number
         }
         ListModel { id: tabs }

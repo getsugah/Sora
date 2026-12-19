@@ -575,4 +575,5 @@ Item {
             }
         }
     }
+    S.NavButtons { onBack: root.back() }
 }

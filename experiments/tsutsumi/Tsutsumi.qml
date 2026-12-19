@@ -517,4 +517,8 @@ Rectangle {
             }
         }
     }
+    NavButtons {
+        enabled: root.browsing && !tsutsumi.askPassword && !menu.visible
+        onBack: tsutsumi.up()
+    }
 }

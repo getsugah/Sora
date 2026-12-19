@@ -1125,3 +1125,7 @@ Commits : `de432f8` (travail de Codex), puis la page Outils. `Tools` lit à la s
 Essai en VM : lancer Musubi par `systemd-run --user -E WAYLAND_DISPLAY=wayland-0 -E QT_QPA_PLATFORM=wayland /usr/lib/sora/musubi --sora modules`. Lancé directement par SSH, il n’appartient pas à la session et polkit refuse sans demander le mot de passe. Dans une commande SSH, `pkill -x musubi`, jamais `pkill -f` (il tue la commande elle-même). La VM est en anglais : le texte polkit y apparaît en anglais, la traduction française existe dans le fichier d’actions.
 
 Installé sur le PC par apt-get --no-remove, session non redémarrée. Suite : parité GTK (mot de passe Samba, options de démarrage), puis greeter et vue d’ensemble KWin sur les jetons.
+
+## 19 décembre 2026 — Claude Code, boutons latéraux de la souris (preview78)
+
+NavButtons : MouseArea au-dessus du contenu (z 1000) qui n’accepte que Qt.BackButton et Qt.ForwardButton ; clics ordinaires, molette et survol passent dessous. Les dialogues de Sora.Controls sont dans l’overlay, donc au-dessus. Nouvelle application à pages : ajouter `S.NavButtons { onBack: …; onForward: … }` à la racine. sora-pointer gagne `side back|forward`. Essais : application lancée par systemd-run --user, capture avant, après retour, après suivant. ctest 62/62, paquet preview78 installé sur la VM et le PC.

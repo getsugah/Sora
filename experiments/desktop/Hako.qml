@@ -865,4 +865,9 @@ Rectangle {
             }
         }
     }
+    S.NavButtons {
+        enabled: !root.modalOpen && !browser.busy
+        onBack: browser.move(-1)
+        onForward: browser.move(1)
+    }
 }
