@@ -1058,3 +1058,7 @@ Avec son accord : dépôt ajouté par `configurer.sh`, puis `apt-get install --o
 Retour de Getsugah après redémarrage de son PC en preview80 (noyau Liquorix 7.3.9) : tout fonctionne. Demande : nom du dock au-dessus de l'icône survolée, et non au centre. Fait : l'étiquette occupe une bande de la largeur de l'écran et suit `desktop.hintX` ; les messages généraux (`hintX` = -1) restent au centre.
 
 Vérifié : ctest 62/62 ; machine virtuelle en preview81, survol de quatre icônes fixes et disparition hors du dock. Non vérifié : plusieurs écrans, icônes épinglées, message « Copié », clics à travers la bande pendant qu'un message est affiché. Paquet non publié sur le dépôt : accord à demander.
+
+## 19 décembre 2026 — Claude Code, preview81 publiée
+
+preview81 publiée sur le dépôt Sora (deuxième version, `aptly publish update` vérifié) et validée par Getsugah sur son PC : « c'est nickel ». Prochaine étape proposée : ISO qui configure le dépôt.

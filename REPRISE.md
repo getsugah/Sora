@@ -1167,3 +1167,7 @@ Simulation `apt-get -s` relue avant la mise à jour réelle. Détails dans STATU
 ## 19 décembre 2026 — Claude Code, preview81
 
 Fichiers : DockHint.qml, Minato.qml, panel/desktop.h, panel/main.cpp. Paquet : /tmp/claude-1001/s/393867533734/p81/sora-session.deb, à publier avec `scripts/depot/publier.sh`. Détails dans STATUS.md.
+
+## 19 décembre 2026 — Claude Code, preview81 publiée
+
+`scripts/depot/publier.sh` avec le paquet preview81. Détails dans STATUS.md.
