@@ -1,0 +1,166 @@
+/* Thème GTK3 de Sora ({{var:title}}) : Adwaita intégré à GTK, recoloré aux jetons de Sora.
+   Adwaita GTK3 écrit ses couleurs en dur : les règles ci-dessous reprennent les éléments visibles
+   (fenêtres, barres de titre, vues, barres latérales, sélection, champs, boutons, cases, menus, bulles). */
+@import url("resource:///org/gtk/libgtk/theme/Adwaita/gtk-contained{{var:suffix}}.css");
+
+/* Couleurs nommées : lues par les applications qui dessinent elles-mêmes. */
+@define-color theme_bg_color {{css:window}};
+@define-color theme_fg_color {{css:text}};
+@define-color theme_base_color {{css:view}};
+@define-color theme_text_color {{css:text}};
+@define-color theme_selected_bg_color {{css:accent}};
+@define-color theme_selected_fg_color {{css:accentText}};
+@define-color insensitive_fg_color {{css:textDisabled}};
+@define-color unfocused_insensitive_color {{css:textDisabled}};
+@define-color borders {{css:border}};
+@define-color unfocused_borders {{css:border}};
+@define-color warning_color {{css:warning}};
+@define-color error_color {{css:danger}};
+@define-color success_color {{css:success}};
+@define-color accent_color {{css:accent}};
+
+window.background, .background, dialog .dialog-vbox, messagedialog .dialog-action-area {
+    background-color: {{css:window}};
+    color: {{css:text}};
+}
+label:disabled, .dim-label { color: {{css:textSecondary}}; }
+*:link, link { color: {{css:link}}; }
+*:visited { color: {{css:visited}}; }
+
+/* Barres de titre : comme la décoration de Sora. */
+headerbar, .titlebar:not(headerbar), headerbar:backdrop, .titlebar:backdrop:not(headerbar) {
+    background-image: none;
+    background-color: {{css:titlebar}};
+    border-color: {{css:line}};
+    box-shadow: none;
+    color: {{css:text}};
+}
+
+/* Vues, listes, texte. */
+.view, iconview, textview text, treeview.view, list, row, flowbox, placesview {
+    background-color: {{css:view}};
+    color: {{css:text}};
+}
+treeview.view header button {
+    background-image: none;
+    background-color: {{css:view}};
+    border-color: {{css:line}};
+    box-shadow: none;
+    color: {{css:textSecondary}};
+}
+.view:selected, .view:selected:focus, .view text:selected, .view text:selected:focus, iconview:selected, iconview:selected:focus,
+treeview.view:selected, treeview.view:selected:focus, treeview.view:selected:backdrop, row:selected, row:selected:focus,
+flowboxchild:selected, textview text selection, textview text selection:focus, entry selection, entry selection:focus,
+label selection, *:selected, *:selected:focus {
+    background-color: {{css:selection}};
+    color: {{css:selectionText}};
+}
+.view:hover, treeview.view:hover, row.activatable:hover { background-color: {{css:control}}; }
+
+/* Barres latérales (sélecteur de fichiers, réglages). */
+.sidebar, placessidebar, placessidebar list, placessidebar row, stacksidebar list, stacksidebar row, .navigation-sidebar {
+    background-color: {{css:sidebar}};
+    border-color: {{css:line}};
+}
+placessidebar row:selected, stacksidebar row:selected, .navigation-sidebar row:selected {
+    background-color: {{css:selection}};
+    color: {{css:selectionText}};
+}
+
+/* Champs. */
+entry, spinbutton:not(.vertical), spinbutton.vertical entry {
+    background-image: none;
+    background-color: {{css:field}};
+    border-color: {{css:border}};
+    box-shadow: none;
+    color: {{css:text}};
+    border-radius: 7px;
+}
+entry:focus, spinbutton:focus:not(.vertical) {
+    border-color: {{css:accent}};
+    box-shadow: inset 0 0 0 1px {{css:accent}};
+}
+entry image { color: {{css:textSecondary}}; }
+
+/* Boutons. */
+button, button.flat:hover, combobox button, spinbutton button, modelbutton.flat:hover {
+    background-image: none;
+    box-shadow: none;
+    text-shadow: none;
+    -gtk-icon-shadow: none;
+    border-radius: 7px;
+}
+button:not(.flat):not(.suggested-action):not(.destructive-action), combobox button {
+    background-image: none; background-color: {{css:control}};
+    border-color: transparent;
+    color: {{css:text}};
+}
+button:hover:not(.suggested-action):not(.destructive-action), button.flat:hover { background-image: none; background-color: {{css:hover}}; border-color: transparent; }
+button:active:not(.suggested-action):not(.destructive-action), button:checked:not(.suggested-action):not(.destructive-action) {
+    background-image: none; background-color: {{css:selection}};
+    border-color: transparent;
+    color: {{css:text}};
+}
+button:disabled { background-image: none; background-color: {{css:control}}; color: {{css:textDisabled}}; }
+button.suggested-action, button.suggested-action:backdrop, headerbar button.suggested-action,
+headerbar button.suggested-action:backdrop, .titlebar button.suggested-action, button.default:focus:not(.flat) {
+    background-image: none; background-color: {{css:accent}};
+    border-color: {{css:accent}};
+    color: {{css:accentText}};
+}
+button.suggested-action:hover, headerbar button.suggested-action:hover { background-image: none; background-color: {{css:accentAlternate}}; }
+button.suggested-action:disabled, headerbar button.suggested-action:disabled {
+    background-image: none; background-color: {{css:control}};
+    border-color: transparent;
+    color: {{css:textDisabled}};
+}
+button.destructive-action, headerbar button.destructive-action {
+    background-image: none; background-color: {{css:danger}};
+    border-color: {{css:danger}};
+    color: {{css:dangerText}};
+}
+button.suggested-action label, button.suggested-action image { color: {{css:accentText}}; }
+
+/* Interrupteurs, cases, boutons radio. */
+switch { background-image: none; background-color: {{css:track}}; border-color: transparent; }
+switch:checked { background-image: none; background-color: {{css:accent}}; border-color: {{css:accent}}; }
+switch slider { background-image: none; background-color: {{css:knob}}; border-color: transparent; box-shadow: 0 1px 2px rgba(0,0,0,0.25); }
+check, radio { background-image: none; background-color: {{css:field}}; border-color: {{css:border}}; box-shadow: none; }
+check:checked, check:indeterminate, radio:checked, radio:indeterminate {
+    background-image: none; background-color: {{css:accent}};
+    border-color: {{css:accent}};
+    color: {{css:accentText}};
+}
+
+/* Curseurs et barres de progression. */
+scale trough, progressbar trough { background-image: none; background-color: {{css:track}}; border-color: transparent; }
+scale highlight, progressbar progress { background-image: none; background-color: {{css:accent}}; border-color: {{css:accent}}; }
+scale slider { background-image: none; background-color: {{css:knob}}; border-color: {{css:border}}; box-shadow: 0 1px 2px rgba(0,0,0,0.25); }
+
+/* Menus, fenêtres surgissantes, bulles. */
+menu, .menu, .context-menu, popover.background, popover.background > contents, popover.menu {
+    background-color: {{css:menu}};
+    border-color: {{css:menuBorder}};
+    color: {{css:text}};
+}
+menu menuitem:hover, .menu menuitem:hover, popover modelbutton:hover {
+    background-image: none; background-color: {{css:selection}};
+    color: {{css:text}};
+}
+menubar, .menubar { background-color: {{css:window}}; box-shadow: inset 0 -1px {{css:line}}; }
+tooltip.background, tooltip.background.csd { background-color: {{css:tooltip}}; color: {{css:tooltipText}}; border-radius: 7px; }
+tooltip * { color: {{css:tooltipText}}; }
+
+/* Barres d'outils, séparateurs, onglets. */
+toolbar, .inline-toolbar, searchbar, actionbar, .search-bar {
+    background-image: none;
+    background-color: {{css:window}};
+    border-color: {{css:line}};
+}
+separator { background-color: {{css:line}}; }
+notebook > header { background-color: {{css:window}}; border-color: {{css:line}}; }
+notebook > header tab:checked { box-shadow: inset 0 -3px {{css:accent}}; }
+notebook > stack:not(:only-child) { background-color: {{css:view}}; }
+scrollbar slider { background-color: {{css:textDisabled}}; }
+scrollbar slider:hover { background-color: {{css:textSecondary}}; }
+scrollbar { background-color: transparent; border-color: transparent; }

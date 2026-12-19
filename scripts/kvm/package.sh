@@ -57,6 +57,9 @@ install -m644 experiments/greeter/Greeter.qml "$lib/"
 install -m755 scripts/kvm/hako scripts/kvm/sora-qt-theme "$lib/"
 mkdir -p "$lib/share/qt6ct"
 cp -r scripts/kvm/share/qt6ct/colors "$lib/share/qt6ct/"
+# Couleurs Sora des applications GTK4/libadwaita (importées par ~/.config/gtk-4.0/gtk.css, voir toolkits.cpp).
+mkdir -p "$lib/share/gtk-4.0"
+install -m644 scripts/kvm/share/gtk-4.0/Sora-sombre.css scripts/kvm/share/gtk-4.0/Sora-clair.css "$lib/share/gtk-4.0/"
 # Applications KDE : couleurs Sora (KF6 lit les groupes [Colors:*] de kdeglobals). Sombre par
 # défaut pour la session (XDG_CONFIG_DIRS) ; en clair, le bureau écrit ~/.config/kdeglobals.
 # Thèmes GTK3 de Sora (clair et sombre), choisis par le shell (toolkits.cpp).
@@ -241,7 +244,7 @@ DesktopNames=Sora
 EOT
 cat > "$root/DEBIAN/control" <<'EOT'
 Package: sora-session
-Version: 0.1~preview54
+Version: 0.1~preview55
 Section: x11
 Priority: optional
 Architecture: amd64

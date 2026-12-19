@@ -163,10 +163,13 @@ def from_template(name, variant, extra):
             return f"{r},{g},{b}"
         if kind == "hex":
             return qml_color(key, variant)
+        if kind == "css":
+            r, g, b, a = rgba(key, variant)
+            return f"#{r:02x}{g:02x}{b:02x}" if a == 255 else f"rgba({r}, {g}, {b}, {round(a / 255, 3)})"
         if kind == "var":
             return extra[key]
         raise ValueError(m.group(0))
-    return re.sub(r"\{\{(rgb|hex|var):([A-Za-z]+)\}\}", rep, text)
+    return re.sub(r"\{\{(rgb|hex|css|var):([A-Za-z]+)\}\}", rep, text)
 
 
 def targets():
@@ -178,6 +181,18 @@ def targets():
         yield f"scripts/kvm/share/qt6ct/colors/{qt}.conf", qt6ct(variant)
         yield (f"scripts/kvm/share/color-schemes/{scheme}.colors",
                "# " + STAMP + "\n" + from_template("kde.colors.in", variant, {"scheme": scheme, "title": title}))
+        gtk = "Sora-sombre" if variant == "dark" else "Sora"
+        yield f"scripts/kvm/share/gtk-4.0/{qt}.css", gtk4_css(variant)
+        yield (f"scripts/kvm/share/themes/{gtk}/gtk-3.0/gtk.css",
+               "/* " + STAMP + " */\n" + from_template("gtk3.css.in", variant, {"title": title, "suffix": "-dark" if variant == "dark" else ""}))
+
+
+def gtk4_css(variant):
+    """Couleurs de libadwaita (GTK4), variables CSS. GTK 4.18 ignore @media (prefers-color-scheme) :
+    une feuille par variante, importée par ~/.config/gtk-4.0/gtk.css selon le thème (shell, toolkits.cpp)."""
+    return ("/* " + STAMP + " */\n"
+            "/* Applications GTK4 et libadwaita aux couleurs de Sora. */\n"
+            ":root {\n" + from_template("gtk4.colors.in", variant, {}) + "}\n")
 
 
 def main():

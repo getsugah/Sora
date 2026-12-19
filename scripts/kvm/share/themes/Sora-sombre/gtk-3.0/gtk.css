@@ -1,2 +1,167 @@
-/* Thème GTK3 de Sora (sombre) : Adwaita sombre intégré à GTK, couleurs de Sora à venir (docs/AUDIT-UI.md). */
+/* Généré par ui/tokens/generate.py depuis ui/tokens/sora.json : ne pas modifier à la main. */
+/* Thème GTK3 de Sora (Sora sombre) : Adwaita intégré à GTK, recoloré aux jetons de Sora.
+   Adwaita GTK3 écrit ses couleurs en dur : les règles ci-dessous reprennent les éléments visibles
+   (fenêtres, barres de titre, vues, barres latérales, sélection, champs, boutons, cases, menus, bulles). */
 @import url("resource:///org/gtk/libgtk/theme/Adwaita/gtk-contained-dark.css");
+
+/* Couleurs nommées : lues par les applications qui dessinent elles-mêmes. */
+@define-color theme_bg_color #2a2f37;
+@define-color theme_fg_color #e7eaef;
+@define-color theme_base_color #1f232a;
+@define-color theme_text_color #e7eaef;
+@define-color theme_selected_bg_color #609bc5;
+@define-color theme_selected_fg_color #13202b;
+@define-color insensitive_fg_color #6b7480;
+@define-color unfocused_insensitive_color #6b7480;
+@define-color borders rgba(255, 255, 255, 0.18);
+@define-color unfocused_borders rgba(255, 255, 255, 0.18);
+@define-color warning_color #e3b264;
+@define-color error_color #e06c6c;
+@define-color success_color #7cbf7a;
+@define-color accent_color #609bc5;
+
+window.background, .background, dialog .dialog-vbox, messagedialog .dialog-action-area {
+    background-color: #2a2f37;
+    color: #e7eaef;
+}
+label:disabled, .dim-label { color: #8e98a6; }
+*:link, link { color: #8bbbe0; }
+*:visited { color: #c49bd9; }
+
+/* Barres de titre : comme la décoration de Sora. */
+headerbar, .titlebar:not(headerbar), headerbar:backdrop, .titlebar:backdrop:not(headerbar) {
+    background-image: none;
+    background-color: #23272e;
+    border-color: rgba(255, 255, 255, 0.078);
+    box-shadow: none;
+    color: #e7eaef;
+}
+
+/* Vues, listes, texte. */
+.view, iconview, textview text, treeview.view, list, row, flowbox, placesview {
+    background-color: #1f232a;
+    color: #e7eaef;
+}
+treeview.view header button {
+    background-image: none;
+    background-color: #1f232a;
+    border-color: rgba(255, 255, 255, 0.078);
+    box-shadow: none;
+    color: #8e98a6;
+}
+.view:selected, .view:selected:focus, .view text:selected, .view text:selected:focus, iconview:selected, iconview:selected:focus,
+treeview.view:selected, treeview.view:selected:focus, treeview.view:selected:backdrop, row:selected, row:selected:focus,
+flowboxchild:selected, textview text selection, textview text selection:focus, entry selection, entry selection:focus,
+label selection, *:selected, *:selected:focus {
+    background-color: rgba(96, 155, 197, 0.302);
+    color: #ffffff;
+}
+.view:hover, treeview.view:hover, row.activatable:hover { background-color: rgba(255, 255, 255, 0.078); }
+
+/* Barres latérales (sélecteur de fichiers, réglages). */
+.sidebar, placessidebar, placessidebar list, placessidebar row, stacksidebar list, stacksidebar row, .navigation-sidebar {
+    background-color: #1a1e25;
+    border-color: rgba(255, 255, 255, 0.078);
+}
+placessidebar row:selected, stacksidebar row:selected, .navigation-sidebar row:selected {
+    background-color: rgba(96, 155, 197, 0.302);
+    color: #ffffff;
+}
+
+/* Champs. */
+entry, spinbutton:not(.vertical), spinbutton.vertical entry {
+    background-image: none;
+    background-color: #1f232a;
+    border-color: rgba(255, 255, 255, 0.18);
+    box-shadow: none;
+    color: #e7eaef;
+    border-radius: 7px;
+}
+entry:focus, spinbutton:focus:not(.vertical) {
+    border-color: #609bc5;
+    box-shadow: inset 0 0 0 1px #609bc5;
+}
+entry image { color: #8e98a6; }
+
+/* Boutons. */
+button, button.flat:hover, combobox button, spinbutton button, modelbutton.flat:hover {
+    background-image: none;
+    box-shadow: none;
+    text-shadow: none;
+    -gtk-icon-shadow: none;
+    border-radius: 7px;
+}
+button:not(.flat):not(.suggested-action):not(.destructive-action), combobox button {
+    background-image: none; background-color: rgba(255, 255, 255, 0.078);
+    border-color: transparent;
+    color: #e7eaef;
+}
+button:hover:not(.suggested-action):not(.destructive-action), button.flat:hover { background-image: none; background-color: rgba(255, 255, 255, 0.141); border-color: transparent; }
+button:active:not(.suggested-action):not(.destructive-action), button:checked:not(.suggested-action):not(.destructive-action) {
+    background-image: none; background-color: rgba(96, 155, 197, 0.302);
+    border-color: transparent;
+    color: #e7eaef;
+}
+button:disabled { background-image: none; background-color: rgba(255, 255, 255, 0.078); color: #6b7480; }
+button.suggested-action, button.suggested-action:backdrop, headerbar button.suggested-action,
+headerbar button.suggested-action:backdrop, .titlebar button.suggested-action, button.default:focus:not(.flat) {
+    background-image: none; background-color: #609bc5;
+    border-color: #609bc5;
+    color: #13202b;
+}
+button.suggested-action:hover, headerbar button.suggested-action:hover { background-image: none; background-color: #4f86ad; }
+button.suggested-action:disabled, headerbar button.suggested-action:disabled {
+    background-image: none; background-color: rgba(255, 255, 255, 0.078);
+    border-color: transparent;
+    color: #6b7480;
+}
+button.destructive-action, headerbar button.destructive-action {
+    background-image: none; background-color: #e06c6c;
+    border-color: #e06c6c;
+    color: #ffffff;
+}
+button.suggested-action label, button.suggested-action image { color: #13202b; }
+
+/* Interrupteurs, cases, boutons radio. */
+switch { background-image: none; background-color: #3c434d; border-color: transparent; }
+switch:checked { background-image: none; background-color: #609bc5; border-color: #609bc5; }
+switch slider { background-image: none; background-color: #ffffff; border-color: transparent; box-shadow: 0 1px 2px rgba(0,0,0,0.25); }
+check, radio { background-image: none; background-color: #1f232a; border-color: rgba(255, 255, 255, 0.18); box-shadow: none; }
+check:checked, check:indeterminate, radio:checked, radio:indeterminate {
+    background-image: none; background-color: #609bc5;
+    border-color: #609bc5;
+    color: #13202b;
+}
+
+/* Curseurs et barres de progression. */
+scale trough, progressbar trough { background-image: none; background-color: #3c434d; border-color: transparent; }
+scale highlight, progressbar progress { background-image: none; background-color: #609bc5; border-color: #609bc5; }
+scale slider { background-image: none; background-color: #ffffff; border-color: rgba(255, 255, 255, 0.18); box-shadow: 0 1px 2px rgba(0,0,0,0.25); }
+
+/* Menus, fenêtres surgissantes, bulles. */
+menu, .menu, .context-menu, popover.background, popover.background > contents, popover.menu {
+    background-color: #363c47;
+    border-color: rgba(255, 255, 255, 0.102);
+    color: #e7eaef;
+}
+menu menuitem:hover, .menu menuitem:hover, popover modelbutton:hover {
+    background-image: none; background-color: rgba(96, 155, 197, 0.302);
+    color: #e7eaef;
+}
+menubar, .menubar { background-color: #2a2f37; box-shadow: inset 0 -1px rgba(255, 255, 255, 0.078); }
+tooltip.background, tooltip.background.csd { background-color: #101318; color: #ffffff; border-radius: 7px; }
+tooltip * { color: #ffffff; }
+
+/* Barres d'outils, séparateurs, onglets. */
+toolbar, .inline-toolbar, searchbar, actionbar, .search-bar {
+    background-image: none;
+    background-color: #2a2f37;
+    border-color: rgba(255, 255, 255, 0.078);
+}
+separator { background-color: rgba(255, 255, 255, 0.078); }
+notebook > header { background-color: #2a2f37; border-color: rgba(255, 255, 255, 0.078); }
+notebook > header tab:checked { box-shadow: inset 0 -3px #609bc5; }
+notebook > stack:not(:only-child) { background-color: #1f232a; }
+scrollbar slider { background-color: #6b7480; }
+scrollbar slider:hover { background-color: #8e98a6; }
+scrollbar { background-color: transparent; border-color: transparent; }

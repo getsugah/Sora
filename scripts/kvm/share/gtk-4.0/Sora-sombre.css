@@ -1,0 +1,32 @@
+/* Généré par ui/tokens/generate.py depuis ui/tokens/sora.json : ne pas modifier à la main. */
+/* Applications GTK4 et libadwaita aux couleurs de Sora. */
+:root {
+    --accent-bg-color: #609bc5;
+    --accent-fg-color: #13202b;
+    --accent-color: #8bbbe0;
+    --destructive-bg-color: #e06c6c;
+    --destructive-fg-color: #ffffff;
+    --success-bg-color: #7cbf7a;
+    --warning-bg-color: #e3b264;
+    --error-bg-color: #e06c6c;
+    --window-bg-color: #2a2f37;
+    --window-fg-color: #e7eaef;
+    --view-bg-color: #1f232a;
+    --view-fg-color: #e7eaef;
+    --headerbar-bg-color: #23272e;
+    --headerbar-fg-color: #e7eaef;
+    --headerbar-backdrop-color: #2a2f37;
+    --sidebar-bg-color: #1a1e25;
+    --sidebar-fg-color: #e7eaef;
+    --sidebar-backdrop-color: #1a1e25;
+    --secondary-sidebar-bg-color: #1a1e25;
+    --secondary-sidebar-fg-color: #e7eaef;
+    --card-bg-color: #323843;
+    --card-fg-color: #e7eaef;
+    --dialog-bg-color: #363c47;
+    --dialog-fg-color: #e7eaef;
+    --popover-bg-color: #363c47;
+    --popover-fg-color: #e7eaef;
+    --thumbnail-bg-color: #323843;
+    --thumbnail-fg-color: #e7eaef;
+}
