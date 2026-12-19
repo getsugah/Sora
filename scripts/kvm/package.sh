@@ -18,6 +18,10 @@ mkdir -p "$lib/ui/Sora/Controls"
 install -m644 "$build/qml/Sora/Controls/qmldir" "$build/qml/Sora/Controls/sorastyle.qmltypes" "$lib/ui/Sora/Controls/"
 install -m755 -s "$build/qml/Sora/Controls/libsorastyle.so" "$lib/ui/Sora/Controls/"
 install -m755 -s "$build/gallery/sora-gallery" "$lib/"
+# Style Qt Widgets « Sora » pour toutes les applications Qt (qt6ct : style=Sora).
+qtstyles="$root$(qtpaths6 --query QT_INSTALL_PLUGINS)/styles"
+mkdir -p "$qtstyles"
+install -m644 -s "$build/qtplugins/styles/libsorastyle.so" "$qtstyles/"
 # Accès du shell à org_kde_plasma_window_management (docs/KWIN.md) : fiche
 # déclarant l'interface et menu XDG pour que KService l'indexe.
 cp experiments/wm-probe/sora-applications.menu "$root/etc/xdg/menus/"
@@ -160,6 +164,12 @@ if [ "$1" = configure ] && [ -f /etc/default/grub.d/sora.cfg ]; then
         /usr/lib/sora/sora-boot-theme || true
     fi
 fi
+# Anciennes versions : dossiers de Sora créés en 775 (écriture du groupe) ; dpkg ne corrige pas un dossier existant.
+if [ "$1" = configure ]; then
+    for d in /usr/lib/sora /usr/share/sora /usr/share/kwin/effects/soraoverview; do
+        [ -d "$d" ] && find "$d" -type d -perm -g+w -exec chmod g-w,o-w {} + || true
+    done
+fi
 exit 0
 EOT
 install -m644 scripts/kvm/sora-mimeapps.list "$root/etc/xdg/"
@@ -231,7 +241,7 @@ DesktopNames=Sora
 EOT
 cat > "$root/DEBIAN/control" <<'EOT'
 Package: sora-session
-Version: 0.1~preview53
+Version: 0.1~preview54
 Section: x11
 Priority: optional
 Architecture: amd64
@@ -240,4 +250,6 @@ Depends: musubi (>= 0.5.2), cage, kwin-wayland, kwin-common, kwin-data, xwayland
 Recommends: plymouth-label, unattended-upgrades, smartmontools, dmidecode, libfuse2t64, wireplumber, pipewire-pulse, pulseaudio-utils, fonts-inter, mako-notifier, bluez, network-manager, wpasupplicant, power-profiles-daemon, network-manager-gnome, blueman
 Description: Experimental Sora Wayland session with Musubi on Debian 13
 EOT
+# Dossiers en 755 quel que soit le masque de la machine de construction (sinon écriture pour le groupe).
+find "$root" -type d -exec chmod 755 {} +
 dpkg-deb --root-owner-group --build "$root" "$out/sora-session.deb"

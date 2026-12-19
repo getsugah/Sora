@@ -1,4 +1,5 @@
 #include "fude.h"
+#include "../common/sorapalette.h"
 #include "page.h"
 #include "textio.h"
 #include <KSyntaxHighlighting/Definition>
@@ -85,57 +86,35 @@ QToolButton *textButton(QWidget *parent, const QString &text) {
 }
 
 QString fudeStyle(bool dark) {
-    const QString window = dark ? "#2a2f37" : "#ffffff", menu = dark ? "#363c47" : "#ffffff",
-                  text = dark ? "#e7eaef" : "#202a38", muted = dark ? "#8b94a1" : "#6b7685",
-                  line = dark ? "rgba(255,255,255,26)" : "rgba(0,0,0,30)",
-                  hover = dark ? "rgba(255,255,255,18)" : "rgba(0,0,0,14)",
-                  sel = dark ? "rgba(96,155,197,77)" : "rgba(96,155,197,64)",
-                  field = dark ? "#1f232a" : "#f5f7fb", warn = dark ? "#3a3529" : "#fbf3e1";
+    // Menus, champs, boutons, compteurs et barres de défilement : style Qt Widgets de Sora (ui/qtstyle).
+    // Ici, seulement ce qui est propre à Fude (en-tête, onglets, barre de recherche, bandeau).
+    const auto &c = SoraTokens::colors(dark);
+    const QString window = soraCss(c.window), text = soraCss(c.text), muted = soraCss(c.textSecondary),
+                  hover = soraCss(c.control), sel = soraCss(c.selection),
+                  warn = soraCss(qRgba(qRed(c.warning), qGreen(c.warning), qBlue(c.warning), dark ? 36 : 40));
     return QString(R"(
 QWidget#fude, QWidget#header, QWidget#findBar, QWidget#statusBar { background: %1; }
-QWidget#notice { background: %9; }
-QLabel { color: %3; font-family: Inter; font-size: 12px; }
-QLabel#muted { color: %5; }
+QWidget#notice { background: %6; }
+QLabel { color: %2; font-family: Inter; font-size: 12px; }
+QLabel#muted { color: %3; }
 QTabBar { background: transparent; font-family: Inter; font-size: 12px; }
-QTabBar::tab { color: %5; background: transparent; padding: 6px 10px; margin: 0 2px; border-radius: 8px; }
-QTabBar::tab:selected { color: %3; background: %7; }
-QTabBar::tab:hover:!selected { background: %6; }
+QTabBar::tab { color: %3; background: transparent; padding: 6px 10px; margin: 0 2px; border-radius: 8px; }
+QTabBar::tab:selected { color: %2; background: %5; }
+QTabBar::tab:hover:!selected { background: %4; }
 QToolButton#tabClose { padding: 2px; border-radius: 5px; margin-left: 4px; }
-QToolButton { color: %3; background: transparent; border: none; border-radius: 7px; padding: 5px;
+QToolButton { color: %2; background: transparent; border: none; border-radius: 7px; padding: 5px;
               font-family: Inter; font-size: 12px; }
-QToolButton:hover { background: %6; }
-QToolButton:checked { background: %7; }
-QToolButton[flat="true"] { color: %5; padding: 3px 8px; }
-QToolButton[flat="true"]:hover { color: %3; }
+QToolButton:hover { background: %4; }
+QToolButton:checked { background: %5; }
+QToolButton[flat="true"] { color: %3; padding: 3px 8px; }
+QToolButton[flat="true"]:hover { color: %2; }
 QToolButton::menu-indicator { image: none; width: 0; }
-QPushButton { color: %3; background: %6; border: none; border-radius: 7px; padding: 5px 12px;
-              font-family: Inter; font-size: 12px; }
-QPushButton:hover { background: %7; }
-QPushButton:default { background: rgba(96,155,197,150); color: #ffffff; }
-QMenu { background: %2; color: %3; border: 1px solid %4; border-radius: 10px; padding: 6px;
-        font-family: Inter; font-size: 13px; }
-QMenu::item { padding: 6px 26px 6px 12px; border-radius: 7px; }
-QMenu::item:selected { background: %7; }
-QMenu::item:disabled { color: %5; }
-QMenu::separator { height: 1px; background: %4; margin: 4px 8px; }
-QMenu::indicator { width: 14px; left: 6px; }
-QLineEdit { background: %8; color: %3; border: 1px solid %4; border-radius: 7px; padding: 4px 8px;
-            font-family: Inter; font-size: 13px; selection-background-color: %7; }
-QLineEdit:focus { border-color: rgba(96,155,197,180); }
-QScrollBar:vertical { background: transparent; width: 10px; margin: 2px; }
-QScrollBar::handle:vertical { background: %4; border-radius: 3px; min-height: 30px; }
-QScrollBar::handle:vertical:hover { background: %5; }
-QScrollBar:horizontal { background: transparent; height: 10px; margin: 2px; }
-QScrollBar::handle:horizontal { background: %4; border-radius: 3px; min-width: 30px; }
-QScrollBar::add-line, QScrollBar::sub-line, QScrollBar::add-page, QScrollBar::sub-page { background: none; height: 0; width: 0; }
 QMessageBox, QInputDialog, QFileDialog { background: %1; }
 QMessageBox QLabel { font-size: 13px; }
-QSpinBox { background: %8; color: %3; border: 1px solid %4; border-radius: 7px; padding: 4px 8px; }
-)").arg(window, menu, text, line, muted, hover, sel, field, warn)
+)").arg(window, text, muted, hover, sel, warn)
         // Éditeur : décrit ici, car sous une feuille de style Qt ignore la palette posée sur la page.
         + QString("QPlainTextEdit { background: %1; color: %2; border: none; selection-background-color: %3; selection-color: %4; }")
-              .arg(dark ? "#1f232a" : "#fbfcfe", text, dark ? "rgba(96,155,197,110)" : "rgba(96,155,197,90)",
-                   dark ? "#ffffff" : "#101820");
+              .arg(soraCss(c.view), text, soraCss(c.selection), soraCss(c.selectionText));
 }
 
 // Encodages proposés : courants en France d'abord, puis Unicode et quelques autres.
@@ -465,7 +444,7 @@ void Fude::addPage(Page *p) {
     closer->setObjectName("tabClose");
     closer->setIconSize(QSize(12, 12));
     closer->setFixedSize(20, 20);
-    closer->setIcon(symbol("close", QColor(dark ? "#8b94a1" : "#6b7685")));
+    closer->setIcon(symbol("close", QColor::fromRgba(SoraTokens::colors(dark).textSecondary)));
     connect(closer, &QToolButton::clicked, this, [this, p] { closePage(stack->indexOf(p)); });
     tabs->setTabButton(index, QTabBar::RightSide, closer);
     tabs->setCurrentIndex(index);
@@ -927,7 +906,7 @@ void Fude::restyle() {
     for (QWidget *w : findChildren<QWidget *>()) if (!insidePage(w)) w->setPalette(QPalette());
     setPalette(QApplication::palette());
     setStyleSheet(fudeStyle(dark));
-    const QColor ink(dark ? "#e7eaef" : "#202a38");
+    const QColor ink = QColor::fromRgba(SoraTokens::colors(dark).text);
     openButton->setIcon(symbol("open", ink));
     newButton->setIcon(symbol("new", ink));
     saveButton->setIcon(symbol("save", ink));
@@ -937,7 +916,7 @@ void Fude::restyle() {
     findNext->setIcon(symbol("down", ink));
     findClose->setIcon(symbol("close", ink));
     for (auto *closer : tabs->findChildren<QToolButton *>("tabClose"))
-        closer->setIcon(symbol("close", QColor(dark ? "#8b94a1" : "#6b7685")));
+        closer->setIcon(symbol("close", QColor::fromRgba(SoraTokens::colors(dark).textSecondary)));
 }
 
 void Fude::dragEnterEvent(QDragEnterEvent *event) {

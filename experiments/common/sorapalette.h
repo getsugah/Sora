@@ -1,11 +1,17 @@
 #pragma once
-// Palette Qt Widgets de Sora (Fusion), partagée par Kotoba et Fude : mêmes rôles que les palettes
-// qt6ct des applications tierces, tirés de ui/tokens/sora.json (soratokens.h, généré).
+// Style et palette Qt Widgets de Sora, partagés par Kotoba et Fude : style « Sora » (Fusion redessiné,
+// ui/qtstyle) et palette tirée de ui/tokens/sora.json (soratokens.h, généré), comme les applications
+// tierces via qt6ct.
 #include "soratokens.h"
+#include "sorastyle.h"
 #include <QApplication>
-#include <QStyleFactory>
 
 inline void applySoraPalette(QApplication &app, bool dark) {
-    app.setStyle(QStyleFactory::create("Fusion"));
+    if (!qobject_cast<SoraStyle *>(app.style())) app.setStyle(new SoraStyle);
     app.setPalette(SoraTokens::qtPalette(dark));
+}
+
+// Couleur d'un jeton pour une feuille de style Qt : « rgba(r,g,b,a) ».
+inline QString soraCss(QRgb c) {
+    return QStringLiteral("rgba(%1,%2,%3,%4)").arg(qRed(c)).arg(qGreen(c)).arg(qBlue(c)).arg(qAlpha(c));
 }

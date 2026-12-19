@@ -35,6 +35,7 @@ target_include_directories(hako PUBLIC ../common)
 target_link_libraries(sora-sample PRIVATE hako)
 enable_testing()
 add_subdirectory(../../ui/gallery gallery)
+add_subdirectory(../../ui/qtstyle qtstyle)
 pkg_check_modules(LIBEI QUIET IMPORTED_TARGET libei-1.0)
 if(LIBEI_FOUND)
     # Pointeur simulé pour les essais (glisser-déposer, retour du dock).

@@ -12,6 +12,12 @@ if [[ -e $conf ]]; then
         grep -qx 'icon_theme=Adwaita' "$conf" && sed -i 's/^icon_theme=Adwaita$/icon_theme=Sora/' "$conf"
         mkdir -p "$(dirname "$mark")" && : > "$mark"
     fi
+    # Une seule fois : l'ancien défaut Fusion passe au style Qt Widgets de Sora (Fusion redessiné).
+    mark="${XDG_CONFIG_HOME:-$HOME/.config}/sora/style-sora"
+    if [[ ! -e $mark ]]; then
+        grep -qx 'style=Fusion' "$conf" && sed -i 's/^style=Fusion$/style=Sora/' "$conf"
+        mkdir -p "$(dirname "$mark")" && : > "$mark"
+    fi
     exit 0
 fi
 dark=true
@@ -26,7 +32,7 @@ color_scheme_path=$colors/$scheme.conf
 custom_palette=true
 icon_theme=Sora
 standard_dialogs=default
-style=Fusion
+style=Sora
 
 [Fonts]
 fixed="JetBrains Mono,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1"

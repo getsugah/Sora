@@ -1,5 +1,6 @@
 #include "../common/soratheme.h"
 #include "kotoba.h"
+#include "../common/sorapalette.h"
 #include <qtermwidget.h>
 #include <QAction>
 #include <QApplication>
@@ -34,30 +35,19 @@ QFont terminalFont() {
 
 // Menus, onglets et barre de recherche aux couleurs de Sora UI (Theme.qml).
 QString soraStyleSheet(bool dark) {
-    const QString bg = dark ? "#2a2f37" : "#ffffff", menu = dark ? "#363c47" : "#ffffff",
-                  text = dark ? "#e7eaef" : "#202a38", muted = dark ? "#8b94a1" : "#6b7685",
-                  line = dark ? "rgba(255,255,255,26)" : "rgba(0,0,0,30)",
-                  sel = dark ? "rgba(96,155,197,77)" : "rgba(96,155,197,64)";
+    // Menus, champs et barres de défilement : style Qt Widgets de Sora (ui/qtstyle). Ici, les onglets de Kotoba.
+    const auto &c = SoraTokens::colors(dark);
+    const QString bg = soraCss(c.window), text = soraCss(c.text), line = soraCss(c.menuBorder),
+                  muted = soraCss(c.textSecondary), sel = soraCss(c.selection);
     return QString(R"(
 QWidget#kotoba { background: %1; }
 QTabBar { background: %1; }
-QTabBar::tab { color: %5; background: transparent; padding: 6px 14px; margin: 6px 2px 4px 2px;
+QTabBar::tab { color: %4; background: transparent; padding: 6px 14px; margin: 6px 2px 4px 2px;
                border-radius: 8px; font-family: Inter; font-size: 12px; min-width: 90px; }
-QTabBar::tab:selected { color: %3; background: %6; }
-QTabBar::tab:hover:!selected { background: %4; }
-QMenu { background: %2; color: %3; border: 1px solid %4; border-radius: 10px; padding: 6px;
-        font-family: Inter; font-size: 13px; }
-QMenu::item { padding: 7px 28px 7px 12px; border-radius: 7px; }
-QMenu::item:selected { background: %6; }
-QMenu::item:disabled { color: %5; }
-QMenu::separator { height: 1px; background: %4; margin: 4px 8px; }
-QSplitter::handle { background: %4; }
-QScrollBar:vertical { background: transparent; width: 10px; margin: 2px; }
-QScrollBar::handle:vertical { background: %4; border-radius: 3px; min-height: 30px; }
-QScrollBar::handle:vertical:hover { background: %5; }
-QScrollBar::add-line, QScrollBar::sub-line, QScrollBar::add-page, QScrollBar::sub-page { background: none; height: 0; }
-QLineEdit { background: %2; color: %3; border: 1px solid %4; border-radius: 7px; padding: 3px 8px; }
-)").arg(bg, menu, text, line, muted, sel);
+QTabBar::tab:selected { color: %2; background: %5; }
+QTabBar::tab:hover:!selected { background: %3; }
+QSplitter::handle { background: %3; }
+)").arg(bg, text, line, muted, sel);
 }
 }
 
