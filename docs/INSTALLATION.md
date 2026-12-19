@@ -19,17 +19,33 @@ Pour toutes les ISO Sora, la construction de l’image et l’installation depui
 
 ## Pendant l'installation
 
-Au menu, choisir « Graphical install ». L'installeur passe directement en français et ne pose que ces questions :
+Au menu, choisir « Installer Sora ». L'installeur passe directement en français et ne pose que ces questions :
 
 1. **Clavier** : français (AZERTY) en général.
-2. **Nom de la machine** et **domaine** : par exemple `sora`, domaine vide.
+2. **Nom de la machine** : `sora` est proposé.
 3. **Compte** : ton nom, ton identifiant et ton mot de passe. Il n'y a pas de compte root : ton compte administre la machine (sudo).
-4. **Disques** : choisir « Assisté - utiliser un disque entier », puis **le disque libre**. Les disques sont listés avec leur modèle et leur taille : vérifier deux fois. Ensuite « Tout dans une seule partition ». Le système de fichiers proposé est Btrfs, nécessaire pour les instantanés.
-5. Confirmer l'écriture sur le disque.
+4. **Disques** : choisir « Assisté - utiliser un disque entier », puis **le disque libre**. Les disques sont listés avec leur modèle et leur taille : vérifier deux fois. Ensuite « Tout dans une seule partition ». Le système de fichiers proposé est Btrfs, nécessaire pour les instantanés. Choisir enfin « Terminer le partitionnement ».
+5. Confirmer l'écriture sur le disque : cocher **Oui** (« Non » est coché par défaut).
 
 Le reste est automatique. La dernière étape (« Exécution d'une commande preseed ») installe Sora et prend de 10 à 30 minutes selon la connexion. Le détail défile sur la console Alt+F4 ; Alt+F1 pour revenir.
 
 Au redémarrage : écran de connexion graphique de Sora (mot de passe), puis le bureau Sora s'ouvre. Si l'écran graphique ne peut pas démarrer, une connexion en mode texte (identifiant, mot de passe) le remplace.
+
+## Organisation du disque
+
+Un seul volume Btrfs, découpé au formatage. Restaurer un instantané ramène seulement `@rootfs` en arrière.
+
+| Sous-volume | Emplacement | Contenu |
+|---|---|---|
+| `@rootfs` | `/` | le système |
+| `@home` | `/home` | les dossiers personnels |
+| `@log` | `/var/log` | les journaux |
+| `@cache` | `/var/cache` | les caches, dont les paquets téléchargés |
+| `@tmp` | `/var/tmp` | les fichiers temporaires |
+| `@flatpak` | `/var/lib/flatpak` | les applications Flatpak |
+| `@snapshots` | `/.snapshots` | les instantanés du système |
+
+Si une partition séparée est choisie pour l'un de ces emplacements (par exemple `/home`), elle est utilisée à la place du sous-volume.
 
 ## En cas de problème
 

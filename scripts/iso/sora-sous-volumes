@@ -1,0 +1,58 @@
+#!/bin/sh
+# Sous-volumes Btrfs de Sora, créés par l'installeur Debian juste après le formatage et le
+# montage des partitions (placé dans l'initrd : /lib/partman/finish.d/45sora-sous-volumes).
+#
+# Debian crée @rootfs ; s'y ajoutent les données que la restauration d'un instantané du
+# système ne doit pas ramener en arrière. Un point de montage déjà pris par une autre
+# partition (par exemple /home) est laissé tel quel. Une erreur ici n'arrête pas
+# l'installation : le dossier reste alors simplement dans @rootfs.
+fstab=/target/etc/fstab
+top=/tmp/sora-btrfs
+say() { logger -t sora-sous-volumes "$*"; }
+
+device=
+while read -r dev dir type opts rest; do
+	if [ "$dir" = /target ]; then
+		device=
+		case "$type,$opts," in btrfs,*,subvol=/@rootfs,*) device=$dev ;; esac
+	fi
+done < /proc/mounts
+[ -n "$device" ] || { say "racine hors de Btrfs @rootfs : rien à faire"; exit 0; }
+
+# Même identifiant et mêmes options que la ligne de la racine écrite par Debian.
+id= options=
+while read -r dev dir type opts rest; do
+	[ "$dir" = / ] && { id=$dev; options=$opts; }
+done < "$fstab"
+case "$options" in
+	*subvol=@rootfs*) ;;
+	*) say "ligne de la racine inattendue dans fstab"; exit 0 ;;
+esac
+
+mkdir -p "$top"
+mount -t btrfs -o subvolid=5 "$device" "$top" || { say "montage principal impossible"; exit 0; }
+while read -r name dir mode; do
+	if grep -q " /target$dir " /proc/mounts; then
+		say "$dir déjà monté : laissé tel quel"
+		continue
+	fi
+	[ -d "$top/$name" ] || btrfs subvolume create "$top/$name" >/dev/null || { say "création de $name impossible"; continue; }
+	mkdir -p "/target$dir"
+	opts=$(echo "$options" | sed "s/subvol=@rootfs/subvol=$name/")
+	if mount -t btrfs -o "$opts" "$device" "/target$dir"; then
+		chmod "$mode" "/target$dir"
+		printf '%-15s %-15s %-7s %-15s %-7s %s\n' "$id" "$dir" btrfs "$opts" 0 0 >> "$fstab"
+		say "$name monté sur $dir"
+	else
+		say "montage de $name impossible"
+	fi
+done <<LISTE
+@home /home 755
+@log /var/log 755
+@cache /var/cache 755
+@tmp /var/tmp 1777
+@flatpak /var/lib/flatpak 755
+@snapshots /.snapshots 750
+LISTE
+umount "$top" && rmdir "$top"
+exit 0

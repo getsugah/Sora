@@ -182,12 +182,15 @@ static QVariantList listPlaces(const QVariantList &volumes) {
         next.append(entry);
     }
     QStringList network;
+    const auto systemDevice = QStorageInfo::root().device();
     for (const auto &disk : QStorageInfo::mountedVolumes()) {
         const auto root = disk.rootPath();
         if (listed.contains(root)) continue;
-        // Montages du système (dont /home, sous-volume btrfs du disque système) : déjà sous « Système ».
+        // Sous-volumes btrfs du disque système (/home, /var/log, /.snapshots…) et autres montages
+        // du système : déjà sous « Système ».
+        if (disk.device() == systemDevice) continue;
         static const QStringList system{"/", "/home", "/usr", "/var", "/srv", "/opt", "/tmp", "/root", "/efi", "/boot"};
-        if (system.contains(root) || root.startsWith("/boot/") || !disk.isReady() || !QFileInfo(root).isDir()) continue;
+        if (system.contains(root) || root.startsWith("/boot/") || root.startsWith("/var/") || !disk.isReady() || !QFileInfo(root).isDir()) continue;
         const auto fs = disk.fileSystemType();
         if (fs.startsWith("nfs") || fs.startsWith("smb") || fs == "cifs" ||
             fs.contains("sshfs") || fs.contains("davfs") || fs == "ceph")

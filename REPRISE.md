@@ -1133,3 +1133,17 @@ NavButtons : MouseArea au-dessus du contenu (z 1000) qui n’accepte que Qt.Back
 ## 19 décembre 2026 — Claude Code, partage iPhone → PC
 
 Configuration faite sur le PC seulement (voir STATUS.md), aucun code modifié. Essais par smbclient depuis Kaji (installé pour l’occasion). Suite possible : page Partage de Musubi avec mot de passe, écriture et réseau local seulement ; décision ISO proposée et non encore validée : installateur Debian conservé, sous-volumes Btrfs créés par un script après le formatage.
+
+## 19 décembre 2026 — Claude Code, ISO habillée et sous-volumes (preview80)
+
+Résultats et limites dans STATUS.md, choix dans docs/DECISIONS.md, guide dans docs/INSTALLATION.md.
+
+    bash ../musubi-sora/packaging/build-packages.sh deb
+    SORA_DECORATION_BUILD=… bash scripts/kvm/package.sh /tmp/tmp.gEWF9DZ2oA SORTIE
+    scripts/iso/construire-iso.sh debian-13.8.0-amd64-netinst.iso PAQUETS sora.iso [--essai]
+
+Banc d'essai : /var/tmp/sora-iso3 (cap.sh capture et touches, n.sh SSH, gui.sh VM Secure Boot, controle.sh contrôles du système installé).
+
+Pièges : dans l'initrd, /lib et /bin sont des liens, toujours ajouter les fichiers sous usr/. GRUB prend la dernière police chargée pour gfxterm : charger celles du thème après. tasksel force les recommandés quoi que dise le preseed. f_fsid de statvfs diffère d'un sous-volume Btrfs à l'autre. Console série : pas de français, d'où les noms de dossiers anglais de l'essai automatique.
+
+Suite : essai sur une vraie machine, puis installation hors connexion éventuelle.

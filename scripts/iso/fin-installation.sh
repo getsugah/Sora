@@ -5,3 +5,8 @@
 mkdir -p /target/root/sora
 cp /cdrom/sora/*.deb /cdrom/sora/installer-sora.sh /cdrom/sora/sora-instantanes /target/root/sora/
 in-target bash /root/sora/installer-sora.sh /root/sora
+code=$?
+# Réglage écrit par l'installeur (base-installer/install-recommends=false) : il ne vaut que pour
+# l'installation, APT garde ensuite son comportement habituel.
+rm -f /target/etc/apt/apt.conf.d/00InstallRecommends
+exit $code

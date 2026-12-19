@@ -13,7 +13,7 @@ Centre de contrôle, notifications, calendrier simple, audio, réseau, Bluetooth
 Hako en premier, puis applications selon besoins. Réutiliser Sora UI et les interfaces communes. Aucun navigateur, suite bureautique ou logiciel spécialisé à développer. Voir APPLICATIONS.md.
 
 ## 4 — Distribution
-Paquets DEB, dépôt APT signé, ISO live/installable, Calamares, GRUB/Plymouth, mises à jour de sécurité, éventuelle restauration Btrfs/Snapper. Profil x86-64-v3 ensuite, édition générique éventuelle. Recompilation plus large de Debian uniquement si bénéfices et maintenance justifiés.
+Paquets DEB, dépôt APT signé, ISO installable (installeur Debian habillé, sans Calamares), GRUB/Plymouth, mises à jour de sécurité, éventuelle restauration Btrfs/Snapper. Profil x86-64-v3 ensuite, édition générique éventuelle. Recompilation plus large de Debian uniquement si bénéfices et maintenance justifiés.
 
 État au 18 décembre 2026 : multi-écrans utilisé au quotidien par Getsugah (deux écrans), tiling essayé rapidement ; calendrier simple fait ; Fude (éditeur de texte), Kagami (visionneuse de photos), Tsutsumi (archives), Tana (logithèque) et Myaku (moniteur système) en première version ; l'accessibilité est traitée en tout dernier ; ordre des applications dans APPLICATIONS.md.
 

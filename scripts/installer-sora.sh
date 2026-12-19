@@ -10,7 +10,7 @@
 #   --nvidia      : pilote propriétaire NVIDIA (sinon nouveau, libre, est utilisé).
 #   --verifier    : contrôles seulement, aucune modification.
 #   Racine en Btrfs (installeur Debian : sous-volume @rootfs) : dossiers personnels dans
-#   @home et instantanés Snapper (voir scripts/sora-instantanes) ; --sans-instantanes l'évite.
+#   @home (déjà fait par l'ISO Sora, avec ses autres sous-volumes) et instantanés Snapper (voir scripts/sora-instantanes) ; --sans-instantanes l'évite.
 # Le script peut être relancé : il ne refait que ce qui manque. Journal :
 # /var/log/sora-installation.log. Une connexion SSH en cours n'est pas coupée : le réseau
 # passe à NetworkManager au redémarrage.
@@ -94,10 +94,12 @@ fi
 apt-get update
 
 # ---------------------------------------------------------------- système
-say "Système de base, micrologiciels et matériel"
+say "Système, micrologiciels, bureau Sora et Musubi"
 packages=(
     # session et services
     systemd-timesyncd dbus-user-session libpam-systemd sudo locales console-setup kbd
+    # protections que Debian n'apporte qu'en « recommandés » du noyau et de systemd
+    apparmor libnss-systemd ca-certificates
     greetd cage plymouth plymouth-label polkitd at-spi2-core udisks2 upower
     network-manager wpasupplicant bluez power-profiles-daemon
     pipewire-audio pipewire-pulse wireplumber rtkit pulseaudio-utils
@@ -139,10 +141,9 @@ esac
 if $nvidia; then
     packages+=(linux-headers-amd64 nvidia-driver firmware-misc-nonfree firmware-nvidia-graphics nvidia-vulkan-icd)
 fi
-apt-get install -y --no-install-recommends "${packages[@]}"
-
-say "Bureau Sora et Musubi (avec leurs dépendances)"
-apt-get install -y --no-install-recommends "$musubi" "$session"
+# Sora et Musubi dans la même opération : sora-session fournit l'agent polkit que réclame
+# nm-connection-editor ; séparément, apt en choisissait un autre (ukui-polkit, avec Qt 5 et OpenCV).
+apt-get install -y --no-install-recommends --no-install-suggests "${packages[@]}" "$musubi" "$session"
 
 # ---------------------------------------------------------------- configuration
 say "Compte $user"
@@ -157,7 +158,7 @@ fi
 
 if [[ $rootfs == btrfs ]] && $snapshots; then
     say "Instantanés Btrfs (Snapper)"
-    apt-get install -y --no-install-recommends btrfs-progs snapper
+    apt-get install -y --no-install-recommends --no-install-suggests btrfs-progs snapper
     install -m755 "$here/sora-instantanes" /usr/sbin/sora-instantanes
     cat >/etc/systemd/system/sora-instantanes.service <<'EOT'
 [Unit]

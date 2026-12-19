@@ -1,0 +1,64 @@
+# Sora (sombre) : mêmes valeurs que ui/tokens/sora.json. construire-iso.sh place la première partie
+# juste après le style de base de Clearlooks, dont les autres héritent, et la seconde à la fin.
+style "clearlooks-default"
+{
+	fg[NORMAL]		= "#e7eaef"
+	fg[PRELIGHT]		= "#ffffff"
+	fg[SELECTED]		= "#13202b"
+	fg[ACTIVE]		= "#e7eaef"
+	fg[INSENSITIVE]		= "#6b7480"
+	bg[NORMAL]		= "#2a2f37"
+	bg[PRELIGHT]		= "#3b414c"
+	bg[SELECTED]		= "#609bc5"
+	bg[INSENSITIVE]		= "#2a2f37"
+	bg[ACTIVE]		= "#23272e"
+	base[NORMAL]		= "#1f232a"
+	base[PRELIGHT]		= "#3b414c"
+	base[ACTIVE]		= "#4f86ad"
+	base[SELECTED]		= "#609bc5"
+	base[INSENSITIVE]	= "#2a2f37"
+	text[NORMAL]		= "#e7eaef"
+	text[PRELIGHT]		= "#ffffff"
+	text[ACTIVE]		= "#13202b"
+	text[SELECTED]		= "#13202b"
+	text[INSENSITIVE]	= "#6b7480"
+	GtkWidget::cursor-color	= "#e7eaef"
+	engine "clearlooks"
+	{
+		style		= GUMMY
+		radius		= 5.0
+		colorize_scrollbar = TRUE
+		animation	= FALSE
+	}
+}
+# --- fin
+style "clearlooks-button"
+{
+	bg[NORMAL]	= "#3b414c"
+	bg[INSENSITIVE]	= "#2a2f37"
+	bg[PRELIGHT]	= "#454c58"
+	xthickness = 6
+	ythickness = 5
+}
+style "clearlooks-notebook"
+{
+	bg[NORMAL]	= "#2a2f37"
+	bg[INSENSITIVE]	= "#2a2f37"
+}
+style "clearlooks-menu"
+{
+	bg[NORMAL]	= "#363c47"
+}
+style "clearlooks-menubar-item"
+{
+	fg[PRELIGHT]	= "#ffffff"
+}
+style "clearlooks-frame-title"
+{
+	fg[NORMAL]	= "#e7eaef"
+}
+style "clearlooks-tooltips"
+{
+	bg[NORMAL]	= "#101318"
+	fg[NORMAL]	= "#ffffff"
+}

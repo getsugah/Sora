@@ -10,6 +10,10 @@
 #   sora-instantanes oublier NOM       supprime un ancien système @rootfs-avant-…
 #   sora-instantanes premier-demarrage (service, une fois) nettoyage après passage à @home
 #
+# Deux dispositions reconnues :
+#   ISO Sora           @rootfs, @home, @log, @cache, @tmp, @flatpak, @snapshots (créés au formatage)
+#   Debian + script    @rootfs seul au départ ; @home ajouté ici, instantanés dans @rootfs/.snapshots
+#
 # Restauration : @rootfs actuel renommé @rootfs-avant-AAAAMMJJ-HHMMSS (gardé), copie
 # inscriptible de l'instantané sous le nom @rootfs, que GRUB démarre. Possible depuis Sora,
 # une console texte (Ctrl+Alt+F3) ou SSH.
@@ -32,10 +36,24 @@ mount_top() {
 }
 umount_top() { if mountpoint -q "$top"; then umount "$top"; fi; }
 
+# /.snapshots monté depuis @snapshots (ISO Sora) plutôt que rangé dans @rootfs.
+separate_snapshots() { findmnt -no FSROOT /.snapshots 2>/dev/null | grep -qx /@snapshots; }
+
 snapper_config() {  # nom, chemin, réglages de chronologie
     local name=$1 path=$2 hourly=$3 daily=$4 weekly=$5
     if [[ ! -f /etc/snapper/configs/$name ]]; then
-        snapper --no-dbus -c "$name" create-config "$path"
+        if [[ $path == / ]] && separate_snapshots; then
+            # Snapper veut créer lui-même /.snapshots : on le laisse faire, puis @snapshots reprend sa place.
+            umount /.snapshots
+            rmdir /.snapshots
+            snapper --no-dbus -c "$name" create-config "$path"
+            btrfs subvolume delete /.snapshots >/dev/null
+            mkdir /.snapshots
+            mount -o subvol=@snapshots "$device" /.snapshots
+            chmod 750 /.snapshots
+        else
+            snapper --no-dbus -c "$name" create-config "$path"
+        fi
     fi
     local conf=/etc/snapper/configs/$name
     sed -i -E \
@@ -73,6 +91,8 @@ preparer)
     snapper_config root / 6 7 4
     # Cache et fichiers temporaires hors des instantanés (sous-volumes imbriqués).
     for d in var/cache/apt/archives var/tmp; do
+        # Déjà à part (@cache, @tmp) : rien à faire.
+        [[ $(findmnt -no FSROOT -T "/$d") == /@rootfs ]] || continue
         if [[ -d /$d ]] && ! btrfs subvolume show "/$d" >/dev/null 2>&1 && [[ -z $(ls -A "/$d") ]]; then
             rmdir "/$d" && btrfs subvolume create "/$d" >/dev/null && chmod 1777 /var/tmp 2>/dev/null || true
         fi
@@ -108,13 +128,20 @@ restaurer)
     [[ $answer == [oO] ]] || { echo "Annulé."; exit 0; }
     mount_top
     trap umount_top EXIT
+    separate=false
+    if separate_snapshots; then separate=true; source=$top/@snapshots/$n/snapshot; fi
     stamp=$(date +%Y%m%d-%H%M%S)
     old=@rootfs-avant-$stamp
     mv "$top/@rootfs" "$top/$old"
-    btrfs subvolume snapshot "$top/$old/.snapshots/$n/snapshot" "$top/@rootfs" >/dev/null
-    # Les instantanés suivent le système restauré.
-    rmdir "$top/@rootfs/.snapshots" 2>/dev/null || true
-    mv "$top/$old/.snapshots" "$top/@rootfs/.snapshots"
+    $separate || source=$top/$old/.snapshots/$n/snapshot
+    btrfs subvolume snapshot "$source" "$top/@rootfs" >/dev/null
+    if $separate; then
+        mkdir -p "$top/@rootfs/.snapshots"
+    else
+        # Les instantanés suivent le système restauré.
+        rmdir "$top/@rootfs/.snapshots" 2>/dev/null || true
+        mv "$top/$old/.snapshots" "$top/@rootfs/.snapshots"
+    fi
     for d in var/cache/apt/archives var/tmp; do
         if btrfs subvolume show "$top/$old/$d" >/dev/null 2>&1; then
             rmdir "$top/@rootfs/$d" 2>/dev/null || true
@@ -134,7 +161,7 @@ oublier)
     echo "$name supprimé."
     ;;
 *)
-    sed -n '2,18p' "$0"
+    sed -n '2,/^set -/{/^#/p}' "$0"
     exit 1
     ;;
 esac

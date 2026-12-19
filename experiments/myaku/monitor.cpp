@@ -19,6 +19,7 @@
 #include <fcntl.h>
 #include <pwd.h>
 #include <signal.h>
+#include <QStorageInfo>
 #include <sys/statvfs.h>
 #include <unistd.h>
 #ifdef MYAKU_AMDGPU
@@ -805,7 +806,8 @@ QVariantMap Sampler::diskResource(const Disk &d) const {
     for (const QString &m : d.mountPoints) {
         struct statvfs s {};
         if (statvfs(QFile::encodeName(m).constData(), &s) != 0) continue;
-        const QString id = QString::number(s.f_fsid);
+        // Par partition : f_fsid diffère d'un sous-volume btrfs à l'autre, l'espace serait compté plusieurs fois.
+        const QString id = QString::fromUtf8(QStorageInfo(m).device());
         if (seen.contains(id)) continue;
         seen.insert(id);
         fsTotal += double(s.f_blocks) * s.f_frsize;

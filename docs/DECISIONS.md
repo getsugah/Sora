@@ -198,3 +198,13 @@ Applications GTK aux couleurs Sora (19 décembre 2026) : pas de thème GTK écri
 ## 19 décembre 2026 — Dépendances des ISO Sora
 
 Pour toutes les ISO Sora, la construction de l’image et l’installation depuis celle-ci doivent inclure uniquement les paquets explicitement sélectionnés pour Sora et leurs dépendances obligatoires. Aucun paquet ne doit être ajouté au titre de `Recommends` ou de `Suggests`. Chaque étape utilisant APT doit désactiver les deux options avec `--no-install-recommends --no-install-suggests`. Cette règle complète la décision du 18 décembre et laisse inchangés les réglages APT de l’utilisateur après installation.
+
+## 19 décembre 2026 — ISO : installeur Debian conservé, sous-volumes au formatage, pas de Calamares
+
+Choix validé par Getsugah, qui n'aime pas Calamares : l'installeur officiel de Debian reste, habillé aux couleurs de Sora (menus GRUB et ISOLINUX, thème GTK et bandeau), sans installeur en mode texte maison. Calamares sort de la feuille de route (remplace la mention de la première décision).
+
+- Sous-volumes `@rootfs, @home, @log, @cache, @tmp, @flatpak, @snapshots` créés juste après le formatage par scripts/iso/sora-sous-volumes, placé dans l'initrd sous /usr/lib/partman/finish.d (étape prévue par Debian). `@rootfs` garde son nom Debian. En cas d'erreur, l'installation continue avec les dossiers dans `@rootfs`.
+- `@cache` couvre tout /var/cache, dont la base debconf : après une restauration, elle peut être plus récente que le système. Sans conséquence connue, à surveiller.
+- sora-instantanes reconnaît les deux dispositions (ISO Sora, et Debian avec `@rootfs` seul comme sur le PC actuel).
+- Règle « aucun recommandé » appliquée à l'installeur lui-même : base-installer/install-recommends=false, tasksel sauté (il force les recommandés) au profit d'une liste explicite, matériel détecté sans recommandés. Conséquences à gérer explicitement : GRUB signé pour Secure Boot, AppArmor.
+- sora-session déclare `Provides: polkit-1-auth-agent` : sinon nm-connection-editor fait venir un autre agent.

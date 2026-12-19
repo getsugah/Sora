@@ -36,7 +36,7 @@ Les 29 entrées ont une page Qt. Le mot de passe Samba, certaines options de dé
 - Grille et recherche d'applications, Hoshi (recherche universelle), historique du presse-papiers (Super+V), mode Zen.
 - Multi-écran. Agent polkit Sora en français, à la place de LXQt.
 
-**Démarrage et session.** Écran de connexion graphique (sora-greeter) et transition vers le bureau. Thèmes GRUB et Plymouth. Installateur pour Debian 13 minimal (KDE au strict minimum). Instantanés Btrfs. Image ISO, essais en VM puis sur le PC de Getsugah.
+**Démarrage et session.** Écran de connexion graphique (sora-greeter) et transition vers le bureau. Thèmes GRUB et Plymouth. Installateur pour Debian 13 minimal (KDE au strict minimum). Instantanés Btrfs. Image ISO habillée, sous-volumes Btrfs créés au formatage (preview80), essais en VM.
 
 **Applications.**
 - Hako (fichiers) : onglets, double panneau, vignettes, glisser-déposer, corbeille, disques et clés USB, transferts avec progression, AppImage, envoi avec Hashi.
@@ -1011,3 +1011,22 @@ Besoin de Getsugah : envoyer des fichiers (hors photos et vidéos, qui passent p
 Vérifié depuis Kaji avec un mot de passe temporaire, effacé ensuite : aller-retour identique d’un fichier de 3 Mo au nom accentué, refus sans mot de passe, avec un mauvais mot de passe et vers le dossier personnel. Reste à Getsugah : choisir le mot de passe, puis essai réel depuis l’iPhone.
 
 À corriger dans Musubi (Tsunagu) : « Partager un dossier » ne propose qu’un accès libre en lecture seule (aucun choix mot de passe et écriture) ; l’installation de Samba tire les paquets recommandés (winbind, PAM, contrôleur de domaine), retirés à la main ici ; pas de restriction au réseau local ; `unix password sync` laissé à yes. AirDrop : Owly (github.com/t4t5/owly, MIT, Rust) annonce l’AX210 pris en charge ; non essayé, option possible de Hashi.
+
+## 19 décembre 2026 — Claude Code, première ISO Sora habillée (preview80)
+
+Demande de Getsugah : « la première ISO, comme décidé niveau conf ». Installeur Debian conservé, sous-volumes au formatage, pas de Calamares (docs/DECISIONS.md). ISO : dist/iso/sora-debian13-preview80.iso (813 Mo, .sha256 à côté), sora-session 0.1~preview80 et musubi 0.5.5 reconstruit. Non installé sur le PC.
+
+Fait :
+- scripts/iso/sora-sous-volumes : @rootfs, @home, @log, @cache, @tmp, @flatpak, @snapshots, écrits dans fstab. sora-instantanes gère /.snapshots séparé (préparation et restauration) et l'ancienne disposition.
+- Habillage scripts/iso/habillage : menus GRUB et ISOLINUX en français, installeur graphique sombre, police Inter, bandeau Sora. Nom « sora » proposé, question du domaine supprimée.
+- Aucun paquet recommandé, installeur compris : 1074 paquets au lieu de 1168 au premier essai, 3,7 Go occupés.
+- Défauts trouvés par les essais et corrigés : GRUB signé absent sans les recommandés ; ukui-polkit, Qt 5 et OpenCV entraînés par nm-connection-editor (sora-session fournit maintenant polkit-1-auth-agent) ; GRUB en texte quand la grande police était chargée avant gfxterm ; Hako montrait chaque sous-volume comme un périphérique ; Myaku comptait l'espace une fois par sous-volume.
+
+Vérifié en VM :
+- Installation graphique complète au clavier avec Secure Boot actif, puis démarrage, connexion et bureau (ISO preview79, mêmes scripts).
+- Installation automatique en UEFI simple, répétée avec les paquets finals : session, sous-volumes, aucun service en échec, espace disque juste dans Myaku.
+- Restauration d'un instantané : paquet et fichier ajoutés disparus, /home et /var/log conservés, ancien système supprimable.
+- Hako, Kotoba, Fude, Kagami, Tsutsumi, Tana, Myaku, Musubi, Capture et Firefox s'ouvrent sur le système neuf. ctest 62/62.
+- ISO finale : sommes de contrôle justes, menus UEFI et BIOS, installeur graphique lancé depuis le BIOS.
+
+Non vérifié : vraie machine (Wi-Fi, Bluetooth, carte AMD, plusieurs disques), installation BIOS jusqu'au bout, disque chiffré, /home sur une partition séparée, modes expert, secours et synthèse vocale. Une connexion Internet est nécessaire pendant l'installation. Avec Secure Boot, GRUB refuse la police Inter et garde la sienne. Le menu du système installé garde les noms d'entrées de Debian, en anglais.
