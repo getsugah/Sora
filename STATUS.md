@@ -1048,3 +1048,7 @@ Avec l'accord de Getsugah : dépôt `sora` créé sur le ZimaOS, sora-session 0.
 Vérifié : signature et sommes relues par HTTP ; index et clé Veyra identiques avant et après ; republication de la même version refusée ; mauvaise empreinte refusée sans rien modifier ; machine virtuelle passée de preview78 à preview80 par `apt-get upgrade`, système `running`, aucun service en échec. Non vérifié : mise à jour depuis Tana, installation neuve de Musubi par le dépôt, publication d'une deuxième version.
 
 Prochaine étape : configurer le PC de Getsugah (accord à demander), puis l'ISO.
+
+## 19 décembre 2026 — Claude Code, PC de Getsugah branché sur le dépôt
+
+Avec son accord : dépôt ajouté par `configurer.sh`, puis `apt-get install --only-upgrade` : sora-session preview78 → preview80, musubi 0.5.4 → 0.5.5 ; aucun autre paquet ajouté ni retiré, système `running`. Session non redémarrée : le nouveau shell sera chargé à la prochaine connexion, rien n'a encore été vu à l'écran par Getsugah. Prochaine étape : ajouter le dépôt à l'ISO, tester Tana avec la prochaine preview.

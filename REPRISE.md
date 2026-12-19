@@ -1159,3 +1159,7 @@ Lecture seule : configuration Compose et nginx, scripts, aptly repo list, aptly 
 ## 19 décembre 2026 — Claude Code, dépôt APT Sora
 
 `scripts/depot/creer.sh`, puis `scripts/depot/publier.sh /var/tmp/sora-iso3/paquets/*.deb`, puis `configurer.sh` dans l'ancienne machine virtuelle (port 2222). Résultats et limites dans STATUS.md.
+
+## 19 décembre 2026 — Claude Code, PC branché sur le dépôt
+
+Simulation `apt-get -s` relue avant la mise à jour réelle. Détails dans STATUS.md.
