@@ -156,10 +156,7 @@ void Applications::search(QString text) {
 void Applications::pin(QString id) {
     if (lookup(id).isEmpty()) return;
     report({});
-    if (!pins.removeAll(id)) {
-        if (pinned().size() >= 6) return report("Le dock est plein. Retirez un raccourci pour en ajouter un autre.");
-        pins << id;
-    }
+    if (!pins.removeAll(id)) pins << id;
     settings.setValue("pinned", pins);
     settings.sync();
     emit pinsChanged();

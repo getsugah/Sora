@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Publie des paquets dans le dépôt APT « sora » : publier.sh PAQUET.deb…
-# À lancer seulement après l'accord de Getsugah pour chaque version.
+# Accord permanent de Getsugah pour les correctifs testés (docs/DEPOT.md).
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd); . "$here/serveur.sh"
 [ $# -gt 0 ] || { echo "usage : $0 PAQUET.deb…" >&2; exit 2; }

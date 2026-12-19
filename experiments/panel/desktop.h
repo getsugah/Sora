@@ -193,8 +193,8 @@ signals:
     void zenChanged();
     void overviewChanged();
     // Clic sur une icône du dock dans la vue des fenêtres (l'effet n'en montre qu'une image) :
-    // index du bouton et un point de l'écran concerné (un dock par écran).
-    void dockRequested(int index, int x, int y);
+    // abscisse du clic dans le dock et un point de l'écran concerné (un dock par écran).
+    void dockRequested(int offset, int x, int y);
 };
 
 inline bool surface(QQuickView &view, Desktop &desktop, QObject &bridge,

@@ -12,4 +12,4 @@ Empreinte de la clé : `A83266C1914F6A7499D6F9CA3D303B17185F090A`, valable jusqu
 | `scripts/depot/publier.sh PAQUET.deb…` | publie, puis relit signature et sommes par HTTP ; refuse une version déjà présente ou plus ancienne |
 | `scripts/depot/configurer.sh` | à lancer en root sur une machine Sora ; refuse une clé d'une autre empreinte |
 
-Chaque publication demande l'accord de Getsugah. Ne rien toucher d'autre sur le serveur : le même disque porte Immich.
+Accord permanent de Getsugah (19 décembre 2026) : chaque correctif de Sora testé est publié sans redemander. Ne rien toucher d'autre sur le serveur : le même disque porte Immich.

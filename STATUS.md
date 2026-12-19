@@ -1068,3 +1068,9 @@ preview81 publiée sur le dépôt Sora (deuxième version, `aptly publish update
 Demande de Getsugah : croix rouge des onglets de Kotoba. C'était la croix de fermeture par défaut de Fusion ; redessinée dans ui/qtstyle (PE_IndicatorTabClose), donc valable pour toute application Qt Widgets au style Sora. Info-bulle « Close Tab » traduite.
 
 Vérifié : ctest 62/62, machine virtuelle en preview82 (repos, survol, fermeture d'un onglet), thème sombre. Non vérifié : thème clair. Non publié : accord à demander.
+
+## 19 décembre 2026 — Claude Code, dock sans limite d'icônes (preview83)
+
+Demandes de Getsugah : publier chaque correctif sur le dépôt sans redemander ; retirer la limite du dock. Les limites de 6 applications épinglées et de 6 ouvertes sont supprimées. Au-delà de la largeur de l'écran, les icônes se resserrent puis rapetissent. La vue des fenêtres transmet l'abscisse du clic et le dock trouve l'icône, au lieu de la déduire de sa largeur.
+
+Vérifié : ctest 62/62 ; machine virtuelle en 1280 × 800 avec 26 icônes : clic direct et trois clics dans la vue des fenêtres lancent la bonne application, nom au-dessus de l'icône. Non vérifié : plusieurs écrans, plus de 6 applications ouvertes non épinglées, épinglage au clic droit au-delà de 6, petites et grandes icônes. preview83 publiée ; elle contient aussi la preview82 (croix des onglets).

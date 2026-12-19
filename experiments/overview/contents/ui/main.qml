@@ -1,6 +1,5 @@
 import QtQuick
 import "Layout.js" as Layout
-import "DockLayout.js" as DockLayout
 import org.kde.kwin as KWin
 import org.kde.kwin.private.effects
 
@@ -79,9 +78,10 @@ KWin.SceneEffect {
             dbusInterface: "org.sora.Overview"; method: "dock"
         }
         // Le dock n'est ici qu'une image : le clic est rejoué par le vrai dock de cet écran.
-        function useDock(index) {
+        // offset : abscisse du clic dans le dock ; lui seul sait quelle icône s'y trouve.
+        function useDock(offset) {
             const g = screen ? screen.geometry : Qt.rect(0, 0, 1, 1)
-            tellDock.arguments = [index + " " + Math.round(g.x + g.width / 2) + " " + Math.round(g.y + g.height / 2)]
+            tellDock.arguments = [Math.round(offset) + " " + Math.round(g.x + g.width / 2) + " " + Math.round(g.y + g.height / 2)]
             tellDock.call()
             dismiss()
         }
@@ -644,28 +644,12 @@ KWin.SceneEffect {
                         }
                     }
                 }
-                Row {
+                Item {
                     visible: scene.branded
                     anchors.centerIn: parent
-                    readonly property real barWidth: parent.width - 20
-                    readonly property int buttons: DockLayout.countFor(parent.width)
-                    Repeater {
-                        model: parent.buttons
-                        Item {
-                            required property int index
-                            width: parent.barWidth / parent.buttons
-                            height: 60
-                            readonly property int target: scene.clients.findIndex(w =>
-                                w && w.resourceClass === "sora-sample-" + (index-1))
-                            HoverHandler { cursorShape: Qt.PointingHandCursor }
-                            TapHandler {
-                                onTapped: {
-                                    if (target >= 0) scene.accept(target)
-                                    else scene.useDock(index)
-                                }
-                            }
-                        }
-                    }
+                    width: parent.width - 20; height: 60
+                    HoverHandler { cursorShape: Qt.PointingHandCursor }
+                    TapHandler { onTapped: (point) => scene.useDock(point.position.x + 10) }
                 }
             }
         }

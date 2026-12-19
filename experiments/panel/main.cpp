@@ -106,7 +106,7 @@ public:
     explicit OverviewControl(Desktop &d) : desktop(d) {}
 public slots:
     void shown(bool value) { desktop.setOverview(value); }
-    // « index x y » en texte : DBusCall de KWin ne transmet pas les nombres de QML en entiers.
+    // « abscisse x y » en texte : DBusCall de KWin ne transmet pas les nombres de QML en entiers.
     void dock(const QString &request) {
         const QStringList v = request.split(' ');
         if (v.size() == 3) emit desktop.dockRequested(v[0].toInt(), v[1].toInt(), v[2].toInt());

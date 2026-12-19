@@ -20,7 +20,7 @@ Item {
     Timer { id: linger; interval: 600 }
     Behavior on opacity { NumberAnimation { duration: 600; easing.type: Easing.InOutCubic } }
     // Fenêtres ouvertes sans icône dans le dock (ni épinglées ni fixes) : une icône par
-    // application, après les épinglées, 6 au plus.
+    // application, après les épinglées.
     readonly property var running: {
         const seen = {}, rows = []
         for (const w of windows) {
@@ -31,7 +31,7 @@ Item {
             rows.push({key: key, icon: entry.icon || "image://apps/application-x-executable",
                        title: entry.name || w.title, id: entry.id || ""})
         }
-        return rows.slice(0, 6)
+        return rows
     }
     function matches(w, app) {
         const name = w.name.toLowerCase(), id = app.id.toLowerCase()
@@ -47,7 +47,8 @@ Item {
     }
     function covered(w) { return fixedKind(w) !== -1 || apps.pinned.some(app => matches(w, app)) }
     readonly property int count: 6 + apps.pinned.length + running.length
-    width: DockLayout.widthFor(desktop.dockSize, count)
+    // Aucune limite d'icônes : au-delà de la largeur de l'écran, elles se resserrent puis rapetissent.
+    width: Math.min(DockLayout.widthFor(desktop.dockSize, count), Screen.width - 16)
     height: 84
     // Plusieurs docks (un par écran) : seulement les fenêtres dont le centre est sur cet écran.
     readonly property var windows: JSON.parse(bridge.snapshot).filter(w => !perScreen || !w.rect || here(w.rect))
@@ -90,7 +91,6 @@ Item {
             id: icons
             anchors.centerIn: parent
             Repeater {
-                id: buttons
                 model: root.count
                 Item {
                     id: icon
@@ -101,7 +101,7 @@ Item {
                     readonly property var run: kind === -1 && !app ? root.running[slot - apps.pinned.length] : null
                     readonly property string title: app ? app.name : run ? run.title : root.names[kind] || ""
                     width: bar.width / root.count
-                    height: [38,46,54][desktop.dockSize]
+                    height: Math.min([38,46,54][desktop.dockSize], Math.floor(width - 6))
                     Accessible.role: Accessible.Button
                     Accessible.name: title
                     // Fenêtre de l'icône : l'active si l'application en a plusieurs.
@@ -171,11 +171,12 @@ Item {
     }
     Connections {
         target: desktop
-        function onDockRequested(index, x, y) {
+        // offset : abscisse du clic depuis le bord gauche du dock.
+        function onDockRequested(offset, x, y) {
             if (perScreen && !(x >= Screen.virtualX && x < Screen.virtualX + Screen.width &&
                                y >= Screen.virtualY && y < Screen.virtualY + Screen.height)) return
-            const icon = buttons.itemAt(index)
-            if (icon) icon.activate(true)
+            const icon = icons.childAt(icons.mapFromItem(root, offset, 0).x, icons.height / 2)
+            if (icon && icon.activate) icon.activate(true)
         }
     }
 }
