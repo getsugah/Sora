@@ -1040,3 +1040,11 @@ ISO sora-debian13-preview80-2.iso copiée sur la clé Ventoy de Getsugah (branch
 ## 19 décembre 2026 — Claude Code, dépôt APT maison (lecture seule)
 
 Dépôt aptly de Veyra sur le serveur ZimaOS joignable depuis Kaji (clé SSH dédiée) et depuis le PC. Canal alpha signé et valide, 8 paquets Veyra ; canal stable jamais publié. Rien créé ni publié pour Sora. Proposition : dépôt aptly séparé, préfixe « sora » et clé de signature propre, sans modifier nginx, Compose ni les dépôts Veyra. En attente de l'accord de Getsugah.
+
+## 19 décembre 2026 — Claude Code, dépôt APT Sora en ligne
+
+Avec l'accord de Getsugah : dépôt `sora` créé sur le ZimaOS, sora-session 0.1~preview80 et musubi 0.5.5-1 publiés. Voir docs/DEPOT.md.
+
+Vérifié : signature et sommes relues par HTTP ; index et clé Veyra identiques avant et après ; republication de la même version refusée ; mauvaise empreinte refusée sans rien modifier ; machine virtuelle passée de preview78 à preview80 par `apt-get upgrade`, système `running`, aucun service en échec. Non vérifié : mise à jour depuis Tana, installation neuve de Musubi par le dépôt, publication d'une deuxième version.
+
+Prochaine étape : configurer le PC de Getsugah (accord à demander), puis l'ISO.
