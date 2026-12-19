@@ -15,6 +15,7 @@ Pour toutes les ISO Sora, la construction de l’image et l’installation depui
 - Une connexion Internet, de préférence par câble : les paquets sont téléchargés pendant l'installation.
 - Un disque libre. Tout ce qu'il contient sera effacé.
 - Une clé USB d'au moins 1 Go. Copier l'ISO avec Impression (GNOME Disks), balenaEtcher ou `sudo dd if=sora.iso of=/dev/sdX bs=4M status=progress oflag=sync`, en vérifiant bien sdX.
+- Ou une clé Ventoy : copier simplement le fichier ISO dessus, puis choisir l'ISO et « Boot in normal mode ».
 - Démarrer le PC sur la clé (menu de démarrage du BIOS, souvent F8, F11 ou F12), en mode UEFI.
 
 ## Pendant l'installation
@@ -24,7 +25,7 @@ Au menu, choisir « Installer Sora ». L'installeur passe directement en frança
 1. **Clavier** : français (AZERTY) en général.
 2. **Nom de la machine** : `sora` est proposé.
 3. **Compte** : ton nom, ton identifiant et ton mot de passe. Il n'y a pas de compte root : ton compte administre la machine (sudo).
-4. **Disques** : choisir « Assisté - utiliser un disque entier », puis **le disque libre**. Les disques sont listés avec leur modèle et leur taille : vérifier deux fois. Ensuite « Tout dans une seule partition ». Le système de fichiers proposé est Btrfs, nécessaire pour les instantanés. Choisir enfin « Terminer le partitionnement ».
+4. **Disques** : choisir « Assisté - utiliser un disque entier », puis **le disque libre**. Les disques sont listés avec leur modèle et leur taille : vérifier deux fois. La clé d'installation n'y figure pas. Ensuite « Tout dans une seule partition ». Le système de fichiers proposé est Btrfs, nécessaire pour les instantanés. Choisir enfin « Terminer le partitionnement ».
 5. Confirmer l'écriture sur le disque : cocher **Oui** (« Non » est coché par défaut).
 
 Le reste est automatique. La dernière étape (« Exécution d'une commande preseed ») installe Sora et prend de 10 à 30 minutes selon la connexion. Le détail défile sur la console Alt+F4 ; Alt+F1 pour revenir.

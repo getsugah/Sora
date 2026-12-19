@@ -1,0 +1,41 @@
+#!/bin/sh
+# Protège le support d'installation au moment de choisir un disque (clé USB, clé Ventoy).
+#   sora-disques preparer   (preseed partman/early_command) adapte partman :
+#     - plus de choix « utiliser le plus grand espace disponible » : présélectionné dès qu'un
+#       disque a de la place, il visait la clé Ventoy elle-même ;
+#     - le support d'installation ne figure plus parmi les disques.
+#   sora-disques support DISQUE   réussit si DISQUE est le support d'installation.
+
+# Disque entier derrière un périphérique : partition → disque, volume dm → disque sous-jacent.
+whole() {
+	name=$(basename "$(readlink -f "$1")")
+	while :; do
+		slave=$(ls "/sys/class/block/$name/slaves" 2>/dev/null | head -n 1)
+		if [ -n "$slave" ]; then
+			name=$slave
+		elif [ -e "/sys/class/block/$name/partition" ]; then
+			name=$(basename "$(dirname "$(readlink -f "/sys/class/block/$name")")")
+		else
+			break
+		fi
+	done
+	echo "$name"
+}
+
+case $1 in
+preparer)
+	rm -rf /lib/partman/automatically_partition/20biggest_free
+	f=/lib/partman/init.d/30parted
+	grep -q sora-disques "$f" ||
+		sed -i 's,^\([[:space:]]*\)device=\$1$,&\n\1if /usr/lib/sora/sora-disques support "$device"; then continue; fi,' "$f"
+	grep -q sora-disques "$f" || logger -t sora-disques "partman non adapté"
+	;;
+support)
+	case $2 in /dev/mapper/[Vv]entoy*) exit 0 ;; esac
+	disk=$(whole "$2")
+	for dev in /dev/mapper/ventoy $(sed -n 's,^\(/dev/[^ ]*\) /cdrom .*,\1,p' /proc/mounts); do
+		[ -e "$dev" ] && [ "$(whole "$dev")" = "$disk" ] && { logger -t sora-disques "$2 : support d'installation, écarté"; exit 0; }
+	done
+	exit 1
+	;;
+esac

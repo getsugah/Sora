@@ -1014,7 +1014,7 @@ Vérifié depuis Kaji avec un mot de passe temporaire, effacé ensuite : aller-r
 
 ## 19 décembre 2026 — Claude Code, première ISO Sora habillée (preview80)
 
-Demande de Getsugah : « la première ISO, comme décidé niveau conf ». Installeur Debian conservé, sous-volumes au formatage, pas de Calamares (docs/DECISIONS.md). ISO : dist/iso/sora-debian13-preview80.iso (813 Mo, .sha256 à côté), sora-session 0.1~preview80 et musubi 0.5.5 reconstruit. Non installé sur le PC.
+Demande de Getsugah : « la première ISO, comme décidé niveau conf ». Installeur Debian conservé, sous-volumes au formatage, pas de Calamares (docs/DECISIONS.md). ISO : dist/iso/sora-debian13-preview80-2.iso (813 Mo, .sha256 à côté), sora-session 0.1~preview80 et musubi 0.5.5 reconstruit. Non installé sur le PC.
 
 Fait :
 - scripts/iso/sora-sous-volumes : @rootfs, @home, @log, @cache, @tmp, @flatpak, @snapshots, écrits dans fstab. sora-instantanes gère /.snapshots séparé (préparation et restauration) et l'ancienne disposition.
@@ -1030,3 +1030,9 @@ Vérifié en VM :
 - ISO finale : sommes de contrôle justes, menus UEFI et BIOS, installeur graphique lancé depuis le BIOS.
 
 Non vérifié : vraie machine (Wi-Fi, Bluetooth, carte AMD, plusieurs disques), installation BIOS jusqu'au bout, disque chiffré, /home sur une partition séparée, modes expert, secours et synthèse vocale. Une connexion Internet est nécessaire pendant l'installation. Avec Secure Boot, GRUB refuse la police Inter et garde la sienne. Le menu du système installé garde les noms d'entrées de Debian, en anglais.
+
+## 19 décembre 2026 — Claude Code, ISO et clé Ventoy (preview80-2)
+
+Essai de l'ISO sur une clé Ventoy 1.1.19 virtuelle. Premier passage : le choix présélectionné « utiliser le plus grand espace disponible » visait la clé elle-même. Corrigé par scripts/iso/sora-disques (choix supprimé, support d'installation retiré de la liste des disques). Second passage : installation graphique complète depuis Ventoy en UEFI, avec un deuxième disque resté intact (début comparé avant et après), système démarré sans service en échec, session ouverte. Secure Boot avec Ventoy non essayé.
+
+ISO sora-debian13-preview80-2.iso copiée sur la clé Ventoy de Getsugah (branchée sur son PC), somme relue sur la clé et identique ; les fichiers déjà présents n'ont pas été touchés. Prochaine étape : essai sur une vraie machine.

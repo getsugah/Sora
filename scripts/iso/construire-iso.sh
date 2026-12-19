@@ -30,6 +30,7 @@ add=$work/add gtk=$work/add-gtk
 mkdir -p "$add/usr/lib/partman/finish.d" "$gtk"/usr/share/{graphics,themes/Sora/gtk-2.0,fonts/truetype/inter} "$gtk"/{usr/bin,etc/gtk-2.0}
 cp "$here/preseed.cfg" "$add/preseed.cfg"
 if $test; then cat "$here/preseed-essai.cfg" >> "$add/preseed.cfg"; fi
+install -Dm755 "$here/sora-disques" "$add/usr/lib/sora/sora-disques"
 install -m755 "$here/sora-sous-volumes" "$add/usr/lib/partman/finish.d/45sora-sous-volumes"
 xorriso -osirrox on -indev "$iso" -extract /install.amd "$work/orig/install.amd" \
     -extract /md5sum.txt "$work/md5sum.txt" 2>/dev/null

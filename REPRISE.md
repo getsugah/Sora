@@ -1147,3 +1147,7 @@ Banc d'essai : /var/tmp/sora-iso3 (cap.sh capture et touches, n.sh SSH, gui.sh V
 Pièges : dans l'initrd, /lib et /bin sont des liens, toujours ajouter les fichiers sous usr/. GRUB prend la dernière police chargée pour gfxterm : charger celles du thème après. tasksel force les recommandés quoi que dise le preseed. f_fsid de statvfs diffère d'un sous-volume Btrfs à l'autre. Console série : pas de français, d'où les noms de dossiers anglais de l'essai automatique.
 
 Suite : essai sur une vraie machine, puis installation hors connexion éventuelle.
+
+## 19 décembre 2026 — Claude Code, Ventoy (preview80-2)
+
+scripts/iso/sora-disques, appelé par preseed partman/early_command. Vérifier dans /var/log/installer/syslog : « sora-disques: /dev/… : support d'installation, écarté ». Détails dans STATUS.md.

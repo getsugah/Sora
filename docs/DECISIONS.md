@@ -208,3 +208,4 @@ Choix validé par Getsugah, qui n'aime pas Calamares : l'installeur officiel de 
 - sora-instantanes reconnaît les deux dispositions (ISO Sora, et Debian avec `@rootfs` seul comme sur le PC actuel).
 - Règle « aucun recommandé » appliquée à l'installeur lui-même : base-installer/install-recommends=false, tasksel sauté (il force les recommandés) au profit d'une liste explicite, matériel détecté sans recommandés. Conséquences à gérer explicitement : GRUB signé pour Secure Boot, AppArmor.
 - sora-session déclare `Provides: polkit-1-auth-agent` : sinon nm-connection-editor fait venir un autre agent.
+- Le support d'installation est retiré de la liste des disques et « utiliser le plus grand espace disponible » est supprimé (scripts/iso/sora-disques) : avec Ventoy, ce choix présélectionné visait la clé elle-même.
