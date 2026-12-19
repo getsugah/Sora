@@ -1061,4 +1061,4 @@ Vérifié : ctest 62/62 ; machine virtuelle en preview81, survol de quatre icôn
 
 ## 19 décembre 2026 — Claude Code, preview81 publiée
 
-preview81 publiée sur le dépôt Sora (deuxième version, `aptly publish update` vérifié) et validée par Getsugah sur son PC : « c'est nickel ». Prochaine étape proposée : ISO qui configure le dépôt.
+preview81 publiée sur le dépôt Sora (deuxième version, `aptly publish update` vérifié) et installée par Getsugah depuis Tana (PackageKit, vu dans l'historique APT de son PC) : mise à jour par Tana validée. Sa session n'a pas encore été rouverte : le nouveau dock reste à confirmer à l'écran. Prochaine étape proposée : ISO qui configure le dépôt.
