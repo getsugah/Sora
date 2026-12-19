@@ -26,7 +26,7 @@ static void pump(int ms) {
         switch (ei_event_get_type(e)) {
         case EI_EVENT_SEAT_ADDED:
             ei_seat_bind_capabilities(ei_event_get_seat(e), EI_DEVICE_CAP_POINTER_ABSOLUTE,
-                                      EI_DEVICE_CAP_BUTTON, EI_DEVICE_CAP_KEYBOARD, nullptr);
+                                      EI_DEVICE_CAP_BUTTON, EI_DEVICE_CAP_KEYBOARD, EI_DEVICE_CAP_SCROLL, nullptr);
             break;
         case EI_EVENT_DEVICE_RESUMED: {
             auto *d = ei_device_ref(ei_event_get_device(e));
@@ -64,6 +64,7 @@ int main(int argc, char **argv) {
     if (!abs || !btn) { fprintf(stderr, "pas de périphérique EIS\n"); return 4; }
     for (int i = 0; i < 20 && !with(EI_DEVICE_CAP_KEYBOARD); ++i) pump(50);
     auto *kbd = with(EI_DEVICE_CAP_KEYBOARD);
+    auto *wheel = with(EI_DEVICE_CAP_SCROLL);
     const auto code = [](const QString &k) {
         // Lettres : positions QWERTY (codes evdev) ; l'agencement actif décide du caractère.
         static const int letters[26] = {KEY_A, KEY_B, KEY_C, KEY_D, KEY_E, KEY_F, KEY_G, KEY_H, KEY_I, KEY_J,
@@ -87,6 +88,10 @@ int main(int argc, char **argv) {
             if (!kbd) { fprintf(stderr, "pas de clavier EIS\n"); return 4; }
             ei_device_keyboard_key(kbd, code(w[1]), w[0] == "press");
             ei_device_frame(kbd, ei_now(ctx));
+        } else if (w[0] == "scroll" && w.size() == 2) {   // scroll DY : molette (positif = vers le bas), en pixels
+            if (!wheel) { fprintf(stderr, "pas de molette EIS\n"); return 4; }
+            ei_device_scroll_delta(wheel, 0, w[1].toDouble());
+            ei_device_frame(wheel, ei_now(ctx));
         } else if (w[0] == "wait" && w.size() == 2) {
             for (int left = w[1].toInt(); left > 0; left -= 20) pump(20);
             continue;

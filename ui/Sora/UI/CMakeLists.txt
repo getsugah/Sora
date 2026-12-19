@@ -1,6 +1,8 @@
 # Sora UI : module QML compilé (qmlcachegen) en un seul greffon, installé dans /usr/lib/sora/ui/Sora/UI.
 # La liste des composants vient du qmldir des sources (utilisé tel quel par les maquettes).
 file(STRINGS ${CMAKE_CURRENT_SOURCE_DIR}/qmldir entries REGEX "\\.qml$")
+# Reconfigurer automatiquement quand un composant est ajouté au qmldir.
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/qmldir)
 set(qml_files)
 foreach(entry IN LISTS entries)
     string(REGEX MATCH "[A-Za-z]+\\.qml$" file "${entry}")

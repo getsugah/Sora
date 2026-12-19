@@ -36,13 +36,9 @@ Rectangle {
     Shortcut { sequences: ["Escape"]; enabled: confirm.visible || details.visible; onActivated: { confirm.visible = false; details.visible = false } }
 
     // ---------- petits composants ----------
-    component Txt: Text {
-        color: S.Theme.text; font.family: S.Theme.font; font.pixelSize: S.Theme.fontBody
-        elide: Text.ElideRight
-    }
-    component Dim: Txt { color: S.Theme.textSecondary; font.pixelSize: S.Theme.fontSmall }
+    component Txt: S.Label { elide: Text.ElideRight }
+    component Dim: S.Caption { }
     component Num: Txt { font.features: { "tnum": 1 } }
-    // Courbe lissée, remplie d'un dégradé de la teinte ; seconde courbe en pointillés.
     component Curve: Canvas {
         id: curve
         property var values: []
@@ -93,34 +89,21 @@ Rectangle {
         Rectangle { width: Math.max(parent.value > 0 ? parent.height : 0, parent.width * Math.min(1, parent.value)); height: parent.height; radius: parent.radius; color: parent.tint }
     }
     // Icône d'application : thème d'icônes, sinon tuile à initiale.
-    component AppIcon: Item {
+    // Icône d'application (Sora.UI) ; la ligne Système porte une puce.
+    component AppIcon: S.AppIcon {
         property string icon
-        property string name
         property bool system: false
-        width: 34; height: 34
-        Image {
-            id: img
-            anchors.fill: parent; sourceSize: Qt.size(64, 64); asynchronous: true
-            source: parent.system ? "" : root.iconUrl(parent.icon)
-            visible: status === Image.Ready
-        }
-        Rectangle {
-            visible: !img.visible
-            anchors.fill: parent; radius: 9
-            gradient: Gradient {
-                GradientStop { position: 0; color: system ? "#6f7f99" : Qt.lighter(S.Theme.accent, 1.2) }  // fixe : pastille des processus système
-                GradientStop { position: 1; color: system ? "#4b5a72" : S.Theme.accent }  // fixe : pastille des processus système
-            }
-            Txt { visible: !system; anchors.centerIn: parent; text: name.charAt(0).toUpperCase(); color: S.Theme.tintText; font.weight: Font.DemiBold; font.pixelSize: 16 }
-            // Puce : la ligne Système
-            Canvas {
-                visible: system; anchors.centerIn: parent; width: 18; height: 18
-                onPaint: {
-                    const c = getContext("2d"); c.reset(); c.strokeStyle = S.Theme.tintText; c.lineWidth = 1.5; c.lineCap = "round"
-                    c.beginPath(); c.roundedRect(4.5, 4.5, 9, 9, 1.5, 1.5); c.stroke()
-                    for (const p of [7, 11]) for (const [a, b, d, e] of [[p, 1.5, p, 4.5], [p, 13.5, p, 16.5], [1.5, p, 4.5, p], [13.5, p, 16.5, p]]) {
-                        c.beginPath(); c.moveTo(a, b); c.lineTo(d, e); c.stroke() }
-                }
+        size: 34
+        source: system ? "" : root.iconUrl(icon)
+        tint: system ? "#4b5a72" : S.Theme.accent  // fixe : pastille des processus système
+        showInitial: !system
+        Canvas {
+            visible: parent.system; anchors.centerIn: parent; width: 18; height: 18
+            onPaint: {
+                const c = getContext("2d"); c.reset(); c.strokeStyle = S.Theme.tintText; c.lineWidth = 1.5; c.lineCap = "round"
+                c.beginPath(); c.roundedRect(4.5, 4.5, 9, 9, 1.5, 1.5); c.stroke()
+                for (const p of [7, 11]) for (const [a, b, d, e] of [[p, 1.5, p, 4.5], [p, 13.5, p, 16.5], [1.5, p, 4.5, p], [13.5, p, 16.5, p]]) {
+                    c.beginPath(); c.moveTo(a, b); c.lineTo(d, e); c.stroke() }
             }
         }
     }

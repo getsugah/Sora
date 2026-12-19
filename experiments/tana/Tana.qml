@@ -45,39 +45,13 @@ Rectangle {
     Component.onCompleted: forceActiveFocus()
 
     // ---------- composants ----------
-    component Txt: Text {
-        color: S.Theme.text; font.family: S.Theme.font; font.pixelSize: S.Theme.fontBody
-        elide: Text.ElideRight; textFormat: Text.PlainText
-    }
-    component Dim: Txt { color: S.Theme.textSecondary; font.pixelSize: S.Theme.fontSmall }
-    component Heading: Txt { font.pixelSize: S.Theme.fontTitle; font.weight: Font.DemiBold }
-    component PageTitle: Txt { font.pixelSize: S.Theme.fontPage; font.weight: Font.DemiBold }
-    // Icône d'application : image du catalogue, sinon tuile et initiale.
-    component AppIcon: Item {
-        id: appIcon
-        property string source
-        property string name
-        property color tint: root.fallbackTint
-        property int size: 44
-        width: size; height: size
-        Rectangle {
-            anchors.fill: parent; radius: size * 0.24
-            visible: image.status !== Image.Ready
-            gradient: Gradient {
-                GradientStop { position: 0; color: Qt.lighter(appIcon.tint, 1.25) }
-                GradientStop { position: 1; color: appIcon.tint }
-            }
-            Text {
-                anchors.centerIn: parent; text: (appIcon.name || "?").charAt(0).toUpperCase(); color: S.Theme.tintText
-                font.family: S.Theme.font; font.pixelSize: appIcon.size * 0.46; font.weight: Font.DemiBold
-            }
-        }
-        Image {
-            id: image
-            anchors.fill: parent; source: appIcon.source; asynchronous: true; cache: true
-            sourceSize: Qt.size(appIcon.size * 2, appIcon.size * 2); fillMode: Image.PreserveAspectFit; smooth: true; mipmap: true
-        }
-    }
+    // Textes du catalogue : toujours en texte brut (jamais interprétés comme du HTML).
+    component Txt: S.Label { elide: Text.ElideRight; textFormat: Text.PlainText }
+    component Dim: S.Caption { textFormat: Text.PlainText }
+    component Heading: S.Title { textFormat: Text.PlainText }
+    component PageTitle: S.PageTitle { textFormat: Text.PlainText }
+    // Icône d'application : image du catalogue, sinon tuile et initiale (Sora.UI).
+    component AppIcon: S.AppIcon { tint: root.fallbackTint }
     component Badge: Rectangle {
         property string text
         property color tone: S.Theme.textSecondary
@@ -835,24 +809,23 @@ Rectangle {
     Rectangle {
         id: scrim
         anchors.fill: parent; color: S.Theme.scrim
-        visible: confirm.visible || sourceDialog.visible || reposDialog.visible || debDialog.visible || viewer.visible
+        visible: viewer.visible
         TapHandler { onTapped: { if (viewer.visible) viewer.visible = false } }
     }
-    component Dialog: Rectangle {
+    // Fenêtre de dialogue de Tana : Dialog de Sora.Controls (carte, voile, Échap), contenu en colonne, boutons à droite.
+    component Dialog: C.Dialog {
         id: dialog
-        property string title
         default property alias content: dialogBody.data
         property alias buttons: dialogButtons.data
-        function open() { visible = true; forceActiveFocus() }
-        function close() { visible = false; root.forceActiveFocus() }
-        visible: false
-        anchors.centerIn: parent; width: Math.min(480, root.width - 40); height: dialogBody.implicitHeight + 120
-        radius: S.Theme.radiusWindow; color: S.Theme.window; border.color: S.Theme.border
-        Keys.onEscapePressed: close()
-        TapHandler {}   // les clics ne traversent pas
-        Txt { x: 22; y: 20; width: parent.width - 44; text: dialog.title; font.pixelSize: S.Theme.fontTitle + 1; font.weight: Font.DemiBold }
-        Column { id: dialogBody; x: 22; y: 54; width: parent.width - 44; spacing: 10 }
-        Row { id: dialogButtons; anchors.right: parent.right; anchors.rightMargin: 20; anchors.bottom: parent.bottom; anchors.bottomMargin: 18; spacing: 8 }
+        modal: true; focus: true; bottomPadding: 6
+        width: Math.min(480, root.width - 40)
+        closePolicy: C.Popup.CloseOnEscape
+        onClosed: root.forceActiveFocus()
+        contentItem: Column { id: dialogBody; spacing: 10 }
+        footer: Item {
+            implicitHeight: dialogButtons.height + 36
+            Row { id: dialogButtons; anchors.right: parent.right; anchors.rightMargin: 20; anchors.verticalCenter: parent.verticalCenter; spacing: 8 }
+        }
     }
     Dialog {
         id: confirm
@@ -905,7 +878,10 @@ Rectangle {
         id: debDialog
         readonly property var deb: tana.debFile
         readonly property string alternative: deb.name ? (tana.loading, tana.flathubAlternative()) : ""
-        visible: !!deb.path
+        // Ouvert par Tana quand Hako lui confie un .deb ; le fermer abandonne le fichier.
+        onDebChanged: deb.path ? open() : close()
+        Component.onCompleted: if (deb.path) open()
+        onClosed: if (deb.path) tana.debFile = ({})
         title: deb.loading ? "Lecture du paquet…" : deb.error ? "Paquet illisible" : "Installer « " + (deb.name || deb.file) + " » ?"
         Dim { width: parent.width; text: [debDialog.deb.file, debDialog.deb.folder, debDialog.deb.fileSize].filter(x => x).join(" · ") }
         Txt { visible: !!debDialog.deb.error; width: parent.width; wrapMode: Text.Wrap; text: debDialog.deb.error || ""; color: S.Theme.danger }

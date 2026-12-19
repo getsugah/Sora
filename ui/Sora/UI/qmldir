@@ -14,3 +14,7 @@ Shadow 1.0 Shadow.qml
 FocusRing 1.0 FocusRing.qml
 Button 1.0 Button.qml
 TextField 1.0 TextField.qml
+Caption 1.0 Caption.qml
+Title 1.0 Title.qml
+PageTitle 1.0 PageTitle.qml
+AppIcon 1.0 AppIcon.qml
