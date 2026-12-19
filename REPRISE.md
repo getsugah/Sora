@@ -1171,3 +1171,7 @@ Fichiers : DockHint.qml, Minato.qml, panel/desktop.h, panel/main.cpp. Paquet : /
 ## 19 décembre 2026 — Claude Code, preview81 publiée
 
 `scripts/depot/publier.sh` avec le paquet preview81. Détails dans STATUS.md.
+
+## 19 décembre 2026 — Claude Code, preview82
+
+Fichiers : ui/qtstyle/sorastyle.cpp, experiments/kotoba/kotoba.cpp. Paquet : /tmp/claude-1001/s/393867533734/p82/sora-session.deb. Détails dans STATUS.md.

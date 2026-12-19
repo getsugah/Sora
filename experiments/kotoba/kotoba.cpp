@@ -201,6 +201,9 @@ void Kotoba::addTab(const QString &workdir, const QStringList &command) {
     split->addWidget(term);
     const int index = stack->addWidget(split);
     tabs->insertTab(index, "Terminal");
+    // L'info-bulle de Qt n'est pas traduite en français.
+    for (auto side : {QTabBar::LeftSide, QTabBar::RightSide})
+        if (auto *closer = tabs->tabButton(index, side)) closer->setToolTip("Fermer l'onglet (Ctrl+Maj+W)");
     tabs->setCurrentIndex(index);
     term->startShellProgram();
     term->setFocus();

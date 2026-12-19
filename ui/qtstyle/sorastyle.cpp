@@ -158,6 +158,24 @@ void SoraStyle::drawPrimitive(PrimitiveElement element, const QStyleOption *opti
         roundRect(painter, inner(option->rect, 1.5), SoraTokens::radiusControl, Qt::NoBrush, QPen(accent(pal), 1.5));
         return;
     }
+    case PE_IndicatorTabClose: {
+        // Fermeture d'un onglet : croix fine, discrète au repos, rond au survol.
+        const QRectF area(option->rect);
+        const qreal side = qMin(area.width(), area.height());
+        const QRectF disc(area.center() - QPointF(side / 2, side / 2), QSizeF(side, side));
+        if (hover || down) roundRect(painter, disc, side / 2, controlFill(pal, hover, down));
+        QColor cross = ink(pal);
+        if (!hover && !down) cross.setAlphaF(cross.alphaF() * ((option->state & State_Selected) ? .75 : .5));
+        const qreal arm = side * .19;
+        const QPointF c = disc.center();
+        painter->save();
+        painter->setRenderHint(QPainter::Antialiasing);
+        painter->setPen(QPen(cross, 1.4, Qt::SolidLine, Qt::RoundCap));
+        painter->drawLine(c + QPointF(-arm, -arm), c + QPointF(arm, arm));
+        painter->drawLine(c + QPointF(-arm, arm), c + QPointF(arm, -arm));
+        painter->restore();
+        return;
+    }
     case PE_PanelLineEdit: {
         const auto *frame = qstyleoption_cast<const QStyleOptionFrame *>(option);
         if (frame && frame->lineWidth <= 0) return;   // champ intégré (liste déroulante, compteur) : dessiné par son parent
@@ -597,6 +615,8 @@ QSize SoraStyle::sizeFromContents(ContentsType type, const QStyleOption *option,
 int SoraStyle::pixelMetric(PixelMetric metric, const QStyleOption *option, const QWidget *widget) const {
     switch (metric) {
     case PM_ScrollBarExtent: return 12;
+    case PM_TabCloseIndicatorWidth:
+    case PM_TabCloseIndicatorHeight: return 18;
     case PM_ScrollBarSliderMin: return 32;
     case PM_MenuPanelWidth: return 5;
     case PM_MenuHMargin:

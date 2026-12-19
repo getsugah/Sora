@@ -1062,3 +1062,9 @@ Vérifié : ctest 62/62 ; machine virtuelle en preview81, survol de quatre icôn
 ## 19 décembre 2026 — Claude Code, preview81 publiée
 
 preview81 publiée sur le dépôt Sora (deuxième version, `aptly publish update` vérifié) et installée par Getsugah depuis Tana (PackageKit, vu dans l'historique APT de son PC) : mise à jour par Tana validée. Sa session n'a pas encore été rouverte : le nouveau dock reste à confirmer à l'écran. Prochaine étape proposée : ISO qui configure le dépôt.
+
+## 19 décembre 2026 — Claude Code, croix des onglets (preview82)
+
+Demande de Getsugah : croix rouge des onglets de Kotoba. C'était la croix de fermeture par défaut de Fusion ; redessinée dans ui/qtstyle (PE_IndicatorTabClose), donc valable pour toute application Qt Widgets au style Sora. Info-bulle « Close Tab » traduite.
+
+Vérifié : ctest 62/62, machine virtuelle en preview82 (repos, survol, fermeture d'un onglet), thème sombre. Non vérifié : thème clair. Non publié : accord à demander.
