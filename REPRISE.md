@@ -1183,3 +1183,7 @@ Fichiers : Minato.qml, panel/applications.cpp, panel/desktop.h, panel/main.cpp, 
 ## 19 décembre 2026 — Claude Code, Kura et g933ctl
 
 `scripts/depot/publier.sh` accepte aussi kura et g933ctl. Kura est construit dans ../kura/.claude/worktrees/kura-v0.1. Détails dans STATUS.md.
+
+## 19 décembre 2026 — Claude Code, outils sur le dépôt
+
+`scripts/depot/publier.sh` accepte aussi gameshift, coolerdisplay et rkclock. Leurs paquets viennent de ../gameshift/dist, ../coolerdisplay-livraisons et ../rkclock-livraisons. Détails dans STATUS.md.

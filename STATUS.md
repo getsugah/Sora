@@ -1078,3 +1078,7 @@ Vérifié : ctest 62/62 ; machine virtuelle en 1280 × 800 avec 26 icônes : cli
 ## 19 décembre 2026 — Claude Code, Kura et g933ctl sur le dépôt
 
 À la demande de Getsugah (« tous nos paquets ») : kura 0.3.1-1 et g933ctl 0.4.7-1 publiés, binaires identiques à ceux de son PC, où apt les rattache maintenant au dépôt. Non publiés, car absents de son PC : gameshift (alpha), coolerdisplay, rkclock.
+
+## 19 décembre 2026 — Claude Code, GameShift, CoolerDisplay et rkclock sur le dépôt
+
+À la demande de Getsugah : gameshift 0.5.0~alpha7-1, coolerdisplay 0.1.0-1 et rkclock 0.1.0-1 publiés. Dans la machine virtuelle : installation depuis le dépôt (avec kura et g933ctl) puis retrait sans erreur, système `running`, aucun service en échec. Non vérifié : ouverture des applications et fonctionnement avec le matériel concerné.

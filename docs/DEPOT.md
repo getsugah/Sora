@@ -1,6 +1,6 @@
 # Dépôt APT de Sora
 
-Hébergé sur le serveur ZimaOS de Getsugah, accessible sur le réseau local seulement : `http://192.168.1.78:8080/veyra/sora`, distribution `trixie`, composant `main`, amd64. Il contient `sora-session` (bureau et applications), `musubi` (réglages et Hashi), `kura` et `g933ctl`. Tout autre nom de paquet est refusé par `publier.sh` : l'ajouter à sa liste si besoin.
+Hébergé sur le serveur ZimaOS de Getsugah, accessible sur le réseau local seulement : `http://192.168.1.78:8080/veyra/sora`, distribution `trixie`, composant `main`, amd64. Il contient `sora-session` (bureau et applications), `musubi` (réglages et Hashi), `kura`, `g933ctl`, `gameshift` (alpha), `coolerdisplay` et `rkclock`. Tout autre nom de paquet est refusé par `publier.sh` : l'ajouter à sa liste si besoin.
 
 Il réutilise le conteneur aptly et le serveur web de Veyra sans modifier leur configuration. Dépôt aptly (`sora`), préfixe de publication et trousseau de signature (`/root/.gnupg/sora` dans le conteneur) sont distincts de ceux de Veyra.
 
