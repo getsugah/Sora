@@ -1,5 +1,43 @@
 # État du projet
 
+## Résumé (au 19 décembre 2026, preview55)
+
+Vue d'ensemble de tout ce qui suit, par thème. Le détail jour par jour reste plus bas.
+
+**Fondations (14–15 décembre, surtout Codex).** KWin Wayland validé seul, sans Plasma (fenêtres, focus, XWayland, vue d'ensemble). Prototypes du panneau, du dock (Minato) et de la vue des fenêtres (mosaïque, réorganisation). Maquettes V1, V2, puis V3 « Intention » retenue. Dépôt Git et documents de référence (décisions, design, interactions).
+
+**Shell.**
+- Dock : applications ouvertes, menu du clic droit, masquage intelligent, réduction ; cliquable dans la vue des fenêtres.
+- Îlots du haut : nom de l'application active ; horloge, calendrier (jours fériés français), son, réseau (route réellement utilisée), zone de notification, centre de contrôle.
+- Super seul : vue des fenêtres, jamais la grille des applications.
+- Grille et recherche d'applications, Hoshi (recherche universelle), historique du presse-papiers (Super+V), mode Zen.
+- Multi-écran. Agent polkit Sora en français, à la place de LXQt.
+
+**Démarrage et session.** Écran de connexion graphique (sora-greeter) et transition vers le bureau. Thèmes GRUB et Plymouth. Installateur pour Debian 13 minimal (KDE au strict minimum). Instantanés Btrfs. Image ISO, essais en VM puis sur le PC de Getsugah.
+
+**Applications.**
+- Hako (fichiers) : onglets, double panneau, vignettes, glisser-déposer, corbeille, disques et clés USB, transferts avec progression, AppImage, envoi avec Hashi.
+- Kotoba (terminal), Fude (texte), Kagami (photos), Tsutsumi (archives), Tana (logithèque), Myaku (moniteur système), sora-capture (captures d'écran et vidéo).
+- Musubi (réglages) intégré à la session : son, Wi-Fi, Bluetooth, énergie, clavier, heure, notifications, démarrage, fonds d'écran, Steam.
+
+**Sora UI, fondation graphique (18–19 décembre).**
+- Audit (docs/AUDIT-UI.md).
+- Source unique des couleurs (ui/tokens/sora.json) ; fichiers générés et vérifiés par test.
+- Module QML compilé et Gallery. Style Sora.Controls, utilisé par le shell et Tana.
+- Texte bleu nuit sur l'accent (contraste 5,5:1). Plus de couleurs en dur sans justification (test « couleurs »).
+- Composants partagés : Caption, Title, PageTitle, AppIcon.
+- Style Qt Widgets « Sora » : Fude, Kotoba et les applications Qt tierces.
+- Couleurs Sora dans GTK3 et GTK4/libadwaita, clair et sombre (preview55).
+
+**Incidents notables corrigés.** Écrans superposés au premier essai sur le PC ; saisie bloquée à l'écran de connexion après déconnexion ; décoration absente du paquet ; mako lancé en double ; droits des dossiers du paquet. Saccade au déplacement de fenêtre sur le grand écran : mesurée, **non résolue**.
+
+**État et suite.** PC sur preview55 (effet à la prochaine connexion). À faire :
+- greeter et vue d'ensemble KWin sur les jetons ;
+- Alt+Tab et menu de fenêtre ;
+- portails Sora (sélecteur de fichiers) et notifications dans le shell ;
+- Kazu (calculatrice) ;
+- la saccade.
+
 Phase 0 en cours — Codex, 14 décembre 2026. Dépôt Git créé le 15 décembre 2026 (voir fin du fichier) ; les mentions « Git non initialisé » ci-dessous sont historiques.
 
 - Ajout de docs/KWIN.md et scripts/check-kwin.sh avec scripts/check-windows.js. Installation Debian détaillée dans le bilan. Aucune compilation.
