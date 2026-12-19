@@ -1129,3 +1129,7 @@ Installé sur le PC par apt-get --no-remove, session non redémarrée. Suite : p
 ## 19 décembre 2026 — Claude Code, boutons latéraux de la souris (preview78)
 
 NavButtons : MouseArea au-dessus du contenu (z 1000) qui n’accepte que Qt.BackButton et Qt.ForwardButton ; clics ordinaires, molette et survol passent dessous. Les dialogues de Sora.Controls sont dans l’overlay, donc au-dessus. Nouvelle application à pages : ajouter `S.NavButtons { onBack: …; onForward: … }` à la racine. sora-pointer gagne `side back|forward`. Essais : application lancée par systemd-run --user, capture avant, après retour, après suivant. ctest 62/62, paquet preview78 installé sur la VM et le PC.
+
+## 19 décembre 2026 — Claude Code, partage iPhone → PC
+
+Configuration faite sur le PC seulement (voir STATUS.md), aucun code modifié. Essais par smbclient depuis Kaji (installé pour l’occasion). Suite possible : page Partage de Musubi avec mot de passe, écriture et réseau local seulement ; décision ISO proposée et non encore validée : installateur Debian conservé, sous-volumes Btrfs créés par un script après le formatage.

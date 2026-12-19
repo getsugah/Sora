@@ -1003,3 +1003,11 @@ Essais réels en VM, avec la fenêtre de mot de passe Sora : masquer puis réaff
 Demande de Getsugah : boutons retour et suivant de la souris dans l’interface. Composant `Sora.UI/NavButtons.qml`, branché dans Hako (dossier précédent et suivant, dans le panneau survolé), Musubi, Tana, Kagami (photo précédente et suivante), Tsutsumi (retour : dossier parent) et le centre de contrôle (retour). Musubi et Tana gagnent un historique « suivant » et Alt+Droite. Dans Tana, retour ferme d’abord l’image agrandie.
 
 ctest 62/62. Vérifié en VM par de vrais clics latéraux (retour puis suivant) : Hako, Musubi, Tana, Kagami. Non essayés : Tsutsumi, centre de contrôle, double panneau de Hako. Installé sur le PC ; la MX Master 2S y déclare BTN_SIDE et BTN_EXTRA, appui réel à confirmer par Getsugah. Myaku, Fude et Kotoba n’ont pas de navigation à parcourir.
+
+## 19 décembre 2026 — Claude Code, dossier partagé iPhone → PC
+
+Besoin de Getsugah : envoyer des fichiers (hors photos et vidéos, qui passent par Immich) de l’iPhone au PC sans courriel. Sur le PC : Samba activé par `musubictl set tsunagu samba on`, puis partage « Depuis le téléphone » (~/Depuis le téléphone) écrit à la main dans /etc/samba/smb.conf (original : smb.conf.avant-sora) : mot de passe obligatoire, écriture, réseau local seulement, SMB3, partages par défaut de Debian coupés, `unix password sync = no`.
+
+Vérifié depuis Kaji avec un mot de passe temporaire, effacé ensuite : aller-retour identique d’un fichier de 3 Mo au nom accentué, refus sans mot de passe, avec un mauvais mot de passe et vers le dossier personnel. Reste à Getsugah : choisir le mot de passe, puis essai réel depuis l’iPhone.
+
+À corriger dans Musubi (Tsunagu) : « Partager un dossier » ne propose qu’un accès libre en lecture seule (aucun choix mot de passe et écriture) ; l’installation de Samba tire les paquets recommandés (winbind, PAM, contrôleur de domaine), retirés à la main ici ; pas de restriction au réseau local ; `unix password sync` laissé à yes. AirDrop : Owly (github.com/t4t5/owly, MIT, Rust) annonce l’AX210 pris en charge ; non essayé, option possible de Hashi.
