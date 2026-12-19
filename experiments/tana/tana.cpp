@@ -562,7 +562,7 @@ void Tana::reloadSources() {
         bool installed = !r.packages.isEmpty();
         for (const auto &p : r.packages) installed = installed && debianInstalled.contains(p);
         repos << QVariantMap{{"name", r.name}, {"title", r.title}, {"detail", r.detail}, {"enabled", r.enabled},
-                             {"software", !r.packages.isEmpty()}, {"installed", installed}};
+                             {"managed", r.managed}, {"software", !r.packages.isEmpty()}, {"installed", installed}};
     }
     for (const auto &c : s.custom)
         custom << QVariantMap{{"file", c.file}, {"uri", c.uri}, {"suite", c.suite},
@@ -587,7 +587,13 @@ void Tana::sourceChange(std::function<QString()> change, bool refreshApt) {
         reloadSources();
         if (!refreshApt) { sourcesBusy = false; Q_EMIT sourcesChanged(); return; }
         // Listes APT relues (et fiches AppStream de Debian), puis catalogue rechargé.
-        debian.updates(true, [this](QList<Debian::Update>, QString) {
+        debian.updates(true, [this](QList<Debian::Update>, QString refreshError) {
+            if (!refreshError.isEmpty()) {
+                sourcesBusy = false;
+                reloadSources();
+                Q_EMIT notice(refreshError, true);
+                return;
+            }
             later<Catalog::Data>(this, [] { return Catalog::load(); }, [this](Catalog::Data loaded) {
                 if (!loaded.apps.isEmpty()) data = std::move(loaded);
                 sourcesBusy = false;
@@ -619,7 +625,7 @@ void Tana::setFlathub(bool on) {
 
 void Tana::setBackports(bool on) { sourceChange([on] { return Sources::setBackports(on); }, true); }
 void Tana::setRepo(const QString &name, bool on) { sourceChange([name, on] { return Sources::setRepo(name, on); }, true); }
-void Tana::addSource(const QString &line) { sourceChange([line] { return Sources::addSource(line); }, true); }
+void Tana::addSource(const QString &line, const QString &url, const QString &fingerprint) { sourceChange([line, url, fingerprint] { return Sources::addSource(line, url, fingerprint); }, true); }
 void Tana::removeSource(const QString &file) { sourceChange([file] { return Sources::removeSource(file); }, true); }
 bool Tana::validSource(const QString &line) const { return Sources::validLine(line); }
 void Tana::setSecurityAuto(bool on) { sourceChange([on] { return Sources::setSecurityAuto(on); }, false); }
@@ -649,8 +655,10 @@ void Tana::loadAllRepos() {
         allRepos.clear();
         QStringList enabled;
         for (const auto &r : sourceState["repos"].toList()) if (r.toMap()["enabled"].toBool()) enabled << r.toMap()["name"].toString();
-        for (const auto &r : list)
+        for (const auto &r : list) {
+            if (r[0] == "steam") continue; // Déjà présenté avec son état dans la sélection.
             allRepos << QVariantMap{{"name", r[0]}, {"detail", r[1]}, {"free", r[2] == "main"}, {"enabled", enabled.contains(r[0])}};
+        }
         if (allRepos.isEmpty()) Q_EMIT notice("Liste des dépôts d'éditeurs injoignable (réseau ?).", true);
         Q_EMIT sourcesChanged();
     });

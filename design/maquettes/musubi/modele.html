@@ -1,0 +1,69 @@
+<!doctype html><html lang="fr"><meta charset=utf-8><title>Musubi · Maquette interactive</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#11151b;color:#f2f5fc;font:15px Inter,sans-serif;display:grid;place-items:center;min-height:100vh}
+article{width:min(1120px,96vw);height:min(740px,94vh);display:flex;border-radius:17px;overflow:hidden;background:#2a2f37;box-shadow:0 16px 48px #0005;border:1px solid #ffffff22}
+aside{background:#1a1e25;width:257px;padding:24px 16px;display:flex;flex-direction:column;overflow:auto;flex-shrink:0}
+header,button,label,.line,footer{display:flex;align-items:center;gap:14px}header{font-weight:650;font-size:21px;padding-left:9px}
+label{background:#ffffff0d;border:1px solid #ffffff12;border-radius:10px;padding:11px;margin:26px 0 23px;gap:9px}
+input,button{background:none;color:inherit;font:inherit;border:0;outline-offset:3px}input{width:100%;outline:none}label:focus-within{border-color:#96bdff}input::placeholder,small,footer,span{color:#b4bfce}
+button{cursor:pointer;width:100%;padding:14px;border-radius:10px;text-align:left}button:hover{background:#ffffff0e}
+aside button{margin:2px 0;font-weight:500}button.active{background:#344963;color:#c1ddff}
+i{display:inline-block;width:19px;height:19px;background:currentColor;mask:var(--i) center/contain no-repeat;flex:none}
+main{flex:1;padding:0 clamp(22px,5vw,68px) 25px;overflow:auto;scrollbar-width:thin;scrollbar-color:#586273 transparent}footer{height:52px;font-size:13px}footer button{padding:7px;width:auto}footer div{margin-left:auto;letter-spacing:5px}
+h1{font-size:30px;letter-spacing:-.8px;margin:12px 0 26px}h3{font-size:15px;margin:25px 0 11px 3px}
+section,.hero{background:#323843;border-radius:15px;overflow:hidden}section button,.line{min-height:64px;padding:13px 19px;border-radius:0}
+section>*+*{border-top:1px solid #ffffff0e}b{font-weight:540}span{margin-left:auto;font-size:14px;text-align:right}small{display:block;font-size:13px;margin-top:4px}
+em{display:grid;place-items:center;color:var(--c);background:color-mix(in srgb,var(--c) 12%,transparent);width:35px;height:35px;border-radius:10px}
+section button>i{color:#a7b3c5;width:15px}aside hr{margin:auto 0 12px;border:0;border-bottom:1px solid #ffffff15;padding-top:24px}
+.hero{height:150px;display:flex;align-items:center;justify-content:center;gap:10px;position:relative;background:#20252d}
+.screen{background-size:cover;background-position:center;border:3px solid #93bcff;border-radius:9px;width:222px;height:125px;display:grid;place-items:center;font-size:26px;text-shadow:0 1px 5px #000}
+.screen+div{width:166px;height:94px;border-color:#63738b;margin-top:31px}
+.tag{background:#425d7e;color:#d9ebff;padding:7px 12px;border-radius:8px;font-size:13px}
+.switch{width:39px;border-radius:30px;padding:3px;background:#596371;margin-left:auto}.switch:after{content:'';display:block;width:17px;height:17px;border-radius:100%;background:white}.on{background:#679dee}.on:after{margin-left:auto}
+@media(max-width:800px){aside{width:204px;padding:16px 6px}aside button{gap:8px;font-size:13px}span{font-size:12px}}
+</style>
+<article><aside><header><img width=36>Musubi</header><label id=search><input type=search placeholder="Rechercher" aria-label="Rechercher"></label><nav></nav><hr><div id=tools></div></aside><main></main></article>
+<script>
+const assets=ASSETS
+const groups=['Bureau','Appareils','Réseau et partage','Applications','Système','Entretien','Outils']
+const glyphs=['preferences-desktop-wallpaper','video-display','network-wireless','view-grid','preferences-system','security-high','system-run']
+const colors=['#a2c6ff','#82ddd2','#a2c6ff','#c6acff','#ffbf89','#99dfa7','#bbc6db']
+const pages=[
+[['Personnalisation',['Fond d’écran','Nuit','preferences-desktop-wallpaper','Paysage|Ajustement|Importer une image'],['Dock','En bas','view-grid','Taille|Opacité|Indicateurs'],['Barre du haut','Horloge, bureaux','appointment-soon','Format de l’heure|Numéro du bureau']],["Alertes",['Notifications','Activées','preferences-system-notifications','Ne pas déranger|Durée d’affichage']]],
+[['Image et son',['Écrans','2 écrans','video-display','Résolution|Fréquence|Échelle|HDR'],['Son','Casque USB','audio-speakers','Sortie|Microphone|Volume|Profils audio']],['Périphériques',['Clavier et souris','Français','input-keyboard','Disposition|Pointeur|Pavé tactile'],['Bluetooth','Activé','bluetooth-active','Appareils associés|Associer un appareil'],['Imprimantes et scanners','','printer','Impression|Numérisation'],['Manettes et volants','','applications-games','Manettes|Volants']]],
+[['Connexions',['Ethernet','Connecté','network-wired','Adresse IP|DNS'],['Wi-Fi','Désactivé','network-wireless','Réseaux disponibles|Réseaux connus']],['Partage',['Transfert entre ordinateurs','','document-send','Envoyer|Recevoir'],['Dossiers partagés','','folder-remote','Dossiers|Visibilité sur le réseau'],['Accès à distance','Désactivé','system-lock-screen','Accès|Autorisations']]],
+[['Session',['Applications par défaut','','application-x-executable','Navigateur|Courriel|Fichiers|Terminal'],['Ouverture de session','3 applications','media-playback-start','Démarrage automatique|Ajouter une application']],['Jeux',['Jeux et compatibilité','Steam, Proton','applications-games','Steam|GE-Proton|Vulkan|GameMode']]],
+[['Préférences',['Énergie et veille','Équilibré','power-profile-balanced','Profil|Extinction de l’écran|Veille|Verrouillage'],['Date et heure','Paris','appointment-soon','Fuseau horaire|Synchronisation']],['Matériel',['Disques','','drive-harddisk','Montage|État des disques|SSD'],['Performances','','applications-engineering','Processeur|Carte graphique|Ventilation']],['Avancé',['Démarrage du système','','system-run','Durée|Erreurs|Noyaux'],['Services','','preferences-system','État|Mémoire|Lancement']]],
+[['Logiciels',['Mises à jour','3 disponibles','view-refresh','Système|Applications'],['Pilotes et micrologiciels','À jour','preferences-system','Pilotes|Micrologiciels']],['Données',['Sauvegarde','Hier à 18 h 30','document-revert','Planification|Destination|Restaurer'],['Espace disque','218 Go libres','drive-harddisk','Fichiers temporaires|Nettoyage']],['État du système',['Diagnostic','Aucune alerte','security-high','Santé|Entretien automatique']]],
+[['Musubi',['Profils','','user-home','Profils enregistrés'],['Historique','','appointment-soon','Dernières modifications'],['Modules','','view-grid','Modules installés|Disponibilité']]]
+]
+const $=s=>document.querySelector(s),icon=n=>'<i style="--i:url('+assets[n]+')"></i>'
+$('img').src=assets.logo
+$('#search').insertAdjacentHTML('afterbegin',icon('system-search'))
+let g=Number(location.hash.slice(1).split('-')[0])||0,d=location.hash.includes('-')?0:null
+const rows=k=>pages[k].flatMap(a=>a.slice(1))
+function go(k,j=null){g=k;d=j;$('input').value='';render()}
+function row(k,r,sub=''){return '<button onclick="go('+k+','+rows(k).indexOf(r)+')"><em style="--c:'+colors[k]+'">'+icon(r[2])+'</em><b>'+r[0]+(sub?'<small>'+sub+'</small>':'')+'</b><span>'+r[1]+'</span>'+icon('go-next')+'</button>'}
+function render(){
+let q=$('input').value.trim(),norm=x=>x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f‑-]/g,'')
+let nav=groups.map((x,k)=>'<button class="'+(!q&&g===k?'active':'')+'" onclick="go('+k+')">'+icon(glyphs[k])+x+'</button>')
+$('#tools').innerHTML=nav.pop();$('nav').innerHTML=nav.join('')
+let html='<footer>'+(d!==null&&!q?'<button onclick="go(g)">'+icon('go-previous')+groups[g]+'</button>':'')+'<div>−　□　×</div></footer>'
+if(q){
+let list=pages.flatMap((_,k)=>rows(k).filter(r=>norm([r[0],r[1],r[3]].join(" ")).includes(norm(q))).map(r=>row(k,r,groups[k])))
+html+='<h1>Recherche</h1><section>'+list.join('')+'</section>'+(list.length?'':'Aucun résultat')
+}else if(d===null){
+html+='<h1>'+groups[g]+'</h1>'
+if(!g)html+='<div class=hero style="background:url('+assets.night+') center/cover"></div>'
+html+=pages[g].map(([t,...rs])=>'<h3>'+t+'</h3><section>'+rs.map(r=>row(g,r)).join('')+'</section>').join('')
+}else{
+let r=rows(g)[d]
+html+='<h1>'+r[0]+'</h1>'
+if(g===1&&d===0)html+='<div class=hero><div class=screen style="background-image:url('+assets.night+')">1</div><div class=screen style="background-image:url('+assets.dawn+')">2</div></div><h3>Écran 1 · Principal</h3><section>'+['Résolution','Fréquence','Échelle'].map((x,i)=>'<div class=line>'+x+'<span class=tag>'+['2560 × 1440','180 Hz','100 %'][i]+'　⌄</span></div>').join('')+'<button onclick="this.lastChild.classList.toggle(&quot;on&quot;)">HDR<div class=switch></div></button></section><h3>Avancé</h3><section><button onclick="this.nextElementSibling.hidden=!this.nextElementSibling.hidden">Couleurs et synchronisation<span></span>'+icon('go-next')+'</button><div hidden><div class=line>Profil de couleur<span>sRGB</span></div><div class=line>Fréquence variable<span>Automatique</span></div></div></section>'
+else html+='<section>'+r[3].split('|').map(x=>'<div class=line>'+x+'</div>').join('')+'</section>'
+}
+$('main').innerHTML=html;$('main').scrollTop=0
+}
+$('input').oninput=render;onkeydown=e=>{if(e.key==='Escape')go(g);if(e.ctrlKey&&e.key==='f'){e.preventDefault();$('input').focus()}}
+if(location.hash==="#recherche"){g=1;$("input").value="fréquence"};render()
+</script></html>

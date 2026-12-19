@@ -47,6 +47,9 @@ int main(int argc, char **argv) {
     CHECK(dir.mkpath("Été ici/images"));
     CHECK(dir.mkdir("Documents"));
     Hako h;
+    CHECK(h.singleClick());
+    CHECK(HakoPreferences::setSingleClick(false) && !h.singleClick());
+    CHECK(HakoPreferences::setSingleClick(true) && h.singleClick());
     h.open(h.home());
     auto ready = [&] {
         QEventLoop loop;

@@ -528,7 +528,7 @@ Item {
                     Item { width: 1; height: 4 }
                     Button {
                         width: parent.width; text: "Associer un appareil…"; glyph: "preferences-system"
-                        onClicked: { control.close(); sessionSettings.openMusubi("connections") }
+                        onClicked: { control.close(); sessionSettings.openMusubi("bluetooth") }
                     }
                 }
 

@@ -1,4 +1,7 @@
 #pragma once
+#include "../common/connectiontarget.h"
+#include "../common/displaytarget.h"
+#include "../common/inputtarget.h"
 #include "desktop.h"
 #include "devices.h"
 #include "../common/soratheme.h"
@@ -225,7 +228,7 @@ public:
         if (config.status() != QSettings::NoError) report("Impossible de conserver ce choix dans le profil.");
     }
     Q_INVOKABLE bool openMusubi(QString id) {
-        static const QStringList pages{"desktop", "connections", "screens", "input", "sound", "power", "datetime", "notifications", "apps", "autostart"};
+        static const QStringList pages{"desktop", "connections", "bluetooth", "screens", "input", "sound", "power", "datetime", "notifications", "apps", "autostart"};
         if (!id.isEmpty() && !pages.contains(id)) return false;
         report({});
         dock.showHint({});
@@ -301,6 +304,13 @@ public slots:
         }
         else if (key == "confirm" && val.isBool()) devices.confirm(val.toBool());
         else if (devices.busy() || devices.remaining()) return "{}";
+        // Les anciens clients envoient uniquement un indice.
+        else if (cmd.contains("target") && !matchesConnection(devices.state(), cmd.toVariantMap()))
+            report("La liste a changé. Vérifiez la sélection.");
+        else if ((cmd.contains("pointerPath") || cmd.contains("layoutName")) && !matchesInput(devices.state(), cmd.toVariantMap()))
+            report("Les périphériques ont changé. Vérifiez la sélection.");
+        else if (cmd.contains("screenName") && !matchesDisplay(devices.state(), cmd.toVariantMap()))
+            report("Les écrans ont changé. Vérifiez la sélection.");
         else if (key == "screenOption") {
             if (!devices.screenOption(index,cmd["option"].toString(),val.toString())) return "{}";
         }

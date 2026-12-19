@@ -6,6 +6,10 @@ ISO d'installation : l'installeur officiel de Debian 13 avec Sora ajouté. Const
 
 DOSSIER_PAQUETS contient musubi_*.deb et sora-session.deb. L'option --essai ne sert qu'aux machines virtuelles : elle répond à tout et efface /dev/vda.
 
+## Règle de sélection des paquets de l’ISO
+
+Pour toutes les ISO Sora, la construction de l’image et l’installation depuis celle-ci doivent inclure uniquement les paquets explicitement sélectionnés pour Sora et leurs dépendances obligatoires. Aucun paquet ne doit être ajouté au titre de `Recommends` ou de `Suggests`. Chaque étape utilisant APT doit désactiver les deux options avec `--no-install-recommends --no-install-suggests`.
+
 ## Avant de commencer
 
 - Une connexion Internet, de préférence par câble : les paquets sont téléchargés pendant l'installation.

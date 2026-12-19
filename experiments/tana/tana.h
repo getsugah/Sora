@@ -62,7 +62,7 @@ public:
     Q_INVOKABLE void setBackports(bool on);
     Q_INVOKABLE void setRepo(const QString &name, bool on);
     Q_INVOKABLE void installRepoSoftware(const QString &name);
-    Q_INVOKABLE void addSource(const QString &line);
+    Q_INVOKABLE void addSource(const QString &line, const QString &url, const QString &fingerprint);
     Q_INVOKABLE void removeSource(const QString &file);
     Q_INVOKABLE bool validSource(const QString &line) const;
     Q_INVOKABLE void setSecurityAuto(bool on);

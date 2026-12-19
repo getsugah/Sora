@@ -1,3 +1,4 @@
+#include "../common/connectiontarget.h"
 // Contrôles de connections.cpp. Avec SORA_WIFI_SSID et SORA_WIFI_PASSWORD (point d'accès
 // de test, par exemple mac80211_hwsim + hostapd), essaie aussi une vraie connexion :
 // mauvais mot de passe refusé sans profil laissé, puis bon mot de passe accepté.
@@ -18,6 +19,19 @@ static int profiles(const QString &ssid) {
 int main(int argc, char **argv) {
     QCoreApplication app(argc, argv);
     using namespace Connections;
+    const QVariantMap hw{{"available", nearby(" :Sora:90:WPA2", {})},
+                         {"paired", QVariantList{QVariantMap{{"id", "casque"}}}}};
+    QVariantMap join{{"key", "join"}, {"target", "Sora"}, {"security", "psk"}, {"index", 0}};
+    CHECK(matchesConnection(hw, join));
+    join["security"] = "open";
+    CHECK(!matchesConnection(hw, join));
+    join["security"] = "psk";
+    join["target"] = "Autre";
+    CHECK(!matchesConnection(hw, join));
+    QVariantMap forget{{"key", "forget"}, {"wifi", false}, {"index", 0}, {"target", "casque"}};
+    CHECK(matchesConnection(hw, forget));
+    forget["index"] = 1;
+    CHECK(!matchesConnection(hw, forget));
     CHECK(terse(R"( :Café\: étage 2:70:WPA2)") == QStringList({" ", "Café: étage 2", "70", "WPA2"}));
     CHECK(security("") == "open" && security("--") == "open");
     CHECK(security("WPA1 WPA2") == "psk" && security("WPA2 WPA3") == "psk" && security("WPA3") == "sae");

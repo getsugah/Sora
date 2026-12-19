@@ -732,7 +732,7 @@ Rectangle {
                                 onClicked: tana.installRepoSoftware(repoRow.modelData.name)
                             }
                             Dim { visible: repoRow.modelData.enabled && repoRow.modelData.installed; text: "✓ Installé"; color: S.Theme.success; anchors.verticalCenter: parent.verticalCenter }
-                            BoundSwitch { anchors.verticalCenter: parent.verticalCenter; name: repoRow.modelData.title; value: repoRow.modelData.enabled; busy: tana.sourcesBusy
+                            BoundSwitch { visible: !repoRow.modelData.managed; anchors.verticalCenter: parent.verticalCenter; name: repoRow.modelData.title; value: repoRow.modelData.enabled; busy: tana.sourcesBusy
                                           onChanged: on => tana.setRepo(repoRow.modelData.name, on) }
                         }
                     }
@@ -843,13 +843,15 @@ Rectangle {
         id: sourceDialog
         title: "Ajouter une source"
         Dim { width: parent.width; wrapMode: Text.Wrap; font.pixelSize: S.Theme.fontBody
-              text: "Ligne fournie par l'éditeur, de la forme : deb [signed-by=/usr/share/keyrings/…] https://adresse suite composants. La clé de signature doit déjà être installée." }
-        S.TextField { id: sourceField; width: parent.width; placeholder: "deb [signed-by=…] https://…"; onAccepted: if (tana.validSource(text)) addSourceButton.clicked() }
+              text: "Collez la ligne deb de l’éditeur. Pour installer sa clé, indiquez aussi son adresse HTTPS et son empreinte complète." }
+        S.TextField { id: sourceField; width: parent.width; placeholder: "deb [signed-by=…] https://…"; onAccepted: if (addSourceButton.enabled) addSourceButton.clicked() }
+        S.TextField { id: keyUrl; width: parent.width; placeholder: "https://…/cle.asc (facultatif)" }
+        S.TextField { id: keyFingerprint; width: parent.width; visible: keyUrl.text.length > 0; placeholder: "Empreinte de la clé (40 caractères hexadécimaux)" }
         Dim { visible: sourceField.text.length > 0 && !tana.validSource(sourceField.text); text: "Ligne non reconnue."; color: S.Theme.danger }
         buttons: [
             S.Button { text: "Annuler"; onClicked: sourceDialog.close() },
             S.Button { id: addSourceButton; text: "Ajouter"; primary: true; enabled: tana.validSource(sourceField.text)
-                       onClicked: { tana.addSource(sourceField.text); sourceField.text = ""; sourceDialog.close() } }
+                       onClicked: { tana.addSource(sourceField.text, keyUrl.text, keyUrl.text ? keyFingerprint.text : ""); keyUrl.text = ""; keyFingerprint.text = ""; sourceField.text = ""; sourceDialog.close() } }
         ]
     }
     Dialog {

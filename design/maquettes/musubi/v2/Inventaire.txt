@@ -1,0 +1,161 @@
+Musubi 0.5.4-1 · Inventaire de la maquette V2
+Les commandes et valeurs sont illustratives. Certaines options dépendent du matériel ou de la distribution.
+
+Accueil / Cet ordinateur 
+   Matériel — Nom, Carte mère, Type, Processeur, Mémoire disponible, Carte graphique, SSD système, SSD NVMe, SSD NVMe
+   Environnement — Système, Noyau, Bureau, Musubi, Session Sora, Famille, Paquets, Démarrage, Allumé depuis
+
+Bureau / Apparence et fond d’écran 
+   Apparence — Thème, Rétablir le fond et l’heure
+
+Bureau / Dock 
+   Minato — Taille des icônes, Masquer automatiquement, Fond opaque, Repère des applications ouvertes, Réinitialiser le dock
+
+Bureau / Barre du haut 
+   Îlots — Numéro du bureau, Horloge sur 12 heures, Afficher les secondes
+
+Bureau / Notifications 
+   Notifications — Ne pas déranger, Alertes urgentes, Durée d’affichage
+
+Appareils / Écrans 
+   Affichage — Écran principal, Autres écrans, Disposition, Premier écran, Résolution et fréquence, Échelle du texte et des éléments
+   Réglages avancés — Orientation, Position horizontale, Position verticale, Fréquence variable (VRR), Plage dynamique étendue (HDR), Gamme de couleurs étendue, Actualiser, Conserver, Revenir en arrière
+   Écrans externes — Régler les écrans depuis l'ordinateur, Rechercher les écrans, Écrans branchés
+   Écran externe · DDC/CI — Luminosité, Contraste, Volume des haut-parleurs, Entrée
+
+Appareils / Son Hibiki
+   Sortie et entrée — Serveur audio, Sortie audio, Volume, Couper le son, Micro, Volume du micro, Le son ne fonctionne plus ?
+   Qualité audio — Fréquence adaptée au contenu
+   Pile audio — PipeWire complet
+
+Appareils / Clavier et souris 
+   Clavier — Disposition, Délai avant répétition, Vitesse de répétition, Disposition active
+   Souris et pavé tactile — Vitesse du pointeur, Inverser les boutons, Défilement naturel, Toucher pour cliquer
+
+Appareils / Bluetooth 
+   Bluetooth — Bluetooth, Rechercher, Associer, Connecter, Déconnecter, Oublier
+
+Appareils / Imprimantes et scanners Inku
+   Impression — Service d'impression, Ajouter les imprimantes réseau automatiquement, Imprimantes installées, Imprimante par défaut, Rechercher des imprimantes, Ajouter une imprimante, Imprimer une page de test
+   Pilotes — Appareils USB détectés, Pilotes du fabricant, Pilotes génériques
+   Numérisation — Prise en charge des scanners, Scanners disponibles
+   Partage d'imprimantes — Partager mes imprimantes
+
+Appareils / Manettes et volants Sōbi
+   Manettes, volants et joysticks — Appareils de jeu, Tester un appareil, Tester les vibrations
+   Pilotes — Reconnaître toutes les manettes, Manettes Xbox en Bluetooth (xpadneo), Adaptateur sans fil Xbox (xone)
+
+Réseau et partage / Réseau et Wi-Fi Tsunagu
+   Cet ordinateur sur le réseau — Nom de l'ordinateur, Adresses réseau
+   Wi-Fi — Wi-Fi, Rechercher les réseaux, Se connecter avec un mot de passe, Connecter, Déconnecter, Oublier, Réglages avancés · VPN et adresse IP
+
+Réseau et partage / Transfert entre ordinateurs Hashi
+   Cet ordinateur — Hashi, Fichiers reçus, Dossier de réception
+   Ordinateurs — Demandes d'association, Ordinateurs de confiance, Ordinateurs Hashi à proximité, Associer un ordinateur, Retirer un ordinateur de confiance, Envoyer des fichiers
+   Mes dossiers partagés — Dossiers partagés, Partager un dossier, Ne plus partager
+   Transferts — Envois et réceptions, Annuler un transfert
+   Diagnostic — Réseau et pare-feu
+   Association — Confirmer les codes, Refuser la demande
+
+Réseau et partage / Dossiers réseau Tsunagu
+   Partage de fichiers — Partage Windows (Samba), Partager depuis le gestionnaire de fichiers, Mes dossiers partagés, Partager un dossier, Retirer un partage, Mot de passe de partage, Partages définis par l'administrateur, Partage NFS, Dossiers exportés en NFS
+   Découverte du réseau — Visible sur le réseau local, Visible par Windows, Appareils du réseau local
+   Dossiers des autres ordinateurs — Dossiers réseau mémorisés, Ouvrir un dossier réseau, Oublier un dossier réseau
+
+Réseau et partage / Accès à distance Tsunagu
+   Accès à distance — Accès à distance (SSH), Connexion par mot de passe, Connexion du compte root
+
+Applications / Applications par défaut 
+   Associations — Navigateur web, Courriel, Fichiers, Texte, Images, Musique, Vidéo, PDF, Terminal
+
+Applications / Ouverture de session 
+   Applications — Programmes lancés à la connexion, Lancement automatique, Ajouter une application
+
+Applications / Jeux Gaming
+   Steam — Steam, Installer Steam
+   Compatibilité Windows — GE-Proton, Outils de compatibilité installés, Supprimer un outil de compatibilité
+   Réglages pour jouer — GameMode, Mémoire étendue pour les jeux récents, Ne pas ralentir les jeux mal optimisés, Programmes 32 bits
+   Carte graphique — Cartes graphiques, Vulkan, Outils Vulkan
+   Processeur et chargements — Ordonnanceur du processeur, Comportement de l'ordonnanceur, Outil de préchargement, Précharger les jeux en mémoire, Jeux à précharger, Précharger un jeu
+
+Système / Énergie et veille 
+   Énergie — Profil, Éteindre l’écran après, Mettre en veille après, Verrouiller quand l’écran s’éteint, Verrouiller au réveil
+
+Système / Date et heure 
+   Heure — Mise à l’heure automatique, Fuseau horaire
+
+Système / Disques Kura
+   Mes disques — État des disques, Disques installés, Test rapide d'un disque, Écritures et arrêts brutaux
+   Montage au démarrage — Disques de données, Monter au démarrage, Ne plus monter au démarrage
+   Entretien — Surveillance permanente de la santé, Entretien hebdomadaire des SSD (TRIM)
+
+Système / Matériel et performances GameShift
+   Application externe — Ouvrir GameShift, Surveillance, Profils et mesures, Rechercher une AppImage
+
+Système / Mémoire Mamori
+   Mémoire — Utilisation de la mémoire, Mémoire compressée, Taille réservée, Méthode de compression, Tendance à compresser (swappiness), Fichiers temporaires (/tmp) en mémoire, Dossier ultra-rapide, Taille du dossier ultra-rapide, Outil « Firefox en mémoire », Firefox en mémoire
+
+Système / Démarrage du système Hajime
+   Durée du démarrage — Durée du démarrage, Étapes, Ce qui retarde vraiment le démarrage, Services les plus lents
+   Jusqu'au bureau — Écran de connexion, Connexion automatique, Ouverture de votre session
+   Erreurs du démarrage — Fin du démarrage précédent, Causes reconnues au démarrage précédent, Erreurs pendant ce démarrage, Toutes les erreurs du démarrage précédent, Conserver le journal entre les démarrages
+   Menu de démarrage — Mode de démarrage, Entrées du menu, Afficher les autres systèmes, Délai avant de démarrer, Système démarré par défaut
+   Redémarrer une fois sur… — Réglages de la carte mère (UEFI), Autres entrées de la carte mère, Redémarrer une fois sur une entrée
+   Options du noyau — Options actuelles, Démarrage silencieux, Écran de démarrage animé, Virtualisation rapide (IOMMU), Options en place, Ajouter des options, Modifier une option, Retirer une option
+   Noyaux installés — Noyaux, Supprimer un ancien noyau
+   Sécurité du démarrage — Garanties
+
+Système / Services Kadō
+   En résumé — Services
+   Services — Services installés
+   Pour aller plus loin — Tous les services, y compris internes
+   Commandes — Démarrer, Arrêter, Redémarrer, Activer au démarrage, Désactiver au démarrage
+
+Entretien / État du système Mamori
+   Santé du système — Espace disque (système), Mémoire, Allumé depuis, Services en échec, Erreurs depuis le démarrage, Redémarrer un service, Rapport système
+
+Entretien / Mises à jour Mamori
+   Mises à jour — Mises à jour disponibles, Réparer les installations interrompues, Installer les mises à jour, Mises à jour automatiques
+
+Entretien / Pilotes et micrologiciels Kudō
+   Mes composants — État des pilotes, Composants
+   Propositions — Pilotes et micrologiciels proposés, Installer un pilote, Installer un pilote d'un dépôt tiers
+   Calcul sur la carte graphique — Calcul sur la carte graphique (OpenCL), Vérifier le calcul sur la carte, Prise en charge par ROCm (cartes AMD), Bibliothèques ROCm (HIP), Pour l'intelligence artificielle
+   D'où viennent les logiciels — Sources des logiciels, Micrologiciels non libres de Debian, Logiciels non libres de Debian, RPM Fusion libre, RPM Fusion non libre, Autres sources ajoutées
+
+Entretien / Sauvegarde Kaeru
+   Sauvegarde — Disque de sauvegarde, Sauvegarde automatique, Dernière sauvegarde, Sauvegarder maintenant, Sauvegarde automatique
+   Retrouver des fichiers — Sauvegardes sur le disque, Ouvrir une sauvegarde, Tout remettre en place
+   Options — Autre destination, Sauvegardes conservées, Ignorer les fichiers temporaires
+
+Entretien / Espace et entretien Mamori
+   Libérer de l'espace — Paquets téléchargés, Anciens journaux système, Miniatures d'images
+   Entretien automatique — Entretien des SSD, Limiter les journaux à 500 Mo
+
+Outils / Profils d’utilisation 
+   Quotidien — Pouvoir imprimer, Les imprimantes du réseau apparaissent seules, Trouver les appareils du réseau local, Correctifs de sécurité installés automatiquement, Entretien des SSD, Appliquer le profil
+   Jeux — Évite des plantages de jeux récents, Temps de chargement stables sur SSD, Steam Remote Play et appareils du réseau, Appliquer le profil
+   Développement — Se connecter depuis un autre ordinateur, Joindre la machine par son nom (nom.local), Les journaux ne remplissent pas le disque, Entretien des SSD, Appliquer le profil
+   Serveur — Administration à distance, Correctifs de sécurité sans intervention, Les journaux ne remplissent pas le disque, Entretien des SSD, Appliquer le profil
+
+Outils / Historique des modifications 
+   Historique — Modifications appliquées, annulées ou en échec, Annuler une modification
+
+Outils / Gérer les modules 
+   Matériel et performances — Module, Installer, Afficher, Masquer, Désinstaller
+   Jeux — Module, Installer, Afficher, Masquer, Désinstaller
+   Démarrage — Module, Installer, Afficher, Masquer, Désinstaller
+   Transfert entre ordinateurs — Module, Installer, Afficher, Masquer, Désinstaller
+   Son — Module, Installer, Afficher, Masquer, Désinstaller
+   Impression et numérisation — Module, Installer, Afficher, Masquer, Désinstaller
+   Sauvegarde — Module, Installer, Afficher, Masquer, Désinstaller
+   Pilotes — Module, Installer, Afficher, Masquer, Désinstaller
+   Disques — Module, Installer, Afficher, Masquer, Désinstaller
+   Santé et entretien — Module, Installer, Afficher, Masquer, Désinstaller
+   Services — Module, Installer, Afficher, Masquer, Désinstaller
+   Appareils — Module, Installer, Afficher, Masquer, Désinstaller
+   Réseau et partage — Module, Installer, Afficher, Masquer, Désinstaller
+
+Outils / À propos de Musubi 
+   Musubi — Version installée, Illustrations, Maquette
+

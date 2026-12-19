@@ -18,6 +18,7 @@
 #include <QStandardPaths>
 #include <QTabBar>
 #include <QTimer>
+#include <QToolButton>
 #include <QUrl>
 #include <QVBoxLayout>
 
@@ -46,6 +47,9 @@ QTabBar::tab { color: %4; background: transparent; padding: 6px 14px; margin: 6p
                border-radius: 8px; font-family: Inter; font-size: 12px; min-width: 90px; }
 QTabBar::tab:selected { color: %2; background: %5; }
 QTabBar::tab:hover:!selected { background: %3; }
+QToolButton#newTab { color: %2; background: transparent; border: none; border-radius: 8px; font-size: 20px; }
+QToolButton#newTab:hover { background: %3; }
+QToolButton#newTab:pressed { background: %5; }
 QSplitter::handle { background: %3; }
 )").arg(bg, text, line, muted, sel);
 }
@@ -63,9 +67,22 @@ Kotoba::Kotoba(const Launch &first, QWidget *parent) : QWidget(parent), dark(sor
     tabs->setMovable(true);
     tabs->setExpanding(false);
     tabs->setDocumentMode(true);
-    tabs->hide();  // onglets visibles à partir de deux, comme Hako
+    tabs->setUsesScrollButtons(true);
+    tabs->setElideMode(Qt::ElideRight);
+    auto *newTab = new QToolButton(this);
+    newTab->setObjectName("newTab");
+    newTab->setText("+");
+    newTab->setAccessibleName("Nouvel onglet");
+    newTab->setToolTip("Nouvel onglet (Ctrl+Maj+T)");
+    newTab->setFixedSize(30, 30);
+    newTab->setFocusPolicy(Qt::NoFocus);
+    auto *header = new QHBoxLayout;
+    header->setSpacing(4);
+    header->addWidget(tabs);
+    header->addWidget(newTab);
+    header->addStretch();
     stack = new QStackedWidget(this);
-    layout->addWidget(tabs);
+    layout->addLayout(header);
     layout->addWidget(stack, 1);
     connect(tabs, &QTabBar::currentChanged, stack, [this](int i) {
         stack->setCurrentIndex(i);
@@ -85,7 +102,9 @@ Kotoba::Kotoba(const Launch &first, QWidget *parent) : QWidget(parent), dark(sor
         s->setContext(Qt::WindowShortcut);
         connect(s, &QShortcut::activated, this, slot);
     };
-    shortcut(QKeySequence("Ctrl+Shift+T"), [this] { addTab(currentDirectory()); });
+    auto openTab = [this] { addTab(currentDirectory()); };
+    connect(newTab, &QToolButton::clicked, this, openTab);
+    shortcut(QKeySequence("Ctrl+Shift+T"), openTab);
     shortcut(QKeySequence("Ctrl+Shift+W"), [this] { if (auto *t = current()) removeTerminal(t); });
     shortcut(QKeySequence("Ctrl+Shift+N"), [this] {
         QProcess::startDetached(QCoreApplication::applicationFilePath(), {"--working-directory", currentDirectory()});
@@ -183,7 +202,6 @@ void Kotoba::addTab(const QString &workdir, const QStringList &command) {
     const int index = stack->addWidget(split);
     tabs->insertTab(index, "Terminal");
     tabs->setCurrentIndex(index);
-    tabs->setVisible(tabs->count() > 1);
     term->startShellProgram();
     term->setFocus();
     refreshTitles();
@@ -224,7 +242,6 @@ void Kotoba::closeTab(int index) {
     stack->removeWidget(split);
     if (split) split->deleteLater();
     if (tabs->count() == 0) { close(); return; }
-    tabs->setVisible(tabs->count() > 1);
     refreshTitles();
 }
 

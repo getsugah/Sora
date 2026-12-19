@@ -1,5 +1,6 @@
 #pragma once
 #include <QObject>
+#include "../common/hakopreferences.h"
 #include <QDir>
 #include <QVariant>
 #include <QFileSystemWatcher>
@@ -43,6 +44,7 @@ public:
     Q_INVOKABLE void open(QString target);
     Q_INVOKABLE void move(int delta);
     Q_INVOKABLE void refresh();
+    Q_INVOKABLE bool singleClick() const { return HakoPreferences::singleClick(); }
     Q_INVOKABLE void activate(QString target);
     Q_INVOKABLE void act(QString action, QStringList targets, QString name);
     Q_INVOKABLE void allowRun(QString target);

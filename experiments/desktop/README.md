@@ -46,12 +46,12 @@ Le test de capture expose un contrôleur de test uniquement avec --selftest sur 
 
 Le lanceur prépare huit dossiers dans un accueil temporaire. Hako lit les vrais répertoires accessibles à la session, y compris hors de cet accueil. Les opérations sont réelles. Pour les essais, restez dans cet accueil temporaire. La corbeille utilise le répertoire de données du profil de test. Le compteur exclut les éléments cachés.
 
-- Double-clic sur un dossier pour entrer. Les segments de l’adresse sont cliquables. Le crayon ou Ctrl+L permet de saisir un chemin absolu, relatif ou commençant par `~/`. Entrée valide et Échap annule.
+- Un clic sur un dossier pour entrer. Musubi → Bureau → Hako · Fichiers permet de choisir le double clic. Ctrl+clic et Maj+clic sélectionnent sans ouvrir. Les segments de l’adresse sont cliquables. Le crayon ou Ctrl+L permet de saisir un chemin absolu, relatif ou commençant par `~/`. Entrée valide et Échap annule.
 - Alt+Gauche, Alt+Droite et Alt+Haut parcourent l’historique et remontent au parent. F5 relit le dossier.
 - Ctrl+molette sur la grille ou boutons − et + pour régler les icônes de 28 à 108 px.
 - La barre latérale défilante recense les volumes montés et les partages tels que NFS, CIFS, SSHFS et les chemins GVfs locaux. Actualisation toutes les dix secondes. La découverte des serveurs et le montage ne sont pas inclus.
 - Le bouton à droite du + alterne grille et liste. La liste affiche les tailles des fichiers et réduit de moitié la taille des icônes.
-- Double-clic ou Entrée pour ouvrir un fichier via son association système. La session isolée peut ne pas avoir d’application associée.
+- Un clic (deux si configuré) ou Entrée pour ouvrir un fichier via son association système. La session isolée peut ne pas avoir d’application associée.
 - Ctrl+clic ajoute ou retire un élément, Maj+clic sélectionne une plage et Ctrl+A sélectionne tout. Clic droit pour les opérations sur la sélection.
 - Ctrl+C, Ctrl+X et Ctrl+V utilisent les adresses de fichiers du presse-papiers. Le déplacement fonctionne dans la même instance de Hako et sur le même volume. Les adresses locales externes sont copiées.
 - Ctrl+Maj+N ou + crée un dossier. F2 renomme. Suppr demande confirmation avant la mise à la corbeille. Aucun effacement définitif de secours.
@@ -72,7 +72,7 @@ Le lanceur prépare huit dossiers dans un accueil temporaire. Hako lit les vrais
 
 ## Réglages et Musubi
 
-Musubi s’ouvre depuis le panneau rapide en haut à droite, depuis le réseau (Connexions) ou depuis l’icône aux curseurs du dock (Bureau et dock). Le prototype privilégie le binaire de développement de `../musubi-sora/target/debug` s’il existe. La variable `SORA_MUSUBI_BIN` permet de choisir un autre exécutable. Les pages intégrées exigent une version compatible. Les anciens panneaux QML sont archivés dans `legacy-settings` et exclus du lancement.
+Musubi s’ouvre depuis le panneau rapide en haut à droite, depuis le réseau (Connexions) ou depuis l’icône aux curseurs du dock (accueil, clic droit sur le fond du dock pour les réglages). Depuis la preview57, /usr/lib/sora/musubi utilise Qt Quick et Sora UI. Les pages encore en GTK et les commandes Hashi passent par /usr/lib/sora/musubi-gtk. Le prototype privilégie le binaire de développement de `../musubi-sora/target/debug` s’il existe. La variable `SORA_MUSUBI_BIN` permet de choisir un autre exécutable. Les pages intégrées exigent une version compatible. Les anciens panneaux QML sont archivés dans `legacy-settings` et exclus du lancement.
 
 Depuis la racine de Sora après compilation du panneau, dans le même terminal avec la variable `build` ci-dessus, utiliser les commandes suivantes.
 

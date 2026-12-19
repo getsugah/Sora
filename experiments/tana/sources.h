@@ -12,6 +12,7 @@ struct Repo {           // dépôt d'éditeur proposé (liste tenue par Debian :
     QString name, title, detail;
     QStringList packages;   // logiciel principal, proposé une fois le dépôt actif
     bool enabled = false;
+    bool managed = false;
 };
 struct Custom {         // autre source tierce
     QString file, uri, suite;
@@ -34,7 +35,7 @@ QList<QStringList> available();
 QString run(const QStringList &args);
 QString setBackports(bool on);
 QString setRepo(const QString &name, bool on);
-QString addSource(const QString &line);
+QString addSource(const QString &line, const QString &url, const QString &fingerprint);
 QString removeSource(const QString &file);
 QString setSecurityAuto(bool on);
 // Ligne « deb [options] URI suite composants » acceptable.

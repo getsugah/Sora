@@ -74,6 +74,7 @@ State read(const QString &root) {
     for (const auto &f : QDir(root + "/etc/apt/sources.list.d").entryInfoList({"*.list", "*.sources"}, QDir::Files, QDir::Name))
         files << f.filePath();
     QStringList enabledRepos;
+    bool steamLauncher = false;
     for (const auto &file : files) {
         const QString name = QFileInfo(file).completeBaseName();
         const auto list = entries(file);
@@ -82,6 +83,10 @@ State read(const QString &root) {
             continue;
         }
         for (const auto &e : list) {
+            if (name == "steam-stable" && (e.first == "https://repo.steampowered.com/steam" || e.first == "https://repo.steampowered.com/steam/") && e.second.contains("stable")) {
+                steamLauncher = true;
+                continue;
+            }
             const bool debian = e.first.contains("deb.debian.org") || e.first.contains("security.debian.org")
                              || e.first.contains("ftp.") && e.first.contains("debian.org") || e.first.contains("debian.org/debian");
             if (debian) {
@@ -93,6 +98,11 @@ State read(const QString &root) {
     }
     for (auto repo : curated()) {
         repo.enabled = enabledRepos.contains(repo.name);
+        if (repo.name == "steam" && steamLauncher) {
+            repo.managed = !repo.enabled;
+            repo.enabled = true;
+            repo.detail = repo.managed ? "Dépôt géré par Steam" : "Doublon avec Steam · désactivez ce dépôt extrepo";
+        }
         s.repos << repo;
     }
     // Dépôts d'éditeurs actifs hors de la sélection.
@@ -149,9 +159,9 @@ bool validLine(const QString &line) {
     static const QRegularExpression re(R"(^deb\s+(\[[^\]\n]*\]\s+)?(https?|tor\+https?)://[^\s]+\s+[^\s]+(\s+[^\s]+)*\s*$)");
     return re.match(line.trimmed()).hasMatch() && !line.contains('\n');
 }
-QString addSource(const QString &line) {
+QString addSource(const QString &line, const QString &url, const QString &fingerprint) {
     if (!validLine(line)) return "Ligne non reconnue. Forme attendue : deb [signed-by=…] https://adresse suite composants";
-    return run({"source-add", line.trimmed()});
+    return run({"source-add", line.trimmed(), url.trimmed(), fingerprint.simplified().remove(' ').toUpper()});
 }
 QString removeSource(const QString &file) {
     if (!file.startsWith("/etc/apt/sources.list.d/") || file.contains("..")) return "Seules les sources de /etc/apt/sources.list.d se retirent ici.";

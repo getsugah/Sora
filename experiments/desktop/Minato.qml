@@ -57,7 +57,7 @@ Item {
                y >= Screen.virtualY && y < Screen.virtualY + Screen.height
     }
     readonly property var names: ["Applications", "Hako · Fichiers", "Kagami · Photos", "Fude · Éditeur de texte",
-                                 "Musubi · Bureau et dock", desktop.nativeSession ? "Session et alimentation" : "Quitter la démo"]
+                                 "Musubi · Réglages", desktop.nativeSession ? "Session et alimentation" : "Quitter la démo"]
     // Clic droit : menu de l'icône (actions rapides, fenêtres, épingler, fermer) ; sur la grille
     // des applications, le menu de session ou le fond du dock, réglages du dock dans Musubi.
     TapHandler {
@@ -157,7 +157,7 @@ Item {
                         desktop.showHint("")
                         if (kind !== 0) apps.close()
                         if (kind === 0) apps.toggle()
-                        else if (kind === 4) sessionSettings.openMusubi("desktop")
+                        else if (kind === 4 && !client) sessionSettings.openMusubi("")
                         else if (kind === 5) { if (desktop.nativeSession) desktop.toggleSession(); else desktop.leave() }
                         else if (client && client.active && bridge.native && !fromOverview) bridge.minimize(client.id)
                         else if (client) bridge.activate(client.id)

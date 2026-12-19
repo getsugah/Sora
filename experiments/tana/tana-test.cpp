@@ -74,6 +74,14 @@ private Q_SLOTS:
         write("usr/bin/unattended-upgrade", "");
         s = Sources::read(root.path());
         QVERIFY(s.backports && s.securityAuto && s.custom.size() == 1);
+        write("etc/apt/sources.list.d/steam-stable.list", "deb [arch=amd64,i386 signed-by=/usr/share/keyrings/steam.gpg] https://repo.steampowered.com/steam/ stable steam\n");
+        s = Sources::read(root.path());
+        QCOMPARE(s.custom.size(), 1);
+        bool managed = false;
+        for (const auto &r : s.repos) if (r.name == "steam") managed = r.enabled && r.managed;
+        QVERIFY(managed);
+        write("etc/apt/sources.list.d/extrepo_steam.sources", "Types: deb\nURIs: http://repo.steampowered.com/steam/\nSuites: stable\n");
+        for (const auto &r : Sources::read(root.path()).repos) if (r.name == "steam") QVERIFY(r.enabled && !r.managed);
         QVERIFY(Sources::validLine("deb [signed-by=/usr/share/keyrings/a.gpg] https://example.org/apt stable main"));
         QVERIFY(!Sources::validLine("deb file:/tmp ./"));
         QVERIFY(!Sources::validLine("deb https://a b c\ndeb https://evil x y"));

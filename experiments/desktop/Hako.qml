@@ -754,10 +754,13 @@ Rectangle {
                         if (mouse.button === Qt.RightButton) {
                             if (!root.selected.includes(modelData.target)) root.select(index, 0)
                             menu.popup()
-                        } else root.select(index, mouse.modifiers)
+                        } else {
+                            root.select(index, mouse.modifiers)
+                            if (!mouse.modifiers && browser.singleClick()) browser.activate(modelData.target)
+                        }
                     }
                     onDoubleClicked: mouse => {
-                        if (mouse.button === Qt.LeftButton && !mouse.modifiers) browser.activate(modelData.target)
+                        if (mouse.button === Qt.LeftButton && !mouse.modifiers && !browser.singleClick()) browser.activate(modelData.target)
                     }
                 }
             }

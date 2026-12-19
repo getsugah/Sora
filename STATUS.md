@@ -1,8 +1,32 @@
 # État du projet
 
-## Résumé (au 19 décembre 2026, preview55)
+## Résumé (au 19 décembre 2026, preview76)
 
-Vue d'ensemble de tout ce qui suit, par thème. Le détail jour par jour reste plus bas.
+**Version installée sur le PC de Getsugah** — `sora-session 0.1~preview76`. Les changements des previews 56 à 76 sont locaux, sur la base de `d26a7b0`, sans nouveau commit. Les sources de `experiments/musubi/` et plusieurs en-têtes communs sont encore non suivis par Git.
+
+**Musubi Qt en cours de portage.** La maquette V2 de `design/maquettes/musubi/v2/` guide l’interface. L’accueil résume la machine et donne accès aux actions courantes. Les six rubriques regroupent les réglages par usage. Le principe reste la détection automatique avec une action directe quand elle est possible.
+
+- **Preview57** — Accueil, recherche, bureau, dock, notifications, énergie et réglage du clic dans Hako avec Qt Quick, Sora.UI et Sora.Controls.
+- **Previews 58 à 60** — Wi-Fi et Bluetooth, son avec noms personnalisés et test par sortie, écrans avec schéma et retour automatique après 15 secondes sans confirmation.
+- **Previews 61 à 63** — Clavier et souris, date et heure, applications par défaut et démarrage automatique XDG.
+- **Preview65** — Système → Disques en Qt avec Kura, état SMART, montage au démarrage et entretien.
+- **Preview66** — Appareils → Imprimantes et scanners en Qt avec Inku, pilotes et partage.
+- **Preview67** — Système → Services en Qt, vues Simple et Avancé pour le système et la session utilisateur.
+- **Preview68** — Système → Démarrage du système en Qt avec Hajime, durée, noyaux, menu et journal.
+- **Preview69** — Appareils → Manettes et périphériques en Qt avec Sobi, pilotes et écrans DDC/CI.
+- **Preview70** — Réseau et partage → Partage et accès à distance en Qt avec Tsunagu, dossiers réseau, Samba, NFS et SSH.
+- **Preview71** — Réseau et partage → Transfert entre ordinateurs en Qt avec Hashi, association, réception et transferts.
+- **Preview72** — Entretien → Pilotes et micrologiciels en Qt avec Kudo, matériel, calcul GPU et sources.
+- **Preview73** — Entretien → Santé et mises à jour en Qt avec Mamori, diagnostic, mises à jour, nettoyage et mémoire.
+- **Preview74** — Entretien → Sauvegarde en Qt avec Kaeru, destination, restauration et conservation.
+- **Preview75** — Applications → Jeux en Qt avec Gaming, Steam et Proton, Vulkan et performances.
+- **Preview76** — Système → Matériel et performances en Qt, détection et lancement de GameShift.
+
+Dans la preview76 installée, les 25 entrées principales ont une page Qt. Les réglages audio avancés, le mot de passe Samba, certaines options de démarrage et les accès de secours ouvrent encore Musubi GTK. La version GTK est conservée pour les essais ultérieurs sur Fedora. Le journal détaillé des déploiements figure en fin de fichier.
+
+**Pause du 19 décembre — preview77 en chantier.** Modifications locales sur `d26a7b0`, sans commit. Ajout de fonds d’écran personnels, son avancé via Hibiki, recherche par mots-clés avec ouverture du bon onglet, bouton Retour et onglets communs. Les réglages du clic et de l’horloge sont regroupés dans Hako et Date et heure. Les 44 tests Musubi passent. Contrôle visuel hors écran sur le PC pour le bureau, les notifications, l’énergie et le son avancé. Aucun paquet preview77 construit ou installé.
+
+**À reprendre** — L’audit de la maquette V2 a révélé que les 25 pages ne couvrent pas encore les outils GTK. Créer la page Qt Outils avec profils, historique et annulation, gestion des modules et À propos. Voir la dernière entrée de `REPRISE.md` pour les commandes et les limites.
 
 **Fondations (14–15 décembre, surtout Codex).** KWin Wayland validé seul, sans Plasma (fenêtres, focus, XWayland, vue d'ensemble). Prototypes du panneau, du dock (Minato) et de la vue des fenêtres (mosaïque, réorganisation). Maquettes V1, V2, puis V3 « Intention » retenue. Dépôt Git et documents de référence (décisions, design, interactions).
 
@@ -18,7 +42,8 @@ Vue d'ensemble de tout ce qui suit, par thème. Le détail jour par jour reste p
 **Applications.**
 - Hako (fichiers) : onglets, double panneau, vignettes, glisser-déposer, corbeille, disques et clés USB, transferts avec progression, AppImage, envoi avec Hashi.
 - Kotoba (terminal), Fude (texte), Kagami (photos), Tsutsumi (archives), Tana (logithèque), Myaku (moniteur système), sora-capture (captures d'écran et vidéo).
-- Musubi (réglages) intégré à la session : son, Wi-Fi, Bluetooth, énergie, clavier, heure, notifications, démarrage, fonds d'écran, Steam.
+- Kotoba affiche le bouton « + » sous le titre dès le premier onglet. Le nouvel onglet reprend le dossier actif (preview56).
+- Hako ouvre les fichiers et dossiers au simple clic par défaut. Le réglage est partagé entre « Bureau → Hako · Fichiers » et « Appareils → Clavier et souris ». Ctrl et Maj permettent la sélection multiple.
 
 **Sora UI, fondation graphique (18–19 décembre).**
 - Audit (docs/AUDIT-UI.md).
@@ -31,7 +56,11 @@ Vue d'ensemble de tout ce qui suit, par thème. Le détail jour par jour reste p
 
 **Incidents notables corrigés.** Écrans superposés au premier essai sur le PC ; saisie bloquée à l'écran de connexion après déconnexion ; décoration absente du paquet ; mako lancé en double ; droits des dossiers du paquet. Saccade au déplacement de fenêtre sur le grand écran : mesurée, **non résolue**.
 
-**État et suite.** PC sur preview55 (effet à la prochaine connexion). À faire :
+**Validation de la preview63.** Les 19 tests ciblés de Musubi passent. Les associations et le démarrage automatique ont été testés dans un profil XDG isolé. Sur le PC, les deux nouvelles pages ont été lancées hors écran et les empreintes des fichiers installés vérifiées. La configuration personnelle est restée inchangée. Le lancement automatique à la reconnexion reste à vérifier, ainsi que les interactions matérielles réelles, notamment l’association Bluetooth et le test sonore.
+
+**Prochaine étape proposée** — Porter les imprimantes et scanners en Qt avec détection et ajout direct. Le menu Options de Hako est prévu plus tard.
+
+**Autres travaux en attente**
 - greeter et vue d'ensemble KWin sur les jetons ;
 - Alt+Tab et menu de fenêtre ;
 - portails Sora (sélecteur de fichiers) et notifications dans le shell ;
@@ -835,3 +864,129 @@ Essais VM : Super puis clic sur Fude → Fude ouvert ; Super puis Kagami → ouv
 - 19 décembre 2026 — Sora UI fondation (P1, en cours), preview49 installé sur le PC (effet complet à la prochaine connexion). Fait : source unique ui/tokens/sora.json + generate.py (Theme.qml, soratokens.h, qt6ct, KDE ; ctest « tokens ») ; module Sora.UI compilé (libsoraui.so) ; style Qt Quick Controls « Sora.Controls » (25 contrôles) ; Sora UI Gallery (/usr/lib/sora/sora-gallery, --capture ; ctest « gallery ») ; traductions Qt (soralocale.h). ctest 11/11, VM : shell, Myaku et Gallery OK. À faire, dans l'ordre : passer Tana, Myaku, Kagami, Tsutsumi, Capture et le shell sur Sora.Controls (supprimer leurs ScrollBar/Menu/Dialog locaux) ; style Qt Widgets Sora (QStyle, qt6ct style=Sora) pour Fude, Kotoba et les applications tierces ; couleurs Sora dans les thèmes GTK3 Sora/Sora-sombre et feuille libadwaita ; greeter et écran de verrouillage sur Sora UI ; Alt+Tab et menu de fenêtre de KWin. Question ouverte : contraste texte blanc / accent = 3,0:1.
 - 19 décembre 2026 — P1 suite, preview52 installé sur le PC (effet à la prochaine connexion). Texte bleu nuit sur l'accent (choix de Getsugah, contraste 5,5:1). Le shell et Tana utilisent le style Sora.Controls (icônes par IconLabel, palette Qt honorée avec les jetons par défaut). Couleurs du QML sur les jetons, test « couleurs » (lint-colors.py, « // fixe : raison » pour les exceptions). ctest 12/12 ; vérifié en VM : shell sans avertissement QML, centre de contrôle identique au pixel près, Hako et son menu, Tana, Myaku. À faire : retirer les composants locaux en double de Tana (Txt, Dim, AppIcon), Myaku, Kagami, Tsutsumi, Capture au profit de Sora.UI ; style Qt Widgets Sora ; couleurs Sora dans les thèmes GTK ; greeter et vue d'ensemble KWin sur les jetons (signalés par le test) ; Alt+Tab et menu de fenêtre.
 - 19 décembre 2026 — P1, preview53 à preview55. Composants communs Sora.UI (Caption, Title, PageTitle, AppIcon ; dialogues de Tana sur C.Dialog). Style Qt Widgets « Sora » (greffon qt6ct, Fude, Kotoba ; qt6ct lui-même dessiné en Sora) ; preview54 installé sur le PC. Couleurs Sora dans GTK (preview55) : thèmes GTK3 générés depuis les jetons, feuilles GTK4/libadwaita importées par ~/.config/gtk-4.0/gtk.css écrit par le shell selon le thème. Vérifié en VM : Mousepad (menu) et sélecteur de fichiers GTK3 en sombre et en clair (bouton Ouvrir à l'accent, sélection, barre latérale), Calculatrice GNOME (libadwaita, installée pour l'essai) en sombre et en clair, bascule du thème réécrit l'import. ctest 13/13, generate.py --check OK. Limites : application GTK4 déjà ouverte non recolorée avant réouverture ; Flatpak non traité. À faire : greeter et vue d'ensemble KWin sur les jetons, Alt+Tab et menu de fenêtre, portails Sora (P2).
+
+### 19 décembre 2026 — Kotoba, nouvel onglet
+Base d26a7b0, modifications locales sans commit. Barre visible dès le premier onglet sous le titre KWin, bouton « + » relié à la même action que Ctrl+Maj+T (dossier actif). README mis à jour. `cmake --build /tmp/tmp.gEWF9DZ2oA --target kotoba -j2` réussi, `head -n 27 experiments/kotoba/check.sh | bash -s -- /tmp/tmp.gEWF9DZ2oA` (5 contrôles hors écran OK), `git diff --check` OK. Reste à vérifier manuellement le clic, le focus et le défilement en fenêtre étroite sous Sora. Aucune installation.
+
+Déploiement Kotoba preview56 (19 décembre 2026). Accord de Getsugah pour transférer et installer les changements Sora vérifiés sur son PC. package.sh passé à preview56. Construction directe interrompue (SORA_DECORATION_BUILD absent), reprise du contenu preview55 avec Kotoba recompilé et version actualisée via dpkg-deb --root-owner-group -b. scp vers ~/sora-preview56.deb sur sora, SHA-256 identique. apt-get -s install confirme uniquement sora-session. sudo -n apt-get install exige un mot de passe, PC toujours en preview55. Reste à installer puis vérifier le bouton.
+
+Suite du déploiement — sudo apt-get -y --no-remove install ./sora-preview56.deb réussi après authentification. dpkg-query confirme preview56, SHA-256 du Kotoba installé identique au build. GRUB et initramfs régénérés par le paquet. Session conservée, vérification visuelle à faire dans une nouvelle fenêtre.
+
+19 décembre 2026 — Maquette Musubi, base Sora d26a7b0 sans commit. Lecture de musubi-sora (be7cdfd, PC en 0.5.4-1), sidebar.rs et modules. Prototype dans design/maquettes/musubi (python3 generate.py, Chromium --headless --window-size=1220,820 --screenshot avec fragments #0, #1, #1-0, #2, #5, #recherche). Six rubriques, Outils à part. HTML autonome et six PNG envoyés par scp dans ~/Bureau/Maquettes Musubi sur sora, sha256sum -c 7/7. Données fictives, détails partiels, aucune modification de Musubi. Attendre le retour visuel avant intégration.
+
+19 décembre 2026 — Musubi V2, base d26a7b0 sans commit. design/maquettes/musubi/v2, python3 generate.py (sources musubi-sora 1b5e8cd), 180 entrées à libellés statiques extraites, écrans Sora et commandes conditionnelles complétés manuellement. Accueil avec relevé matériel SSH, raccourcis simulés en un clic et sections avancées. Vérification du modèle avec Node (34 sous-pages, 52 sections référencées dont les renvois Sobi, 7 actions simulées), Chromium hors écran 1280×880, correction des proportions des écrans. HTML, inventaire et 8 PNG transférés par scp dans ~/Bureau/Maquettes Musubi/V2, 10/10 SHA-256 conformes. Maquette uniquement, états simulés, parité dynamique non vérifiée. Étape suivante selon retour visuel, privilégier la détection automatique et garder les modules internes.
+
+19 décembre 2026 — preview57 sur le PC, base d26a7b0, sans commit. Premier port Musubi Qt Quick dans experiments/musubi, Sora.UI et Sora.Controls, accueil matériel local, navigation et recherche, réglages Bureau/dock, notifications et énergie via org.sora.Settings1, préférence Hako via QSettings Sora/Hako singleClick (true par défaut). Nouveau processus Hako nécessaire après mise à jour, sélection Ctrl/Maj et menu contextuel préservés. Menu Options Hako reporté. Minato ouvre l’accueil à la prochaine session. L’ancien exécutable embarqué (0.5.5 distinct du paquet Debian musubi 0.5.4-1) reste accessible par Autres réglages, --module et pages non portées. Aucun changement dans les sources GTK, test Fedora ultérieur.
+
+Build ciblé `cmake --build /tmp/tmp.gEWF9DZ2oA --target musubi-qt sora-sample hako-test -j3`. Premier test Hako en LC_ALL=C.UTF-8 en échec sur le tri des volumes, réussi avec fr_FR.UTF-8, locale fixée pour ce test. `ctest --test-dir /tmp/tmp.gEWF9DZ2oA -R '^(hako|musubi-.*)$' -j3 --output-on-failure` 7/7. Captures QT_QPA_PLATFORM=offscreen avec D-Bus sur sora, correction du fond personnalisé et de la hauteur des raccourcis. bash -n scripts/kvm/package.sh et git diff --check OK. Paquet dérivé du contenu preview56 avec les seuls fichiers concernés, dpkg-deb --root-owner-group -b, SHA-256, apt-get -s puis sudo apt-get -y --no-remove install, seule sora-session mise à jour. Avertissement _apt sur le dossier temporaire privé. dpkg-query preview57, dpkg -V sans écart, six SHA-256 identiques et lancements hors écran des deux programmes installés OK. Aucune interaction simulée, aucune session relancée. Prochaine étape : vérifier clic, glisser et sélection sur le PC, poursuivre le port Qt des connexions et des actions directes sans exposer la gestion des modules.
+
+19 décembre 2026 — preview58 installée sur sora (base d26a7b0, sans commit). Port Qt des connexions dans experiments/musubi/Radios.qml, entrées --sora connections et bluetooth, actualisation asynchrone, Wi-Fi, Ethernet, Bluetooth, confirmation avant oubli, mot de passe masqué, éditeurs avancés. Vérification de l’identité de la cible après relecture côté Musubi et dans Settings1 au prochain démarrage du shell. Lien Bluetooth de ControlCenter mis à jour. GTK intact.
+
+`cmake --build /tmp/tmp.gEWF9DZ2oA --target musubi-qt sora-probe connections-test -j3`, `ctest --test-dir /tmp/tmp.gEWF9DZ2oA -R '^(connections|musubi-.*)$' -j3 --output-on-failure` 9/9. Rendus hors écran sur D-Bus isolé (dbus-run-session -- bash /tmp/fixture58.sh, données fictives et dialogues initialisés dans une copie). bash -n scripts/kvm/package.sh et git diff --check OK. Paquet dérivé de la preview57 via dpkg-deb --root-owner-group -b, SHA-256, apt-get -s puis sudo apt-get -y --no-remove install, seul sora-session mis à jour, avertissement _apt sur le dossier temporaire privé. dpkg -V sans écart, 5 SHA-256 conformes, deux pages installées lancées hors écran. Wi-Fi actif, Bluetooth éteint comme initialement. Aucune connexion, association ou suppression réelle testée. Shell non redémarré. Prochaine étape proposée : port Qt du son et sélection des sorties.
+
+19 décembre 2026 — preview59 installée sur sora (base d26a7b0, sans commit). Musubi Qt → Appareils → Son, sorties et micros, choix par défaut, volume/gain, sourdine, test paplay ciblé et renommage réversible. Noms par marque, produit et node.nick car pactl renvoie (null) sur ce PC. Préférences ~/.config/Sora/Audio.conf par nom technique PipeWire et prise active, partagées avec le panneau rapide à la prochaine session. Les alias ne modifient pas les autres applications. Réglages avancés via Hibiki GTK.
+
+`cmake --build /tmp/tmp.gEWF9DZ2oA --target musubi-audio-test musubi-qt sora-probe -j3`, `ctest --test-dir /tmp/tmp.gEWF9DZ2oA -R '^musubi-' -j3 --output-on-failure` 10/10. pactl simulé et configuration temporaire pour les tests des noms, volume et choix de périphérique. Rendu hors écran et dialogue vérifiés sur le PC, quatre sorties et deux micros visibles. Paquet dérivé de la preview58 avec dpkg-deb --root-owner-group -b, SHA-256, apt-get -s puis sudo apt-get -y --no-remove install, seule sora-session mise à jour, avertissement _apt sur le dossier temporaire privé. dpkg -V sans écart, quatre empreintes conformes, capture installée OK. G933 à 40 % conservé. Pas de lecture sonore, changement audio réel ou reconnexion physique testé. bash -n scripts/kvm/package.sh et git diff --check OK. À vérifier en session : son de test et noms dans le panneau après reconnexion.
+
+19 décembre 2026 — preview60 installée sur sora (base d26a7b0, sans commit). Port Qt de Musubi → Appareils → Écrans. Schéma proportionnel, disposition, écran principal, dock et îlots, résolution et fréquence séparées, échelle, orientation, options VRR/HDR/couleurs selon les capacités. Confirmation au niveau de la fenêtre et décompte du shell. Vérification du connecteur et du mode avant envoi et côté Settings1 à la prochaine session. GTK inchangé.
+
+`cmake --build /tmp/tmp.gEWF9DZ2oA --target musubi-qt sora-probe musubi-display-test devices-test -j3`, `bash experiments/panel/test-devices.sh /tmp/tmp.gEWF9DZ2oA` sur deux sorties KWin virtuelles (disposition, priorité et rotation, passage 125 % puis retour automatique 100 % en 15,131 s). Premier rendu QML en échec sur flatMap, remplacé par reduce. `ctest --test-dir /tmp/tmp.gEWF9DZ2oA -R '^musubi-' -j4 --output-on-failure` 12/12. Dialogue vérifié sur bus isolé. bash -n scripts/kvm/package.sh et git diff --check OK. Paquet dérivé de la preview59 avec dpkg-deb --root-owner-group -b, SHA-256, apt-get -s puis sudo apt-get -y --no-remove install, seule sora-session mise à jour, avertissement _apt sur le dossier temporaire privé. dpkg -V sans écart, quatre empreintes conformes et rendu hors écran vérifié sur le PC. Modes 2 et 55, positions et échelles inchangés. Aucun changement réel d’affichage ni redémarrage de session. Prochaine page envisagée : Clavier et souris.
+
+19 décembre 2026 — preview61 installée sur sora (base d26a7b0, sans commit). Port Qt Clavier et souris via InputSettings.qml. Dispositions, répétition, zone de test, sélecteur de périphérique (interfaces de clavier en fin de liste), vitesse et options selon les capacités. HakoClicks.qml commun aux deux pages pour la préférence singleClick. Vérification des cibles par chemin et nom avant envoi et côté Settings1 à la prochaine session. GTK intact.
+
+`cmake --build /tmp/tmp.gEWF9DZ2oA --target musubi-qt sora-probe musubi-input-test hako-test -j3`, `ctest --test-dir /tmp/tmp.gEWF9DZ2oA -R '^(musubi-.*|hako)$' -j4 --output-on-failure` 15/15. Hors écran sur sora : MX Master 2S, AZERTY et simple clic. Bus isolé : deux dispositions, pavé tactile et double clic via XDG_CONFIG_HOME temporaire dans les deux pages. Paquet dérivé de la preview60, dpkg-deb --root-owner-group -b, SHA-256, apt-get -s puis sudo apt-get -y --no-remove install, seule sora-session mise à jour, avertissement _apt sur le dossier temporaire privé. dpkg -V sans écart, cinq SHA-256 conformes et lancements des deux pages installées OK. Aucune modification interactive des périphériques ni redémarrage de session. bash -n scripts/kvm/package.sh et git diff --check OK. Prochaine page envisagée : Date et heure.
+
+19 décembre 2026 — preview62 installée sur sora (base d26a7b0, sans commit). Port Qt Date et heure via DateSettings.qml, horloge locale, NTP, recherche dans les fuseaux de timedate1, aperçu avant application et réglages 12/24 h et secondes partagés avec la barre du haut. GTK intact.
+
+`cmake --build /tmp/tmp.gEWF9DZ2oA --target musubi-qt musubi-clock-test -j3`, correction d’un accès au parent encore nul du dialogue, `ctest --test-dir /tmp/tmp.gEWF9DZ2oA -R '^musubi-' -j4 --output-on-failure` 16/16. Conversion hiver/été, jour suivant, décalage fractionnaire, heure sur 12 h et zone inconnue. `dbus-run-session -- bash /tmp/test62.sh` avec copie QML et service fictif : recherche New York et quatre requêtes de réglage vérifiées, sans modifier l’heure du PC. Paquet dérivé de la preview61, dpkg-deb --root-owner-group -b, SHA-256, apt-get -s puis sudo apt-get -y --no-remove install, seule sora-session mise à jour, avertissement _apt sur le dossier temporaire privé. dpkg -V sans écart, trois empreintes conformes et rendu installé hors écran OK. Europe/Paris et NTP synchronisé conservés. Authentification Polkit réelle non exercée. bash -n scripts/kvm/package.sh et git diff --check OK. Prochaine page envisagée : Applications par défaut.
+
+19 décembre 2026 — preview63 installée sur sora (base d26a7b0, sans commit). Applications par défaut et Ouverture de session en Qt, ApplicationSettings.qml et xdgsettings.cpp. Associations GIO, prise en compte des fiches Sora sans cache MIME, xdg-terminals.list avec conservation de la liste existante. Démarrage XDG avec recherche, activation, désactivation par copie utilisateur et retrait confirmé des entrées personnelles. GTK intact.
+
+`cmake --build /tmp/tmp.gEWF9DZ2oA --target musubi-qt musubi-xdg-test -j3`, `ctest --test-dir /tmp/tmp.gEWF9DZ2oA -R '^musubi-' -j4 --output-on-failure` 19/19. Tests XDG isolés (affectations, terminal, entrées utilisateur/système, chemins invalides), rendus hors écran des deux pages et du sélecteur. Paquet dérivé de la preview62, dpkg-deb --root-owner-group -b, SHA-256, apt-get -s puis sudo apt-get -y --no-remove install, seule sora-session mise à jour, avertissement _apt sur le dossier temporaire privé. dpkg -V sans écart, trois empreintes conformes et deux pages installées lancées hors écran. Configuration utilisateur inchangée, pas de reconnexion réelle pour tester le lancement automatique. bash -n scripts/kvm/package.sh et git diff --check OK. Prochaine piste : intégrer les imprimantes et scanners en Qt avec détection et ajout direct.
+
+## 19 décembre 2026 — Tana, clés APT et Steam (preview64)
+
+Base d26a7b0, changements locaux sans commit. Sur le PC, Steam et extrepo déclaraient le même dépôt avec deux chemins Signed-By pour la même clé. Sauvegarde dans `/var/backups/tana-steam.m9luL4`, puis `extrepo disable steam`. Le dépôt HTTPS de Valve reste actif. Succès de `apt-get -o APT::Update::Error-Mode=any update` avec Debian, Steam et Liquorix.
+
+Tana reconnaît steam-stable.list, propose de désactiver le doublon éventuel et affiche les erreurs de rafraîchissement PackageKit. Réactivation par `extrepo update` pour restaurer la clé. Import manuel facultatif via curl et GPG avec URL HTTPS et empreinte complète, lié au dépôt par signed-by. Restauration du fichier et de la clé si la validation locale par `apt-get indextargets` échoue.
+
+- `cmake --build /tmp/tmp.gEWF9DZ2oA --target tana tana-test -j3`, puis `ctest --test-dir /tmp/tmp.gEWF9DZ2oA -R '^tana$' --output-on-failure` réussis (1/1). Syntaxe vérifiée par `bash -n experiments/tana/tana-helper`.
+- `bash /tmp/test-tana64` sur copie isolée du helper avec curl et extrepo simulés, APT et GPG réels. Restauration après conflit, rejet des empreintes incorrectes et import d’une clé Debian vérifiés.
+- Paquet reconstruit depuis le répertoire de préparation preview63 avec `dpkg-deb --root-owner-group -b`, installé sur le PC via `sudo apt-get -y --no-remove install ./sora-preview64.deb`. SHA-256 de tana, Tana.qml et tana-helper conformes. Capture hors écran `TANA_TEST=page:sources` réussie.
+- Reste à tester un ajout manuel réel via l’interface et le rafraîchissement PackageKit associé. Le contrôle local ne vérifie pas la signature distante avant le rafraîchissement.
+
+## 19 décembre 2026 — Cahier des charges des ISO
+
+Base `d26a7b0`, sans nouveau commit. Exclusion des `Recommends` et `Suggests` consignée dans `docs/DECISIONS.md` et `docs/INSTALLATION.md`. Contrôle par `git diff --check` réussi. Aucun script modifié ni ISO construite. À vérifier lors de la prochaine préparation d’ISO.
+
+## 19 décembre 2026 — Musubi Qt, Disques (preview65)
+
+Base d26a7b0, sans commit. Page `--sora kura` reliée à `musubictl show kura --json` en asynchrone. Santé, espace, montage au démarrage, surveillance SMART, TRIM et statistiques. Confirmation avant action et vérification de la cible dans le dernier état lu. GTK conservé.
+
+`cmake --build /tmp/tmp.gEWF9DZ2oA --target musubi-qt musubi-disk-test -j3`, puis `ctest --test-dir /tmp/tmp.gEWF9DZ2oA -R '^musubi-' -j4 --output-on-failure` réussis (21/21 après correction de la couleur secondaire). Paquet dérivé de preview64 via dpkg-deb, installé sur sora avec apt-get --no-remove. SHA-256 des trois fichiers et rendu hors écran vérifiés. Trois disques visibles, alerte de lecture Samsung signalée à Getsugah. Aucune action sur les disques réels. Tester les opérations en VM, puis poursuivre avec la page Services.
+
+## 19 décembre 2026 — Musubi Qt, Imprimantes et scanners (preview66)
+
+Base d26a7b0, sans commit. Page `--sora inku` via musubictl et recherche d’imprimantes via RunAction/JobEvent de musubid. Gestion CUPS, ajout, imprimante par défaut, page de test, partage, pilotes et détection des scanners. Exécution asynchrone commune avec Kura. GTK conservé.
+
+`cmake --build /tmp/tmp.gEWF9DZ2oA --target musubi-qt musubi-disk-test musubi-print-test -j3`, puis `ctest --test-dir /tmp/tmp.gEWF9DZ2oA -R '^musubi-' -j4 --output-on-failure` réussis (23/23). Rendus hors écran sur sora et avec deux imprimantes simulées. Paquet dérivé de preview65 via dpkg-deb, installé sur sora avec apt-get --no-remove. SHA-256 des trois fichiers vérifiés. CUPS et outils de numérisation absents sur le PC, laissés à la demande. Reste à valider découverte, installation, impression et détection des scanners sur matériel réel.
+
+## 19 décembre 2026 — Musubi Qt, Services (preview67)
+
+Base d26a7b0, sans commit. Page `--sora services` via musubictl pour le système et `systemctl --user` pour la session. Recherche, filtre par état, actions validées sur le dernier relevé, redémarrage et lancement automatique dans le menu avancé. Confirmation des arrêts, redémarrages et retraits du démarrage.
+
+`cmake --build /tmp/tmp.gEWF9DZ2oA --target musubi-qt musubi-service-test -j3`, puis `ctest --test-dir /tmp/tmp.gEWF9DZ2oA -R '^musubi-' -j4 --output-on-failure` réussis (25/25). Capture initiale trop tôt, délai hors écran porté à 2,4 s pour Services. Vues système et session vérifiées sur sora (151 et 61 services en avancé). Paquet dérivé de preview66 via dpkg-deb, installé sur sora avec apt-get --no-remove. SHA-256 et rendu installé vérifiés. Actions testées sur données simulées, aucun service réel modifié. Suite prévue : Hajime (démarrage et noyaux).
+
+## 19 décembre 2026 — Musubi Qt, Hajime (preview68)
+
+Base d26a7b0, sans commit. Page `--sora hajime` via musubictl, onglets Durée, Noyaux, Menu et Journal. Confirmation avant modification. Suppression limitée aux noyaux proposés par le module. Édition libre des paramètres et redémarrage UEFI ponctuel accessibles via GTK.
+
+`cmake --build /tmp/tmp.gEWF9DZ2oA --target musubi-qt musubi-boot-test -j3`, puis `ctest --test-dir /tmp/tmp.gEWF9DZ2oA -R '^musubi-' -j4 --output-on-failure` réussis (27/27). Tests ciblés relancés après précision du dialogue os-prober (2/2). Quatre rendus hors écran vérifiés sur sora. Paquet dérivé de preview67 via dpkg-deb, installé avec apt-get --no-remove. SHA-256 et lancement installé vérifiés. Aucune modification réelle de GRUB, des noyaux ou du démarrage pendant les essais. À valider en VM. Suite prévue : Sobi (manettes et périphériques).
+
+## 19 décembre 2026 — Musubi Qt, Sobi (preview69)
+
+Base d26a7b0, sans commit. Page `--sora sobi` via musubictl, surveillance de /dev/input pendant la consultation, tests des commandes et vibrations, pilotes Xbox, écrans DDC/CI selon le schéma du module. Liens directs vers Bluetooth, clavier et souris et écrans Qt.
+
+`cmake --build /tmp/tmp.gEWF9DZ2oA --target musubi-qt musubi-peripheral-test musubi-boot-test musubi-service-test musubi-disk-test musubi-print-test -j3`, puis `ctest --test-dir /tmp/tmp.gEWF9DZ2oA -R '^musubi-' -j4 --output-on-failure` réussis (29/29). Rendu sur sora sans manette et simulation locale Xbox et écran HDMI. Paquet dérivé de preview68 via dpkg-deb, installé avec apt-get --no-remove. SHA-256 et lancement installé vérifiés. Aucun pilote activé. Branchement, vibrations et réglages DDC/CI restent à tester sur matériel réel. Suite prévue : Tsunagu (partage et accès à distance).
+
+## 19 décembre 2026 — Musubi Qt, Tsunagu (preview70)
+
+Base d26a7b0, sans commit. Page `--sora tsunagu` via musubictl, onglets Réseau, Partage et SSH. Adresses, nom de machine, découverte, dossiers mémorisés, Samba, exports NFS et réglages SSH. Mot de passe Samba conservé dans GTK pour éviter de le transmettre en argument de commande.
+
+`cmake --build /tmp/tmp.gEWF9DZ2oA --target musubi-qt musubi-sharing-test -j3`, puis `ctest --test-dir /tmp/tmp.gEWF9DZ2oA -R '^musubi-' -j4 --output-on-failure` réussis (31/31). Trois rendus hors écran sur sora, dialogue et partage simulés en local. Paquet dérivé de preview69 via dpkg-deb, installé avec apt-get --no-remove. SHA-256 et lancement installé vérifiés. Réglages des services inchangés. Partage réel, accès distant et modification des services à tester en environnement isolé. Suite prévue : Hashi (transfert entre ordinateurs).
+
+## 19 décembre 2026 — Musubi Qt, Hashi (preview71)
+
+Base d26a7b0, sans commit. Page `--sora hashi`, `--module hashi`, `--envoyer` et `--send` en Qt. Module utilisateur musubi-module-hashi en JSON, actions structurées sur l’entrée standard. Association par comparaison de codes, sélection du destinataire, réception, partages en lecture seule et suivi des transferts. Menu Hako existant conservé.
+
+`cmake --build /tmp/tmp.gEWF9DZ2oA --target musubi-qt musubi-hashi-test -j3`, puis `ctest --test-dir /tmp/tmp.gEWF9DZ2oA -R '^(musubi-.*|hako)$' -j4 --output-on-failure` réussis (34/34). Rendu sur sora avec Hashi désactivé et simulation locale de la sélection et des demandes. Paquet dérivé de preview70 via dpkg-deb, installé avec apt-get --no-remove. SHA-256 et lancement installé vérifiés. Aucun fichier envoyé. Association et transfert réels à vérifier sur deux machines. Suite prévue : Kudo (pilotes et micrologiciels).
+
+## 19 décembre 2026 — Musubi Qt, Kudo (preview72)
+
+Base d26a7b0, sans commit. Page `--sora kudo` via musubictl, onglets Matériel, Calcul GPU et Sources. Commandes limitées aux propositions et réglages du module. Confirmation avant installation ou modification des dépôts.
+
+`cmake --build /tmp/tmp.gEWF9DZ2oA --target musubi-qt musubi-drivers-test -j3`, puis `ctest --test-dir /tmp/tmp.gEWF9DZ2oA -R '^musubi-' -j4 --output-on-failure` réussis (35/35). Trois rendus hors écran sur sora et simulation locale du dialogue de pilote tiers. Paquet dérivé de preview71 via dpkg-deb, installé avec apt-get --no-remove. SHA-256 et lancement installé vérifiés. État Kudo inchangé, aucune installation de pilote ni vérification OpenCL réelle. Suite prévue : Mamori (santé et entretien).
+
+## 19 décembre 2026 — Musubi Qt, Mamori (preview73)
+
+Base d26a7b0, sans commit. Page `--sora mamori` via musubictl, onglets Santé, Mises à jour, Entretien et Mémoire. Actions validées sur le dernier relevé et le schéma du module. Confirmation des modifications et nettoyages. Avis de redémarrage en attente déjà présent avant installation.
+
+`cmake --build /tmp/tmp.gEWF9DZ2oA --target musubi-qt musubi-maintenance-test -j3`, puis `ctest --test-dir /tmp/tmp.gEWF9DZ2oA -R '^musubi-' -j4 --output-on-failure` réussis (37/37). Quatre rendus hors écran sur sora, dialogue de réduction du journal simulé en local. Paquet dérivé de preview72 via dpkg-deb, installé avec apt-get --no-remove. SHA-256 et lancement installé vérifiés. Réglages inchangés. Aucun nettoyage, redémarrage de service ou déploiement de mises à jour via Mamori. Actions réelles à tester en VM. Suite prévue : Kaeru (sauvegarde et restauration).
+
+## 19 décembre 2026 — Musubi Qt, Kaeru (preview74)
+
+Base d26a7b0, sans commit. Page `--sora kaeru` via musubictl, onglets Sauvegarder, Restaurer et Options. Choix du disque ou dossier hors du dossier personnel, planification, progression, copies accessibles individuellement, restauration de la dernière copie et conservation de 3 à 60 versions.
+
+`cmake --build /tmp/tmp.gEWF9DZ2oA --target musubi-qt musubi-backup-test -j3`, puis `ctest --test-dir /tmp/tmp.gEWF9DZ2oA -R '^musubi-' -j4 --output-on-failure` réussis (39/39). Rendu sur sora sans destination et trois onglets simulés avec disque USB. Paquet dérivé de preview73 via dpkg-deb, installé avec apt-get --no-remove. SHA-256 et lancement installé vérifiés. État de Kaeru inchangé. Aucune sauvegarde ou restauration réelle, à tester sur données temporaires en VM. Suite prévue : Gaming (Steam, Proton et Vulkan).
+
+## 19 décembre 2026 — Musubi Qt, Gaming (preview75)
+
+Base d26a7b0, sans commit. Page `--sora gaming` via musubictl, onglets Steam et Proton, Vulkan, Performances. Actions limitées aux choix exposés par Gaming. Confirmation avant installation ou suppression. Accès à Sobi et Kudo.
+
+`cmake --build /tmp/tmp.gEWF9DZ2oA --target musubi-qt musubi-gaming-test -j3`, puis `ctest --test-dir /tmp/tmp.gEWF9DZ2oA -R '^musubi-' -j4 --output-on-failure` réussis (41/41). Trois rendus hors écran sur sora et simulation locale du dialogue de suppression de GE-Proton. Paquet dérivé de preview74 via dpkg-deb, installé avec apt-get --no-remove. SHA-256 et lancement installé vérifiés. État Gaming inchangé. Steam installé mais dossier de compatibilité absent, i386 désactivé et Vulkan non vérifié. Lancement de Steam et modifications réelles non testés. Suite prévue : GameShift (matériel et performances).
+
+## 19 décembre 2026 — Musubi Qt, GameShift (preview76)
+
+Base d26a7b0, sans commit. Page `--sora gameshift` et `--module gameshift` en Qt. Découverte des exécutables et AppImages locales, choix mémorisé et résumé matériel. GameShift conserve sa propre fenêtre. Les 25 entrées principales de Musubi ont une route Qt.
+
+`cmake --build /tmp/tmp.gEWF9DZ2oA --target musubi-qt musubi-gameshift-test -j3`, puis `ctest --test-dir /tmp/tmp.gEWF9DZ2oA -R '^musubi-' -j4 --output-on-failure` réussis (43/43). Lancement simulé avec exécutable temporaire, détection de l’AppImage dans Téléchargements vérifiée hors écran sur sora sans lancer GameShift. Paquet dérivé de preview75 via dpkg-deb, installé avec apt-get --no-remove. SHA-256 et lancement de la page installée vérifiés. Suite prévue : audit de parité GTK, doublons et harmonisation des pages Qt.

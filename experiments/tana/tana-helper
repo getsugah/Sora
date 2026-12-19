@@ -13,6 +13,29 @@ die() { echo "$*" >&2; exit 1; }
 dir=/etc/apt/sources.list.d
 codename=$(. /etc/os-release && echo "${VERSION_CODENAME:-trixie}")
 
+# Garder la configuration précédente jusqu'à validation des sources par APT.
+prepare() {
+    work=$(mktemp -d)
+    rollback=0
+    trap finish EXIT
+    if [ -e "$file" ]; then cp -a "$file" "$work/source"; fi
+    if [[ -n "$key" && -e "$key" ]]; then cp -a "$key" "$work/key"; fi
+    rollback=1
+}
+finish() {
+    if [ "$rollback" = 1 ]; then
+        if [ -f "$work/source" ]; then cp -a "$work/source" "$file"; else rm -f "$file"; fi
+        if [ -n "$key" ]; then
+            if [ -f "$work/key" ]; then cp -a "$work/key" "$key"; else rm -f "$key"; fi
+        fi
+    fi
+    rm -rf -- "$work"
+}
+validate() {
+    apt-get indextargets >/dev/null || die "APT refuse cette source. Vérifiez les doublons et les chemins Signed-By."
+    rollback=0
+}
+
 case "${1:-}" in
 backports)
     file=$dir/sora-backports.sources
@@ -39,7 +62,7 @@ EOF
     else die "backports on|off"; fi ;;
 repo-enable|repo-disable)
     name=${2:-}
-    [[ "$name" =~ ^[A-Za-z0-9._-]+$ ]] || die "Nom de dépôt invalide."
+    [[ "$name" =~ ^[A-Za-z0-9][A-Za-z0-9._-]*$ ]] || die "Nom de dépôt invalide."
     command -v extrepo >/dev/null || die "extrepo n'est pas installé."
     if [ "$1" = repo-enable ]; then
         # Politiques contrib et non-free acceptées : le choix se fait dépôt par dépôt.
@@ -49,22 +72,64 @@ repo-enable|repo-disable)
             grep -q "^- contrib" "$conf" || sed -i '/^enabled_policies:/a - contrib' "$conf"
             grep -q "^- non-free" "$conf" || sed -i '/^enabled_policies:/a - non-free' "$conf"
         fi
-        if [ -f "$dir/extrepo_$name.sources" ]; then
-            sed -i '/^Enabled:[[:space:]]*no/d' "$dir/extrepo_$name.sources"
+        file=$dir/extrepo_$name.sources
+        key=/var/lib/extrepo/keys/$name.asc
+        prepare
+        if [ -f "$file" ]; then
+            # enable seul ne retélécharge pas la clé. update conserve Enabled: no.
+            extrepo update "$name" >&2 || die "Mise à jour de la clé de « $name » impossible."
+            sed -i '/^Enabled:[[:space:]]*no/Id' "$file"
         else
-            extrepo enable "$name" >&2 || die "Activation du dépôt « $name » impossible (réseau ?)."
+            extrepo enable "$name" >&2 || die "Activation du dépôt « $name » impossible."
         fi
+        [[ -s "$key" ]] && grep -Fxiq "Signed-By: $key" "$file" || die "Clé de signature de « $name » absente."
+        validate
     else
-        [ -f "$dir/extrepo_$name.sources" ] && extrepo disable "$name" >&2 || true
+        extrepo disable "$name" >&2 || die "Désactivation de « $name » impossible."
     fi ;;
 source-add)
     line=${2:-}
     [[ "$line" =~ ^deb[[:space:]]+(\[[^]]*\][[:space:]]+)?(https?|tor\+https?)://[^[:space:]]+[[:space:]]+[^[:space:]]+([[:space:]]+[^[:space:]]+)*[[:space:]]*$ ]] \
         || die "Ligne non reconnue."
-    sum=$(printf '%s' "$line" | sha256sum | cut -c1-8)
+    [[ "$line" != *$'\n'* && "$line" != *$'\r'* ]] || die "Une seule ligne est autorisée."
+    url=${3:-}
+    fingerprint=${4:-}
+    sum=$(printf '%s' "$line" | sha256sum | cut -c1-32)
     file=$dir/sora-manuel-$sum.list
-    [ -e "$file" ] && die "Cette source existe déjà."
-    printf '# Ajouté à la main dans Tana (Sora).\n%s\n' "$line" > "$file" ;;
+    [[ ! -e "$file" && ! -e "$dir/sora-manuel-${sum:0:8}.list" ]] || die "Cette source existe déjà."
+    key=
+    existing=
+    options=
+    if [[ "$line" =~ ^deb[[:space:]]+\[([^]]*)\][[:space:]]+(.*)$ ]]; then
+        rest=${BASH_REMATCH[2]}
+        read -ra fields <<< "${BASH_REMATCH[1]}"
+        for field in "${fields[@]}"; do
+            case "$field" in
+                signed-by=/*) [[ -z "$existing" ]] || die "Plusieurs clés indiquées."; existing=${field#*=} ;;
+                arch=*|arch+=*|arch-=*|lang=*|by-hash=*|check-valid-until=*) options+="$field " ;;
+                *) die "Option de dépôt non prise en charge." ;;
+            esac
+        done
+    else
+        rest=${line#deb}
+    fi
+    if [[ -n "$url" ]]; then
+        [[ "$url" == https://* && "$fingerprint" =~ ^[A-F0-9]{40}$ ]] || die "Indiquez une URL HTTPS et l’empreinte complète de la clé."
+        key=/etc/apt/keyrings/sora-$sum.gpg
+    elif [[ -n "$existing" && ! -s "$existing" ]]; then
+        die "Clé introuvable. Indiquez son adresse HTTPS et son empreinte."
+    fi
+    prepare
+    if [[ -n "$key" ]]; then
+        curl -q --proto '=https' -fsSL --max-time 30 --max-filesize 1048576 -o "$work/download" -- "$url" || die "Téléchargement de la clé impossible."
+        gpg --no-options --batch --homedir "$work" --no-autostart --import-options import-minimal --import "$work/download" >&2 || die "Clé OpenPGP invalide."
+        gpg --no-options --batch --homedir "$work" --export "$fingerprint" > "$work/public.gpg"
+        [[ -s "$work/public.gpg" ]] || die "L’empreinte ne correspond pas à la clé téléchargée."
+        install -D -m644 "$work/public.gpg" "$key"
+        line="deb [${options}signed-by=$key] $rest"
+    fi
+    printf '# Ajouté à la main dans Tana (Sora).\n%s\n' "$line" > "$file"
+    validate ;;
 source-remove)
     file=${2:-}
     case "$file" in $dir/*.list|$dir/*.sources) ;; *) die "Fichier refusé." ;; esac

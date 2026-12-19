@@ -1,0 +1,179 @@
+<!doctype html><html lang="fr"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Musubi · Accueil · V2</title>
+<style>
+STYLE_BASE
+article{width:min(1190px,97vw);height:min(808px,96vh)}
+main{padding:0 clamp(20px,4vw,60px) 25px;min-width:0}
+footer{height:51px;justify-content:space-between}footer div{letter-spacing:0;margin:0;font-size:12px}
+h1{margin:5px 0 21px}h3{margin:20px 0 10px}button{min-width:0}
+aside button{padding:12px}aside small{padding:6px 12px;color:#8f9cae;font-size:11px}
+section button,.line{min-height:55px;padding:12px 17px}
+section{margin-bottom:13px}b{overflow-wrap:anywhere}span{flex-shrink:0;max-width:48%}
+.hero{background:linear-gradient(90deg,#111e35ee,#13264388 46%,transparent 80%),var(--wall) center/cover;display:block;padding:18px 27px;height:146px}
+.hero h2{margin:0 0 6px;font-size:27px}.hero p{margin:0 0 16px;color:#dde7f7;font-size:14px}
+.hero button,.pill{background:#ffffff20;border-radius:9px;font-size:13px;padding:9px 13px;width:auto}
+.hero button:hover,.pill:hover{background:#ffffff30}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.tiles button{background:#323843;padding:14px;border-radius:13px;gap:12px}
+.tiles button:hover{background:#3b4350}
+.tiles small{font-size:12px;margin:0 0 6px}.tiles b{font-size:15px}
+summary{cursor:pointer;list-style:none;padding:17px;font-weight:550;display:flex;align-items:center;gap:9px}
+summary::after{content:'＋';color:#afc3df;margin-left:auto}details[open]>summary::after{content:'−'}
+details{background:#323843;margin:10px 0;border-radius:13px;overflow:hidden}
+details .line{border-top:1px solid #ffffff0f;font-size:14px}
+details small{padding:0 17px 15px}details b small{padding:0}select,input[type=number]{background:#222a35;color:inherit;padding:7px;border:0;border-radius:7px;width:auto;max-width:46%;font:inherit;margin-left:auto}
+.line>button,.line>input{width:auto;margin-left:auto;justify-content:center;flex:none}
+.line>button.switch{padding:3px;width:39px;min-height:0;display:block}
+.line>button.pill{background:#455972;padding:7px 12px;font-size:13px;min-height:0}
+.line input[type=range]{accent-color:#91baff;width:33%}
+#notice{position:fixed;bottom:40px;padding:13px 18px;background:#172333;border:1px solid #52677e;border-radius:12px;box-shadow:0 3px 15px #10141c66}
+#notice:empty{display:none}.sub{color:#bdcada;margin:0 0 15px;font-size:13px}
+.wall{display:flex;gap:10px;margin-bottom:20px}.wall button{display:block;background-size:cover;background-position:center;height:106px;text-shadow:0 1px 5px #000}.wall button.active{outline:2px solid #99c0ff;color:white}
+.hero button.screen{justify-content:center;width:222px;border:3px solid #93bcff;background-size:cover;background-position:center;font-size:23px}.hero button.screen:not(.active){border-color:#63738b}.hero button.screen+button{width:166px;height:94px;margin-top:31px}.screen:not(.active){border-color:#63738b}.screen.active{color:white}
+@media(max-width:900px){.tiles button{padding:11px}.tiles b{font-size:13px}.tiles em{display:none}aside{width:205px}}
+@media(max-width:690px){aside{width:62px;padding:10px 4px}aside button{font-size:0;gap:0;justify-content:center}header{font-size:0}aside small{display:none}label{padding:6px;gap:0}label i{display:none}label:focus-within{position:absolute;background:#222;width:210px;z-index:2}main{padding:0 13px}.tiles{grid-template-columns:1fr}.line{flex-wrap:wrap}}
+</style>
+<article><aside><header><img width=36>Musubi</header><label id=search><input type=search placeholder="Rechercher" aria-label="Rechercher"></label><nav></nav><hr><div id=tools></div><small>MAQUETTE　·　V2</small></aside><main></main></article><div id=notice role=status></div>
+<script>
+const assets=ASSETS, catalog=CATALOG,profiles=PROFILES
+const $=s=>document.querySelector(s),icon=n=>'<i style="--i:url('+assets[n]+')"></i>'
+$('img').src=assets.logo
+$('#search').insertAdjacentHTML('afterbegin',icon('system-search'))
+const groups=['Accueil','Bureau','Appareils','Réseau et partage','Applications','Système','Entretien','Outils']
+const glyphs='go-home preferences-desktop-wallpaper video-display network-wireless view-grid preferences-system security-high system-run'.split(' ')
+const colors=['#a2c6ff','#c6acff','#82ddd2','#a2c6ff','#c6acff','#ffbf89','#99dfa7','#bbc6db']
+const pages={},used=new Set()
+function page(id,g,title,symbol,hint,refs='',extra=[]){
+ const blocks=[]
+ for(const ref of refs.split(' ').filter(Boolean)){
+  const [m,...names]=ref.split('.'),src=catalog[m].sections
+  for(const name of names.length?names:Object.keys(src)){
+   used.add(m+'.'+name);blocks.push(src[name])
+  }
+ }
+ pages[id]={g,title,symbol,hint,blocks:blocks.concat(extra),names:refs.split(' ').filter(Boolean).map(r=>catalog[r.split('.')[0]].name).join(' ')}
+}
+const block=(title,...rows)=>[title,rows.map(r=>r.split('|'))]
+const specs=['Nom|sora','Carte mère|B650 GAMING X AX V2','Type|Ordinateur de bureau','Processeur|AMD Ryzen 7 7800X3D · 8 cœurs / 16 threads','Mémoire disponible|25 Gio sur 30 Gio utilisables','Carte graphique|AMD Radeon Navi 32 · 16 Gio','SSD système|EMTEC X150 · 960 Go','SSD NVMe|WD_BLACK SN770 · 1 To','SSD NVMe|Samsung SSD 980 · 1 To']
+page('pc',0,'Cet ordinateur','video-display','Matériel et logiciels','',[
+ block('Matériel',...specs.map(r=>'info|'+r)),block('Environnement','info|Système|Debian GNU/Linux 13 · trixie','info|Noyau|6.12.122+deb13-amd64','info|Bureau|Sora · preview56','info|Musubi|0.5.4-1','info|Session Sora|Wayland','info|Famille|Debian','info|Paquets|APT · Flatpak','info|Démarrage|UEFI','info|Allumé depuis|18 min au relevé')])
+page('desk',1,'Apparence et fond d’écran','preferences-desktop-wallpaper','Nuit','',[block('Apparence','select|Thème|Sombre|Clair','action|Rétablir le fond et l’heure')])
+page('dock',1,'Dock','view-grid','Taille et visibilité','',[block('Minato','range|Taille des icônes','toggle|Masquer automatiquement','toggle|Fond opaque','toggle|Repère des applications ouvertes','action|Réinitialiser le dock')])
+page('bar',1,'Barre du haut','appointment-soon','Horloge et bureaux','',[block('Îlots','toggle|Numéro du bureau','toggle|Horloge sur 12 heures','toggle|Afficher les secondes')])
+page('notify',1,'Notifications','preferences-system-notifications','Durée et silence','',[block('Notifications','toggle|Ne pas déranger','info|Alertes urgentes|Toujours affichées','select|Durée d’affichage|5 secondes|10 secondes|Jusqu’au clic')])
+page('screens',2,'Écrans','video-display','Disposition et image','',[block('Affichage','select|Écran principal|Écran 1|Écran 2','select|Autres écrans|Dock|Dock et îlots|Fond d’écran seul','select|Disposition|Côte à côte|Superposés','select|Premier écran|Écran 1|Écran 2','select|Résolution et fréquence|2560 × 1440 · 180 Hz|1920 × 1080 · 165 Hz','select|Échelle du texte et des éléments|100 %|115 %|125 %|150 %'),block('Réglages avancés','select|Orientation|Normale|À gauche|À droite|Inversée','number|Position horizontale','number|Position verticale','select|Fréquence variable (VRR)|Automatique|Jamais|Toujours','toggle|Plage dynamique étendue (HDR)','toggle|Gamme de couleurs étendue','action|Actualiser','action|Conserver','action|Revenir en arrière'),...Object.values({ddc:catalog.sobi.sections.displays}),block('Écran externe · DDC/CI','range|Luminosité','range|Contraste','range|Volume des haut-parleurs','select|Entrée|DisplayPort|HDMI')])
+used.add('sobi.displays');used.add('sobi.desktop')
+page('sound',2,'Son','audio-speakers','Sortie et microphone','hibiki')
+page('input',2,'Clavier et souris','input-keyboard','Saisie et pointeur','',[block('Clavier','select|Disposition|Français|Anglais (US)|BÉPO','range|Délai avant répétition','range|Vitesse de répétition','info|Disposition active|Français'),block('Souris et pavé tactile','range|Vitesse du pointeur','toggle|Inverser les boutons','toggle|Défilement naturel','toggle|Toucher pour cliquer')])
+page('bt',2,'Bluetooth','bluetooth-active','Appareils associés','',[block('Bluetooth','toggle|Bluetooth','action|Rechercher','action|Associer','action|Connecter','action|Déconnecter','action|Oublier')])
+page('print',2,'Imprimantes et scanners','printer','Impression et numérisation','inku')
+page('pads',2,'Manettes et volants','applications-games','Tests et pilotes','sobi.controllers.drivers')
+page('net',3,'Réseau et Wi-Fi','network-wireless','Ethernet et sans-fil','tsunagu.machine',[block('Wi-Fi','toggle|Wi-Fi','action|Rechercher les réseaux','action|Se connecter avec un mot de passe','action|Connecter','action|Déconnecter','action|Oublier','action|Réglages avancés · VPN et adresse IP')])
+page('send',3,'Transfert entre ordinateurs','document-send','Envoi et réception','hashi',[block('Association','action|Confirmer les codes','action|Refuser la demande')])
+page('share',3,'Dossiers réseau','folder-remote','Partage et découverte','tsunagu.sharing.discovery.network_folders')
+page('remote',3,'Accès à distance','system-lock-screen','SSH','tsunagu.remote')
+page('apps',4,'Applications par défaut','application-x-executable','Ouvrir avec','',[block('Associations',...['Navigateur web','Courriel','Fichiers','Texte','Images','Musique','Vidéo','PDF','Terminal'].map(t=>'choice|'+t))])
+page('auto',4,'Ouverture de session','media-playback-start','Démarrage automatique','',[block('Applications','list|Programmes lancés à la connexion','toggle|Lancement automatique','action|Ajouter une application')])
+page('games',4,'Jeux','applications-games','Steam, Proton et Vulkan','gaming')
+page('power',5,'Énergie et veille','power-profile-balanced','Profil et verrouillage','',[block('Énergie','select|Profil|Équilibré|Économie|Performance','select|Éteindre l’écran après|10 minutes|30 minutes|Jamais','select|Mettre en veille après|30 minutes|1 heure|Jamais','toggle|Verrouiller quand l’écran s’éteint','toggle|Verrouiller au réveil')])
+page('time',5,'Date et heure','appointment-soon','Fuseau et synchronisation','',[block('Heure','toggle|Mise à l’heure automatique','choice|Fuseau horaire')])
+page('disks',5,'Disques','drive-harddisk','Santé et montage','kura')
+page('perf',5,'Matériel et performances','applications-engineering','GameShift','gameshift',[block('Application externe','action|Ouvrir GameShift','info|Surveillance|CPU, GPU et ventilation','info|Profils et mesures|GameShift','action|Rechercher une AppImage')])
+page('ram',5,'Mémoire','system-run','Compression et cache','mamori.memory')
+page('boot',5,'Démarrage du système','media-playback-start','Durée, noyaux et UEFI','hajime')
+page('svc',5,'Services','preferences-system','État et lancement','services',[block('Commandes','action|Démarrer','action|Arrêter','action|Redémarrer','action|Activer au démarrage','action|Désactiver au démarrage')])
+page('health',6,'État du système','security-high','Diagnostic et rapport','mamori.health')
+page('update',6,'Mises à jour','view-refresh','Logiciels et sécurité','mamori.updates')
+page('drivers',6,'Pilotes et micrologiciels','preferences-system','Composants et sources','kudo')
+page('backup',6,'Sauvegarde','document-revert','Copies et restauration','kaeru')
+page('clean',6,'Espace et entretien','drive-harddisk','Nettoyage automatique','mamori.cleanup.upkeep')
+page('profiles',7,'Profils d’utilisation','user-home','4 profils','',profiles.map(p=>block(p.name,...p.set.map(s=>'info|'+s.why+'|'+catalog[s.module].name),'action|Appliquer le profil')))
+page('history',7,'Historique des modifications','appointment-soon','Actions et annulation','',[block('Historique','list|Modifications appliquées, annulées ou en échec','action|Annuler une modification')])
+page('modules',7,'Gérer les modules','view-grid','13 modules','',Object.values(catalog).map(m=>block(m.title,'info|Module|'+m.name,'action|Installer','action|Afficher','action|Masquer','action|Désinstaller')))
+page('about',7,'À propos de Musubi','preferences-system','0.5.4-1','',[block('Musubi','info|Version installée|0.5.4-1','toggle|Illustrations','info|Maquette|V2 · hors ligne')])
+const entries=Object.entries(pages),norm=x=>x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f‑ -]/g,'')
+const initial=location.hash.slice(1)||'0'
+let route=initial==='recherche'?'0':initial,back=[],timer,focusBlock=-1,editing=false
+const actions={drivers:["Pilotes","Compatibilité du matériel","Vérifier","Analyse terminée"],sound:["Sortie audio","Casque USB détecté","Utiliser","Casque sélectionné"],games:["GE-Proton","Compatibilité des jeux Steam","Installer","GE-Proton installé"],print:['Imprimante du bureau','Imprimante réseau détectée','Ajouter','Prête à imprimer'],bt:['Casque Bluetooth','Disponible à proximité','Connecter','Connecté · sortie audio active'],update:['Mises à jour','Vérification des logiciels','Vérifier','Vérification terminée'],pads:['Manette USB','Branchée et reconnue','Tester','Boutons et vibrations testés']}
+const done=new Set(),values={},hidden=new Set()
+let order=['print','bt','update','pads','backup','health','net','sound','disks','games','send','drivers','boot','svc','perf','clean','remote','share']
+order.slice(4).forEach(id=>hidden.add(id))
+function notice(s){clearTimeout(timer);$('#notice').textContent=s;timer=setTimeout(()=>$('#notice').textContent='',2500)}
+function go(to,index=-1){
+ back.push([route,$('input').value,focusBlock,$('main').scrollTop])
+ route=String(to);focusBlock=index;$('input').value='';editing=false;render()
+}
+function previous(){
+ const [to,query,index,y]=back.pop()||[pages[route]?.g||0,'',-1,0]
+ route=String(to);focusBlock=index;$('input').value=query;render();$('main').scrollTop=y
+}
+function mark(id){done.add(id);const y=$('main').scrollTop;render();$('main').scrollTop=y;notice('Simulation · '+actions[id][3])}
+function emblem(id){let p=pages[id];return '<em style="--c:'+colors[p.g]+'">'+icon(p.symbol)+'</em>'}
+function row(id,sub='',index=-1){
+ let p=pages[id]
+ return '<button onclick="go(\''+id+'\','+index+')">'+emblem(id)+'<b>'+p.title+(sub?'<small>'+sub+'</small>':'')+'</b><span>'+(sub?groups[p.g]:p.hint)+'</span>'+icon('go-next')+'</button>'
+}
+function quick(id){
+ let [name,desc,verb,result]=actions[id]
+ return '<div class=line style="padding:6px 15px">'+emblem(id)+'<button style="padding:4px;width:auto;margin:0;text-align:left;justify-content:start;flex:1" onclick="go(\''+id+'\')"><b>'+name+'<small>'+(done.has(id)?result:desc)+'</small></b></button>'+(done.has(id)?'<span style="color:#9edbaf">✓</span>':'<button class=pill onclick="mark(\''+id+'\')">'+verb+'</button>')+'</div>'
+}
+function home(){
+ let html='<div class=hero style="--wall:url('+assets.night+')"><h2>sora</h2><p>Debian 13　·　Sora preview56　·　Noyau 6.12.122</p><button onclick="go(\'pc\')">Cet ordinateur '+icon('go-next')+'</button></div>'
+ html+='<h3>Matériel <span style="float:right;font-weight:400;font-size:12px">Relevé du 19 décembre 2026</span></h3><div class=tiles>'
+ for(let [id,label,v] of [['perf','Processeur','Ryzen 7 7800X3D'],['drivers','Carte graphique','Radeon Navi 32 · 16 Gio'],['ram','Mémoire disponible','25 Gio sur 30 Gio'],['disks','Stockage système','850 Gio libres sur 862 Gio']]){
+ html+='<button onclick="go(\''+id+'\')">'+emblem(id)+'<div><small>'+label+'</small><b>'+v+'</b></div></button>'
+ }
+ html+='</div><h3 style="display:flex;align-items:center;justify-content:space-between">Accès rapides · simulation<button style="padding:4px;color:#b5d4ff;width:auto;font-size:13px" onclick="editing=!editing;render()">'+(editing?'Terminer':'Personnaliser')+'</button></h3><section>'
+ for(let id of order){
+ if(editing)html+='<div class=line><b>'+pages[id].title+'</b><button class=pill onclick="move(\''+id+'\')">En premier</button><button class=pill style="margin-left:2px" onclick="toggleCard(\''+id+'\')">'+(hidden.has(id)?'Afficher':'Masquer')+'</button></div>'
+ else if(!hidden.has(id))html+=actions[id]?quick(id):row(id)
+ }
+ return html+'</section>'
+}
+function toggleCard(id){hidden.has(id)?hidden.delete(id):hidden.add(id);const y=$('main').scrollTop;render();$('main').scrollTop=y}
+function move(id){order=[id,...order.filter(x=>x!==id)];hidden.delete(id);render()}
+function control([kind,label,...opts],key){
+ let val=values[key],change=' onchange="values[\''+key+'\']=this.value" aria-label="'+label+'"'
+ let right='<button class=pill onclick="notice(\'Simulation uniquement · aucun changement réel\')">'+({action:'Lancer',choice:'Choisir',list:'Afficher',text:'Modifier'}[kind]||'Voir')+'</button>'
+ if(kind==='info')right='<span>'+(key.startsWith('pc-')||key.startsWith('profiles-')||key.startsWith('modules-')||key.startsWith('about-')||key.startsWith('perf-')||key.startsWith('notify-')||key.startsWith('input-')?opts[0]:'Exemple')+'</span>'
+ if(kind==='toggle')right='<button class="switch '+(val?'on':'')+'" role=switch aria-label="'+label+'" aria-checked="'+!!val+'" onclick="values[\''+key+'\']=this.classList.toggle(\'on\');this.setAttribute(\'aria-checked\',values[\''+key+'\'])"></button>'
+ if(kind==='number'||kind==='range')right='<input type='+kind+' value="'+(val??(kind==='range'?50:0))+'" '+change+'>'
+ if(kind==='select')right='<select '+change+'>'+opts.map(x=>'<option '+(x===val?'selected':'')+'>'+x+'</option>').join('')+'</select>'
+ return '<div class=line><b>'+label+'</b>'+right+'</div>'
+}
+function detail(id){
+ let p=pages[id],s=''
+ if(actions[id])s+='<section>'+quick(id)+'</section>'
+ if(id==='desk')s+='<div class=wall>'+['night','dawn','slate'].map((a,i)=>'<button style="background-image:url('+assets[a]+')" class="'+((values.wall||'night')===a?'active':'')+'" onclick="values.wall=\''+a+'\';render()">'+['Nuit','Aube','Ardoise'][i]+'</button>').join('')+'</div>'
+ if(id==='screens')s+='<div class=hero style="display:flex;background:#20252d;padding:8px">'+[1,2].map(n=>'<button class="screen '+((values.screen||1)===n?'active':'')+'" style="background-image:url('+assets[n===1?'night':'dawn']+')" onclick="values.screen='+n+';render()">'+n+'</button>').join('')+'</div>'
+ return s+p.blocks.map(([t,rows],i)=>'<details '+(focusBlock===i||id==='pc'||(focusBlock<0&&i===0&&!['modules','profiles','boot','games','pads','print','drivers','svc'].includes(id))?'open':'')+'><summary>'+t+'</summary>'+rows.map((r,j)=>control(r,id+'-'+i+'-'+j+(id==='screens'?'-'+(values.screen||1):''))).join('')+'</details>').join('')
+}
+function render(){
+ let q=$('input').value.trim(),p=pages[route],g=p?p.g:Number(route)
+ let nav=groups.map((x,k)=>'<button title="'+x+'" class="'+(!q&&g===k?'active':'')+'" onclick="go('+k+')">'+icon(glyphs[k])+x+'</button>')
+ $('#tools').innerHTML=nav.pop();$('nav').innerHTML=nav.join('')
+ let s='<footer>'+(p||q?'<button onclick="previous()">'+icon('go-previous')+' Retour</button>':'<div>Musubi</div>')+'<div>Prototype hors ligne　·　Aucun réglage appliqué</div></footer><h1>'+(q?'Recherche':p?p.title:groups[g])+'</h1>'
+ if(q){
+ let list=[]
+ for(let [id,o] of entries){
+ let test=x=>norm(x).includes(norm(q)),idx=o.blocks.findIndex(([t,rows])=>test(t)||rows.some(r=>test(r[1])))
+ if(idx<0&&!test(o.title+' '+o.names+' '+o.hint))continue
+ let match=idx<0?o.hint:o.blocks[idx][1].find(r=>test(r[1]))?.[1]||o.blocks[idx][0]
+ list.push(row(id,match,idx))
+ }
+ s+=list.length?'<section>'+list.join('')+'</section>':'Aucun résultat'
+ }else if(p)s+=detail(route)
+ else if(g===0)s+=home()
+ else{
+ let split=[[],['Personnalisation','Alertes'],['Image et son','Périphériques'],['Connexion','Partage'],['Session','Jeux'],['Préférences','Matériel','Avancé'],['Suivi','Données'],['Gestion','Informations']][g]
+ let starts=[[],[0,3],[0,2],[0,1],[0,2],[0,2,5],[0,3],[0,3]][g]
+ let list=entries.filter(([,v])=>v.g===g)
+ s+=split.map((t,i)=>'<h3>'+t+'</h3><section>'+list.slice(starts[i],starts[i+1]).map(([id])=>row(id)).join('')+'</section>').join('')
+ }
+ $('main').innerHTML=s;$('main').scrollTop=0
+ if(focusBlock>0)$('main details[open]')?.scrollIntoView({block:'nearest'})
+}
+$('input').oninput=()=>{focusBlock=-1;render()}
+onkeydown=e=>{if(e.key==='Escape'){if($('input').value){$('input').value='';render()}else previous()}if(e.ctrlKey&&e.key==='f'){e.preventDefault();$('input').focus()}}
+if(initial==="recherche")$('input').value='répétition'
+render()
+</script></html>

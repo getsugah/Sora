@@ -188,7 +188,13 @@ void Debian::updates(bool refresh, std::function<void(QList<Update>, QString)> d
     };
     if (!refresh) return list();
     auto *r = Daemon::refreshCache(false);
-    connect(r, &Transaction::finished, this, [list](Transaction::Exit, uint) { list(); });
+    auto error = std::make_shared<QString>();
+    connect(r, &Transaction::errorCode, this, [error](Transaction::Error e, const QString &d) { *error = errorText(e, d); });
+    connect(r, &Transaction::finished, this, [list, done, error](Transaction::Exit exit, uint) {
+        if (exit != Transaction::ExitSuccess || !error->isEmpty())
+            return done({}, error->isEmpty() ? QString("Échec du rafraîchissement APT.") : *error);
+        list();
+    });
 }
 
 void Debian::candidates(const QStringList &names, std::function<void(QHash<QString, QString>)> done) {
