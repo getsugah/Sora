@@ -1052,3 +1052,9 @@ Prochaine étape : configurer le PC de Getsugah (accord à demander), puis l'ISO
 ## 19 décembre 2026 — Claude Code, PC de Getsugah branché sur le dépôt
 
 Avec son accord : dépôt ajouté par `configurer.sh`, puis `apt-get install --only-upgrade` : sora-session preview78 → preview80, musubi 0.5.4 → 0.5.5 ; aucun autre paquet ajouté ni retiré, système `running`. Session non redémarrée : le nouveau shell sera chargé à la prochaine connexion, rien n'a encore été vu à l'écran par Getsugah. Prochaine étape : ajouter le dépôt à l'ISO, tester Tana avec la prochaine preview.
+
+## 19 décembre 2026 — Claude Code, nom des applications au-dessus de leur icône (preview81)
+
+Retour de Getsugah après redémarrage de son PC en preview80 (noyau Liquorix 7.3.9) : tout fonctionne. Demande : nom du dock au-dessus de l'icône survolée, et non au centre. Fait : l'étiquette occupe une bande de la largeur de l'écran et suit `desktop.hintX` ; les messages généraux (`hintX` = -1) restent au centre.
+
+Vérifié : ctest 62/62 ; machine virtuelle en preview81, survol de quatre icônes fixes et disparition hors du dock. Non vérifié : plusieurs écrans, icônes épinglées, message « Copié », clics à travers la bande pendant qu'un message est affiché. Paquet non publié sur le dépôt : accord à demander.

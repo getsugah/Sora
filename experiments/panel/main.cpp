@@ -298,6 +298,8 @@ int main(int argc, char **argv) {
         QObject::connect(&desktop, &Desktop::overviewChanged, &control, &ControlCenter::close);
         hint.setFlag(Qt::WindowTransparentForInput);
         if (!aboveDock(hint, "sora-minato-hint", "DockHint.qml", W::KeyboardInteractivityNone)) return 4;
+        W::get(&hint)->setAnchors(W::Anchors(W::AnchorBottom) | W::AnchorLeft | W::AnchorRight);
+        hint.setResizeMode(QQuickView::SizeRootObjectToView);
         QObject::connect(&desktop, &Desktop::hintChanged, &hint, [&] {
             if (!desktop.hint().isEmpty() && !hint.isVisible()) outputs.place(hint);
             hint.setVisible(!desktop.hint().isEmpty());

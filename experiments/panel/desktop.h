@@ -30,6 +30,7 @@ class Desktop : public QObject {
     Q_PROPERTY(QString secondScreen READ secondScreen NOTIFY preferencesChanged)
     Q_PROPERTY(bool autoHide READ autoHide NOTIFY preferencesChanged)
     Q_PROPERTY(QString hint READ hint NOTIFY hintChanged)
+    Q_PROPERTY(int hintX READ hintX NOTIFY hintChanged)
     Q_PROPERTY(bool zen READ zen NOTIFY zenChanged)
     // Vue des fenêtres affichée (signalée par l'effet soraoverview) : le dock se montre.
     Q_PROPERTY(bool overview READ overviewOpen NOTIFY overviewChanged)
@@ -40,6 +41,7 @@ class Desktop : public QObject {
     QString others = settings.value("secondScreen", "dock").toString();
     bool hiding = settings.value("autoHide", true).toBool();
     QString tooltip;
+    int tooltipX = -1;
     QProcess samples[3];
 public:
     Desktop() {
@@ -81,9 +83,12 @@ public:
         emit preferencesChanged();
     }
     QString hint() const { return tooltip; }
-    Q_INVOKABLE void showHint(QString text) {
-        if (tooltip == text) return;
+    int hintX() const { return tooltipX; }
+    // x : centre de l'icône nommée, depuis le bord gauche de son écran ; -1 : message au centre.
+    Q_INVOKABLE void showHint(QString text, int x = -1) {
+        if (tooltip == text && (text.isEmpty() || tooltipX == x)) return;
         tooltip = text;
+        if (!text.isEmpty()) tooltipX = x;
         emit hintChanged();
     }
     Q_INVOKABLE void customize(int value, bool background, bool markers) {

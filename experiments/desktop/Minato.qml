@@ -108,6 +108,8 @@ Item {
                     readonly property var mine: root.windows.filter(w => app ? root.matches(w, app) :
                         run ? w.name.toLowerCase() === run.key : kind >= 1 && root.fixedKind(w) === kind)
                     readonly property var client: mine.find(w => w.active) || mine[0]
+                    // Centre de l'icône, depuis le bord gauche de l'écran.
+                    function center() { return Math.round(icon.mapToItem(root, icon.width / 2, 0).x + (Screen.width - root.width) / 2) }
                     // Faux s'il n'y a rien à proposer (grille, session, icône d'essai sans fenêtre).
                     function openMenu() {
                         if (kind === 0 || kind === 5) return false
@@ -116,9 +118,8 @@ Item {
                         const pinnable = !!id && kind === -1
                         if (!actions.length && !pinnable && !mine.length) return false
                         desktop.showHint("")
-                        const center = icon.mapToItem(root, icon.width / 2, 0).x + (Screen.width - root.width) / 2
                         dockMenu.show({title: title, app: id, actions: actions, pinnable: pinnable,
-                                       pinned: !!id && apps.isPinned(id), x: Math.round(center),
+                                       pinned: !!id && apps.isPinned(id), x: center(),
                                        windows: mine.map(w => ({id: w.id, title: w.title, active: !!w.active}))})
                         return true
                     }
@@ -148,7 +149,7 @@ Item {
                     Timer {
                         interval: 450
                         running: hover.hovered && !apps.opened && !dockMenu.open
-                        onTriggered: desktop.showHint(icon.title)
+                        onTriggered: desktop.showHint(icon.title, icon.center())
                     }
                     TapHandler { onTapped: icon.activate(false) }
                     Accessible.onPressAction: activate(false)
