@@ -3,7 +3,7 @@ import QtQuick
 Rectangle {
     width: Screen.width
     height: Screen.height
-    color: "#263c54"
+    color: "#263c54"  // fixe : teinte de repli du fond d'écran
     Landscape {
         anchors.fill: parent
         visible: sessionSettings.wallpaper !== "slate" && photo.status !== Image.Ready

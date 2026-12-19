@@ -156,7 +156,7 @@ Rectangle {
         icon.color: caution ? S.Theme.danger : S.Theme.textSecondary
         background: Rectangle {
             radius: 8
-            color: option.highlighted ? (option.caution ? "#33e06c6c" : S.Theme.selection) : "transparent"
+            color: option.highlighted ? (option.caution ? S.Theme.dangerSoft : S.Theme.selection) : "transparent"
             Text {
                 anchors.right: parent.right; anchors.rightMargin: 11; anchors.verticalCenter: parent.verticalCenter
                 text: option.keyHint; font.pixelSize: 11; color: S.Theme.textSecondary
@@ -373,7 +373,7 @@ Rectangle {
         background: Rectangle {
             color: S.Theme.window; radius: S.Theme.radiusWindow; border.color: S.Theme.border
         }
-        C.Overlay.modal: Rectangle { color: "#66000000" }
+        C.Overlay.modal: Rectangle { color: S.Theme.scrim }
         header: Text {
             text: dialog.title; padding: 20; bottomPadding: 8; elide: Text.ElideRight
             font.family: S.Theme.font
@@ -671,16 +671,16 @@ Rectangle {
                     visible: modelData.folder
                     Rectangle {
                         y: parent.height * .12; width: parent.width * .45; height: parent.height * .36
-                        radius: width * .16; color: "#5b93c3"
+                        radius: width * .16; color: "#5b93c3"  // fixe : dessin du dossier
                     }
                     Rectangle {
                         y: parent.height * .2; width: parent.width; height: parent.height * .68
                         radius: width * .09
                         gradient: Gradient {
-                            GradientStop { position: 0; color: "#9dcdf0" }
-                            GradientStop { position: 1; color: "#5f9ccc" }
+                            GradientStop { position: 0; color: "#9dcdf0" }  // fixe : dessin du dossier
+                            GradientStop { position: 1; color: "#5f9ccc" }  // fixe : dessin du dossier
                         }
-                        Rectangle { y: 1; width: parent.width; height: 1; color: "#66ffffff" }
+                        Rectangle { y: 1; width: parent.width; height: 1; color: "#66ffffff" }  // fixe : dessin du dossier
                     }
                 }
                 Image {

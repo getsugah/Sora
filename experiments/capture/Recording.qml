@@ -6,8 +6,8 @@ Rectangle {
     width: row.implicitWidth + 24
     height: 36
     radius: 18
-    color: hover.hovered ? "#f2363c47" : "#f21b1f26"
-    border.color: "#24ffffff"
+    color: hover.hovered ? "#f2363c47" : "#f21b1f26"  // fixe : interface de capture toujours sombre, posée sur l'écran
+    border.color: "#24ffffff"  // fixe : interface de capture toujours sombre, posée sur l'écran
     Behavior on color { ColorAnimation { duration: S.Theme.durationFast } }
     HoverHandler { id: hover }
     TapHandler { onTapped: capture.stop() }

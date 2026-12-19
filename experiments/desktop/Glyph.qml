@@ -17,7 +17,7 @@ Item {
         x: parent.width * 8 / 128; y: x
         width: parent.width - 2 * x; height: width
         radius: parent.width * 28 / 128
-        color: "white"
+        color: "white"  // fixe : reflet de survol posé sur l'icône colorée
         opacity: icon.hot ? .14 : 0
         Behavior on opacity { NumberAnimation { duration: 120 } }
     }

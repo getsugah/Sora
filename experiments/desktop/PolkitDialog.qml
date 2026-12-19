@@ -42,7 +42,7 @@ Item {
         if (field.text.length && !polkit.busy) polkit.respond(field.text)
     }
 
-    Rectangle { anchors.fill: parent; color: "#000000"; opacity: 0.55 * card.opacity }
+    Rectangle { anchors.fill: parent; color: "#000000"; opacity: 0.55 * card.opacity }  // fixe : voile plein écran, identique en clair et en sombre
     MouseArea { anchors.fill: parent }   // le bureau reste inaccessible tant que la demande est ouverte
 
     Rectangle {
@@ -70,7 +70,7 @@ Item {
                     anchors.centerIn: parent; width: 24; height: 24
                     onPaint: {
                         const c = getContext("2d"); c.reset()
-                        c.strokeStyle = "#8fc1e3"; c.fillStyle = "#8fc1e3"; c.lineWidth = 2; c.lineCap = "round"
+                        c.strokeStyle = S.Theme.link; c.fillStyle = S.Theme.link; c.lineWidth = 2; c.lineCap = "round"
                         c.beginPath(); c.moveTo(7, 11); c.lineTo(7, 8); c.arc(12, 8, 5, Math.PI, 0); c.lineTo(17, 11); c.stroke()
                         c.beginPath(); c.roundedRect(4.5, 11, 15, 10.5, 2.5, 2.5); c.fill()
                         c.fillStyle = S.Theme.window
@@ -238,7 +238,7 @@ Item {
     component Avatar: Rectangle {
         property var person: ({})
         width: 28; height: 28; radius: 14
-        color: ["#4f8fb8", "#8b6fd0", "#4fae8c", "#d86a8f", "#e09a4a"][(person.uid || 0) % 5]
-        S.Label { anchors.centerIn: parent; text: (person.name || "?").charAt(0).toUpperCase(); color: "white"; font.weight: Font.DemiBold }
+        color: S.Theme.series[(person.uid || 0) % S.Theme.series.length]
+        S.Label { anchors.centerIn: parent; text: (person.name || "?").charAt(0).toUpperCase(); color: S.Theme.tintText; font.weight: Font.DemiBold }
     }
 }

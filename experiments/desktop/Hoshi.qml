@@ -147,6 +147,6 @@ Item {
         y: panel.y + panel.height + 12
         text: "Aucun résultat"
         font.family: S.Theme.font; font.pixelSize: S.Theme.fontBody
-        color: "#e6ffffff"; style: Text.Outline; styleColor: "#40000000"
+        color: "#e6ffffff"; style: Text.Outline; styleColor: "#40000000"  // fixe : texte posé sur le fond d'écran
     }
 }

@@ -15,10 +15,10 @@ Rectangle {
         return resources.length ? resources[0] : null
     }
     property int selectedPid: -1
-    readonly property color warn: "#e3b264"
+    readonly property color warn: S.Theme.warning
     function tint(kind) {
-        return kind === "cpu" ? "#4f9fd6" : kind === "mem" ? "#8b6fd0" : kind === "gpu" ? "#d86a8f"
-             : kind === "disk" ? "#e09a4a" : "#4fae8c"
+        return kind === "cpu" ? S.Theme.series[0] : kind === "mem" ? S.Theme.series[1] : kind === "gpu" ? S.Theme.series[2]
+             : kind === "disk" ? S.Theme.series[3] : S.Theme.series[4]
     }
     function iconUrl(icon) {
         if (!icon) return ""
@@ -47,7 +47,7 @@ Rectangle {
         id: curve
         property var values: []
         property var values2: []
-        property color tint: "#4f9fd6"
+        property color tint: S.Theme.series[0]
         property bool grid: true
         onValuesChanged: requestPaint()
         onValues2Changed: requestPaint()
@@ -108,15 +108,15 @@ Rectangle {
             visible: !img.visible
             anchors.fill: parent; radius: 9
             gradient: Gradient {
-                GradientStop { position: 0; color: system ? "#6f7f99" : Qt.lighter(S.Theme.accent, 1.2) }
-                GradientStop { position: 1; color: system ? "#4b5a72" : S.Theme.accent }
+                GradientStop { position: 0; color: system ? "#6f7f99" : Qt.lighter(S.Theme.accent, 1.2) }  // fixe : pastille des processus système
+                GradientStop { position: 1; color: system ? "#4b5a72" : S.Theme.accent }  // fixe : pastille des processus système
             }
-            Txt { visible: !system; anchors.centerIn: parent; text: name.charAt(0).toUpperCase(); color: "#fff"; font.weight: Font.DemiBold; font.pixelSize: 16 }
+            Txt { visible: !system; anchors.centerIn: parent; text: name.charAt(0).toUpperCase(); color: S.Theme.tintText; font.weight: Font.DemiBold; font.pixelSize: 16 }
             // Puce : la ligne Système
             Canvas {
                 visible: system; anchors.centerIn: parent; width: 18; height: 18
                 onPaint: {
-                    const c = getContext("2d"); c.reset(); c.strokeStyle = "#fff"; c.lineWidth = 1.5; c.lineCap = "round"
+                    const c = getContext("2d"); c.reset(); c.strokeStyle = S.Theme.tintText; c.lineWidth = 1.5; c.lineCap = "round"
                     c.beginPath(); c.roundedRect(4.5, 4.5, 9, 9, 1.5, 1.5); c.stroke()
                     for (const p of [7, 11]) for (const [a, b, d, e] of [[p, 1.5, p, 4.5], [p, 13.5, p, 16.5], [1.5, p, 4.5, p], [13.5, p, 16.5, p]]) {
                         c.beginPath(); c.moveTo(a, b); c.lineTo(d, e); c.stroke() }
@@ -231,7 +231,7 @@ Rectangle {
                 width: parent.width - x; height: parent.height - y
                 radius: S.Theme.radiusCard; color: S.Theme.card; border.color: S.Theme.line
                 readonly property var r: root.r
-                readonly property color tint: r ? root.tint(r.kind) : "#4f9fd6"
+                readonly property color tint: r ? root.tint(r.kind) : S.Theme.series[0]
                 visible: !!r
                 Flickable {
                     anchors.fill: parent; contentHeight: inner.height + 20; clip: true; boundsBehavior: Flickable.StopAtBounds
@@ -510,7 +510,7 @@ Rectangle {
     Rectangle {
         id: confirm
         visible: false
-        anchors.fill: parent; color: "#80000000"
+        anchors.fill: parent; color: S.Theme.scrim
         property string title
         property string detail
         property string action
@@ -537,7 +537,7 @@ Rectangle {
     Rectangle {
         id: details
         visible: false
-        anchors.fill: parent; color: "#80000000"
+        anchors.fill: parent; color: S.Theme.scrim
         property var info: ({})
         function open(pid) { info = monitor.details(pid); if (info.pid) visible = true }
         TapHandler { onTapped: details.visible = false }

@@ -110,7 +110,7 @@ Item {
             onClicked: tile.activated()
             background: Rectangle {
                 radius: 16
-                color: body.down ? "#22000000" : body.hovered ? "#14ffffff" : "transparent"
+                color: body.down ? "#22000000" : body.hovered ? "#14ffffff" : "transparent"  // fixe : voile neutre, tuile colorée ou non
                 border.color: body.visualFocus ? (tile.on ? S.Theme.accentText : S.Theme.accent) : "transparent"
             }
             contentItem: Item {
@@ -136,9 +136,9 @@ Item {
             onClicked: control.setPage(tile.more)
             background: Rectangle {
                 radius: 16
-                color: arrow.down ? "#22000000" : arrow.hovered ? "#14ffffff" : "transparent"
+                color: arrow.down ? "#22000000" : arrow.hovered ? "#14ffffff" : "transparent"  // fixe : voile neutre, tuile colorée ou non
                 border.color: arrow.visualFocus ? (tile.on ? S.Theme.accentText : S.Theme.accent) : "transparent"
-                Rectangle { width: 1; height: 26; anchors.verticalCenter: parent.verticalCenter; color: tile.on ? "#40ffffff" : S.Theme.border }
+                Rectangle { width: 1; height: 26; anchors.verticalCenter: parent.verticalCenter; color: tile.on ? Qt.alpha(S.Theme.accentText, 0.25) : S.Theme.border }
             }
             contentItem: Item {
                 C.ToolButton {
@@ -241,7 +241,7 @@ Item {
                 y: slider.topPadding + slider.availableHeight / 2 - height / 2
                 width: 18; height: 18; radius: 9
                 color: S.Theme.knob
-                border.color: slider.visualFocus ? S.Theme.accent : "#33000000"
+                border.color: slider.visualFocus ? S.Theme.accent : "#33000000"  // fixe : contour du bouton blanc du curseur
                 border.width: slider.visualFocus ? 2 : 1
             }
         }

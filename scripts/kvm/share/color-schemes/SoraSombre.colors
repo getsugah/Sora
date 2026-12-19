@@ -21,9 +21,9 @@ ForegroundActive=96,155,197
 ForegroundInactive=142,152,166
 ForegroundLink=96,155,197
 ForegroundNegative=224,108,108
-ForegroundNeutral=230,170,80
+ForegroundNeutral=227,178,100
 ForegroundNormal=231,234,239
-ForegroundPositive=110,190,140
+ForegroundPositive=124,191,122
 ForegroundVisited=196,155,217
 
 [Colors:Complementary]
@@ -35,9 +35,9 @@ ForegroundActive=96,155,197
 ForegroundInactive=142,152,166
 ForegroundLink=96,155,197
 ForegroundNegative=224,108,108
-ForegroundNeutral=230,170,80
+ForegroundNeutral=227,178,100
 ForegroundNormal=231,234,239
-ForegroundPositive=110,190,140
+ForegroundPositive=124,191,122
 ForegroundVisited=196,155,217
 
 [Colors:Header]
@@ -49,9 +49,9 @@ ForegroundActive=96,155,197
 ForegroundInactive=142,152,166
 ForegroundLink=96,155,197
 ForegroundNegative=224,108,108
-ForegroundNeutral=230,170,80
+ForegroundNeutral=227,178,100
 ForegroundNormal=231,234,239
-ForegroundPositive=110,190,140
+ForegroundPositive=124,191,122
 ForegroundVisited=196,155,217
 
 [Colors:Selection]
@@ -63,9 +63,9 @@ ForegroundActive=96,155,197
 ForegroundInactive=142,152,166
 ForegroundLink=96,155,197
 ForegroundNegative=224,108,108
-ForegroundNeutral=230,170,80
+ForegroundNeutral=227,178,100
 ForegroundNormal=19,32,43
-ForegroundPositive=110,190,140
+ForegroundPositive=124,191,122
 ForegroundVisited=196,155,217
 
 [Colors:Tooltip]
@@ -77,9 +77,9 @@ ForegroundActive=96,155,197
 ForegroundInactive=142,152,166
 ForegroundLink=96,155,197
 ForegroundNegative=224,108,108
-ForegroundNeutral=230,170,80
+ForegroundNeutral=227,178,100
 ForegroundNormal=231,234,239
-ForegroundPositive=110,190,140
+ForegroundPositive=124,191,122
 ForegroundVisited=196,155,217
 
 [Colors:View]
@@ -91,9 +91,9 @@ ForegroundActive=96,155,197
 ForegroundInactive=142,152,166
 ForegroundLink=96,155,197
 ForegroundNegative=224,108,108
-ForegroundNeutral=230,170,80
+ForegroundNeutral=227,178,100
 ForegroundNormal=231,234,239
-ForegroundPositive=110,190,140
+ForegroundPositive=124,191,122
 ForegroundVisited=196,155,217
 
 [Colors:Window]
@@ -105,9 +105,9 @@ ForegroundActive=96,155,197
 ForegroundInactive=142,152,166
 ForegroundLink=96,155,197
 ForegroundNegative=224,108,108
-ForegroundNeutral=230,170,80
+ForegroundNeutral=227,178,100
 ForegroundNormal=231,234,239
-ForegroundPositive=110,190,140
+ForegroundPositive=124,191,122
 ForegroundVisited=196,155,217
 
 [General]

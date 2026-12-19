@@ -391,7 +391,7 @@ Rectangle {
     Rectangle {
         anchors.fill: parent
         visible: tsutsumi.askPassword
-        color: "#66000000"
+        color: Theme.scrim
         z: 20
         TapHandler { }   // bloque les clics dessous
         Rectangle {

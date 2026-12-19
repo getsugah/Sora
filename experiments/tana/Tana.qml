@@ -16,9 +16,10 @@ Rectangle {
     property string query
     property var history: []
     property string installedFilter: ""
-    readonly property color flathubTone: "#7aa7e0"
-    readonly property color debianTone: "#d77a95"
-    readonly property color appimageTone: "#9fb6c9"
+    readonly property color fallbackTint: "#5b6b84"  // fixe : fond de l'icône de repli
+    readonly property color flathubTone: "#7aa7e0"  // fixe : couleur d'identité de la source
+    readonly property color debianTone: "#d77a95"  // fixe : couleur d'identité de la source
+    readonly property color appimageTone: "#9fb6c9"  // fixe : couleur d'identité de la source
 
     function go(p, keepHistory) {
         if (keepHistory !== false && (p !== page || p === "app")) history = history.concat([{ page: page, key: categoryKey, filter: categoryFilter, id: tana.current.id || "" }])
@@ -56,7 +57,7 @@ Rectangle {
         id: appIcon
         property string source
         property string name
-        property color tint: "#5b6b84"
+        property color tint: root.fallbackTint
         property int size: 44
         width: size; height: size
         Rectangle {
@@ -67,7 +68,7 @@ Rectangle {
                 GradientStop { position: 1; color: appIcon.tint }
             }
             Text {
-                anchors.centerIn: parent; text: (appIcon.name || "?").charAt(0).toUpperCase(); color: "#ffffff"
+                anchors.centerIn: parent; text: (appIcon.name || "?").charAt(0).toUpperCase(); color: S.Theme.tintText
                 font.family: S.Theme.font; font.pixelSize: appIcon.size * 0.46; font.weight: Font.DemiBold
             }
         }
@@ -106,7 +107,7 @@ Rectangle {
                 model: card.app ? card.app.origins : []
                 Badge { required property string modelData; text: root.originTitle(modelData); tone: root.originTone(modelData) }
             }
-            Dim { visible: card.app && card.app.installed; text: "✓ Installée"; color: "#7cbf7a"; anchors.verticalCenter: parent.verticalCenter }
+            Dim { visible: card.app && card.app.installed; text: "✓ Installée"; color: S.Theme.success; anchors.verticalCenter: parent.verticalCenter }
         }
         HoverHandler { id: cardHover; cursorShape: Qt.PointingHandCursor }
         TapHandler { onTapped: root.openApp(card.app.id) }
@@ -166,7 +167,7 @@ Rectangle {
                         anchors.right: parent.right; anchors.rightMargin: 8; anchors.verticalCenter: parent.verticalCenter
                         width: Math.max(20, countLabel.implicitWidth + 10); height: 18; radius: 9
                         color: tana.securityCount > 0 ? S.Theme.danger : S.Theme.accent
-                        Text { id: countLabel; anchors.centerIn: parent; text: tana.updateCount; color: "#fff"; font.family: S.Theme.font; font.pixelSize: 11; font.weight: Font.DemiBold }
+                        Text { id: countLabel; anchors.centerIn: parent; text: tana.updateCount; color: tana.securityCount > 0 ? S.Theme.dangerText : S.Theme.accentText; font.family: S.Theme.font; font.pixelSize: 11; font.weight: Font.DemiBold }
                     }
                 }
                 S.SidebarItem { icon: "list"; label: "Installées"; selected: root.page === "installed"; onClicked: root.go("installed") }
@@ -327,15 +328,15 @@ Rectangle {
                         GradientStop { position: 0.6; color: banner.tint }
                         GradientStop { position: 1; color: Qt.lighter(banner.tint, 1.3) }
                     }
-                    S.Glyph { x: parent.width - 230; y: -30; width: 220; height: 220; kind: listing.cat ? listing.cat.glyph : ""; ink: "#26ffffff"; rotation: -14 }
-                    S.Glyph { x: parent.width - 350; y: 70; width: 110; height: 110; kind: listing.cat ? listing.cat.glyph : ""; ink: "#14ffffff"; rotation: 10 }
+                    S.Glyph { x: parent.width - 230; y: -30; width: 220; height: 220; kind: listing.cat ? listing.cat.glyph : ""; ink: Qt.alpha(S.Theme.tintText, 0.15); rotation: -14 }
+                    S.Glyph { x: parent.width - 350; y: 70; width: 110; height: 110; kind: listing.cat ? listing.cat.glyph : ""; ink: Qt.alpha(S.Theme.tintText, 0.08); rotation: 10 }
                     Rectangle {
-                        x: 24; y: 24; width: 44; height: 44; radius: 12; color: "#2bffffff"
-                        S.Glyph { anchors.centerIn: parent; width: 26; height: 26; kind: listing.cat ? listing.cat.glyph : ""; ink: "#ffffff" }
+                        x: 24; y: 24; width: 44; height: 44; radius: 12; color: Qt.alpha(S.Theme.tintText, 0.17)
+                        S.Glyph { anchors.centerIn: parent; width: 26; height: 26; kind: listing.cat ? listing.cat.glyph : ""; ink: S.Theme.tintText }
                     }
-                    Text { x: 24; y: 82; text: listing.cat ? listing.cat.title : ""; color: "#ffffff"; font.family: S.Theme.font; font.pixelSize: 26; font.weight: Font.Bold }
+                    Text { x: 24; y: 82; text: listing.cat ? listing.cat.title : ""; color: S.Theme.tintText; font.family: S.Theme.font; font.pixelSize: 26; font.weight: Font.Bold }
                     Text {
-                        x: 24; y: 116; color: "#e6ffffff"; font.family: S.Theme.font; font.pixelSize: S.Theme.fontBody
+                        x: 24; y: 116; color: Qt.alpha(S.Theme.tintText, 0.9); font.family: S.Theme.font; font.pixelSize: S.Theme.fontBody
                         text: listing.cat ? listing.cat.subtitle + " · " + (listing.count > 1 ? listing.count + " applications" : listing.count + " application") : ""
                     }
                 }
@@ -385,7 +386,7 @@ Rectangle {
                         Row {
                             spacing: 6
                             Badge { visible: !!appPage.offer || appPage.external; text: root.originTitle(appPage.origin) + (appPage.origin === "flathub" && appPage.app.verified ? " · éditeur vérifié" : ""); tone: root.originTone(appPage.origin) }
-                            Badge { visible: !!appPage.app.license; text: appPage.app.free ? "Logiciel libre" : appPage.app.license === "Propriétaire" ? "Propriétaire" : "Licence " + appPage.app.license; tone: appPage.app.free ? "#7cbf7a" : "#e3b264" }
+                            Badge { visible: !!appPage.app.license; text: appPage.app.free ? "Logiciel libre" : appPage.app.license === "Propriétaire" ? "Propriétaire" : "Licence " + appPage.app.license; tone: appPage.app.free ? S.Theme.success : S.Theme.warning }
                         }
                     }
                     Column {
@@ -539,7 +540,7 @@ Rectangle {
                                     id: perm
                                     required property var modelData
                                     width: permColumn.width; height: 40
-                                    S.Glyph { y: 11; kind: perm.modelData.glyph; ink: perm.modelData.sensitive ? "#e3b264" : perm.modelData.granted ? S.Theme.accent : S.Theme.textDisabled }
+                                    S.Glyph { y: 11; kind: perm.modelData.glyph; ink: perm.modelData.sensitive ? S.Theme.warning : perm.modelData.granted ? S.Theme.accent : S.Theme.textDisabled }
                                     Txt { x: 28; y: 3; width: parent.width - 80; text: perm.modelData.title; color: perm.modelData.granted ? S.Theme.text : S.Theme.textDisabled }
                                     Dim { x: 28; y: 21; width: parent.width - 80; text: perm.modelData.detail; font.pixelSize: 11 }
                                     BoundSwitch {
@@ -584,7 +585,7 @@ Rectangle {
                 Rectangle {
                     visible: tana.restartNeeded
                     width: parent.width; height: 48; radius: S.Theme.radiusCard; color: Qt.rgba(0.89, 0.70, 0.39, 0.12); border.color: Qt.rgba(0.89, 0.70, 0.39, 0.35)
-                    Txt { x: 16; anchors.verticalCenter: parent.verticalCenter; width: parent.width - 32; color: "#e3b264"
+                    Txt { x: 16; anchors.verticalCenter: parent.verticalCenter; width: parent.width - 32; color: S.Theme.warning
                           text: "Le noyau ou une bibliothèque du système a été mis à jour : redémarrez quand vous le souhaitez." }
                 }
                 Rectangle {
@@ -609,7 +610,7 @@ Rectangle {
                             required property int index
                             width: parent.width; height: 62
                             Rectangle { visible: upd.index > 0; width: parent.width - 32; x: 16; height: 1; color: S.Theme.line }
-                            AppIcon { x: 16; anchors.verticalCenter: parent.verticalCenter; size: 36; source: upd.modelData.icon; name: upd.modelData.letter || upd.modelData.name; tint: upd.modelData.tint || "#5b6b84" }
+                            AppIcon { x: 16; anchors.verticalCenter: parent.verticalCenter; size: 36; source: upd.modelData.icon; name: upd.modelData.letter || upd.modelData.name; tint: upd.modelData.tint || root.fallbackTint }
                             Txt { x: 66; y: 12; width: parent.width - 300; text: upd.modelData.name; font.weight: Font.Medium }
                             Dim { x: 66; y: 32; width: parent.width - 300; text: upd.modelData.detail }
                             Row {
@@ -623,7 +624,7 @@ Rectangle {
                 Column {
                     visible: !tana.updates.length && !tana.checking
                     width: parent.width; spacing: 6; topPadding: 30
-                    S.Glyph { anchors.horizontalCenter: parent.horizontalCenter; width: 40; height: 40; kind: "refresh"; ink: "#7cbf7a" }
+                    S.Glyph { anchors.horizontalCenter: parent.horizontalCenter; width: 40; height: 40; kind: "refresh"; ink: S.Theme.success }
                     Txt { anchors.horizontalCenter: parent.horizontalCenter; text: "Tout est à jour"; font.weight: Font.Medium }
                 }
                 Heading { text: "Réglages"; topPadding: 8 }
@@ -756,7 +757,7 @@ Rectangle {
                                 text: repoRow.busy ? "Installation…" : "Installer"; enabled: !repoRow.busy
                                 onClicked: tana.installRepoSoftware(repoRow.modelData.name)
                             }
-                            Dim { visible: repoRow.modelData.enabled && repoRow.modelData.installed; text: "✓ Installé"; color: "#7cbf7a"; anchors.verticalCenter: parent.verticalCenter }
+                            Dim { visible: repoRow.modelData.enabled && repoRow.modelData.installed; text: "✓ Installé"; color: S.Theme.success; anchors.verticalCenter: parent.verticalCenter }
                             BoundSwitch { anchors.verticalCenter: parent.verticalCenter; name: repoRow.modelData.title; value: repoRow.modelData.enabled; busy: tana.sourcesBusy
                                           onChanged: on => tana.setRepo(repoRow.modelData.name, on) }
                         }
@@ -833,7 +834,7 @@ Rectangle {
     // ---------- fenêtres ----------
     Rectangle {
         id: scrim
-        anchors.fill: parent; color: "#80000000"
+        anchors.fill: parent; color: S.Theme.scrim
         visible: confirm.visible || sourceDialog.visible || reposDialog.visible || debDialog.visible || viewer.visible
         TapHandler { onTapped: { if (viewer.visible) viewer.visible = false } }
     }
@@ -915,7 +916,7 @@ Rectangle {
             Column {
                 id: warnColumn
                 x: 12; y: 10; width: parent.width - 24; spacing: 4
-                Txt { text: "Fichier téléchargé, non vérifié par Debian"; color: "#e3b264"; font.weight: Font.Medium }
+                Txt { text: "Fichier téléchargé, non vérifié par Debian"; color: S.Theme.warning; font.weight: Font.Medium }
                 Dim { width: parent.width; wrapMode: Text.Wrap
                       text: "Il aura accès à tout le système." + (debDialog.alternative ? " Cette application existe aussi sur Flathub, isolée et mise à jour automatiquement." : "") }
             }

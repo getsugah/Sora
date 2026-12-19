@@ -73,7 +73,9 @@ def theme_qml():
     names = ", ".join(f'"{k}"' for k in COLOR)
     out += ["", "    // Noms des couleurs (Gallery, essais)", f"    readonly property var colorNames: [{names}]"]
     tints = ", ".join(f'{k}: "{v}"' for k, v in TOKENS["tints"].items())
-    out += ["", "    // Pastels des rubriques (Musubi, réglages)", f"    readonly property var tints: ({{ {tints} }})", ""]
+    out += ["", "    // Pastels des rubriques (Musubi, réglages)", f"    readonly property var tints: ({{ {tints} }})"]
+    series = ", ".join(f'"{v}"' for v in TOKENS["series"])
+    out += ["", "    // Couleurs catégorielles ordonnées (avatars, courbes)", f"    readonly property var series: [{series}]", ""]
     r, s, f, m = TOKENS["radius"], TOKENS["size"], TOKENS["font"], TOKENS["motion"]
     out += [f"    readonly property int radius{k[0].upper() + k[1:]}: {v}" for k, v in r.items()]
     out += [f"    readonly property int {k}: {v}" for k, v in s.items()]

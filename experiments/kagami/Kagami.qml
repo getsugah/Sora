@@ -17,7 +17,7 @@ Rectangle {
     property bool infoShown: false
     property bool slideshow: false
     readonly property bool fullscreen: Window.window ? Window.window.visibility === Window.FullScreen : false
-    readonly property var stageColor: Theme.dark ? "#16191f" : "#eceff4"
+    readonly property var stageColor: Theme.dark ? "#16191f" : "#eceff4"  // fixe : fond de scène des photos
 
     readonly property string windowTitle: (viewing && currentPath ? currentPath.split("/").pop() + " — " : "") + "Kagami"
     onWindowTitleChanged: if (Window.window) Window.window.title = windowTitle
@@ -232,7 +232,7 @@ Rectangle {
         id: viewer
         visible: root.viewing
         anchors { top: header.bottom; left: parent.left; bottom: parent.bottom; right: info.left }
-        color: root.fullscreen ? "#000000" : root.stageColor
+        color: root.fullscreen ? "#000000" : root.stageColor  // fixe : plein écran noir
 
         Item {
             id: stage
@@ -361,7 +361,7 @@ Rectangle {
                     anchors.verticalCenter: parent.verticalCenter
                     x: modelData < 0 ? 16 : stage.width - width - 16
                     color: arrowHover.hovered ? Qt.rgba(0, 0, 0, 0.55) : Qt.rgba(0, 0, 0, 0.35)
-                    Glyph { anchors.centerIn: parent; width: 16; height: 16; kind: parent.modelData < 0 ? "back" : "fwd"; ink: "#ffffff" }
+                    Glyph { anchors.centerIn: parent; width: 16; height: 16; kind: parent.modelData < 0 ? "back" : "fwd"; ink: "#ffffff" }  // fixe : bouton posé sur la photo
                     HoverHandler { id: arrowHover; cursorShape: Qt.PointingHandCursor }
                     TapHandler { onTapped: root.step(parent.modelData) }
                 }
@@ -377,7 +377,7 @@ Rectangle {
                 Behavior on opacity { NumberAnimation { duration: Theme.durationNormal } }
                 Timer { id: hideTimer; interval: 1200; onTriggered: zoomHint.opacity = 0 }
                 Label {
-                    id: zoomText; anchors.centerIn: parent; color: "#ffffff"; font.pixelSize: Theme.fontSmall
+                    id: zoomText; anchors.centerIn: parent; color: "#ffffff"; font.pixelSize: Theme.fontSmall  // fixe : bouton posé sur la photo
                     text: Math.round(stage.shownZoom * 100) + " %"
                 }
             }
@@ -405,7 +405,7 @@ Rectangle {
                 required property string path
                 required property int revision
                 y: 8; width: 56; height: 56; radius: 7
-                color: Theme.dark ? "#262b33" : "#dfe4ec"
+                color: Theme.dark ? "#262b33" : "#dfe4ec"  // fixe : fond des vignettes en chargement
                 border.width: index === root.current ? 2 : 0
                 border.color: Theme.accent
                 opacity: index === root.current || thumbHover.hovered ? 1 : 0.7

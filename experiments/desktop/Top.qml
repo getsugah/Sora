@@ -54,9 +54,9 @@ Item {
             Connections { target: S.Theme; function onDarkChanged() { logo.requestPaint() } }
             onPaint: {
                 const c = getContext("2d")
-                c.fillStyle = S.Theme.dark ? "#ffdab0" : "#f0a860"
+                c.fillStyle = S.Theme.dark ? "#ffdab0" : "#f0a860"  // fixe : dessin du soleil
                 c.beginPath(); c.arc(12,11,8,Math.PI,2*Math.PI); c.fill()
-                c.fillStyle = S.Theme.dark ? "#a8c9e2" : S.Theme.accent
+                c.fillStyle = S.Theme.dark ? "#a8c9e2" : S.Theme.accent  // fixe : dessin de la lune
                 c.fillRect(0,12,24,1.5); c.fillRect(5,16,14,1.5)
             }
         }

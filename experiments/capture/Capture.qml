@@ -13,7 +13,7 @@ Item {
     readonly property var sel: capture.selection
     readonly property bool hasSel: sel.screen === index
     readonly property real ratio: info.ratio || 1
-    readonly property color veil: "#8c000000"
+    readonly property color veil: "#8c000000"  // fixe : interface de capture toujours sombre, posée sur l'écran
     // Fenêtres de cet écran, de la plus haute à la plus basse, en coordonnées de l'écran.
     readonly property var windows: capture.windows.map(w => ({ uuid: w.uuid, title: w.title,
             x: w.x - info.x, y: w.y - info.y, width: w.width, height: w.height }))
@@ -108,7 +108,7 @@ Item {
                 color: "transparent"
                 radius: 2
                 border.width: parent.chosen ? 3 : 1
-                border.color: parent.chosen ? S.Theme.accent : "#99ffffff"
+                border.color: parent.chosen ? S.Theme.accent : "#99ffffff"  // fixe : interface de capture toujours sombre, posée sur l'écran
             }
         }
     }
@@ -117,14 +117,14 @@ Item {
     Item {
         visible: capture.mode === "area" && root.hasSel
         x: root.sel.x; y: root.sel.y; width: root.sel.width; height: root.sel.height
-        Rectangle { anchors.fill: parent; color: "transparent"; border.color: "white"; border.width: 2 }
+        Rectangle { anchors.fill: parent; color: "transparent"; border.color: "white"; border.width: 2 }  // fixe : interface de capture toujours sombre, posée sur l'écran
         Repeater {
             model: [[0, 0], [1, 0], [0, 1], [1, 1]]
             delegate: Rectangle {
                 required property var modelData
                 width: 14; height: 14; radius: 7
-                color: "white"
-                border.color: "#40000000"
+                color: "white"  // fixe : interface de capture toujours sombre, posée sur l'écran
+                border.color: "#40000000"  // fixe : interface de capture toujours sombre, posée sur l'écran
                 x: modelData[0] * parent.width - 7
                 y: modelData[1] * parent.height - 7
             }
@@ -134,7 +134,7 @@ Item {
             anchors.horizontalCenter: parent.horizontalCenter
             y: below ? parent.height + 12 : parent.height - height - 12
             width: size.implicitWidth + 16; height: 24; radius: 12
-            color: "#cc1b1f26"
+            color: "#cc1b1f26"  // fixe : interface de capture toujours sombre, posée sur l'écran
             Text {
                 id: size
                 anchors.centerIn: parent
@@ -238,7 +238,7 @@ Item {
         property string path
         readonly property bool on: capture.mode === key
         width: 84; height: 64; radius: 14
-        color: on ? "#33ffffff" : hover.hovered ? "#14ffffff" : "transparent"
+        color: on ? "#33ffffff" : hover.hovered ? "#14ffffff" : "transparent"  // fixe : interface de capture toujours sombre, posée sur l'écran
         Behavior on color { ColorAnimation { duration: S.Theme.durationFast } }
         HoverHandler { id: hover }
         TapHandler { onTapped: capture.mode = mode.key }
@@ -261,11 +261,11 @@ Item {
         property string path
         signal toggled
         width: 40; height: 36; radius: 10
-        color: on ? "#33ffffff" : hover.hovered ? "#14ffffff" : "transparent"
+        color: on ? "#33ffffff" : hover.hovered ? "#14ffffff" : "transparent"  // fixe : interface de capture toujours sombre, posée sur l'écran
         Behavior on color { ColorAnimation { duration: S.Theme.durationFast } }
         HoverHandler { id: hover }
         TapHandler { onTapped: toggle.toggled() }
-        Icon { anchors.centerIn: parent; path: toggle.path; tint: toggle.on ? "white" : S.Theme.textSecondary }
+        Icon { anchors.centerIn: parent; path: toggle.path; tint: toggle.on ? "white" : S.Theme.textSecondary }  // fixe : interface de capture toujours sombre, posée sur l'écran
     }
 
     // Barre d'outils, sur l'écran du pointeur.
@@ -279,8 +279,8 @@ Item {
         width: row.implicitWidth + 28
         height: 88
         radius: 24
-        color: "#f21b1f26"
-        border.color: "#24ffffff"
+        color: "#f21b1f26"  // fixe : interface de capture toujours sombre, posée sur l'écran
+        border.color: "#24ffffff"  // fixe : interface de capture toujours sombre, posée sur l'écran
         HoverHandler { cursorShape: Qt.ArrowCursor }
         TapHandler {}
         Row {
@@ -294,21 +294,21 @@ Item {
                 Mode { key: "screen"; label: "Écran"; path: "M3 4h18v12H3Z M8 20h8 M12 16v4" }
                 Mode { key: "window"; label: "Fenêtre"; path: "M3 5h18v14H3Z M3 9h18 M6 7h.1" }
             }
-            Rectangle { width: 1; height: 48; color: "#24ffffff"; anchors.verticalCenter: parent.verticalCenter }
+            Rectangle { width: 1; height: 48; color: "#24ffffff"; anchors.verticalCenter: parent.verticalCenter }  // fixe : interface de capture toujours sombre, posée sur l'écran
             // Déclencheur : rond blanc pour une photo, rouge pour une vidéo.
             Rectangle {
                 id: shutter
                 anchors.verticalCenter: parent.verticalCenter
                 width: 64; height: 64; radius: 32
                 color: "transparent"
-                border.color: "white"
+                border.color: "white"  // fixe : interface de capture toujours sombre, posée sur l'écran
                 border.width: 4
                 Rectangle {
                     anchors.centerIn: parent
                     width: capture.video ? 28 : 48
                     height: width
                     radius: capture.video ? 8 : width / 2
-                    color: capture.video ? S.Theme.danger : "white"
+                    color: capture.video ? S.Theme.danger : "white"  // fixe : interface de capture toujours sombre, posée sur l'écran
                     scale: press.pressed ? 0.88 : shutterHover.hovered ? 0.95 : 1
                     Behavior on width { NumberAnimation { duration: S.Theme.durationNormal; easing.type: Easing.OutCubic } }
                     Behavior on radius { NumberAnimation { duration: S.Theme.durationNormal; easing.type: Easing.OutCubic } }
@@ -318,7 +318,7 @@ Item {
                 HoverHandler { id: shutterHover }
                 TapHandler { id: press; onTapped: root.shoot() }
             }
-            Rectangle { width: 1; height: 48; color: "#24ffffff"; anchors.verticalCenter: parent.verticalCenter }
+            Rectangle { width: 1; height: 48; color: "#24ffffff"; anchors.verticalCenter: parent.verticalCenter }  // fixe : interface de capture toujours sombre, posée sur l'écran
             Column {
                 anchors.verticalCenter: parent.verticalCenter
                 spacing: 4

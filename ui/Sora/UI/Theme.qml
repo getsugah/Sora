@@ -46,8 +46,8 @@ QtObject {
     readonly property color visited:         dark ? "#c49bd9" : "#8a55a8"
     readonly property color danger:          "#e06c6c"
     readonly property color dangerSoft:      "#33e06c6c"
-    readonly property color warning:         "#e6aa50"
-    readonly property color success:         "#6ebe8c"
+    readonly property color warning:         "#e3b264"
+    readonly property color success:         "#7cbf7a"
     readonly property color warm:            dark ? "#ffcdaf" : "#c4683f"
     readonly property color glyph:           dark ? "#c3cad4" : "#4a5566"
     readonly property color bevelLight:      dark ? "#3d434e" : "#ffffff"
@@ -62,6 +62,9 @@ QtObject {
 
     // Pastels des rubriques (Musubi, réglages)
     readonly property var tints: ({ home: "#8fa6c2", dock: "#6fa9d8", appearance: "#b89ad8", network: "#5fb0e6", screen: "#6cc0a0", sound: "#e8998a", input: "#9aa6b8", notifications: "#e3b264", power: "#7cbf7a" })
+
+    // Couleurs catégorielles ordonnées (avatars, courbes)
+    readonly property var series: ["#4f9fd6", "#8b6fd0", "#d86a8f", "#e09a4a", "#4fae8c"]
 
     readonly property int radiusWindow: 12
     readonly property int radiusCard: 10
