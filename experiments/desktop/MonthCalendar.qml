@@ -1,5 +1,5 @@
 import QtQuick
-import QtQuick.Controls.Basic as C
+import Sora.Controls as C
 import Sora.UI as S
 
 // Calendrier du centre de contrôle (clic sur la date de l'îlot) : mois en cours, semaines ISO,

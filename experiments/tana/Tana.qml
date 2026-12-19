@@ -1,6 +1,6 @@
 // Tana : logithèque de Sora (maquette design/maquettes/tana, variante A).
 import QtQuick
-import QtQuick.Controls.Basic as C
+import Sora.Controls as C
 import Sora.UI as S
 
 Rectangle {

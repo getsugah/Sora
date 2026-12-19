@@ -12,6 +12,12 @@ T.Menu {
     delegate: MenuItem { }
     contentItem: ListView {
         implicitHeight: contentHeight
+        // Largeur du plus large élément : un libellé long élargit le menu au lieu d'être coupé.
+        implicitWidth: {
+            let w = 0
+            for (let i = 0; i < control.count; ++i) { const it = control.itemAt(i); if (it) w = Math.max(w, it.implicitWidth) }
+            return w
+        }
         model: control.contentModel
         interactive: Window.window ? contentHeight + control.topPadding + control.bottomPadding > Window.window.height : false
         clip: true

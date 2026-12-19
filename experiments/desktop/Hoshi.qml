@@ -1,5 +1,5 @@
 import QtQuick
-import QtQuick.Controls.Basic as C
+import Sora.Controls as C
 import Sora.UI as S
 
 // Hoshi, recherche universelle. Surface transparente sur tout l'écran : un clic à côté ferme.

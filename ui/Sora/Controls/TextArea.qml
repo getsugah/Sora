@@ -4,11 +4,14 @@ import Sora.UI as UI
 
 T.TextArea {
     id: control
+    // Couleur du texte par la palette (surcharge possible par l'application), valeurs Sora par défaut.
+    palette.text: UI.Theme.text
+    palette.disabled.text: UI.Theme.textDisabled
     implicitWidth: Math.max(contentWidth + leftPadding + rightPadding, implicitBackgroundWidth + leftInset + rightInset, placeholder.implicitWidth + leftPadding + rightPadding)
     implicitHeight: Math.max(contentHeight + topPadding + bottomPadding, implicitBackgroundHeight + topInset + bottomInset)
     padding: 10
     font.family: UI.Theme.font; font.pixelSize: UI.Theme.fontBody
-    color: enabled ? UI.Theme.text : UI.Theme.textDisabled
+    color: palette.text
     selectionColor: UI.Theme.selection; selectedTextColor: UI.Theme.text
     placeholderTextColor: UI.Theme.textDisabled
     wrapMode: TextEdit.Wrap

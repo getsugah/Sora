@@ -1,33 +1,26 @@
 import QtQuick
 import QtQuick.Templates as T
+import QtQuick.Controls.impl
 import Sora.UI as UI
 
 // Bouton : « highlighted » = action principale (accent), « flat » = discret sans fond au repos.
 T.Button {
     id: control
+    // Couleur du texte par la palette (surcharge possible par l'application), valeurs Sora par défaut.
+    palette.buttonText: UI.Theme.text
+    palette.disabled.buttonText: UI.Theme.textDisabled
     implicitWidth: Math.max(implicitBackgroundWidth + leftInset + rightInset, implicitContentWidth + leftPadding + rightPadding, 32)
     implicitHeight: Math.max(implicitBackgroundHeight + topInset + bottomInset, implicitContentHeight + topPadding + bottomPadding)
-    padding: 6; leftPadding: 14; rightPadding: 14; spacing: 6
+    // Marge latérale réduite pour un bouton icône seule (sinon l'icône est écrasée dans un bouton étroit).
+    readonly property real sidePadding: text.length > 0 && display !== T.AbstractButton.IconOnly ? 14 : 8
+    padding: 6; leftPadding: sidePadding; rightPadding: sidePadding; spacing: 6
     font.family: UI.Theme.font; font.pixelSize: UI.Theme.fontBody; font.weight: Font.Medium
     icon.width: 16; icon.height: 16
-    icon.color: label.color
-    contentItem: Item {
-        implicitWidth: row.implicitWidth; implicitHeight: Math.max(20, row.implicitHeight)
-        Row {
-            id: row
-            anchors.centerIn: parent; spacing: control.spacing
-            Image {
-                visible: control.icon.source.toString() !== "" && control.display !== T.AbstractButton.TextOnly
-                source: control.icon.source; width: control.icon.width; height: control.icon.height
-                sourceSize: Qt.size(width * 2, height * 2); anchors.verticalCenter: parent.verticalCenter
-            }
-            Text {
-                id: label
-                visible: control.display !== T.AbstractButton.IconOnly && text.length > 0
-                text: control.text; font: control.font; anchors.verticalCenter: parent.verticalCenter
-                color: !control.enabled ? UI.Theme.textDisabled : control.highlighted ? UI.Theme.accentText : UI.Theme.text
-            }
-        }
+    icon.color: enabled && highlighted ? UI.Theme.accentText : palette.buttonText
+    contentItem: IconLabel {
+        spacing: control.spacing; mirrored: control.mirrored; display: control.display
+        icon: control.icon; text: control.text; font: control.font
+        color: control.enabled && control.highlighted ? UI.Theme.accentText : control.palette.buttonText
     }
     background: Rectangle {
         implicitWidth: 88; implicitHeight: 32

@@ -5,6 +5,9 @@ import Sora.UI as UI
 // Interrupteur : même dessin que Sora.UI Switch.
 T.Switch {
     id: control
+    // Couleur du texte par la palette (surcharge possible par l'application), valeurs Sora par défaut.
+    palette.windowText: UI.Theme.text
+    palette.disabled.windowText: UI.Theme.textDisabled
     implicitWidth: Math.max(implicitBackgroundWidth, implicitContentWidth + leftPadding + rightPadding)
     implicitHeight: Math.max(implicitContentHeight, implicitIndicatorHeight) + topPadding + bottomPadding
     padding: 4; spacing: 10
@@ -27,6 +30,6 @@ T.Switch {
     contentItem: Text {
         rightPadding: control.indicator.width + control.spacing
         text: control.text; font: control.font; verticalAlignment: Text.AlignVCenter
-        color: control.enabled ? UI.Theme.text : UI.Theme.textDisabled
+        color: control.palette.windowText
     }
 }

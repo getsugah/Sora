@@ -1,6 +1,6 @@
 import QtQuick
 import QtQml
-import QtQuick.Controls.Basic as C
+import Sora.Controls as C
 import Sora.UI as S
 
 Rectangle {

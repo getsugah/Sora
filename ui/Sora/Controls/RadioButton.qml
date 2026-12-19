@@ -4,6 +4,9 @@ import Sora.UI as UI
 
 T.RadioButton {
     id: control
+    // Couleur du texte par la palette (surcharge possible par l'application), valeurs Sora par défaut.
+    palette.windowText: UI.Theme.text
+    palette.disabled.windowText: UI.Theme.textDisabled
     implicitWidth: Math.max(implicitBackgroundWidth, implicitContentWidth + leftPadding + rightPadding)
     implicitHeight: Math.max(implicitContentHeight, implicitIndicatorHeight) + topPadding + bottomPadding
     padding: 4; spacing: 8
@@ -20,6 +23,6 @@ T.RadioButton {
     contentItem: Text {
         leftPadding: control.indicator.width + control.spacing
         text: control.text; font: control.font; verticalAlignment: Text.AlignVCenter
-        color: control.enabled ? UI.Theme.text : UI.Theme.textDisabled
+        color: control.palette.windowText
     }
 }

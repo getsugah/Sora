@@ -8,6 +8,6 @@ qt_add_qml_module(sorastyle
     PLUGIN_TARGET sorastyle
     OUTPUT_DIRECTORY ${SORA_UI_IMPORT_DIR}/Sora/Controls
     IMPORTS QtQuick.Controls.Basic
-    DEPENDENCIES Sora.UI QtQuick.Templates
+    DEPENDENCIES Sora.UI QtQuick.Templates QtQuick.Controls.impl
     QML_FILES ${qml_files}
 )

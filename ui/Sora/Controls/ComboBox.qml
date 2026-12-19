@@ -4,6 +4,9 @@ import Sora.UI as UI
 
 T.ComboBox {
     id: control
+    // Couleur du texte par la palette (surcharge possible par l'application), valeurs Sora par défaut.
+    palette.text: UI.Theme.text
+    palette.disabled.text: UI.Theme.textDisabled
     implicitWidth: Math.max(implicitBackgroundWidth + leftInset + rightInset, implicitContentWidth + leftPadding + rightPadding)
     implicitHeight: Math.max(implicitBackgroundHeight + topInset + bottomInset, implicitContentHeight + topPadding + bottomPadding, implicitIndicatorHeight + topPadding + bottomPadding)
     leftPadding: 10; rightPadding: 30
@@ -23,7 +26,7 @@ T.ComboBox {
     contentItem: T.TextField {
         text: control.editable ? control.editText : control.displayText
         enabled: control.editable; readOnly: !control.editable
-        font: control.font; color: control.enabled ? UI.Theme.text : UI.Theme.textDisabled
+        font: control.font; color: control.palette.text
         selectionColor: UI.Theme.selection; verticalAlignment: Text.AlignVCenter
         background: null
     }

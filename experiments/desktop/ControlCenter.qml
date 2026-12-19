@@ -1,5 +1,5 @@
 import QtQuick
-import QtQuick.Controls.Basic as C
+import Sora.Controls as C
 import Sora.UI as S
 
 // Centre de contrôle, ouvert depuis l'îlot de droite. Surface transparente sur tout l'écran :
