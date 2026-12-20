@@ -1223,3 +1223,7 @@ Fichiers : ../Shinka/ui (files.h, web.h, ChatPage.qml, main.cpp), src/server.rs,
 ## 20 décembre 2026 — Claude Code, Shinka 0.10.0
 
 Fichiers : ../Shinka/ui (Main, ChatPage, ModelsPage, SettingsPanel, TunePage, main.cpp), src/optimizer.rs, src/server.rs. Tests complets : mettre ~/.cache/shinka-test/bin dans PATH et LD_LIBRARY_PATH, SHINKA_TEST_MODEL sur ~/.cache/shinka-test/stories.gguf, puis `cargo test --locked -- --include-ignored --skip split_moe --skip header_samples` et `bash tests/api.sh`. Sans ce PATH, trois tests échouent faute de llama-completion. Publiée avec `scripts/depot/publier.sh`. Modèles d'essai supprimés. Détails dans STATUS.md.
+
+## 20 décembre 2026 — Claude Code, Shinka 0.11.0
+
+Fichiers : ../Shinka/src (optimizer.rs, placement.rs), ui (main.cpp, SettingsPanel.qml). Mémoire du modèle : /proc/PID/fdinfo (drm-memory-vram) et VmRSS de llama-server. Pour essayer l'agrandissement sur une carte déjà pleine, abaisser le « / 10 * 9 » de free_bytes dans une copie. Publiée avec `scripts/depot/publier.sh`. Modèles d'essai supprimés. Détails dans STATUS.md.

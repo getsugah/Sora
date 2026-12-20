@@ -1132,3 +1132,11 @@ shinka, shinka-cli et shinka-server 0.7.0-1 publiés sur le dépôt. Vérifié :
 Vérifié : cargo 20 + 9, clippy, API, discussions, files, web ; Qwen3.5 4B et gpt-oss 20B sur la RX 6700 XT (réglage approfondi de gpt-oss : 20 essais, 269 s) ; mise à jour 0.9.0 vers 0.10.0 et parcours à la souris dans la machine virtuelle, thèmes sombre et clair. Non vérifié : durée du réglage sur la RX 7800 XT, contexte de 128k, fenêtre étroite, dossier et Internet avec un vrai modèle dans la nouvelle interface (seulement leurs tests automatiques). Détails dans ../Shinka/TESTING.md.
 
 Prochaine tâche : retour de Getsugah sur le PC.
+
+## 20 décembre 2026 — Claude Code, Shinka 0.11.0
+
+À la demande de Getsugah : panneau de droite avec la place prise par le modèle sur la carte et en mémoire, et les températures de jonction et de mémoire de la carte. Corrigé après examen de ses mesures : vitesse en discussion longue très sous-estimée (25 affichés, 41 réels), place libre de la carte inutilisée par le réglage. shinka, shinka-cli et shinka-server 0.11.0-1 publiés sur le dépôt (commit d2b5b1a dans ../Shinka, rien en ligne).
+
+Vérifié : cargo 22 + 9, clippy, API, discussions, files, web ; gpt-oss 20B et Qwen3.5 4B sur la RX 6700 XT ; mise à jour 0.10.0 vers 0.11.0 dans la machine virtuelle. Répartitions à 14, 12 et 10 couches mesurées sur la RX 7800 XT avec le moteur seul. Non vérifié : réglage 0.11.0 complet et nouveau panneau sur la RX 7800 XT, contexte de 32k ou plus avec Qwen4 35B. Détails dans ../Shinka/TESTING.md.
+
+Prochaine tâche : retour de Getsugah après un nouveau réglage de Qwen4 35B sur son PC.
