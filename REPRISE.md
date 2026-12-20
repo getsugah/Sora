@@ -1235,3 +1235,7 @@ Construction publique depuis ../gameshift-github-distribution : RUSTFLAGS et PKG
 ## 20 décembre 2026 — Claude Code, Shinka 0.12.0
 
 Fichiers : ../Shinka/src/placement.rs (split), src/storage.rs, ui (Gauge.qml, SettingsPanel.qml). La répartition compte le poids des couches seulement, pas les tables consultées. Publiée avec `scripts/depot/publier.sh`. Détails dans STATUS.md.
+
+## 20 décembre 2026 — Claude Code, Shinka 0.12.1
+
+Fichier : ../Shinka/ui/ChatPage.qml. Une ListView impose x à ses éléments : centrer par une marge intérieure. Publiée avec `scripts/depot/publier.sh`. Détails dans STATUS.md.
