@@ -1199,3 +1199,11 @@ Fichiers : experiments/tana (catalog, tana, Tana.qml). Clés de page « origin:s
 ## 20 décembre 2026 — Claude Code, preview86
 
 Fichiers : experiments/capture (capture.cpp, Capture.qml, check.sh), scripts/kvm/package.sh. Commande : `bash experiments/capture/check.sh RÉPERTOIRE_DE_COMPILATION`. Publiée avec `scripts/depot/publier.sh`. Reste à confirmer sur les deux écrans du PC. Détails dans STATUS.md.
+
+## 20 décembre 2026 — Shinka
+
+Publication par scripts/depot/publier.sh de shinka, shinka-cli et shinka-server 0.6.0-1 et shinka-engine 13530-1. Signature, SHA-256, installation APT Debian 13 en conteneur, shinka engine et shinka-ui --check validés. Fiche Tana préparée pour la prochaine publication de sora-session.
+
+## 20 décembre 2026 — Claude Code, preview87
+
+Fichiers : experiments/tana/catalogue (sora.xml, icons/shinka.png), scripts/depot/publier.sh, docs/DEPOT.md, scripts/kvm/package.sh. Publiée avec `scripts/depot/publier.sh`. Le dépôt Git ../Shinka n'a encore aucun commit. Détails dans STATUS.md.

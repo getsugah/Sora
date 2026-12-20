@@ -1102,3 +1102,11 @@ Défaut signalé par Getsugah : pour capturer l'écran de droite, l'image s'affi
 Gestes en photo : la zone tracée est prise au relâchement, un clic prend la fenêtre ou l'écran visé ; plus de cadre au départ. Clic droit ou Échap ferme. En vidéo, la zone reste ajustable et le bouton rouge lance l'enregistrement.
 
 Vérifié : ctest 62/62 ; `experiments/capture/check.sh` complété par un essai à deux écrans virtuels, en échec avec l'ancien programme (les calques tous à gauche) et réussi avec le nouveau ; machine virtuelle à un écran : zone 400 × 300, simple clic sans effet, clic droit, fenêtre, clic sur la barre sans effet, écran entier, vidéo d'une zone. Non vérifié : photo prise sur le second écran et pastille vidéo sur le second écran, à essayer sur le PC (2560×1440 et 1920×1080).
+
+## 20 décembre 2026 — Shinka
+
+Publication par scripts/depot/publier.sh de shinka, shinka-cli et shinka-server 0.6.0-1 et shinka-engine 13530-1. Signature, SHA-256, installation APT Debian 13 en conteneur, shinka engine et shinka-ui --check validés. Fiche Tana préparée pour la prochaine publication de sora-session.
+
+## 20 décembre 2026 — Claude Code, Shinka dans Tana (preview87)
+
+Fiche préparée par Codex, livrée avec sora-session preview87. Vérifié : ctest 62/62 ; machine virtuelle : Shinka dans la liste Sora (6 applications), fiche ouverte, installation par apt depuis le dépôt. Dans la fenêtre de Shinka, avec stories260K.gguf sur processeur : optimisation Quick, activation du profil, démarrage du serveur et réponse à une question. Non vérifié : installation depuis le bouton de Tana, bouton Parcourir, vrai modèle et GPU (Vulkan) depuis la fenêtre, RX 7800 XT.
