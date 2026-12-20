@@ -1211,3 +1211,7 @@ Fichiers : experiments/tana/catalogue (sora.xml, icons/shinka.png), scripts/depo
 ## 20 décembre 2026 — Claude Code, Shinka 0.7.0
 
 Dans ../Shinka : `bash packaging/build.sh` après un commit (date des paquets), essais décrits dans TESTING.md. Publiée avec `scripts/depot/publier.sh`. Catalogue à actualiser avec `catalogue/generer.py`. Détails dans STATUS.md.
+
+## 20 décembre 2026 — Claude Code, Shinka 0.8.0
+
+Fichiers : ../Shinka/ui (discussions.h, ChatPage.qml, main.cpp), essai `bash tests/discussions.sh`. Publiée avec `scripts/depot/publier.sh`. Détails dans STATUS.md.
