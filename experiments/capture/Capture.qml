@@ -1,6 +1,7 @@
 // Calque de capture d'un écran : image figée, zone choisie, barre d'outils.
-// Sélection : glisser pour tracer, déplacer à l'intérieur, poignées aux coins.
-// Écran : celui du pointeur. Fenêtre : clic sur une fenêtre. Entrée capture, Échap ferme.
+// Photo : la zone tracée est prise au relâchement ; un clic prend l'écran ou la fenêtre visée.
+// Vidéo : zone ajustable (déplacement, poignées), écran ou fenêtre choisis d'un clic, puis bouton
+// rouge, Entrée ou double-clic. Échap ou clic droit ferme.
 // Touches : S sélection, E écran, F fenêtre, V photo ou vidéo, P pointeur.
 import QtQuick
 import Sora.UI as S
@@ -10,8 +11,8 @@ Item {
     required property int index
     readonly property var info: capture.screens[index] || ({})
     readonly property bool here: capture.active === index
-    readonly property var sel: capture.selection
-    readonly property bool hasSel: sel.screen === index
+    readonly property bool hasSel: capture.selection.screen === index && capture.selection.width > 0
+    readonly property var sel: hasSel ? capture.selection : ({ x: 0, y: 0, width: 0, height: 0 })
     readonly property real ratio: info.ratio || 1
     readonly property color veil: "#8c000000"  // fixe : interface de capture toujours sombre, posée sur l'écran
     // Fenêtres de cet écran, de la plus haute à la plus basse, en coordonnées de l'écran.
@@ -19,7 +20,7 @@ Item {
             x: w.x - info.x, y: w.y - info.y, width: w.width, height: w.height }))
         .filter(w => w.x < width && w.y < height && w.x + w.width > 0 && w.y + w.height > 0)
     property string hovered: ""
-    // Fenêtre visée : celle choisie d'un clic, sinon la plus haute (liste reçue après l'ouverture).
+    // Fenêtre visée : celle survolée (photo) ou choisie d'un clic (vidéo), sinon la plus haute (liste reçue après l'ouverture).
     readonly property string target: capture.windows.some(w => w.uuid === capture.window) ? capture.window
                                      : capture.windows.length ? capture.windows[0].uuid : ""
     focus: true
@@ -28,9 +29,14 @@ Item {
         const w = windows.find(w => x >= w.x && y >= w.y && x < w.x + w.width && y < w.y + w.height)
         return w ? w.uuid : ""
     }
+    function setVideo(on) {
+        capture.video = on
+        if (!on) capture.selection = {}
+    }
     function shoot() {
         const s = capture.selection
         if (capture.mode === "area") {
+            if (!(s.width > 0)) return
             const r = Qt.rect(s.x, s.y, s.width, s.height)
             capture.video ? capture.recordArea(s.screen, r) : capture.photo(s.screen, r)
         } else if (capture.mode === "screen") {
@@ -48,7 +54,7 @@ Item {
         else if (event.key === Qt.Key_S) capture.mode = "area"
         else if (event.key === Qt.Key_E) capture.mode = "screen"
         else if (event.key === Qt.Key_F) capture.mode = "window"
-        else if (event.key === Qt.Key_V) capture.video = !capture.video
+        else if (event.key === Qt.Key_V) root.setVideo(!capture.video)
         else if (event.key === Qt.Key_P) capture.pointer = !capture.pointer
         else return
         event.accepted = true
@@ -119,7 +125,7 @@ Item {
         x: root.sel.x; y: root.sel.y; width: root.sel.width; height: root.sel.height
         Rectangle { anchors.fill: parent; color: "transparent"; border.color: "white"; border.width: 2 }  // fixe : interface de capture toujours sombre, posée sur l'écran
         Repeater {
-            model: [[0, 0], [1, 0], [0, 1], [1, 1]]
+            model: capture.video ? [[0, 0], [1, 0], [0, 1], [1, 1]] : []
             delegate: Rectangle {
                 required property var modelData
                 width: 14; height: 14; radius: 7
@@ -151,13 +157,14 @@ Item {
         id: area
         anchors.fill: parent
         hoverEnabled: true
+        acceptedButtons: Qt.LeftButton | Qt.RightButton
         property string drag: ""
         property point start
         property var origin
         readonly property int grip: 16
         function corner(px, py) {
             const s = root.sel
-            if (!root.hasSel) return ""
+            if (!root.hasSel || !capture.video) return ""
             const l = Math.abs(px - s.x) < grip, r = Math.abs(px - s.x - s.width) < grip
             const t = Math.abs(py - s.y) < grip, b = Math.abs(py - s.y - s.height) < grip
             if (t && l) return "tl"; if (t && r) return "tr"; if (b && l) return "bl"; if (b && r) return "br"
@@ -172,9 +179,14 @@ Item {
             if (c === "move") return Qt.SizeAllCursor
             return Qt.CrossCursor
         }
+        onEntered: capture.active = root.index
+        onExited: root.hovered = ""
         onPositionChanged: mouse => {
             if (capture.active !== root.index && !pressed) capture.active = root.index
-            if (capture.mode === "window") root.hovered = root.windowAt(mouse.x, mouse.y)
+            if (capture.mode === "window") {
+                root.hovered = root.windowAt(mouse.x, mouse.y)
+                if (!capture.video && root.hovered !== "") capture.window = root.hovered
+            }
             if (!pressed || capture.mode !== "area" || drag === "") return
             const o = origin, dx = mouse.x - start.x, dy = mouse.y - start.y
             const clampX = v => Math.max(0, Math.min(root.width, v)), clampY = v => Math.max(0, Math.min(root.height, v))
@@ -193,6 +205,7 @@ Item {
                                   width: Math.round(Math.abs(x2 - x1)), height: Math.round(Math.abs(y2 - y1)) }
         }
         onPressed: mouse => {
+            if (mouse.button === Qt.RightButton) return capture.cancel()
             capture.active = root.index
             if (capture.mode !== "area") return
             origin = root.hasSel ? root.sel : { x: mouse.x, y: mouse.y, width: 0, height: 0 }
@@ -200,18 +213,24 @@ Item {
             drag = corner(mouse.x, mouse.y) || "new"
         }
         onReleased: {
-            // Un simple clic hors de la sélection ne l'efface pas.
-            if (drag === "new" && (root.sel.width < 6 || root.sel.height < 6))
-                capture.selection = Object.assign({ screen: root.index }, origin.width ? origin : { x: 0, y: 0, width: 0, height: 0 })
+            if (drag === "") return
+            const drawn = drag === "new"
             drag = ""
+            // Un simple clic ne prend rien ; en vidéo, il n'efface pas la zone.
+            if (drawn && (root.sel.width < 6 || root.sel.height < 6))
+                capture.selection = origin.width ? Object.assign({ screen: root.index }, origin) : {}
+            else if (!capture.video) root.shoot()
         }
         onClicked: mouse => {
+            if (mouse.button !== Qt.LeftButton) return
             if (capture.mode === "window") {
                 const w = root.windowAt(mouse.x, mouse.y)
-                if (w !== "") capture.window = w
-            }
+                if (w === "") return
+                capture.window = w
+                if (!capture.video) root.shoot()
+            } else if (capture.mode === "screen" && !capture.video) root.shoot()
         }
-        onDoubleClicked: if (capture.mode !== "area" || root.hasSel) root.shoot()
+        onDoubleClicked: if (capture.video && (capture.mode !== "area" || root.hasSel)) root.shoot()
     }
 
     // Icône au trait (viewBox 24) dessinée depuis un chemin SVG.
@@ -281,8 +300,8 @@ Item {
         radius: 24
         color: "#f21b1f26"  // fixe : interface de capture toujours sombre, posée sur l'écran
         border.color: "#24ffffff"  // fixe : interface de capture toujours sombre, posée sur l'écran
-        HoverHandler { cursorShape: Qt.ArrowCursor }
-        TapHandler {}
+        // Un clic sur la barre ne doit pas atteindre l'écran dessous : il prendrait la photo.
+        MouseArea { anchors.fill: parent; hoverEnabled: true; acceptedButtons: Qt.AllButtons }
         Row {
             id: row
             anchors.centerIn: parent
@@ -295,9 +314,11 @@ Item {
                 Mode { key: "window"; label: "Fenêtre"; path: "M3 5h18v14H3Z M3 9h18 M6 7h.1" }
             }
             Rectangle { width: 1; height: 48; color: "#24ffffff"; anchors.verticalCenter: parent.verticalCenter }  // fixe : interface de capture toujours sombre, posée sur l'écran
-            // Déclencheur : rond blanc pour une photo, rouge pour une vidéo.
+            // Déclencheur de la vidéo ; une photo se prend directement sur l'écran.
             Rectangle {
                 id: shutter
+                visible: capture.video
+                opacity: capture.mode !== "area" || capture.selection.width > 0 ? 1 : 0.35
                 anchors.verticalCenter: parent.verticalCenter
                 width: 64; height: 64; radius: 32
                 color: "transparent"
@@ -305,27 +326,22 @@ Item {
                 border.width: 4
                 Rectangle {
                     anchors.centerIn: parent
-                    width: capture.video ? 28 : 48
-                    height: width
-                    radius: capture.video ? 8 : width / 2
-                    color: capture.video ? S.Theme.danger : "white"  // fixe : interface de capture toujours sombre, posée sur l'écran
+                    width: 28; height: 28; radius: 8
+                    color: S.Theme.danger
                     scale: press.pressed ? 0.88 : shutterHover.hovered ? 0.95 : 1
-                    Behavior on width { NumberAnimation { duration: S.Theme.durationNormal; easing.type: Easing.OutCubic } }
-                    Behavior on radius { NumberAnimation { duration: S.Theme.durationNormal; easing.type: Easing.OutCubic } }
                     Behavior on scale { NumberAnimation { duration: S.Theme.durationFast } }
-                    Behavior on color { ColorAnimation { duration: S.Theme.durationNormal } }
                 }
                 HoverHandler { id: shutterHover }
                 TapHandler { id: press; onTapped: root.shoot() }
             }
-            Rectangle { width: 1; height: 48; color: "#24ffffff"; anchors.verticalCenter: parent.verticalCenter }  // fixe : interface de capture toujours sombre, posée sur l'écran
+            Rectangle { visible: capture.video; width: 1; height: 48; color: "#24ffffff"; anchors.verticalCenter: parent.verticalCenter }  // fixe : interface de capture toujours sombre, posée sur l'écran
             Column {
                 anchors.verticalCenter: parent.verticalCenter
                 spacing: 4
                 Row {
                     spacing: 2
-                    Toggle { on: !capture.video; path: "M3 8h4l2-3h6l2 3h4v11H3Z M15.5 13a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0"; onToggled: capture.video = false }
-                    Toggle { on: capture.video; path: "M3 7h12v10H3Z M15 11l6-4v10l-6-4"; onToggled: capture.video = true }
+                    Toggle { on: !capture.video; path: "M3 8h4l2-3h6l2 3h4v11H3Z M15.5 13a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0"; onToggled: root.setVideo(false) }
+                    Toggle { on: capture.video; path: "M3 7h12v10H3Z M15 11l6-4v10l-6-4"; onToggled: root.setVideo(true) }
                 }
                 Row {
                     spacing: 2

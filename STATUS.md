@@ -1094,3 +1094,11 @@ Vérifié : ctest 62/62 ; machine virtuelle : les cinq fiches trouvées par la r
 Demande de Getsugah : parcourir les applications par source, dont son dépôt. Section « Par source » dans la barre latérale (Sora, Flathub, Debian), même page que les catégories, filtrable par catégorie. Une source absente ou désactivée n'est pas listée. Une fiche ouverte depuis une source la présélectionne.
 
 Vérifié : ctest 62/62 ; machine virtuelle : liste Sora (5), Flathub (3416), Debian filtrée Audio et vidéo (284), OBS ouvert depuis Debian avec Debian présélectionné, clic dans la barre latérale. Non vérifié : Flathub désactivé, petite fenêtre, thème clair. preview85 publiée sur le dépôt.
+
+## 20 décembre 2026 — Claude Code, capture d'écran sur deux écrans et gestes directs (preview86)
+
+Défaut signalé par Getsugah : pour capturer l'écran de droite, l'image s'affichait sur celui de gauche. Cause : les calques de capture n'avaient pas de position et Qt les rattachait tous à l'écran de gauche. Chaque calque, et la pastille d'enregistrement, est maintenant placé sur son écran (`Capture::pin`, même règle que `Outputs::pin`).
+
+Gestes en photo : la zone tracée est prise au relâchement, un clic prend la fenêtre ou l'écran visé ; plus de cadre au départ. Clic droit ou Échap ferme. En vidéo, la zone reste ajustable et le bouton rouge lance l'enregistrement.
+
+Vérifié : ctest 62/62 ; `experiments/capture/check.sh` complété par un essai à deux écrans virtuels, en échec avec l'ancien programme (les calques tous à gauche) et réussi avec le nouveau ; machine virtuelle à un écran : zone 400 × 300, simple clic sans effet, clic droit, fenêtre, clic sur la barre sans effet, écran entier, vidéo d'une zone. Non vérifié : photo prise sur le second écran et pastille vidéo sur le second écran, à essayer sur le PC (2560×1440 et 1920×1080).

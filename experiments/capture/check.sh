@@ -28,17 +28,44 @@ if [[ ${1:-} != --client ]]; then
                 exec kwin_wayland --wayland-display "$WAYLAND_DISPLAY" --socket child --width 1280 --height 720 --exit-with-session "/bin/bash $HOME/check.sh --client"
             ' 2>"$root/log-$test" || echo "$test : session interrompue" >>"$root/steps"
     done
+    # Deux écrans : un calque sur chacun (tous allaient sur celui de gauche avant la preview86).
+    env -i HOME="$root" XDG_RUNTIME_DIR="$root" PATH=/usr/bin:/bin LANG=fr_FR.UTF-8 TEST=screens \
+        QT_LOGGING_RULES="kwin_scripting.debug=true;js.debug=true" \
+        timeout -k 3 40 dbus-run-session -- kwin_wayland --virtual --output-count 2 --width 1280 --height 720 \
+        --socket double --exit-with-session "/bin/bash $root/check.sh --client" 2>"$root/log-screens" || true
+    grep -o "SORA_LAYER .*" "$root/log-screens" | sort -u >"$root/layers" || true
+    sed "s/^/deux écrans : /" "$root/layers" >>"$root/steps"
     cat "$root/steps"
     cd "$root"
     grep -q "area-photo rc=0 SORA_CAPTURE_SAVED .*Captures d'écran/Capture d'écran du .*\.png 640x360" steps
     grep -q "screen-photo rc=0 SORA_CAPTURE_SAVED .* 1280x720" steps
     grep -q "^presse-papiers image/png" steps
+    [[ $(wc -l <layers) == 2 ]]
+    grep -q "SORA_LAYER 0 0 1280 720" layers
+    grep -q "SORA_LAYER 1280 0 1280 720" layers
     echo SORA_CAPTURE_OK
     exit
 fi
 cd "$HOME"
 export QT_QPA_PLATFORM=wayland
 log() { echo "$*" >>steps; }
+if [[ $TEST == screens ]]; then
+    ./sora-capture >out-screens 2>&1 &
+    pid=$!
+    cat >layers.js <<'JS'
+for (const w of workspace.stackingOrder)
+    if (/capture/i.test(w.resourceClass)) print("SORA_LAYER", w.x, w.y, w.width, w.height)
+JS
+    # Relevé répété jusqu'à ce que les deux calques soient affichés.
+    for i in {1..40}; do
+        id=$(qdbus6 org.kde.KWin /Scripting org.kde.kwin.Scripting.loadScript "$HOME/layers.js" "layers-$i")
+        qdbus6 org.kde.KWin "/Scripting/Script$id" org.kde.kwin.Script.run
+        sleep .25
+        [[ $(grep -c SORA_LAYER log-screens) -ge 2 ]] && break
+    done
+    kill "$pid"
+    exit
+fi
 # Fenêtre à capturer ; horloge pour que l'écran imbriqué change.
 ./kotoba -e sh -c "while :; do date +%T; sleep .5; done" >/dev/null 2>&1 &
 echo $! >pids

@@ -1195,3 +1195,7 @@ Fichiers : experiments/tana (catalogue, catalog.cpp, tana.cpp, Tana.qml), script
 ## 20 décembre 2026 — Claude Code, preview85
 
 Fichiers : experiments/tana (catalog, tana, Tana.qml). Clés de page « origin:sora », « origin:flathub », « origin:debian ». Publiée avec `scripts/depot/publier.sh`. Détails dans STATUS.md.
+
+## 20 décembre 2026 — Claude Code, preview86
+
+Fichiers : experiments/capture (capture.cpp, Capture.qml, check.sh), scripts/kvm/package.sh. Commande : `bash experiments/capture/check.sh RÉPERTOIRE_DE_COMPILATION`. Publiée avec `scripts/depot/publier.sh`. Reste à confirmer sur les deux écrans du PC. Détails dans STATUS.md.

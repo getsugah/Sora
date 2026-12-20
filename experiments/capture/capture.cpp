@@ -244,14 +244,14 @@ public:
         m_active = 0;
         for (int i = 0; i < all.size(); ++i)
             if (all[i] == QGuiApplication::primaryScreen()) m_active = i;
-        // Sélection précédente si son écran existe encore, sinon la moitié centrale de l'écran actif.
+        // Photo : aucune zone au départ, elle se trace. Vidéo : zone précédente si son écran existe encore.
         m_selection.clear();
-        for (int i = 0; i < all.size(); ++i) {
+        for (int i = 0; m_video && i < all.size(); ++i) {
             if (all[i]->name() == savedScreen && QRect(QPoint(), all[i]->size()).contains(savedSelection) && savedSelection.width() > 8)
                 m_selection = QVariantMap{{"screen", i}, {"x", savedSelection.x()}, {"y", savedSelection.y()},
                                           {"width", savedSelection.width()}, {"height", savedSelection.height()}};
         }
-        if (m_selection.isEmpty()) {
+        if (m_selection.isEmpty() && !test().isEmpty()) {
             const QSize size = all[m_active]->size();
             m_selection = QVariantMap{{"screen", m_active}, {"x", size.width() / 4}, {"y", size.height() / 4},
                                       {"width", size.width() / 2}, {"height", size.height() / 2}};
@@ -266,7 +266,7 @@ public:
         const QString dir = QCoreApplication::applicationDirPath();
         for (int i = 0; i < all.size(); ++i) {
             auto view = std::make_unique<QQuickView>(&engine, nullptr);
-            view->setScreen(all[i]);
+            pin(*view, all[i]);
             view->setColor(Qt::black);
             view->setResizeMode(QQuickView::SizeRootObjectToView);
             auto *layer = W::get(view.get());
@@ -365,6 +365,13 @@ signals:
     void renderingChanged();
 
 private:
+    // À sa création, Qt rattache la fenêtre à l'écran qui contient le centre de sa géométrie : sans
+    // position, tous les calques allaient sur l'écran de gauche (même règle que Outputs::pin).
+    static void pin(QWindow &window, QScreen *screen) {
+        window.setScreen(screen);
+        window.setGeometry(QRect(screen->geometry().topLeft(), QSize(2, 2)));
+    }
+
     static QString uiPath() {
         const QString local = QCoreApplication::applicationDirPath() + "/ui";
         if (QFileInfo::exists(local + "/Sora/UI/qmldir")) return local;
@@ -462,7 +469,7 @@ private:
     // Pastille « enregistrement en cours » sous l'îlot de droite ; un clic l'arrête.
     void showIndicator(int screen) {
         indicator = std::make_unique<QQuickView>(&engine, nullptr);
-        if (screen >= 0 && screen < QGuiApplication::screens().size()) indicator->setScreen(QGuiApplication::screens()[screen]);
+        if (screen >= 0 && screen < QGuiApplication::screens().size()) pin(*indicator, QGuiApplication::screens()[screen]);
         indicator->setColor(Qt::transparent);
         indicator->setResizeMode(QQuickView::SizeViewToRootObject);
         auto *layer = W::get(indicator.get());
