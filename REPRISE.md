@@ -1207,3 +1207,7 @@ Publication par scripts/depot/publier.sh de shinka, shinka-cli et shinka-server 
 ## 20 décembre 2026 — Claude Code, preview87
 
 Fichiers : experiments/tana/catalogue (sora.xml, icons/shinka.png), scripts/depot/publier.sh, docs/DEPOT.md, scripts/kvm/package.sh. Publiée avec `scripts/depot/publier.sh`. Le dépôt Git ../Shinka n'a encore aucun commit. Détails dans STATUS.md.
+
+## 20 décembre 2026 — Claude Code, Shinka 0.7.0
+
+Dans ../Shinka : `bash packaging/build.sh` après un commit (date des paquets), essais décrits dans TESTING.md. Publiée avec `scripts/depot/publier.sh`. Catalogue à actualiser avec `catalogue/generer.py`. Détails dans STATUS.md.

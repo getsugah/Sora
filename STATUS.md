@@ -1110,3 +1110,9 @@ Publication par scripts/depot/publier.sh de shinka, shinka-cli et shinka-server 
 ## 20 décembre 2026 — Claude Code, Shinka dans Tana (preview87)
 
 Fiche préparée par Codex, livrée avec sora-session preview87. Vérifié : ctest 62/62 ; machine virtuelle : Shinka dans la liste Sora (6 applications), fiche ouverte, installation par apt depuis le dépôt. Dans la fenêtre de Shinka, avec stories260K.gguf sur processeur : optimisation Quick, activation du profil, démarrage du serveur et réponse à une question. Non vérifié : installation depuis le bouton de Tana, bouton Parcourir, vrai modèle et GPU (Vulkan) depuis la fenêtre, RX 7800 XT.
+
+## 20 décembre 2026 — Claude Code, Shinka 0.7.0
+
+Projet ../Shinka (dépôt Git local créé, commits bd9dabf et fbe580d, rien en ligne). À la demande de Getsugah : catalogue de modèles avec indication de compatibilité, téléchargement vérifié, discussion suivie, interface simplifiée. Corrigé au passage : mesures refusées sur un système en français, plantage du pilote Mesa 25.0.7 avec Flash Attention (même version sur le PC), ancienne interface conservée après une mise à jour.
+
+shinka, shinka-cli et shinka-server 0.7.0-1 publiés sur le dépôt. Vérifié : tests cargo et API en français, réglage de Gemma 4 12B sur la RX 6700 XT, mise à jour 0.6.0 vers 0.7.0 dans la machine virtuelle. Non vérifié : RX 7800 XT, autres modèles du catalogue, téléchargement réel depuis la fenêtre. Détails dans ../Shinka/TESTING.md.
