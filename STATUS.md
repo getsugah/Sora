@@ -1140,3 +1140,11 @@ Prochaine tâche : retour de Getsugah sur le PC.
 Vérifié : cargo 22 + 9, clippy, API, discussions, files, web ; gpt-oss 20B et Qwen3.5 4B sur la RX 6700 XT ; mise à jour 0.10.0 vers 0.11.0 dans la machine virtuelle. Répartitions à 14, 12 et 10 couches mesurées sur la RX 7800 XT avec le moteur seul. Non vérifié : réglage 0.11.0 complet et nouveau panneau sur la RX 7800 XT, contexte de 32k ou plus avec Qwen4 35B. Détails dans ../Shinka/TESTING.md.
 
 Prochaine tâche : retour de Getsugah après un nouveau réglage de Qwen4 35B sur son PC.
+
+## 20 décembre 2026 — Claude Code, GameShift 0.5.0~alpha7-2
+
+À la demande de Getsugah : alpha7-2 (changements de Codex) publiée sur le dépôt Sora et sur GitHub (préversion v0.5.0-alpha.7-2-20261220, même fichier). Paquet reconstruit sans les chemins de Kaji ; code inchangé. Commits : 860a3c6 dans ../gameshift (non envoyé sur Gitea), 04ece7e dans ../gameshift-github-distribution.
+
+Vérifié : 226 tests, lintian, mise à jour alpha7-1 vers alpha7-2 dans la machine virtuelle, bouton « Configurer l'accès à la puissance CPU » affiché sur Kaji, fichiers GitHub retéléchargés et identiques. Non vérifié : activation du service depuis ce bouton, affichage des watts sur le PC. Pas d'AppImage alpha.7.
+
+En attente de l'accord de Getsugah : lecture de la puissance CPU séparée du service GPU (GameShift) ; réunion de shinka, shinka-cli et shinka-server en un paquet, avec correction de leur classement sous « Système Debian » dans Tana.

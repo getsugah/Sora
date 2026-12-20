@@ -1227,3 +1227,7 @@ Fichiers : ../Shinka/ui (Main, ChatPage, ModelsPage, SettingsPanel, TunePage, ma
 ## 20 décembre 2026 — Claude Code, Shinka 0.11.0
 
 Fichiers : ../Shinka/src (optimizer.rs, placement.rs), ui (main.cpp, SettingsPanel.qml). Mémoire du modèle : /proc/PID/fdinfo (drm-memory-vram) et VmRSS de llama-server. Pour essayer l'agrandissement sur une carte déjà pleine, abaisser le « / 10 * 9 » de free_bytes dans une copie. Publiée avec `scripts/depot/publier.sh`. Modèles d'essai supprimés. Détails dans STATUS.md.
+
+## 20 décembre 2026 — Claude Code, GameShift sur le dépôt et GitHub
+
+Construction publique depuis ../gameshift-github-distribution : RUSTFLAGS et PKG_CONFIG de docs/PUBLIC_BUILD.md, puis `packaging/build_deb.py --revision 2`. La publication GitHub part de .github/workflows à l'envoi de main et de l'étiquette. Nom du fichier sans « ~ », que GitHub remplace. Détails dans STATUS.md.
