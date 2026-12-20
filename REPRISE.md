@@ -1215,3 +1215,7 @@ Dans ../Shinka : `bash packaging/build.sh` après un commit (date des paquets), 
 ## 20 décembre 2026 — Claude Code, Shinka 0.8.0
 
 Fichiers : ../Shinka/ui (discussions.h, ChatPage.qml, main.cpp), essai `bash tests/discussions.sh`. Publiée avec `scripts/depot/publier.sh`. Détails dans STATUS.md.
+
+## 20 décembre 2026 — Claude Code, Shinka 0.9.0
+
+Fichiers : ../Shinka/ui (files.h, web.h, ChatPage.qml, main.cpp), src/server.rs, src/engine.rs. Essais : `bash tests/files.sh`, `bash tests/web.sh --live`. Les limites d'accès sont dans le code, pas dans la consigne du modèle : voir ../Shinka/ARCHITECTURE.md avant d'ajouter un outil. Détails dans STATUS.md.
