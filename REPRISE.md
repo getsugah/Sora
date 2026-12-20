@@ -1219,3 +1219,7 @@ Fichiers : ../Shinka/ui (discussions.h, ChatPage.qml, main.cpp), essai `bash tes
 ## 20 décembre 2026 — Claude Code, Shinka 0.9.0
 
 Fichiers : ../Shinka/ui (files.h, web.h, ChatPage.qml, main.cpp), src/server.rs, src/engine.rs. Essais : `bash tests/files.sh`, `bash tests/web.sh --live`. Les limites d'accès sont dans le code, pas dans la consigne du modèle : voir ../Shinka/ARCHITECTURE.md avant d'ajouter un outil. Détails dans STATUS.md.
+
+## 20 décembre 2026 — Claude Code, Shinka 0.10.0
+
+Fichiers : ../Shinka/ui (Main, ChatPage, ModelsPage, SettingsPanel, TunePage, main.cpp), src/optimizer.rs, src/server.rs. Tests complets : mettre ~/.cache/shinka-test/bin dans PATH et LD_LIBRARY_PATH, SHINKA_TEST_MODEL sur ~/.cache/shinka-test/stories.gguf, puis `cargo test --locked -- --include-ignored --skip split_moe --skip header_samples` et `bash tests/api.sh`. Sans ce PATH, trois tests échouent faute de llama-completion. Publiée avec `scripts/depot/publier.sh`. Modèles d'essai supprimés. Détails dans STATUS.md.

@@ -1124,3 +1124,11 @@ shinka, shinka-cli et shinka-server 0.7.0-1 publiés sur le dépôt. Vérifié :
 ## 20 décembre 2026 — Claude Code, Shinka 0.9.0
 
 À la demande de Getsugah : droits du modèle sur un dossier (lecture, sur accord, écriture libre) et Internet avec recherche. Corrigé au passage : carte graphique écartée à tort pour Gemma 4 E4B. shinka, shinka-cli et shinka-server 0.9.0-1 publiés sur le dépôt (commit 9d2fb02 dans ../Shinka, rien en ligne). Vérifié : tests files, web, discussions, cargo et API ; Qwen3.5 9B et Gemma 4 E4B sur la RX 6700 XT ; parcours à la souris dans la machine virtuelle. Non vérifié : RX 7800 XT, Gemma 4 26B avec les outils. Détails dans ../Shinka/TESTING.md.
+
+## 20 décembre 2026 — Claude Code, Shinka 0.10.0
+
+À la demande de Getsugah : interface refaite, choix du contexte (4k à 128k) et de la réflexion (sans, courte, libre), vitesse affichée en direct, écran de réglage en cours avec des valeurs mesurées, réglage plus court. Corrigé au passage : message perdu juste après un changement de modèle. shinka, shinka-cli et shinka-server 0.10.0-1 publiés sur le dépôt (commit c15e51d dans ../Shinka, rien en ligne).
+
+Vérifié : cargo 20 + 9, clippy, API, discussions, files, web ; Qwen3.5 4B et gpt-oss 20B sur la RX 6700 XT (réglage approfondi de gpt-oss : 20 essais, 269 s) ; mise à jour 0.9.0 vers 0.10.0 et parcours à la souris dans la machine virtuelle, thèmes sombre et clair. Non vérifié : durée du réglage sur la RX 7800 XT, contexte de 128k, fenêtre étroite, dossier et Internet avec un vrai modèle dans la nouvelle interface (seulement leurs tests automatiques). Détails dans ../Shinka/TESTING.md.
+
+Prochaine tâche : retour de Getsugah sur le PC.
