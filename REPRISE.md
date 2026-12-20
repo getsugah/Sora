@@ -1244,6 +1244,6 @@ Fichier : ../Shinka/ui/ChatPage.qml. Une ListView impose x à ses éléments : c
 
 Fichiers : experiments/desktop (Minato.qml, DockGlyph.qml, check.sh), scripts/kvm/package.sh. En QML, ne pas lire `Screen` dans un `Connections` : il donne l'écran principal. Essai : `SORA_MUSUBI_BIN=../musubi-sora/target/debug/musubi bash experiments/desktop/check.sh BUILD --screens-test`. Publiée avec `scripts/depot/publier.sh`. Détails dans STATUS.md.
 
-## 20 décembre 2026 — Claude Code, Shinka 0.13.0 en cours
+## 20 décembre 2026 — Claude Code, Shinka 0.13.0
 
-Arrêt faute de quota, rien de publié. Étapes restantes dans STATUS.md.
+Fichiers : ../Shinka/src/tuning.rs, src/server.rs, ui (EngineSettings, Choice, SettingsPanel, ChatPage, Main). Publiée avec `scripts/depot/publier.sh`. Mesures et limites dans STATUS.md.
