@@ -86,8 +86,9 @@ DESK
     if [[ ${2:-} == --screens-test ]]; then
         test -x "$root/bin/musubi"
         env -i HOME="$root" XDG_RUNTIME_DIR="$root" PATH=/usr/bin:/bin LANG=C.UTF-8 \
-            timeout -k 3 45 dbus-run-session -- kwin_wayland --virtual --output-count 2 \
-            --width 1440 --height 1000 --exit-with-session "/bin/bash $root/check.sh --client screens" 2>"$root/log"
+            timeout -k 3 60 dbus-run-session -- kwin_wayland --virtual --output-count 2 \
+            --width 1440 --height 1000 --exit-with-session "/bin/bash $root/check.sh --client screens" 2>"$root/log" ||
+            test -f "$root/success"  # KWin peut ne pas se fermer après un essai réussi
     elif [[ ${2:-} == --interactive ]]; then
         host=${WAYLAND_DISPLAY:?Lancer depuis une session Wayland}
         [[ $host = /* ]] || host="$XDG_RUNTIME_DIR/$host"
@@ -135,6 +136,12 @@ Icon=folder
 Terminal=false
 EOF
     sed 's/Name=Zéphyr Sora/Name=Zéphyr masqué\nNoDisplay=true/' .local/share/applications/sora-test.desktop >.local/share/applications/sora-hidden.desktop
+    if [[ ${2:-} == screens ]]; then  # application comptant ses lancements, connue du dock dès le départ
+        printf '#!/bin/sh\necho x >>"%s/starts"\n' "$HOME" >count-start
+        chmod +x count-start
+        : >starts
+        printf '[Desktop Entry]\nType=Application\nName=Compteur\nExec="%s/count-start"\nIcon=folder\n' "$HOME" >.local/share/applications/sora-count.desktop
+    fi
     # Énergie : écran jamais éteint pendant les captures ; une minute vaut une seconde.
     mkdir -p .config/Sora
     printf '[Power]\nscreenOff=0\nsuspend=0\n' >> .config/Sora/Desktop.conf
@@ -223,6 +230,26 @@ JS
     surfaces dock
     [[ $(grep -c "SORA_OUT dock .* 84$" log) == 2 && $(grep -c "SORA_OUT dock .* 88$" log) == 1 ]]
     [[ $(grep "SORA_OUT dock .* 84$" log | awk '{print $4}' | sort -u | wc -l) == 2 ]]
+    # Clic venu de la vue des fenêtres : seul le dock de l'écran cliqué lance l'application.
+    for i in {1..50}; do
+        qdbus6 org.sora.Probe /AppTest org.sora.Applications.pin sora-count.desktop >/dev/null 2>&1 || true
+        grep -q sora-count .config/Sora/Minato.conf 2>/dev/null && break
+        sleep .1
+    done
+    slot=$(/usr/bin/python3 -I -c 'import re,sys; print(re.search(r"^pinned=(.*)$", open(sys.argv[1]).read(), re.M)[1].replace(" ", "").split(",").index("sora-count.desktop"))' .config/Sora/Minato.conf)
+    for side in 0 1; do
+        # Largeur par défaut (DockLayout.js) : 400 + 63 par icône au-delà de six.
+        place=$(/usr/bin/python3 -I -c 'import json,sys; n=max(o["icons"] for o in json.loads(sys.argv[1]).values()); w=400+63*(n-6); print(round(10+(w-20)/n*(4.5+int(sys.argv[2]))), 720+1440*int(sys.argv[3]), 500)' "$(outs)" "$slot" "$side")
+        qdbus6 org.sora.Probe /Overview org.sora.Overview.dock "$place"
+        for i in {1..30}; do [[ -s starts ]] && break; sleep .1; done
+        sleep .5  # laisse le temps à un second lancement, fautif
+        echo "SORA_DOCK_CLICK écran $side ($place) : $(wc -l <starts) lancement" >&2
+        wc -l <starts >>clicks
+        : >starts
+    done
+    [[ $(tr '\n' ' ' <clicks) == "1 1 " ]]
+    qdbus6 org.sora.Probe /AppTest org.sora.Applications.pin sora-count.desktop >/dev/null
+
     # Docks indépendants : une fenêtre sur le second écran n'apparaît que dans son dock.
     qdbus6 org.sora.Probe /Test org.sora.DesktopTest.launch 0
     sleep 1.5

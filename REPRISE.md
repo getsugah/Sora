@@ -1239,3 +1239,7 @@ Fichiers : ../Shinka/src/placement.rs (split), src/storage.rs, ui (Gauge.qml, Se
 ## 20 décembre 2026 — Claude Code, Shinka 0.12.1
 
 Fichier : ../Shinka/ui/ChatPage.qml. Une ListView impose x à ses éléments : centrer par une marge intérieure. Publiée avec `scripts/depot/publier.sh`. Détails dans STATUS.md.
+
+## 20 décembre 2026 — Claude Code, preview88
+
+Fichiers : experiments/desktop (Minato.qml, DockGlyph.qml, check.sh), scripts/kvm/package.sh. En QML, ne pas lire `Screen` dans un `Connections` : il donne l'écran principal. Essai : `SORA_MUSUBI_BIN=../musubi-sora/target/debug/musubi bash experiments/desktop/check.sh BUILD --screens-test`. Publiée avec `scripts/depot/publier.sh`. Détails dans STATUS.md.

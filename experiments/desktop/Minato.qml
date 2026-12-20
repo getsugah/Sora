@@ -123,7 +123,7 @@ Item {
                                        windows: mine.map(w => ({id: w.id, title: w.title, active: !!w.active}))})
                         return true
                     }
-                    Glyph {
+                    DockGlyph {
                         anchors.centerIn: parent; width: parent.height; height: width
                         kind: Math.max(0, icon.kind); visible: icon.kind >= 0; hot: hover.hovered
                     }
@@ -173,8 +173,8 @@ Item {
         target: desktop
         // offset : abscisse du clic depuis le bord gauche du dock.
         function onDockRequested(offset, x, y) {
-            if (perScreen && !(x >= Screen.virtualX && x < Screen.virtualX + Screen.width &&
-                               y >= Screen.virtualY && y < Screen.virtualY + Screen.height)) return
+            // Dans Connections, Screen désigne toujours l'écran principal : passer par root.
+            if (perScreen && !root.here([x, y, 0, 0])) return
             const icon = icons.childAt(icons.mapFromItem(root, offset, 0).x, icons.height / 2)
             if (icon && icon.activate) icon.activate(true)
         }

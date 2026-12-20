@@ -1160,3 +1160,11 @@ Vérifié : cargo 23 + 9, clippy, API, discussions, files, web ; répartition ca
 Remarque de Getsugah sur la mise en page de la conversation. Défaut trouvé : les messages restaient collés à gauche alors que la saisie était centrée (fenêtre de 1900 px : 264-1032 contre 672-1472). Messages, demandes d'accord et saisie partagent maintenant une colonne centrée de 860 px au plus ; fondu en haut et en bas. shinka, shinka-cli et shinka-server 0.12.1-1 publiés sur le dépôt (commit ad24357 dans ../Shinka, rien en ligne).
 
 Vérifié : positions identiques à 860, 1180 (avec et sans panneau) et 1900 px ; cargo 23 + 9, clippy, API, discussions, files, web ; mise à jour 0.12.0 vers 0.12.1 dans la machine virtuelle. Non vérifié : demande d'accord et réponse en cours d'écriture dans la nouvelle mise en page, thème clair. À confirmer par Getsugah : que c'était bien la gêne signalée.
+
+## 20 décembre 2026 — Claude Code, applications lancées deux fois (preview88)
+
+Défaut signalé par Getsugah : Tana s'ouvrait deux fois. Journal du PC : doubles lancements à 15-18 ms d'écart, Tana surtout, Myaku une fois, juste après l'ouverture de la vue des fenêtres. Cause : avec un dock par écran, un clic sur le dock dans cette vue est transmis à tous les docks ; dans `Connections`, `Screen` désigne l'écran principal, donc tous se croyaient visés (deux lancements depuis l'écran principal, aucun depuis l'autre). `Minato.qml` passe maintenant par `root.here`.
+
+Second défaut trouvé par l'essai : le dock du second écran ne revenait pas après avoir été désactivé puis réactivé dans la même session (`Glyph.qml` du dock en conflit avec celui de Sora.UI). Renommé `DockGlyph.qml`.
+
+Vérifié : `check.sh BUILD --screens-test` complété ; ancien code : 2 et 0 lancements, nouveau : 1 et 1 ; dock réactivé, fenêtres surgissantes et pages Musubi correctes ; ctest 62/62 ; machine virtuelle à un écran : mise à jour depuis preview87, dock affiché, un seul lancement de Fude depuis la vue des fenêtres. KWin ne se ferme pas toujours après cet essai : la réussite est jugée sur le fichier `success`. Non vérifié : les deux écrans réels du PC, après mise à jour et réouverture de session. Publié sur le dépôt.

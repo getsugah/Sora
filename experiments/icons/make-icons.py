@@ -127,7 +127,7 @@ icons = {
     </g>'''),
 }
 
-# Icônes fixes du dock (Glyph.qml), dans l'ordre des emplacements
+# Icônes fixes du dock (DockGlyph.qml), dans l'ordre des emplacements
 DOCK = ["org.sora.Applications", "org.sora.Hako", "org.sora.Kagami", "org.sora.Fude", "org.musubi.Musubi", "org.sora.Session"]
 MUSUBI = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "musubi-sora", "data", "icons", "org.musubi.Musubi.svg")
 
