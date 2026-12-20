@@ -111,6 +111,10 @@ private Q_SLOTS:
         QCOMPARE(cats.size(), 7);
         Catalog::App game; game.categories = {"Game", "StrategyGame"};
         QVERIFY(Catalog::inCategory(game, cats[1]) && Catalog::inCategory(game, cats[1], "Stratégie") && !Catalog::inCategory(game, cats[1], "Action"));
+        // Liste par source, filtrée par rubrique.
+        own.categories = {"Network", "System"};
+        QVERIFY(Catalog::inOrigin(own, "sora") && !Catalog::inOrigin(own, "debian"));
+        QVERIFY(Catalog::inOrigin(own, "sora", "Internet") && Catalog::inOrigin(own, "sora", "Outils") && !Catalog::inOrigin(own, "sora", "Jeux"));
         Catalog::Data data;
         for (const auto &[id, name] : {std::pair{"a", "Krita"}, {"b", "Kdenlive"}, {"c", "Okular"}}) {
             Catalog::App a; a.id = id; a.name = name; a.summary = "outil"; data.index.insert(id, int(data.apps.size())); data.apps << a;

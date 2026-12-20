@@ -47,6 +47,8 @@ void markInstalled(Data &data, const QHash<QString, QString> &debian, const QSet
 struct Category { QString key, title, glyph, tint, subtitle; QStringList main; QList<QPair<QString, QStringList>> filters; };
 const QList<Category> &categories();
 bool inCategory(const App &app, const Category &category, const QString &filter = {});
+// Liste par source : applications proposées par « origin », filtrées par titre de rubrique.
+bool inOrigin(const App &app, const QString &origin, const QString &filter = {});
 
 // Source conseillée : Flathub pour les applications grand public, Debian pour les outils système.
 QString recommended(const App &app, bool flathubEnabled);

@@ -46,7 +46,11 @@ Rectangle {
         history = history.concat([place()])
         restore(h)
     }
-    function openApp(id) { tana.openApp(id); go("app") }
+    // Depuis la liste d'une source, la fiche propose d'abord cette source.
+    function openApp(id) {
+        const from = page === "category" && categoryKey.startsWith("origin:") ? categoryKey.slice(7) : ""
+        tana.openApp(id); appPage.chosen = from; go("app")
+    }
     function openCategory(key) { categoryKey = key; categoryFilter = ""; go("category") }
     function originTitle(o) { return o === "flathub" ? "Flathub" : o === "debian" ? "Debian" : o === "sora" ? "Sora" : o === "appimage" ? "AppImage" : o }
     function originTone(o) { return o === "flathub" ? flathubTone : o === "debian" ? debianTone : o === "sora" ? S.Theme.accent : appimageTone }
@@ -163,6 +167,16 @@ Rectangle {
                 S.SidebarHeading { text: "Catégories"; topPadding: 12 }
                 Repeater {
                     model: tana.categories
+                    S.SidebarItem {
+                        required property var modelData
+                        icon: modelData.glyph; label: modelData.title; tint: modelData.tint
+                        selected: root.page === "category" && root.categoryKey === modelData.key
+                        onClicked: root.openCategory(modelData.key)
+                    }
+                }
+                S.SidebarHeading { text: "Par source"; topPadding: 12; visible: tana.origins.length > 0 }
+                Repeater {
+                    model: tana.origins
                     S.SidebarItem {
                         required property var modelData
                         icon: modelData.glyph; label: modelData.title; tint: modelData.tint
@@ -293,7 +307,7 @@ Rectangle {
             readonly property int columns: width > 900 ? 3 : 2
             cellWidth: (width - 12) / columns; cellHeight: 90
             C.ScrollBar.vertical: C.ScrollBar { policy: C.ScrollBar.AsNeeded }
-            readonly property var cat: { for (const c of tana.categories) if (c.key === root.categoryKey) return c; return null }
+            readonly property var cat: { for (const list of [tana.categories, tana.origins]) for (const c of list) if (c.key === root.categoryKey) return c; return null }
             model: root.page === "search" ? tana.search(root.query)
                  : root.page === "category" && cat ? (tana.loading, tana.installed, tana.category(root.categoryKey, root.categoryFilter)) : []
             header: Item {

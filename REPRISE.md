@@ -1191,3 +1191,7 @@ Fichiers : Minato.qml, panel/applications.cpp, panel/desktop.h, panel/main.cpp, 
 ## 20 décembre 2026 — Claude Code, preview84
 
 Fichiers : experiments/tana (catalogue, catalog.cpp, tana.cpp, Tana.qml), scripts/kvm/package.sh. Publiée avec `scripts/depot/publier.sh`. Détails dans STATUS.md.
+
+## 20 décembre 2026 — Claude Code, preview85
+
+Fichiers : experiments/tana (catalog, tana, Tana.qml). Clés de page « origin:sora », « origin:flathub », « origin:debian ». Publiée avec `scripts/depot/publier.sh`. Détails dans STATUS.md.

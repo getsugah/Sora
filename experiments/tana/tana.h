@@ -17,6 +17,7 @@ class Tana : public QObject {
     Q_PROPERTY(QVariantList featured READ featured NOTIFY catalogChanged)
     Q_PROPERTY(QVariantList recent READ recent NOTIFY catalogChanged)
     Q_PROPERTY(QVariantList categories READ categories CONSTANT)
+    Q_PROPERTY(QVariantList origins READ origins NOTIFY catalogChanged)   // pages par source, mêmes champs que categories
     Q_PROPERTY(QVariantMap current MEMBER current NOTIFY currentChanged)
     Q_PROPERTY(QVariantList permissions MEMBER permissions NOTIFY currentChanged)
     Q_PROPERTY(bool permissionsLoading MEMBER permissionsLoading NOTIFY currentChanged)
@@ -42,6 +43,7 @@ public:
     QVariantList featured() const;
     QVariantList recent() const;
     QVariantList categories() const;
+    QVariantList origins() const;
     QVariantList jobList() const;
 
     Q_INVOKABLE QVariantList category(const QString &key, const QString &filter) const;

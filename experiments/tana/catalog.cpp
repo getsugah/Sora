@@ -192,6 +192,13 @@ bool inCategory(const App &app, const Category &category, const QString &filter)
     return false;
 }
 
+bool inOrigin(const App &app, const QString &origin, const QString &filter) {
+    if (!app.offer(origin)) return false;
+    if (filter.isEmpty()) return true;
+    for (const auto &c : categories()) if (c.title == filter) return inCategory(app, c);
+    return false;
+}
+
 QString recommended(const App &app, bool flathubEnabled) {
     for (const auto &o : app.offers) if (o.installed) return o.origin;
     if (app.offer("sora")) return "sora";

@@ -1088,3 +1088,9 @@ Vérifié : ctest 62/62 ; machine virtuelle en 1280 × 800 avec 26 icônes : cli
 Demande de Getsugah : Kura, G933, GameShift, CoolerDisplay et rkclock n'apparaissaient pas dans Tana, faute de fiches AppStream. Catalogue Sora ajouté (experiments/tana/catalogue), source « Sora » distincte de Debian dans Tana, filtre « Sora » dans Installées, pas de bouton « Ouvrir » pour les services sans fenêtre. Voir docs/DEPOT.md.
 
 Vérifié : ctest 62/62 ; machine virtuelle : les cinq fiches trouvées par la recherche, CoolerDisplay installé puis désinstallé depuis Tana. Non vérifié : ouverture de Kura, G933 et GameShift depuis Tana, mise à jour d'un de ces logiciels, thème clair. preview84 publiée sur le dépôt.
+
+## 20 décembre 2026 — Claude Code, listes par source dans Tana (preview85)
+
+Demande de Getsugah : parcourir les applications par source, dont son dépôt. Section « Par source » dans la barre latérale (Sora, Flathub, Debian), même page que les catégories, filtrable par catégorie. Une source absente ou désactivée n'est pas listée. Une fiche ouverte depuis une source la présélectionne.
+
+Vérifié : ctest 62/62 ; machine virtuelle : liste Sora (5), Flathub (3416), Debian filtrée Audio et vidéo (284), OBS ouvert depuis Debian avec Debian présélectionné, clic dans la barre latérale. Non vérifié : Flathub désactivé, petite fenêtre, thème clair. preview85 publiée sur le dépôt.

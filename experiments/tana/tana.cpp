@@ -178,13 +178,35 @@ QVariantList Tana::categories() const {
     return out;
 }
 
+// Clé « origin:… » : même page que les rubriques, filtrée par rubrique.
+QVariantList Tana::origins() const {
+    struct Source { QString key, title, glyph, tint, subtitle; };
+    static const QList<Source> known{
+        {"sora", "Sora", "star", "#5f95c4", "Dépôt Sora, sur le réseau local"},
+        {"flathub", "Flathub", "network", "#5578b8", "Applications isolées du système"},
+        {"debian", "Debian", "tool", "#b04a6c", "Applications intégrées au système"}};
+    QVariantList out;
+    for (const auto &s : known) {
+        if (s.key == "flathub" && !flathubEnabled) continue;
+        if (std::none_of(data.apps.cbegin(), data.apps.cend(), [&](const auto &a) { return a.offer(s.key); })) continue;
+        QStringList filters;
+        for (const auto &c : Catalog::categories())
+            if (std::any_of(data.apps.cbegin(), data.apps.cend(), [&](const auto &a) { return Catalog::inOrigin(a, s.key, c.title); }))
+                filters << c.title;
+        out << QVariantMap{{"key", "origin:" + s.key}, {"title", s.title}, {"glyph", s.glyph}, {"tint", s.tint},
+                           {"subtitle", s.subtitle}, {"filters", filters}};
+    }
+    return out;
+}
+
 QVariantList Tana::category(const QString &key, const QString &filter) const {
+    const QString origin = key.startsWith("origin:") ? key.mid(7) : QString();
     const Catalog::Category *category = nullptr;
     for (const auto &c : Catalog::categories()) if (c.key == key) category = &c;
-    if (!category) return {};
+    if (!category && origin.isEmpty()) return {};
     QList<const Catalog::App *> list;
     for (const auto &a : data.apps)
-        if (Catalog::inCategory(a, *category, filter) && Catalog::recommended(a, flathubEnabled).size()) list << &a;
+        if ((category ? Catalog::inCategory(a, *category, filter) : Catalog::inOrigin(a, origin, filter)) && Catalog::recommended(a, flathubEnabled).size()) list << &a;
     std::sort(list.begin(), list.end(), [](auto x, auto y) {
         if ((x->rank > 0) != (y->rank > 0)) return x->rank > 0;
         if (x->rank && y->rank) return x->rank < y->rank;
