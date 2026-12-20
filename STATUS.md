@@ -1148,3 +1148,9 @@ Prochaine tâche : retour de Getsugah après un nouveau réglage de Qwen4 35B su
 Vérifié : 226 tests, lintian, mise à jour alpha7-1 vers alpha7-2 dans la machine virtuelle, bouton « Configurer l'accès à la puissance CPU » affiché sur Kaji, fichiers GitHub retéléchargés et identiques. Non vérifié : activation du service depuis ce bouton, affichage des watts sur le PC. Pas d'AppImage alpha.7.
 
 En attente de l'accord de Getsugah : lecture de la puissance CPU séparée du service GPU (GameShift) ; réunion de shinka, shinka-cli et shinka-server en un paquet, avec correction de leur classement sous « Système Debian » dans Tana.
+
+## 20 décembre 2026 — Claude Code, Shinka 0.12.0
+
+À la demande de Getsugah : jauges pour la mémoire du modèle (carte et RAM) et répartition des couches entre carte et processeur. shinka, shinka-cli et shinka-server 0.12.0-1 publiés sur le dépôt (commit b380328 dans ../Shinka, rien en ligne).
+
+Vérifié : cargo 23 + 9, clippy, API, discussions, files, web ; répartition calculée sur une copie du réglage Qwen4 35B de Getsugah (73 % carte, 27 % processeur) ; mise à jour 0.11.0 vers 0.12.0 et modèle démarré dans la machine virtuelle. Non vérifié : jauge de la carte en direct dans cette version (lecture inchangée depuis la 0.11.0), affichage sur la RX 7800 XT.

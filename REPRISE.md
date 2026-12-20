@@ -1231,3 +1231,7 @@ Fichiers : ../Shinka/src (optimizer.rs, placement.rs), ui (main.cpp, SettingsPan
 ## 20 décembre 2026 — Claude Code, GameShift sur le dépôt et GitHub
 
 Construction publique depuis ../gameshift-github-distribution : RUSTFLAGS et PKG_CONFIG de docs/PUBLIC_BUILD.md, puis `packaging/build_deb.py --revision 2`. La publication GitHub part de .github/workflows à l'envoi de main et de l'étiquette. Nom du fichier sans « ~ », que GitHub remplace. Détails dans STATUS.md.
+
+## 20 décembre 2026 — Claude Code, Shinka 0.12.0
+
+Fichiers : ../Shinka/src/placement.rs (split), src/storage.rs, ui (Gauge.qml, SettingsPanel.qml). La répartition compte le poids des couches seulement, pas les tables consultées. Publiée avec `scripts/depot/publier.sh`. Détails dans STATUS.md.
