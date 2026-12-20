@@ -1168,3 +1168,11 @@ Défaut signalé par Getsugah : Tana s'ouvrait deux fois. Journal du PC : double
 Second défaut trouvé par l'essai : le dock du second écran ne revenait pas après avoir été désactivé puis réactivé dans la même session (`Glyph.qml` du dock en conflit avec celui de Sora.UI). Renommé `DockGlyph.qml`.
 
 Vérifié : `check.sh BUILD --screens-test` complété ; ancien code : 2 et 0 lancements, nouveau : 1 et 1 ; dock réactivé, fenêtres surgissantes et pages Musubi correctes ; ctest 62/62 ; machine virtuelle à un écran : mise à jour depuis preview87, dock affiché, un seul lancement de Fude depuis la vue des fenêtres. KWin ne se ferme pas toujours après cet essai : la réussite est jugée sur le fichier `success`. Non vérifié : les deux écrans réels du PC, après mise à jour et réouverture de session. Publié sur le dépôt.
+
+## 20 décembre 2026 — Claude Code, Shinka 0.13.0 EN COURS, non publiée
+
+Demande de Getsugah, dans la barre de droite : quantification, réglages llama.cpp (MTP toujours visible, cache KV, batch, ubatch, caches, couches, experts, threads, Flash Attention), compactage des discussions. Code enregistré dans ../Shinka (src/tuning.rs, ui/EngineSettings.qml, ui/Choice.qml, ChatPage.qml).
+
+Vérifié : cargo 27 + 6, clippy, API, discussions, files, web ; chaque option sauf MTP démarre et répond avec un petit modèle à experts sur la RX 6700 XT ; panneau, application et compactage pilotés hors écran. Non vérifié : MTP réel, listes déroulantes à l'écran, machine virtuelle, retouches après le dernier essai (libellé MTP, « actif »).
+
+Reste : lire les mesures de Qwen4 (`bash /var/tmp/shinka-essai/reel.sh`, sortie dans /tmp/claude-1001/-home-kaji-Dev-Sora/*/tasks/bindbzuff.output) ; relancer `bash /var/tmp/shinka-essai/pilote.sh` ; CHANGELOG, SERVER.md et TESTING.md ; `bash packaging/build.sh` ; essai en machine virtuelle ; `scripts/depot/publier.sh` (shinka, shinka-cli, shinka-server) ; puis supprimer /var/tmp/shinka-qwen4 (28,7 Go) et /var/tmp/shinka-essai.
