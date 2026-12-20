@@ -1082,3 +1082,9 @@ Vérifié : ctest 62/62 ; machine virtuelle en 1280 × 800 avec 26 icônes : cli
 ## 19 décembre 2026 — Claude Code, GameShift, CoolerDisplay et rkclock sur le dépôt
 
 À la demande de Getsugah : gameshift 0.5.0~alpha7-1, coolerdisplay 0.1.0-1 et rkclock 0.1.0-1 publiés. Dans la machine virtuelle : installation depuis le dépôt (avec kura et g933ctl) puis retrait sans erreur, système `running`, aucun service en échec. Non vérifié : ouverture des applications et fonctionnement avec le matériel concerné.
+
+## 20 décembre 2026 — Claude Code, logiciels du dépôt dans Tana (preview84)
+
+Demande de Getsugah : Kura, G933, GameShift, CoolerDisplay et rkclock n'apparaissaient pas dans Tana, faute de fiches AppStream. Catalogue Sora ajouté (experiments/tana/catalogue), source « Sora » distincte de Debian dans Tana, filtre « Sora » dans Installées, pas de bouton « Ouvrir » pour les services sans fenêtre. Voir docs/DEPOT.md.
+
+Vérifié : ctest 62/62 ; machine virtuelle : les cinq fiches trouvées par la recherche, CoolerDisplay installé puis désinstallé depuis Tana. Non vérifié : ouverture de Kura, G933 et GameShift depuis Tana, mise à jour d'un de ces logiciels, thème clair. preview84 publiée sur le dépôt.

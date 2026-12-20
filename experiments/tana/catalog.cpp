@@ -9,6 +9,7 @@
 #include <AppStreamQt/release.h>
 #include <AppStreamQt/screenshot.h>
 #include <AppStreamQt/spdx.h>
+#include <QFile>
 #include <QLocale>
 #include <QRegularExpression>
 
@@ -70,6 +71,7 @@ Data load() {
     AppStream::Pool pool;
     pool.setFlags(AppStream::Pool::Flags(AppStream::Pool::FlagLoadOsCatalog) | AppStream::Pool::FlagLoadFlatpak);
     pool.setLocale(QLocale::system().name());
+    const bool soraRepo = QFile::exists("/etc/apt/sources.list.d/sora.sources");
     if (!pool.load()) data.error = pool.lastError();
     const auto box = pool.componentsByKind(AppStream::Component::KindDesktopApp);
     for (const auto &c : box.toList()) {
@@ -85,7 +87,8 @@ Data load() {
             if (!offer.ref.endsWith("/stable")) continue;   // branches de test ignorées
         } else {
             if (c.packageNames().isEmpty()) continue;
-            offer.origin = "debian";
+            offer.origin = c.origin() == "sora" ? "sora" : "debian";
+            if (offer.origin == "sora" && !soraRepo) continue;   // dépôt non configuré : rien à installer
             offer.packages = c.packageNames();
         }
         const auto releases = c.releasesPlain();
@@ -191,6 +194,7 @@ bool inCategory(const App &app, const Category &category, const QString &filter)
 
 QString recommended(const App &app, bool flathubEnabled) {
     for (const auto &o : app.offers) if (o.installed) return o.origin;
+    if (app.offer("sora")) return "sora";
     const bool hasFlathub = app.offer("flathub") && flathubEnabled;
     if (!app.offer("debian")) return hasFlathub ? "flathub" : QString();
     if (!hasFlathub) return "debian";
@@ -243,7 +247,7 @@ QVariantMap summary(const App &app, bool flathubEnabled) {
     QVariantList origins;
     if (!best.isEmpty()) origins << best;
     for (const auto &o : app.offers)
-        if (o.origin != best && (o.origin == "debian" || flathubEnabled || o.installed)) origins << o.origin;
+        if (o.origin != best && (o.origin != "flathub" || flathubEnabled || o.installed)) origins << o.origin;
     return {{"id", app.id}, {"name", app.name}, {"summary", app.summary}, {"icon", app.icon},
             {"installed", app.installed()}, {"origin", best}, {"origins", origins}};
 }
@@ -260,6 +264,7 @@ QVariantMap details(const App &app, bool flathubEnabled) {
     map.insert({{"description", app.description}, {"developer", app.developer}, {"license", licenseText(app.license)},
                 {"free", free}, {"homepage", app.homepage}, {"screenshots", app.screenshots}, {"offers", offers},
                 {"verified", app.verified},
+                {"windowless", app.offer("sora") && app.desktop.isEmpty()},   // service sans fenêtre : rien à ouvrir
                 {"released", app.released.isValid() ? QLocale(QLocale::French).toString(app.released.date(), "d MMMM yyyy") : QString()}});
     return map;
 }

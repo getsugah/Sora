@@ -48,8 +48,8 @@ Rectangle {
     }
     function openApp(id) { tana.openApp(id); go("app") }
     function openCategory(key) { categoryKey = key; categoryFilter = ""; go("category") }
-    function originTitle(o) { return o === "flathub" ? "Flathub" : o === "debian" ? "Debian" : o === "appimage" ? "AppImage" : o }
-    function originTone(o) { return o === "flathub" ? flathubTone : o === "debian" ? debianTone : appimageTone }
+    function originTitle(o) { return o === "flathub" ? "Flathub" : o === "debian" ? "Debian" : o === "sora" ? "Sora" : o === "appimage" ? "AppImage" : o }
+    function originTone(o) { return o === "flathub" ? flathubTone : o === "debian" ? debianTone : o === "sora" ? S.Theme.accent : appimageTone }
 
     Keys.onPressed: e => {
         if ((e.modifiers & Qt.AltModifier) && e.key === Qt.Key_Left) { back(); e.accepted = true }
@@ -406,7 +406,7 @@ Rectangle {
                                                        "Désinstaller", () => tana.remove(appPage.app.id, appPage.installedOffer ? appPage.installedOffer.origin : ""))
                             }
                             S.Button {
-                                visible: !!appPage.installedOffer || appPage.external
+                                visible: (!!appPage.installedOffer || appPage.external) && !appPage.app.windowless
                                 primary: true; text: "Ouvrir"; implicitWidth: 110
                                 onClicked: tana.launch(appPage.app.id)
                             }
@@ -651,8 +651,8 @@ Rectangle {
                     Dim { y: 30; text: tana.installedSummary; font.pixelSize: S.Theme.fontBody }
                     S.Segmented {
                         anchors.right: parent.right; y: 4; segmentWidth: 78; name: "Origine"
-                        options: ["Toutes", "Flathub", "Debian", "AppImage"]
-                        onActivated: i => root.installedFilter = ["", "flathub", "debian", "appimage"][i]
+                        options: ["Toutes", "Flathub", "Debian", "Sora", "AppImage"]
+                        onActivated: i => root.installedFilter = ["", "flathub", "debian", "sora", "appimage"][i]
                     }
                 }
                 S.Card {

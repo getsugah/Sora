@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Catalogue AppStream du dépôt Sora, lu par Tana. Installé dans /usr/share/swcatalog. -->
+<components version="1.0" origin="sora">
+  <component type="desktop-application">
+    <id>io.github.getsugah.kura</id>
+    <pkgname>kura</pkgname>
+    <name>Kura</name>
+    <summary>Connexions SSH</summary>
+    <description>
+      <p>Kura regroupe les machines, les clés et les mots de passe SSH dans un coffre chiffré.</p>
+      <p>Il fournit des terminaux à onglets, un explorateur de fichiers SFTP et un agent SSH central facultatif.</p>
+    </description>
+    <developer id="io.github.getsugah"><name>Getsugah</name></developer>
+    <project_license>GPL-3.0-or-later</project_license>
+    <url type="homepage">https://github.com/getsugah/kura</url>
+    <icon type="cached" width="128" height="128">kura.png</icon>
+    <categories><category>Network</category><category>RemoteAccess</category><category>System</category></categories>
+    <keywords><keyword>ssh</keyword><keyword>sftp</keyword><keyword>terminal</keyword><keyword>serveur</keyword><keyword>clé</keyword><keyword>coffre</keyword></keywords>
+    <launchable type="desktop-id">io.github.getsugah.kura.desktop</launchable>
+    <screenshots><screenshot type="default"><image type="source">file:///usr/share/sora/catalogue/kura.jpg</image></screenshot></screenshots>
+  </component>
+  <component type="desktop-application">
+    <id>io.github.getsugah.g933ctl</id>
+    <pkgname>g933ctl</pkgname>
+    <name>G933</name>
+    <summary>Réglages du casque Logitech G933</summary>
+    <description>
+      <p>Batterie, retour micro, égaliseur, éclairage, touches G et surround virtuel du casque Logitech G933.</p>
+    </description>
+    <developer id="io.github.getsugah"><name>Getsugah</name></developer>
+    <project_license>GPL-3.0-or-later</project_license>
+    <url type="homepage">https://github.com/getsugah/g933ctl</url>
+    <icon type="cached" width="128" height="128">g933ctl.png</icon>
+    <categories><category>AudioVideo</category><category>Audio</category><category>Settings</category><category>HardwareSettings</category></categories>
+    <keywords><keyword>logitech</keyword><keyword>g933</keyword><keyword>g935</keyword><keyword>casque</keyword><keyword>headset</keyword><keyword>égaliseur</keyword><keyword>surround</keyword></keywords>
+    <launchable type="desktop-id">io.github.getsugah.g933ctl.desktop</launchable>
+    <screenshots><screenshot type="default"><image type="source">file:///usr/share/sora/catalogue/g933ctl.jpg</image></screenshot></screenshots>
+  </component>
+  <component type="desktop-application">
+    <id>io.github.getsugah.gameshift</id>
+    <pkgname>gameshift</pkgname>
+    <name>GameShift</name>
+    <summary>Suivi matériel, mesures et profils GPU</summary>
+    <description>
+      <p>Suivi du processeur et des cartes graphiques, mesures de performances avec Aurelia et profils de réglages pour les cartes AMD Radeon.</p>
+      <p>Version expérimentale.</p>
+    </description>
+    <developer id="io.github.getsugah"><name>Getsugah</name></developer>
+    <project_license>GPL-3.0-or-later</project_license>
+    <url type="homepage">https://github.com/getsugah/gameshift</url>
+    <icon type="cached" width="128" height="128">gameshift.png</icon>
+    <categories><category>System</category><category>Monitor</category></categories>
+    <keywords><keyword>gpu</keyword><keyword>cpu</keyword><keyword>benchmark</keyword><keyword>aurelia</keyword><keyword>radeon</keyword><keyword>température</keyword></keywords>
+    <launchable type="desktop-id">gameshift.desktop</launchable>
+    <screenshots><screenshot type="default"><image type="source">file:///usr/share/sora/catalogue/gameshift.jpg</image></screenshot></screenshots>
+  </component>
+  <component type="desktop-application">
+    <id>io.github.getsugah.coolerdisplay</id>
+    <pkgname>coolerdisplay</pkgname>
+    <name>CoolerDisplay</name>
+    <summary>Afficheur des ventirads Thermalright Digital</summary>
+    <description>
+      <p>Service qui affiche la température, la charge, la fréquence et la puissance du processeur ou de la carte graphique sur l'afficheur des ventirads Thermalright Digital.</p>
+      <p>Réglages dans le navigateur, sur le port 8740, ou avec la commande cdctl.</p>
+      <p>Démarre dès l'installation. Seul le Peerless Assassin 140 Digital a été testé.</p>
+    </description>
+    <developer id="io.github.getsugah"><name>Getsugah</name></developer>
+    <project_license>GPL-3.0-or-later</project_license>
+    <url type="homepage">https://github.com/getsugah/coolerdisplay</url>
+    <icon type="cached" width="128" height="128">coolerdisplay.png</icon>
+    <categories><category>System</category><category>Settings</category><category>HardwareSettings</category></categories>
+    <keywords><keyword>thermalright</keyword><keyword>ventirad</keyword><keyword>peerless</keyword><keyword>assassin</keyword><keyword>afficheur</keyword><keyword>température</keyword></keywords>
+    <screenshots><screenshot type="default"><image type="source">file:///usr/share/sora/catalogue/coolerdisplay.jpg</image></screenshot></screenshots>
+  </component>
+  <component type="desktop-application">
+    <id>io.github.getsugah.rkclock</id>
+    <pkgname>rkclock</pkgname>
+    <name>rkclock</name>
+    <summary>Heure du clavier Royal Kludge S98</summary>
+    <description>
+      <p>Met à l'heure l'écran du clavier Royal Kludge S98 par son récepteur 2,4 GHz.</p>
+      <p>Service sans fenêtre : l'heure est réglée au démarrage, au branchement, puis toutes les heures.</p>
+    </description>
+    <developer id="io.github.getsugah"><name>Getsugah</name></developer>
+    <icon type="cached" width="128" height="128">rkclock.png</icon>
+    <categories><category>Utility</category><category>Settings</category><category>HardwareSettings</category></categories>
+    <keywords><keyword>royal</keyword><keyword>kludge</keyword><keyword>s98</keyword><keyword>clavier</keyword><keyword>horloge</keyword><keyword>heure</keyword></keywords>
+  </component>
+</components>

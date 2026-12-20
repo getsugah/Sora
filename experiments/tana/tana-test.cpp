@@ -100,6 +100,13 @@ private Q_SLOTS:
         app.offers[0].installed = false;
         app.categories << "System";
         QCOMPARE(Catalog::recommended(app, true), QString("debian"));
+        // Dépôt Sora : conseillé, et traité comme un paquet APT.
+        Catalog::App own;
+        own.offers << Catalog::Offer{"sora", {}, {}, {"kura"}, {}, false};
+        QCOMPARE(Catalog::recommended(own, true), QString("sora"));
+        QVERIFY(own.packaged() && own.packaged()->packages == QStringList{"kura"});
+        QCOMPARE(Catalog::summary(own, false)["origins"].toStringList(), QStringList{"sora"});
+        QVERIFY(Catalog::details(own, true)["windowless"].toBool());
         const auto &cats = Catalog::categories();
         QCOMPARE(cats.size(), 7);
         Catalog::App game; game.categories = {"Game", "StrategyGame"};

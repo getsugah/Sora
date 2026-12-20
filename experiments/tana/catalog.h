@@ -11,7 +11,7 @@
 namespace Catalog {
 
 struct Offer {
-    QString origin;      // "flathub" ou "debian"
+    QString origin;      // "flathub", "debian" ou "sora" (dépôt de Sora, paquets Debian aussi)
     QString ref;         // Flatpak : app/ID/arch/branche ; Debian : vide
     QString remote;      // Flatpak : nom du dépôt
     QStringList packages;   // Debian : paquets
@@ -28,6 +28,8 @@ struct App {
     int rank = 0;            // ordre de mise en avant (0 : aucun)
     bool installed() const { for (const auto &o : offers) if (o.installed) return true; return false; }
     const Offer *offer(const QString &origin) const { for (const auto &o : offers) if (o.origin == origin) return &o; return nullptr; }
+    // Offre installée par APT, de Debian ou du dépôt Sora.
+    const Offer *packaged() const { for (const auto &o : offers) if (o.origin != "flathub") return &o; return nullptr; }
 };
 
 struct Data {

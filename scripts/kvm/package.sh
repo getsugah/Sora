@@ -92,6 +92,10 @@ cp experiments/tsutsumi/Tsutsumi.qml "$lib/"
 # Tana : logithèque (PackageKit, Flatpak système, extrepo), paquets .deb ouverts depuis Hako.
 install -m755 "$build/tana/tana" experiments/tana/tana-helper "$lib/"
 cp experiments/tana/Tana.qml "$lib/"
+# Fiches des logiciels du dépôt Sora (docs/DEPOT.md), affichées seulement si le dépôt est configuré.
+install -D -m644 experiments/tana/catalogue/sora.xml "$root/usr/share/swcatalog/xml/sora.xml"
+install -D -m644 -t "$root/usr/share/swcatalog/icons/sora/128x128" experiments/tana/catalogue/icons/*.png
+install -D -m644 -t "$root/usr/share/sora/catalogue" experiments/tana/catalogue/captures/*.jpg
 install -D -m644 experiments/tana/org.sora.tana.policy "$root/usr/share/polkit-1/actions/org.sora.tana.policy"
 # Icônes AppStream de Debian téléchargées avec les listes (les adresses distantes sont souvent périmées).
 install -D -m644 /dev/stdin "$root/etc/apt/apt.conf.d/60sora-appstream-icons" <<'EOT'
@@ -249,7 +253,7 @@ DesktopNames=Sora
 EOT
 cat > "$root/DEBIAN/control" <<'EOT'
 Package: sora-session
-Version: 0.1~preview83
+Version: 0.1~preview84
 Section: x11
 Priority: optional
 Architecture: amd64

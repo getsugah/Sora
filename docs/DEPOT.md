@@ -13,3 +13,9 @@ Empreinte de la clé : `A83266C1914F6A7499D6F9CA3D303B17185F090A`, valable jusqu
 | `scripts/depot/configurer.sh` | à lancer en root sur une machine Sora ; refuse une clé d'une autre empreinte |
 
 Accord permanent de Getsugah (19 décembre 2026) : chaque correctif de Sora testé est publié sans redemander. Ne rien toucher d'autre sur le serveur : le même disque porte Immich.
+
+## Présence dans Tana
+
+Tana n'affiche que les logiciels qui ont une fiche AppStream, et aptly n'en produit pas. Les fiches du dépôt sont donc livrées par `sora-session` : `experiments/tana/catalogue/` (`sora.xml`, icônes de 128 px, captures), installées dans `/usr/share/swcatalog`. Elles ne s'affichent que si `/etc/apt/sources.list.d/sora.sources` existe. La version affichée vient d'APT.
+
+Pour un nouveau logiciel : l'ajouter à la liste de `publier.sh`, puis sa fiche dans `sora.xml` avec son icône, et publier une nouvelle version de `sora-session`. Sans fenêtre (service), ne pas mettre de `launchable` : Tana masque alors « Ouvrir ».

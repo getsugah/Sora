@@ -1187,3 +1187,7 @@ Fichiers : Minato.qml, panel/applications.cpp, panel/desktop.h, panel/main.cpp, 
 ## 19 décembre 2026 — Claude Code, outils sur le dépôt
 
 `scripts/depot/publier.sh` accepte aussi gameshift, coolerdisplay et rkclock. Leurs paquets viennent de ../gameshift/dist, ../coolerdisplay-livraisons et ../rkclock-livraisons. Détails dans STATUS.md.
+
+## 20 décembre 2026 — Claude Code, preview84
+
+Fichiers : experiments/tana (catalogue, catalog.cpp, tana.cpp, Tana.qml), scripts/kvm/package.sh. Publiée avec `scripts/depot/publier.sh`. Détails dans STATUS.md.

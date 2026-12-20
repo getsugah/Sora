@@ -223,13 +223,13 @@ void Tana::openApp(const QString &id) {
     if (!same) { permissions.clear(); permissionsLoading = false; }
     Q_EMIT currentChanged();
     // Versions Debian demandées à APT.
-    if (const auto *o = a->offer("debian"); o && !o->installed) {
-        debian.candidates(o->packages, [this, id, packages = o->packages](QHash<QString, QString> versions) {
+    if (const auto *o = a->packaged(); o && !o->installed) {
+        debian.candidates(o->packages, [this, id, packages = o->packages, origin = o->origin](QHash<QString, QString> versions) {
             if (current.value("id") != id) return;
             auto offers = current["offers"].toList();
             for (auto &v : offers) {
                 auto m = v.toMap();
-                if (m["origin"] == "debian") { m["version"] = versions.value(packages.first()); v = m; }
+                if (m["origin"] == origin) { m["version"] = versions.value(packages.first()); v = m; }
             }
             current["offers"] = offers;
             Q_EMIT currentChanged();
@@ -338,7 +338,7 @@ void Tana::install(const QString &id, const QString &origin) {
     if (!o) return;
     const QString name = a->name;
     const Catalog::Offer offer = *o;
-    enqueue(id, "Installation de « " + name + " »" + (origin == "flathub" ? " (Flathub)" : " (Debian)"), [this, offer, name](Job &job) {
+    enqueue(id, "Installation de « " + name + " »" + (origin == "flathub" ? " (Flathub)" : origin == "sora" ? " (Sora)" : " (Debian)"), [this, offer, name](Job &job) {
         const int jid = job.id;
         const QString done = "« " + name + " » est installée.";
         if (offer.origin == "flathub") {
@@ -437,7 +437,7 @@ void Tana::checkUpdates(bool refresh) {
         // Paquets Debian appartenant à une application installée : une ligne chacune.
         QHash<QString, const Catalog::App *> owner;
         for (const auto &a : data.apps)
-            if (const auto *o = a.offer("debian"); o && o->installed) for (const auto &p : o->packages) owner.insert(p, &a);
+            if (const auto *o = a.packaged(); o && o->installed) for (const auto &p : o->packages) owner.insert(p, &a);
         QList<Debian::Update> system;
         QSet<QString> appRows;
         for (const auto &u : result->debian) {
@@ -447,7 +447,7 @@ void Tana::checkUpdates(bool refresh) {
             if (!a) { system << u; continue; }
             if (appRows.contains(a->id)) continue;
             appRows.insert(a->id);
-            updateRows << QVariantMap{{"name", a->name}, {"icon", a->icon}, {"detail", u.version}, {"origin", "debian"},
+            updateRows << QVariantMap{{"name", a->name}, {"icon", a->icon}, {"detail", u.version}, {"origin", a->packaged()->origin},
                                       {"security", u.security}, {"size", u.size ? size(u.size) : QString()}};
             ++updateCount;
             securityCount += u.security;
