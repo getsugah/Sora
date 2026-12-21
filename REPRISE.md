@@ -1255,3 +1255,10 @@ Fichiers : ../Shinka/src/tuning.rs, src/server.rs, ui (EngineSettings, Choice, S
 ## 21 décembre 2026 — Claude Code, Shinka 0.18.0 publiée
 
 Travail de Codex (0.14.0 à 0.18.0) enregistré tel quel, puis envoyé sur le dépôt APT et sur GitHub. Vérifié : clippy, cargo 30 + 9, api, discussions, files, memory-chat, web, memory.py, yume.py. Essai en machine virtuelle sans relecture du résultat, à la demande de Getsugah, qui teste lui-même. Les tests « live », browser.py et le moteur Shikō n ont pas été lancés.
+
+## 21 décembre 2026 — À FAIRE dans Shinka (demande de Getsugah, après la remise à zéro du quota)
+
+1. Barre de droite tronquée : les valeurs des réglages du moteur et de la vitesse sont coupées (« Compa », « 72 toke », « Processeur 3 »). Capture de Getsugah avec Qwen4 IQ4_XS.
+2. Compactage : il échoue quand le contexte est presque plein (15,0 sur 16k). Le déclencher plus tôt, vers 75 %, pour laisser la place au résumé.
+3. Budget d outils automatique : continuer tant que le travail avance, ne s arrêter que sur une boucle, un contexte presque plein ou un plafond de sécurité élevé ; nombre d outils utilisés affiché discrètement. Pas de profils.
+Le moteur arrêté sur la capture n est pas un défaut : Getsugah l a coupé.
