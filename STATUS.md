@@ -1180,3 +1180,7 @@ Vérifié : cargo 27 + 9, clippy, API, discussions, files, web ; trois modes de 
 ## 21 décembre 2026 — Claude Code, Shinka sur GitHub
 
 À la demande de Getsugah : dépôt public https://github.com/getsugah/Shinka créé avec `gh repo create --public --source . --push`. Seule la branche main, au commit 1feb2e7, est en ligne. Avant l envoi, l historique a été vérifié : aucun mot de passe, aucune clé, aucun e-mail réel. Le projet n a pas de licence. Les 48 fichiers modifiés et non enregistrés sur Kaji ne sont pas en ligne. Copie de travail aussi envoyée sur le PC, dans ~/Dev/Shinka.
+
+## 21 décembre 2026 — Claude Code, Shinka 0.18.0 publiée
+
+Travail de Codex (0.14.0 à 0.18.0) enregistré tel quel, puis envoyé sur le dépôt APT et sur GitHub. Vérifié : clippy, cargo 30 + 9, api, discussions, files, memory-chat, web, memory.py, yume.py. Essai en machine virtuelle sans relecture du résultat, à la demande de Getsugah, qui teste lui-même. Les tests « live », browser.py et le moteur Shikō n ont pas été lancés.
