@@ -1176,3 +1176,7 @@ Demande de Getsugah, dans la barre de droite : quantification, réglages llama.c
 Mesures Qwen4 35B IQ3_XXS sur Kaji (RX 6700 XT, 20 couches avec experts en mémoire, une mesure par cas, tokens/s texte / code) : origine 23,8 / 24,2 ; MTP 1 : 26,1 / 30,7 ; MTP 2 : 23,2 / 34,2 ; MTP 3 : 21,9 / 35,7 ; 26 couches en mémoire et cache d'experts 2 Go : 34,6 / 32,8. Lecture d'un long message : 346, ubatch 2048 : 742, cache d'experts : 265. MTP prend environ 600 Mio sur la carte.
 
 Vérifié : cargo 27 + 9, clippy, API, discussions, files, web ; trois modes de réflexion avec Qwen4 ; options, liste, application et compactage pilotés hors écran ; mise à jour en machine virtuelle. Non vérifié : qualité d'un résumé par un vrai modèle, MTP et cache d'experts ensemble, gpt-oss sans réflexion, RX 7800 XT, message d'erreur d'un réglage trop lourd. Modèle d'essai supprimé.
+
+## 21 décembre 2026 — Claude Code, Shinka sur GitHub
+
+À la demande de Getsugah : dépôt public https://github.com/getsugah/Shinka créé avec `gh repo create --public --source . --push`. Seule la branche main, au commit 1feb2e7, est en ligne. Avant l envoi, l historique a été vérifié : aucun mot de passe, aucune clé, aucun e-mail réel. Le projet n a pas de licence. Les 48 fichiers modifiés et non enregistrés sur Kaji ne sont pas en ligne. Copie de travail aussi envoyée sur le PC, dans ~/Dev/Shinka.

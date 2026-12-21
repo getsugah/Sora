@@ -1247,3 +1247,7 @@ Fichiers : experiments/desktop (Minato.qml, DockGlyph.qml, check.sh), scripts/kv
 ## 20 décembre 2026 — Claude Code, Shinka 0.13.0
 
 Fichiers : ../Shinka/src/tuning.rs, src/server.rs, ui (EngineSettings, Choice, SettingsPanel, ChatPage, Main). Publiée avec `scripts/depot/publier.sh`. Mesures et limites dans STATUS.md.
+
+## 21 décembre 2026 — Claude Code, Shinka sur GitHub
+
+À la demande de Getsugah : dépôt public https://github.com/getsugah/Shinka créé avec `gh repo create --public --source . --push`. Seule la branche main, au commit 1feb2e7, est en ligne. Avant l envoi, l historique a été vérifié : aucun mot de passe, aucune clé, aucun e-mail réel. Le projet n a pas de licence. Les 48 fichiers modifiés et non enregistrés sur Kaji ne sont pas en ligne. Copie de travail aussi envoyée sur le PC, dans ~/Dev/Shinka.
