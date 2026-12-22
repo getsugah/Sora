@@ -1274,3 +1274,11 @@ Retour de Getsugah : la barre de défilement recouvrait les valeurs. Barre de dr
 ## 22 décembre 2026 — Claude Code, Shinka 0.18.3
 
 Mots encore tronqués selon Getsugah : barre de droite passée à 320 px, « Budget des outils » devient « Outils ». `shinka-ui --check` sans avertissement ; non vérifié à l écran. Publiée sur APT et GitHub.
+
+## 22 décembre 2026 — À FAIRE dans Shinka, retour du réglage 32k de Getsugah (Qwen4 IQ3_XXS, RX 7800 XT)
+
+Résultat : 46 tokens/s, 41 en discussion longue, 42 couches, 12 experts en mémoire, VRAM libre min 0,87 Gio, pic RAM 26,9 Gio.
+4. Passage de contexte sans relancer tous les essais : partir du profil existant, recalculer la place du cache KV.
+5. Le réglage n a essayé ni le MTP (draft null) ni la Flash Attention (tous les essais « sans Flash », donc chaque essai Flash a échoué puis s est replié ; à 16k Flash marchait). Lire le journal du moteur sur le PC.
+6. Écran de réglage : le JSON brut et les notes de développeur (KV q4, NUMA, mlock…) sont affichés ; les cacher derrière « Détails ».
+7. Tirage de Qwen sans réflexion (boucles) : tirage plus varié et pénalité de présence automatiques.
