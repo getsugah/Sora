@@ -1266,3 +1266,7 @@ Le moteur arrêté sur la capture n est pas un défaut : Getsugah l a coupé.
 ## 22 décembre 2026 — Claude Code, Shinka 0.18.1
 
 Corrections 1 et 2 de la liste du 21 : `ui/Choice.qml` abrège le libellé et la valeur (150 px au plus) au lieu de déborder ; `ui/ChatPage.qml` compacte aussi dès que le contexte est rempli aux 3/4. Vérifié : `shinka-ui --check` hors écran, sans avertissement (une première version provoquait « recursive rearrange », corrigée). Non vérifié à l écran ni avec un vrai modèle : Getsugah teste. Publiée sur APT et GitHub. Reste : budget d outils automatique, tirage de Qwen sans réflexion.
+
+## 22 décembre 2026 — Claude Code, Shinka 0.18.2
+
+Retour de Getsugah : la barre de défilement recouvrait les valeurs. Barre de droite passée de 268 à 300 px (`ui/ChatPage.qml`), `rightPadding: 12` sur le ScrollView de `ui/SettingsPanel.qml`. Vérifié : `shinka-ui --check` sans avertissement. Non vérifié à l écran. Publiée sur APT et GitHub.
