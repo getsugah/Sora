@@ -1199,3 +1199,7 @@ Corrections 1 et 2 de la liste du 21 : `ui/Choice.qml` abrège le libellé et la
 ## 22 décembre 2026 — Claude Code, Shinka 0.18.2
 
 Retour de Getsugah : la barre de défilement recouvrait les valeurs. Barre de droite passée de 268 à 300 px (`ui/ChatPage.qml`), `rightPadding: 12` sur le ScrollView de `ui/SettingsPanel.qml`. Vérifié : `shinka-ui --check` sans avertissement. Non vérifié à l écran. Publiée sur APT et GitHub.
+
+## 22 décembre 2026 — Claude Code, Shinka 0.18.3
+
+Mots encore tronqués selon Getsugah : barre de droite passée à 320 px, « Budget des outils » devient « Outils ». `shinka-ui --check` sans avertissement ; non vérifié à l écran. Publiée sur APT et GitHub.
