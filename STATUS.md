@@ -1191,3 +1191,7 @@ Travail de Codex (0.14.0 à 0.18.0) enregistré tel quel, puis envoyé sur le d�
 2. Compactage : il échoue quand le contexte est presque plein (15,0 sur 16k). Le déclencher plus tôt, vers 75 %, pour laisser la place au résumé.
 3. Budget d outils automatique : continuer tant que le travail avance, ne s arrêter que sur une boucle, un contexte presque plein ou un plafond de sécurité élevé ; nombre d outils utilisés affiché discrètement. Pas de profils.
 Le moteur arrêté sur la capture n est pas un défaut : Getsugah l a coupé.
+
+## 22 décembre 2026 — Claude Code, Shinka 0.18.1
+
+Corrections 1 et 2 de la liste du 21 : `ui/Choice.qml` abrège le libellé et la valeur (150 px au plus) au lieu de déborder ; `ui/ChatPage.qml` compacte aussi dès que le contexte est rempli aux 3/4. Vérifié : `shinka-ui --check` hors écran, sans avertissement (une première version provoquait « recursive rearrange », corrigée). Non vérifié à l écran ni avec un vrai modèle : Getsugah teste. Publiée sur APT et GitHub. Reste : budget d outils automatique, tirage de Qwen sans réflexion.
