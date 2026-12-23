@@ -31,9 +31,24 @@ class SessionSettings : public QObject {
     Q_PROPERTY(bool numbered READ numbered NOTIFY numberChanged)
     Q_PROPERTY(int number READ number NOTIFY numberChanged)
     Q_PROPERTY(QString error READ error NOTIFY errorChanged)
+    Q_PROPERTY(QVariantMap madoOptions READ madoOptions NOTIFY madoChanged)
     QSettings config{"Sora", "Desktop"};
     Desktop &dock;
     Devices &devices;
+    inline static const QStringList madoSensors{"madoCpu", "madoCpuTemperature", "madoGpu", "madoGpuTemperature", "madoRam"};
+    inline static const QList<int> madoIntervals{1, 2, 5, 10};
+    QVariantMap madoConfig;
+    void saveMado(const QString &key, const QVariant &value) {
+        if (madoConfig.value(key) == value) return;
+        config.setValue("Mado/" + key, value);
+        config.sync();
+        if (config.status() != QSettings::NoError) {
+            report("Impossible d’enregistrer le réglage de Mado.");
+            return;
+        }
+        madoConfig.insert(key, value);
+        emit madoChanged();
+    }
     QString scene = config.value("wallpaper", "night").toString();
     bool clock12 = config.value("twelveHour", false).toBool();
     bool tick = config.value("seconds", false).toBool();
@@ -200,7 +215,12 @@ public:
     QUrl photo() const { return QDir::isAbsolutePath(scene) ? QUrl::fromLocalFile(scene) : QUrl(); }
     bool twelveHour() const { return clock12; }
     bool seconds() const { return tick; }
+    QVariantMap madoOptions() const { return madoConfig; }
     SessionSettings(Desktop &desktop, Devices &hardware) : dock(desktop), devices(hardware) {
+        for (const auto &key : madoSensors)
+            madoConfig.insert(key, config.value("Mado/" + key, true).toBool());
+        const int interval = config.value("Mado/madoInterval", 1).toInt();
+        madoConfig.insert("madoInterval", madoIntervals.contains(interval) ? interval : 1);
         connect(&dock, &Desktop::saveFailed, this, [this] { report("Échec de l’enregistrement du dock."); });
         connect(&shared, &SoraTheme::darkChanged, this, [this] { followToolkits(shared.dark()); notices.setDark(shared.dark()); });
         followToolkits(shared.dark());  // à chaque ouverture : GTK et portail n'étaient réglés qu'à la bascule
@@ -279,6 +299,14 @@ public slots:
         else if (key == "resetDock") dock.resetDock();
         else if (key == "autoHide" && val.isBool()) dock.setAutoHide(val.toBool());
         else if (key == "secondScreen" && val.isString()) { if (!dock.setSecondScreen(val.toString())) report("Réglage non reconnu."); }
+        else if (madoSensors.contains(key)) {
+            if (val.isBool()) saveMado(key, val.toBool());
+            else report("Réglage de Mado non reconnu.");
+        }
+        else if (key == "madoInterval") {
+            if (madoIntervals.contains(val.toInt(-1))) saveMado(key, val.toInt());
+            else report("Fréquence de Mado non reconnue.");
+        }
         else if (key == "defaults") defaults();
         else if (key == "dark" && val.isBool()) shared.setDark(val.toBool());
         else if (key == "profile" && val.isString()) { if (!energy.setProfile(val.toString())) report("Ce profil d’énergie n’est pas disponible."); }
@@ -334,7 +362,7 @@ public slots:
             {"notifications", notices.state()}, {"size", dock.dockSize()}, {"solid", dock.solid()},
             {"indicators", dock.indicators()}, {"secondScreen", dock.secondScreen()}, {"autoHide", dock.autoHide()}, {"hardware", devices.state()}, {"busy", devices.busy() || clock.busy()},
             {"remaining", devices.remaining()}, {"message", clock.message().isEmpty() ? devices.message() : clock.message()}, {"error", problem},
-            {"wallpaperDir", wallpaperDir()}, {"wallpapers", wallpapers()}, {"scenes", scenePreviews()}};
+            {"mado", madoConfig}, {"wallpaperDir", wallpaperDir()}, {"wallpapers", wallpapers()}, {"scenes", scenePreviews()}};
         return QString::fromUtf8(QJsonDocument::fromVariant(snapshot).toJson(QJsonDocument::Compact));
     }
     void CurrentDesktop(int index) {
@@ -345,6 +373,7 @@ public slots:
     }
 signals:
     void appearanceChanged();
+    void madoChanged();
     void numberChanged();
     void errorChanged();
 };

@@ -24,6 +24,8 @@
 #include "controlcenter.h"
 #include "hoshi.h"
 #include "keystate.h"
+#include "mado.h"
+#include "madomonitor.h"
 #include "polkitagent.h"
 #include "volumes.h"
 
@@ -173,6 +175,12 @@ int main(int argc, char **argv) {
             !bus.registerObject("/TrayTest", &tray, QDBusConnection::ExportAllSlots)) return 5;
         if (app.arguments().contains("--selftest") &&
             !bus.registerObject("/DockMenuTest", &dockMenu, QDBusConnection::ExportAllSlots | QDBusConnection::ExportAllProperties)) return 5;
+        Mado mado;
+        MadoMonitor madoMonitor;
+        auto configureMado = [&] { madoMonitor.configure(settings.madoOptions()); };
+        QObject::connect(&settings, &SessionSettings::madoChanged, &madoMonitor, configureMado);
+        configureMado();
+        if (!bus.registerObject("/Mado", &mado, QDBusConnection::ExportAllSlots)) return 5;
         Snap snap;
         if (!bus.registerObject("/Snap", &snap, QDBusConnection::ExportAllSlots | QDBusConnection::ExportAllProperties)) return 5;
         Clipboard clipboard;
@@ -210,6 +218,8 @@ int main(int argc, char **argv) {
             context->setContextProperty("apps", &apps);
             view.engine()->addImageProvider("apps", apps.icons());
             if (kind == "top") {
+                context->setContextProperty("mado", &mado);
+                context->setContextProperty("madoMonitor", &madoMonitor);
                 context->setContextProperty("tray", &tray);
                 view.engine()->addImageProvider("tray", tray.icons());
                 context->setContextProperty("quickStatus", &status);
@@ -220,12 +230,24 @@ int main(int argc, char **argv) {
             if (kind != "top") return;
             // Seuls les îlots reçoivent les clics ; le reste de la barre laisse passer.
             QPointer<QQuickView> top(&view);
-            auto updateMask = [top] {
+            QPointer<QQuickItem> island = view.rootObject()->findChild<QQuickItem *>("madoIsland");
+            auto updateMask = [top, island, &desktop] {
                 if (!top || !top->rootObject()) return;
                 const int width = top->rootObject()->property("rightWidth").toInt();
-                top->setMask(QRegion(16, 10, top->rootObject()->property("leftWidth").toInt(), 36) |
-                             QRegion(top->width()-16-width, 10, width, 36));
+                auto mask = QRegion(16, 10, top->rootObject()->property("leftWidth").toInt(), 36) |
+                            QRegion(top->width()-16-width, 10, width, 36);
+                if (island && island->isVisible() && !desktop.zen()) {
+                    const QRectF bounds(island->x(), island->y(), island->width(), island->height());
+                    mask |= bounds.toAlignedRect();
+                }
+                if (top->mask() != mask) top->setMask(mask);
             };
+            if (island) {
+                for (auto signal : {&QQuickItem::xChanged, &QQuickItem::widthChanged, &QQuickItem::heightChanged,
+                                    &QQuickItem::visibleChanged})
+                    QObject::connect(island.data(), signal, &view, updateMask);
+                QObject::connect(&desktop, &Desktop::zenChanged, &view, updateMask);
+            }
             QObject::connect(&settings, &SessionSettings::appearanceChanged, &view, updateMask);
             QObject::connect(&settings, &SessionSettings::numberChanged, &view, updateMask);
             QObject::connect(&bridge, &Bridge::changed, &view, updateMask);

@@ -1,7 +1,7 @@
 // Les positions correspondent aux onglets des pages. Une recherche peut viser
 // directement un onglet, sans créer de seconde entrée dans le menu.
 var topics = {
-    desktop: ["minato apparence papier peint fond d'écran image opacité transparence îlots barre du haut icônes"],
+    desktop: ["minato apparence papier peint fond d'écran image opacité transparence îlots barre du haut icônes Mado capteurs température processeur CPU carte graphique GPU mémoire RAM rafraîchissement"],
     notifications: ["silence alertes urgentes mako"],
     screens: ["moniteur affichage rotation vrr orientation couleurs multi-écran"],
     sound: ["hibiki audio haut-parleur casque micro sourdine renommer test","pipewire fréquence échantillonnage qualité dépannage relancer hibiki"],

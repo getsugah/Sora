@@ -8,9 +8,8 @@ Item {
     Behavior on opacity { NumberAnimation { duration: 600; easing.type: Easing.InOutCubic } }
     readonly property int rightWidth: status.width
     width: Screen.width
-    // 56 px réservés (zone exclusive) ; le reste, transparent et hors du masque
-    // d'entrée, laisse la place aux infobulles sous les îlots.
-    height: 88
+    // Seuls 56 px sont réservés. Le masque d'entrée suit les îlots.
+    height: 144
     readonly property int extra: (sessionSettings.twelveHour ? 30 : 0) + (sessionSettings.seconds ? 24 : 0)
     property date now: new Date()
     Timer {
@@ -63,6 +62,30 @@ Item {
         Text { x: 47; anchors.verticalCenter: parent.verticalCenter; text: sessionSettings.numbered ? "Sora · " + sessionSettings.number : "Sora"; font.family: "Inter"; font.weight: Font.DemiBold; font.pixelSize: 14; color: S.Theme.text }
         HoverHandler { cursorShape: Qt.PointingHandCursor }
         TapHandler { onTapped: { apps.close(); desktop.overview() } }
+    }
+    Strip {
+        id: center
+        objectName: "madoIsland"
+        readonly property int room: Math.max(0, root.width - 2 * (16 + Math.max(root.leftWidth, root.rightWidth) + 10))
+        property real animatedWidth: island.expanded ? 410 : island.compactWidth
+        visible: (island.active || island.activityOpacity > 0 || island.groups > 0)
+                 && room >= Math.min(176, island.compactWidth)
+        opacity: island.groups > 0 ? 1 : island.activityOpacity
+        enabled: !desktop.zen
+        x: Math.round((root.width - width) / 2)
+        width: Math.min(room, animatedWidth)
+        height: island.panelHeight
+        clip: true
+        Behavior on animatedWidth { NumberAnimation { duration: 260; easing.type: Easing.InOutCubic } }
+        Behavior on height { NumberAnimation { duration: 260; easing.type: Easing.InOutCubic } }
+
+        Mado {
+            id: island
+            anchors.fill: parent
+            activity: mado.activity
+            metrics: madoMonitor.metrics
+            options: sessionSettings.madoOptions
+        }
     }
     Strip {
         id: status

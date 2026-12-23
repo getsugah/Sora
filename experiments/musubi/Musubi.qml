@@ -11,6 +11,7 @@ Rectangle {
     property string page: initialPage
     readonly property var state: centerApi.state
     readonly property var power: state.power || ({})
+    readonly property var mado: state.mado || ({})
     readonly property var notices: state.notifications || ({})
     readonly property var groups: [
         ["home","Accueil","home"], ["desk","Bureau","desktop"], ["devices","Appareils","screen"],
@@ -372,6 +373,22 @@ Rectangle {
                 Toggle { label: "Fond opaque"; key: "solid" }
                 Toggle { label: "Repère des applications ouvertes"; key: "indicators" }
                 S.SettingRow { label: "Réglages du dock"; S.Button { text: "Réinitialiser"; onClicked: root.send("resetDock",true) } }
+            }
+            S.Title { text: "Mado"; visible: root.page === "desktop" && root.mado.madoInterval !== undefined }
+            S.Card {
+                width: parent.width
+                visible: root.page === "desktop" && root.mado.madoInterval !== undefined
+                Toggle { label: "Charge du processeur"; key: "madoCpu"; source: root.mado }
+                Toggle { label: "Température du processeur"; key: "madoCpuTemperature"; source: root.mado }
+                Toggle { label: "Charge de la carte graphique"; key: "madoGpu"; source: root.mado }
+                Toggle { label: "Température de la carte graphique"; key: "madoGpuTemperature"; source: root.mado }
+                Toggle { label: "Occupation de la mémoire vive"; key: "madoRam"; source: root.mado }
+                Choice {
+                    label: "Intervalle de relevé"
+                    description: "Sans capteur sélectionné, seules les activités des applications apparaissent."
+                    key: "madoInterval"; source: root.mado
+                    options: ["1 seconde", "2 secondes", "5 secondes", "10 secondes"]; values: [1,2,5,10]
+                }
             }
             S.Card {
                 width: parent.width; visible: root.page === "notifications"

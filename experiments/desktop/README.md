@@ -104,3 +104,43 @@ Pour tester le retour automatique depuis la racine de Sora, utiliser `bash exper
 Avec plusieurs écrans actifs, choisissez l’écran principal. Dans « Aligner les écrans », choisissez celui à placer à gauche pour une rangée ou en haut pour une colonne. La position des autres écrans est calculée selon leur taille et leur échelle. Après un branchement ou un changement d’échelle, utilisez Actualiser puis réalignez si nécessaire. Le placement libre, la duplication et la réactivation d’un écran éteint restent hors du prototype.
 
 Pour capturer la page avec deux écrans virtuels et l’accueil GTK, lancer `bash experiments/desktop/check.sh "$build" --screens-test` avec le client de développement compilé. Le bus système du client de test est volontairement indisponible.
+
+### Mado
+
+Sur le bus de session, appeler le service `org.sora.Probe`, objet `/Mado`,
+interface `org.sora.Mado1`. Les appels renvoient un booléen.
+
+- `Publish(s appId, s activityId, a{sv} fields) → b` crée l’activité ou remplace
+  tous ses champs et renouvelle sa durée. Les deux identifiants acceptent
+  lettres ASCII, chiffres, point, tiret et soulignement (128 caractères au plus,
+  premier caractère alphanumérique). Employer le nom de la fiche d’application
+  sans `.desktop` pour `appId`.
+- `Close(s appId, s activityId) → b` clôture une activité encore en cours.
+  Publier et clôturer depuis la même connexion D-Bus. L’identité de cette
+  connexion isole les activités même quand deux clients choisissent les mêmes
+  identifiants.
+
+| Champ | Type D-Bus | Valeur |
+| --- | --- | --- |
+| `title` | `s` | Obligatoire, 120 caractères au plus |
+| `description` | `s` | Facultative, 240 caractères au plus |
+| `icon` | `s` | Nom d’icône du thème, facultatif |
+| `progress` | `d` | De 0 à 1 ou −1 pour une progression indéterminée (défaut) |
+| `details` | `as` | Jusqu’à 3 lignes de 120 caractères, visibles au survol |
+| `priority` | `i` | De −100 à 100 (défaut 0) |
+| `ttl` | `u` | De 1 à 300 secondes (défaut 15) |
+
+Une activité expire à la fin de sa durée, même si son client a disparu. Le shell
+affiche la plus prioritaire, puis la plus ancienne à priorité égale. Il accepte
+jusqu’à 8 activités par connexion et 64 pour la session. Si la liste est vide,
+Mado affiche les mesures disponibles. Dans Musubi, `Bureau → Bureau et dock → Mado`
+permet de choisir les mesures et la fréquence. Sans mesure sélectionnée, l’îlot
+apparaît uniquement pendant les activités et le relevé est arrêté. Le relevé GPU utilise les compteurs
+exposés par le pilote DRM de la carte retenue (AMD en priorité) et ses capteurs
+hwmon. Un tiret indique une valeur indisponible.
+
+Compiler la cible `sora-mado-demo` et lancer le binaire dans une session
+Sora. Il passe d’une progression indéterminée à un transfert chiffré, puis
+clôture l’activité. Lancer deux instances avec des priorités différentes pour
+observer l’arbitrage. `sora-mado-demo 10 --expire` laisse l’activité disparaître
+au bout de cinq secondes.

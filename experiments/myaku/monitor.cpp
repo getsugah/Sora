@@ -1,6 +1,7 @@
 // GLib avant Qt : ses en-têtes emploient « signals », mot réservé par Qt.
 #include <gio/gdesktopappinfo.h>
 #include "monitor.h"
+#include "../common/hardwarepaths.h"
 #include <QtEndian>
 #include <QDBusConnection>
 #include <QDBusInterface>
@@ -88,14 +89,6 @@ QString pcieLink(const QString &device) {
     const double gt = speed.split(' ').value(0).toDouble();
     const int gen = gt >= 60 ? 6 : gt >= 30 ? 5 : gt >= 15 ? 4 : gt >= 7 ? 3 : gt >= 4 ? 2 : 1;
     return QString("PCIe %1.0").arg(gen) + (width.isEmpty() || width == "0" ? QString() : QString(" ×%1").arg(width));
-}
-// Capteur hwmon d'un périphérique (premier hwmonN sous le dossier).
-QString hwmonOf(const QString &dir) {
-    for (const QString &base : {dir + "/hwmon", dir}) {
-        const auto entries = QDir(base).entryList({"hwmon*"}, QDir::Dirs);
-        if (!entries.isEmpty()) return base + "/" + entries.first();
-    }
-    return {};
 }
 QString shortVendor(QString v) {
     v.remove(QRegularExpression("\\[.*\\]|,? (Inc|Ltd|Co|Corporation|Corp|Semiconductor|Technology)\\.?", QRegularExpression::CaseInsensitiveOption));
@@ -198,37 +191,13 @@ void Sampler::loadStatic() {
     if (!board.isEmpty()) spec("Carte mère", (vendor.isEmpty() ? QString() : vendor + " ") + board);
     cpuSpecs = specs;
 
-    // Capteurs : température du processeur.
-    for (const QString &h : QDir("/sys/class/hwmon").entryList({"hwmon*"}, QDir::Dirs | QDir::System)) {
-        const QString dir = "/sys/class/hwmon/" + h;
-        const QString name = readLine(dir + "/name");
-        if (name == "k10temp" || name == "zenpower" || name == "coretemp") {
-            QString best = dir + "/temp1_input";
-            for (int i = 1; i < 10; ++i) {
-                const QString label = readLine(dir + QString("/temp%1_label").arg(i));
-                if (label == "Tctl" || label == "Tdie" || label.startsWith("Package id")) { best = dir + QString("/temp%1_input").arg(i); break; }
-            }
-            cpuTempPath = best;
-            break;
-        }
-        if (name == "cpu_thermal" || (name == "acpitz" && cpuTempPath.isEmpty())) cpuTempPath = dir + "/temp1_input";
-    }
-
-    // Carte graphique : la première carte DRM avec un périphérique (amdgpu de préférence).
-    for (const QString &card : QDir("/sys/class/drm").entryList({"card*"}, QDir::Dirs | QDir::System)) {
-        if (card.contains('-')) continue;
-        const QString device = QFileInfo("/sys/class/drm/" + card + "/device").canonicalFilePath();
-        if (device.isEmpty()) continue;
-        const QString driver = QFileInfo(device + "/driver").canonicalFilePath().section('/', -1);
-        if (gpuDevice.isEmpty() || driver == "amdgpu") {
-            gpuDevice = device;
-            gpuDriver = driver;
-            if (driver == "amdgpu") break;
-        }
-    }
+    cpuTempPath = HardwarePaths::cpuTemperature(true);
+    const auto gpu = HardwarePaths::graphicsDevice();
+    gpuDevice = gpu.path;
+    gpuDriver = gpu.driver;
     if (!gpuDevice.isEmpty()) {
         gpuAmd = gpuDriver == "amdgpu";
-        gpuHwmon = hwmonOf(gpuDevice);
+        gpuHwmon = HardwarePaths::hwmonOf(gpuDevice);
         vramTotal = readNumber(gpuDevice + "/mem_info_vram_total");
         // Nom commercial par le pilote, sinon base PCI d'udev (« Navi 32 [Radeon RX 7700 XT / 7800 XT] »).
 #ifdef MYAKU_AMDGPU
@@ -406,8 +375,8 @@ void Sampler::scanDisks() {
         d.mounts = shown.join(", ");
         // Température : hwmon du contrôleur NVMe ou drivetemp pour SATA.
         const QString device = QFileInfo(sys + "/device").canonicalFilePath();
-        QString hw = hwmonOf(device);
-        if (hw.isEmpty() && dev.startsWith("nvme")) hw = hwmonOf(QFileInfo(device).path());
+        QString hw = HardwarePaths::hwmonOf(device);
+        if (hw.isEmpty() && dev.startsWith("nvme")) hw = HardwarePaths::hwmonOf(QFileInfo(device).path());
         d.tempPath = hw.isEmpty() ? QString() : hw + "/temp1_input";
         d.tempLimit = hw.isEmpty() ? 0 : qMax(readNumber(hw + "/temp1_max", 0), readNumber(hw + "/temp1_crit", 0)) / 1000.0;
         if (d.tempLimit <= 0 || d.tempLimit > 120) d.tempLimit = 0;
