@@ -31,7 +31,7 @@ Type=Application
 Name=Shell Sora
 Exec=/usr/lib/sora/sora-probe
 NoDisplay=true
-X-KDE-Wayland-Interfaces=org_kde_plasma_window_management
+X-KDE-Wayland-Interfaces=org_kde_plasma_window_management,org_kde_kwin_keystate
 EOT
 cp -r experiments/overview/{metadata.json,contents} "$effect/"
 cp experiments/desktop/*.qml experiments/desktop/launcher.js experiments/panel/windows.js design/maquettes/Landscape.qml \
@@ -253,7 +253,7 @@ DesktopNames=Sora
 EOT
 cat > "$root/DEBIAN/control" <<'EOT'
 Package: sora-session
-Version: 0.1~preview88
+Version: 0.1~preview90
 Section: x11
 Priority: optional
 Architecture: amd64

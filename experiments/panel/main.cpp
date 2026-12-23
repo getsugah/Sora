@@ -23,6 +23,7 @@
 #include "clipboard.h"
 #include "controlcenter.h"
 #include "hoshi.h"
+#include "keystate.h"
 #include "polkitagent.h"
 #include "volumes.h"
 
@@ -97,6 +98,18 @@ public slots:
     void toggle() { desktop.toggleZen(); }
 };
 
+class VolumeControl : public QObject {
+    Q_OBJECT
+    Q_CLASSINFO("D-Bus Interface", "org.sora.Volume")
+    QuickStatus &status;
+public:
+    explicit VolumeControl(QuickStatus &s) : status(s) {}
+public slots:
+    void increase() { status.adjust(1); }
+    void decrease() { status.adjust(-1); }
+    void toggleMute() { status.adjust(0); }
+};
+
 // Appelé par l'effet soraoverview à l'ouverture et à la fermeture de la vue des fenêtres.
 class OverviewControl : public QObject {
     Q_OBJECT
@@ -146,6 +159,8 @@ int main(int argc, char **argv) {
         if (app.arguments().contains("--selftest") &&
             !bus.registerObject("/Test", &desktop, QDBusConnection::ExportAllInvokables | QDBusConnection::ExportAllProperties)) return 5;
         QuickStatus status(desktop.nativeSession());
+        VolumeControl volumeControl(status);
+        if (!bus.registerObject("/Volume", &volumeControl, QDBusConnection::ExportAllSlots)) return 5;
         AudioDevices audio;
         ControlCenter control(settings, devices);
         if (!bus.registerObject("/ControlCenter", &control, QDBusConnection::ExportAllSlots)) return 5;
@@ -221,6 +236,41 @@ int main(int argc, char **argv) {
         };
         Outputs outputs(desktop, bridge, path, before, after);
         if (!outputs.start()) return 4;
+        QQuickView osd;
+        prepare(osd);
+        osd.setColor(Qt::transparent);
+        osd.setFlag(Qt::WindowTransparentForInput);
+        auto osdLayer = W::get(&osd);
+        osdLayer->setScope("utility");
+        osdLayer->setLayer(W::LayerOverlay);
+        osdLayer->setAnchors(W::AnchorBottom);
+        osdLayer->setMargins(QMargins(0, 0, 0, 96));
+        osdLayer->setExclusiveZone(-1);
+        osdLayer->setKeyboardInteractivity(W::KeyboardInteractivityNone);
+        osd.setSource(QUrl::fromLocalFile(path + "StatusOsd.qml"));
+        QTimer osdExpiry;
+        osdExpiry.setSingleShot(true);
+        QObject::connect(&osdExpiry, &QTimer::timeout, &osd, &QQuickView::hide);
+        auto showOsd = [&](const QString &label, const QString &indicator, int level, bool muted) {
+            auto *card = osd.rootObject();
+            if (!card) return;
+            card->setProperty("label", label);
+            card->setProperty("indicator", indicator);
+            card->setProperty("level", level);
+            card->setProperty("muted", muted);
+            outputs.place(osd);
+            osd.show();
+            osdExpiry.start(1150);
+        };
+        QObject::connect(&status, &QuickStatus::volumeAdjusted, &osd, [&](int level, bool muted) {
+            showOsd(QStringLiteral("Volume"), {}, level, muted);
+        });
+        KeyState keyState;
+        QObject::connect(&keyState, &KeyState::lockChanged, &osd, [&](bool numeric, bool locked) {
+            const auto key = numeric ? QStringLiteral("Verr. Num") : QStringLiteral("Verr. Maj");
+            showOsd(key + (locked ? QStringLiteral(" activé") : QStringLiteral(" désactivé")),
+                    numeric ? QStringLiteral("123") : QStringLiteral("A"), -1, false);
+        });
         if (app.arguments().contains("--selftest") &&
             !bus.registerObject("/OutputTest", &outputs, QDBusConnection::ExportAllSlots)) return 5;
         // Écran principal changé dans la page Écrans : relire la priorité KScreen.

@@ -1219,3 +1219,19 @@ Point 5 de la liste : base des réglages du PC lue en lecture seule (run 3, cont
 ## 22 décembre 2026 — Claude Code, Shinka 0.18.5
 
 Demande de Getsugah après une analyse de optimizer.rs par Qwen4 (numéros de ligne comptés à la main, écarts jusqu à 22) : `read_file` (`ui/files.h`) préfixe chaque ligne par « numéro<TAB> », la description de l outil le dit, dernière ligne vide d un fichier retirée. Nouveau `ui/TextMenu.qml` : clic droit sur un message (copier, copier le message, tout sélectionner) et dans la saisie (couper, coller). Trouvé en testant : `tests/discussions.sh` échouait une fois sur deux, aussi sans ces changements ; le cache de `ui/discussions.h` comparait la date en millisecondes, il compare maintenant inode, date en nanosecondes et taille. Vérifié : files, memory-chat, web, api, discussions 6 fois sur 6, `shinka-ui --check` sans erreur. Non vérifié à l écran : le menu du clic droit. Publiée sur APT et GitHub.
+
+## 22 décembre 2026 — Preview89, OSD et touches multimédias
+
+Le shell affiche le volume, la sourdine et les états de Verr. Maj et Verr. Num. KWin route les touches du G933 vers la sortie active par le shell. Tests de compilation, QML, états et audio simulé réussis. Le DEB local est construit à partir de preview88 et vérifié. Affichage sur Sora et publication APT en attente.
+
+Preview89 publiée à la demande de Getsugah. Le script du dépôt a vérifié la signature de l’index et le SHA-256 du DEB servi. La version 0.1~preview89 est visible dans `sora/trixie/main` pour amd64.
+
+## 22 décembre 2026 — Preview90, presse-papiers
+
+Correction du retour d’une ancienne copie après une sélection devenue vide. Les captures asynchrones d’offres remplacées sont ignorées. Régression reproduite avec l’ancien code et contrôlée avec le correctif sous KWin isolé. Le problème signalé au premier Ctrl+C après clic reste à confirmer dans les applications concernées. DEB local vérifié, publication et test sur Sora en attente.
+
+Preview90 publiée sur APT à la demande de Getsugah. Le paquet est présent dans `sora/trixie/main` amd64. La signature et le SHA-256 servi ont été vérifiés. Les prochains correctifs Sora testés suivent ce même circuit.
+
+## 23 décembre 2026 — Claude Code, presse-papiers validé sur le PC
+
+Le bug persistait parce que la session du PC exécutait encore le shell lancé le 22 à 16 h 42, avant l installation de preview90 (`/proc/<pid>/exe` marqué « deleted »). Après redémarrage, shell lancé le 23 à 09 h 12 : Getsugah confirme que le test Firefox → Kotoba « semble concluant ». Correctif de Codex dans `experiments/panel/clipboard.{cpp,h}` toujours non enregistré dans Git, avec l OSD en cours ; rien commité par Claude pour ne pas mélanger ces travaux.

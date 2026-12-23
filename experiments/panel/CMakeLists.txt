@@ -15,7 +15,10 @@ find_package(PkgConfig REQUIRED)
 pkg_check_modules(GIO REQUIRED IMPORTED_TARGET gio-unix-2.0)
 add_executable(sora-probe main.cpp ../common/soratheme.h ../common/volumes.cpp ../common/volumes.h status.h desktop.h devices.cpp devices.h connections.cpp connections.h settings.h applications.cpp applications.h windowtracker.h audiodevices.h power.h preferences.h outputs.h dockmenu.h tray.h snap.h controlcenter.h hoshi.cpp hoshi.h hoshicalc.h clipboard.cpp clipboard.h polkitagent.cpp polkitagent.h toolkits.cpp toolkits.h)
 # Presse-papiers suivi sans focus (wlr-data-control, accordé par KWin sans autorisation).
-qt6_generate_wayland_protocol_client_sources(sora-probe FILES ${CMAKE_CURRENT_SOURCE_DIR}/protocols/wlr-data-control-unstable-v1.xml)
+qt6_generate_wayland_protocol_client_sources(sora-probe FILES
+    ${CMAKE_CURRENT_SOURCE_DIR}/protocols/wlr-data-control-unstable-v1.xml
+    ${CMAKE_CURRENT_SOURCE_DIR}/protocols/keystate.xml)
+target_sources(sora-probe PRIVATE keystate.h)
 target_include_directories(sora-probe PRIVATE ../common)
 target_compile_definitions(sora-probe PRIVATE SORA_UI_DIR="${SORA_UI_IMPORT_DIR}")
 target_link_libraries(sora-probe PRIVATE Qt6::Concurrent PkgConfig::GIO Qt6::Quick Qt6::DBus Qt6::Network LayerShellQt::Interface Plasma::KWaylandClient KF6::IdleTime Qt6::WaylandClient PolkitQt6-1::Agent)

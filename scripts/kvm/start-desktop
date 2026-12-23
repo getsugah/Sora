@@ -37,6 +37,10 @@ done
 scripts=(launcher)
 [[ $native == true ]] || scripts+=(windows)
 logger -t sora-session "suivi natif des fenêtres : $native" 2>/dev/null || true
+# Le raccourci provisoire du G933 peut rester installé dans le profil.
+if [[ $(qdbus6 org.kde.KWin /Scripting org.kde.kwin.Scripting.isScriptLoaded sora-volume-keys) == true ]]; then
+    qdbus6 org.kde.KWin /Scripting org.kde.kwin.Scripting.unloadScript sora-volume-keys >/dev/null || true
+fi
 for name in "${scripts[@]}"; do
     id=$(qdbus6 org.kde.KWin /Scripting org.kde.kwin.Scripting.loadScript "/usr/lib/sora/$name.js" "sora-$name")
     qdbus6 org.kde.KWin "/Scripting/Script$id" org.kde.kwin.Script.run

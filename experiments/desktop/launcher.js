@@ -45,3 +45,12 @@ registerShortcut("SoraCapture", "Sora — Capture d'écran", "Print", function()
 registerShortcut("SoraMyaku", "Sora — Moniteur système (Myaku)", "Ctrl+Shift+Escape", function() {
     callDBus("org.sora.Myaku", "/Myaku", "org.sora.Myaku", "Activate");
 });
+
+function registerVolumeShortcut(id, label, key, method) {
+    registerShortcut(id, label, key, function() {
+        callDBus("org.sora.Probe", "/Volume", "org.sora.Volume", method);
+    });
+}
+registerVolumeShortcut("SoraVolumeUp", "Sora — Monter le volume", "Volume Up", "increase");
+registerVolumeShortcut("SoraVolumeDown", "Sora — Baisser le volume", "Volume Down", "decrease");
+registerVolumeShortcut("SoraVolumeMute", "Sora — Couper le son", "Volume Mute", "toggleMute");

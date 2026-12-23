@@ -1092,6 +1092,11 @@ if [[ -x "$HOME/sora-pointer" ]] && command -v wl-copy >/dev/null; then
     # Marque des gestionnaires de mots de passe (KeePassXC…) : jamais retenu.
     printf secret | wl-copy --type x-kde-passwordManagerHint; sleep .6
     if clip | grep -q '"text":"secret"'; then echo "presse-papiers : secret enregistré" >&2; exit 1; fi
+    pkill -x wl-copy; sleep .4
+    if wl-paste --list-types >/dev/null 2>&1; then
+        echo "presse-papiers : une ancienne copie a remplacé la sélection protégée" >&2
+        exit 1
+    fi
     qdbus6 org.sora.Probe /Clipboard org.sora.Clipboard.setPaused true
     wl-copy "Pendant la pause"; sleep .6
     if clip | grep -q "Pendant la pause"; then echo "presse-papiers : enregistré pendant la pause" >&2; exit 1; fi

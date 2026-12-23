@@ -1290,3 +1290,24 @@ Point 5 de la liste : base des réglages du PC lue en lecture seule (run 3, cont
 ## 22 décembre 2026 — Claude Code, Shinka 0.18.5
 
 Demande de Getsugah après une analyse de optimizer.rs par Qwen4 (numéros de ligne comptés à la main, écarts jusqu à 22) : `read_file` (`ui/files.h`) préfixe chaque ligne par « numéro<TAB> », la description de l outil le dit, dernière ligne vide d un fichier retirée. Nouveau `ui/TextMenu.qml` : clic droit sur un message (copier, copier le message, tout sélectionner) et dans la saisie (couper, coller). Trouvé en testant : `tests/discussions.sh` échouait une fois sur deux, aussi sans ces changements ; le cache de `ui/discussions.h` comparait la date en millisecondes, il compare maintenant inode, date en nanosecondes et taille. Vérifié : files, memory-chat, web, api, discussions 6 fois sur 6, `shinka-ui --check` sans erreur. Non vérifié à l écran : le menu du clic droit. Publiée sur APT et GitHub.
+
+## 22 décembre 2026 — OSD et commandes du volume
+
+- OSD Sora pour le niveau de la sortie active, la sourdine, Verr. Maj et Verr. Num. Les touches multimédias appellent le même réglage que le panneau. Le protocole Wayland de KWin fournit l’état des verrous sans capturer leurs touches. Le démarrage de la session remplace le script provisoire du G933 lorsqu’il est chargé.
+- Sources : `experiments/desktop/{StatusOsd.qml,launcher.js}`, `experiments/panel/{main.cpp,status.h,keystate.h,CMakeLists.txt,protocols/keystate.xml}`, `scripts/kvm/{start-desktop,package.sh}`.
+- Compilation incrémentale de `sora-probe`, qmllint, syntaxe JavaScript et Bash, création Qt hors écran, transitions Maj/Num et retour de volume/sourdine avec le faux wpctl réussis. L’affichage sur Sora et les touches physiques restent à valider après installation.
+- `sora-session 0.1~preview89` construit à partir du DEB preview88 validé avec le nouveau shell, les QML et scripts concernés et la déclaration Wayland. L’extraction et les empreintes des fichiers confirment cinq modifications de contenu. Dépendances identiques. Paquet local dans `dist/preview89/`. Aucun commit ni publication.
+
+Publication APT de preview89 autorisée et réalisée avec `scripts/depot/publier.sh`. Clé Sora contrôlée, signature et SHA-256 du DEB servi vérifiés. La validation graphique reste à faire lors de la prochaine session Sora après mise à jour.
+
+## 22 décembre 2026 — Preview90, ancienne copie restaurée
+
+Signalement sur Sora après passage à une autre fenêtre par clic. La fenêtre active et l’éventuel premier Ctrl+C perdu restent à confirmer en session physique. Défaut du presse-papiers reproduit sous KWin isolé : après une sélection de type non pris en charge puis la disparition de son propriétaire, l’ancien texte est republié avec preview89. Le correctif dans `experiments/panel/clipboard.{h,cpp}` ne conserve que la sélection courante, ignore les lectures asynchrones d’offres remplacées et attend 120 ms avant une restitution si la sélection reste vide. La pause efface la copie de secours. Un contrôle de la sélection protégée a été ajouté à `experiments/desktop/check.sh`.
+
+Compilation incrémentale de `sora-probe` réussie. Banc Wayland isolé sans simulation de clic : copie maintenue après départ de son propriétaire, absence de retour de l’ancienne après une offre opaque ou protégée, copie suivante intacte. Deux passages corrigés réussis, échec de l’ancien code confirmé. Syntaxe Bash et `git diff --check` valides. DEB local construit à partir de preview89. Seul `sora-probe` change dans sa charge utile. Aucun commit ni publication.
+
+La preview90 a été publiée avec `scripts/depot/publier.sh`. L’index APT signé et le SHA-256 du DEB distribué ont été relus. Getsugah confirme la publication des correctifs Sora après validation du paquet.
+
+## 23 décembre 2026 — Claude Code, presse-papiers validé sur le PC
+
+Le bug persistait parce que la session du PC exécutait encore le shell lancé le 22 à 16 h 42, avant l installation de preview90 (`/proc/<pid>/exe` marqué « deleted »). Après redémarrage, shell lancé le 23 à 09 h 12 : Getsugah confirme que le test Firefox → Kotoba « semble concluant ». Correctif de Codex dans `experiments/panel/clipboard.{cpp,h}` toujours non enregistré dans Git, avec l OSD en cours ; rien commité par Claude pour ne pas mélanger ces travaux.

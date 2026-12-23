@@ -21,7 +21,7 @@ class QuickStatus : public QObject {
     QProcess audio;
     QTimer poll, timeout;
     QQueue<QStringList> commands;
-    bool reading = false, silent = false;
+    bool reading = false, silent = false, volumeFeedback = false;
     int level = -1;
     QString link, icon, charge;
 
@@ -104,7 +104,7 @@ public:
         audio.setProcessEnvironment(env);
         connect(&audio,&QProcess::errorOccurred,this,[this](QProcess::ProcessError e) {
             if (e == QProcess::FailedToStart) {
-                timeout.stop(); commands.clear(); level = -1; emit changed();
+                timeout.stop(); commands.clear(); level = -1; volumeFeedback = false; emit changed();
             }
         });
         connect(&audio,&QProcess::finished,this,[this](int code,QProcess::ExitStatus) {
@@ -116,6 +116,10 @@ public:
                 level = !code && match.hasMatch() ? qRound(100*match.captured(1).toDouble()) : -1;
                 silent = level >= 0 && out.contains("MUTED");
                 emit changed();
+                if (volumeFeedback && commands.isEmpty()) {
+                    volumeFeedback = false;
+                    if (level >= 0) emit volumeAdjusted(level, silent);
+                }
             }
             next();
         });
@@ -150,6 +154,7 @@ public:
     }
     Q_INVOKABLE void adjust(int direction) {
         if (!native || level < 0 || commands.size()>10) return;
+        volumeFeedback = true;
         if (direction==0) commands.enqueue({"set-mute","@DEFAULT_AUDIO_SINK@","toggle"});
         else commands.enqueue({"set-volume","-l","1.0","@DEFAULT_AUDIO_SINK@",direction>0?"5%+":"5%-"});
         commands.enqueue({"get-volume","@DEFAULT_AUDIO_SINK@"});
@@ -157,4 +162,5 @@ public:
     }
 signals:
     void changed();
+    void volumeAdjusted(int level, bool muted);
 };
