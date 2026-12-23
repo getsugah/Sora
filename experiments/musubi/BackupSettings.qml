@@ -15,8 +15,14 @@ Column {
     readonly property string location: options.find(o => o.value === current)?.label || current
     readonly property var restore: items.restore_all || ({})
     readonly property var copies: items.snapshots || ({})
+    readonly property var system: items.system_snapshots || ({})
+    readonly property var systemRows: system.rows || []
+    readonly property var previous: items.previous_systems || ({})
+    property bool allSnapshots: false
     Component.onCompleted: backupApi.refresh()
-    function ask(key,value,title,description,button) {
+    function ask(key,value,title,description,button,input) {
+        dialog.input = !!input
+        note.text = ""
         dialog.key = key
         dialog.value = value
         dialog.title = title
@@ -47,7 +53,7 @@ Column {
     Flow {
         width: parent.width; spacing: 8
         PageTabs {
-            model: ["Sauvegarder","Restaurer","Options"]
+            model: ["Sauvegarder","Restaurer","Instantanés","Options"]
             current: view.tab
             onSelected: position => view.tab = position
         }
@@ -169,6 +175,107 @@ Column {
     }
     Column {
         visible: view.tab === 2; width: parent.width; spacing: 12
+        Item {
+            width: parent.width; height: 36
+            S.Title { anchors.verticalCenter: parent.verticalCenter; text: "Instantanés du système" }
+            S.Button {
+                anchors.right: parent.right
+                text: "Créer un instantané…"; enabled: !!view.items.create_snapshot?.available && !backupApi.busy
+                onClicked: view.ask("create_snapshot","","Créer un instantané",
+                    "État actuel du système, hors dossiers personnels. Les 10 plus récents créés ici sont gardés.","Créer",true)
+            }
+        }
+        S.Label {
+            width: parent.width; wrapMode: Text.Wrap; textFormat: Text.PlainText
+            text: view.system.reason || view.system.detail || "Lecture des instantanés…"
+            color: view.system.health === "warning" ? S.Theme.warning : S.Theme.text
+        }
+        S.Card {
+            width: parent.width; visible: view.systemRows.length > 0
+            Repeater {
+                model: view.allSnapshots ? view.systemRows : view.systemRows.slice(0,8)
+                Item {
+                    id: snap
+                    required property var modelData
+                    required property int index
+                    readonly property var restoreAction: modelData.action?.item === "restore_snapshot" ? modelData.action : null
+                    width: parent.width; height: Math.max(60,snapLines.height+22)
+                    Rectangle { visible: snap.index > 0; x: 16; width: parent.width - 32; height: 1; color: S.Theme.line }
+                    Column {
+                        id: snapLines
+                        x: 16; width: snapButtons.x - 28; anchors.verticalCenter: parent.verticalCenter; spacing: 4
+                        S.Label { width: parent.width; text: snap.modelData.title; textFormat: Text.PlainText; elide: Text.ElideRight }
+                        S.Caption { width: parent.width; text: snap.modelData.subtitle || ""; textFormat: Text.PlainText; wrapMode: Text.Wrap }
+                    }
+                    Row {
+                        id: snapButtons
+                        anchors.right: parent.right; anchors.rightMargin: 16; anchors.verticalCenter: parent.verticalCenter
+                        spacing: 8; enabled: !backupApi.busy
+                        S.Button {
+                            text: "Supprimer"
+                            onClicked: view.ask("delete_snapshot",snap.modelData.value,"Supprimer cet instantané ?",
+                                snap.modelData.title + " · " + snap.modelData.subtitle,"Supprimer")
+                        }
+                        S.Button {
+                            visible: !!snap.restoreAction; text: "Restaurer"
+                            onClicked: view.ask("restore_snapshot",snap.restoreAction.value,"Revenir à cet instantané ?",
+                                snap.modelData.title + " · " + snap.modelData.subtitle +
+                                "\n\nLe système reviendra dans cet état au prochain redémarrage. Les dossiers personnels ne changent pas. Le système actuel reste disponible dans Anciens systèmes.","Restaurer")
+                        }
+                    }
+                }
+            }
+        }
+        S.Button {
+            visible: !view.allSnapshots && view.systemRows.length > 8
+            text: "Afficher les " + view.systemRows.length + " instantanés"
+            onClicked: view.allSnapshots = true
+        }
+        S.Title { text: "Anciens systèmes"; visible: !!view.previous.rows?.length }
+        S.Card {
+            width: parent.width; visible: !!view.previous.rows?.length
+            Repeater {
+                model: view.previous.rows || []
+                Item {
+                    id: old
+                    required property var modelData
+                    required property int index
+                    width: parent.width; height: Math.max(60,oldLines.height+22)
+                    Rectangle { visible: old.index > 0; x: 16; width: parent.width - 32; height: 1; color: S.Theme.line }
+                    Column {
+                        id: oldLines
+                        x: 16; width: forget.x - 28; anchors.verticalCenter: parent.verticalCenter; spacing: 4
+                        S.Label { width: parent.width; text: old.modelData.title; textFormat: Text.PlainText; wrapMode: Text.Wrap }
+                        S.Caption { width: parent.width; text: old.modelData.subtitle || ""; visible: !!text; textFormat: Text.PlainText; wrapMode: Text.Wrap }
+                    }
+                    S.Button {
+                        id: forget
+                        anchors.right: parent.right; anchors.rightMargin: 16; anchors.verticalCenter: parent.verticalCenter
+                        visible: old.modelData.action?.item === "forget_system"
+                        text: "Supprimer"; enabled: !backupApi.busy
+                        onClicked: view.ask("forget_system",old.modelData.action.value,"Supprimer cet ancien système ?",
+                            old.modelData.title + "\n\nIl ne sera plus possible d’y revenir.","Supprimer")
+                    }
+                }
+            }
+        }
+        S.Caption {
+            width: parent.width; wrapMode: Text.Wrap; textFormat: Text.PlainText
+            text: view.previous.detail || ""; visible: !!view.previous.rows?.length
+        }
+        S.Title { text: "Instantanés automatiques" }
+        S.Card {
+            width: parent.width
+            Toggle { key: "snapshot_apt"; title: "Avant et après chaque mise à jour"; note: "Instantanés pris à chaque installation ou mise à jour de paquets." }
+            Toggle { key: "snapshot_timeline"; title: "Instantanés réguliers du système"; note: "Toutes les heures ; gardés 6 heures, 7 jours et 4 semaines." }
+            Toggle {
+                key: "home_timeline"; title: "Instantanés des dossiers personnels"
+                note: "Chaque jour ; gardés 7 jours et 4 semaines" + (info.detail ? " · " + info.detail : "") + "."
+            }
+        }
+    }
+    Column {
+        visible: view.tab === 3; width: parent.width; spacing: 12
         S.Title { text: "Conservation" }
         S.Card {
             width: parent.width
@@ -208,12 +315,20 @@ Column {
         property string value
         property string description
         property string button
+        property bool input
         parent: T.Overlay.overlay
         modal: true; focus: true; width: 468
-        onAccepted: backupApi.apply(key,value)
+        onAccepted: backupApi.apply(key,input ? note.text : value)
+        onOpened: if (input) note.input.forceActiveFocus()
         contentItem: Column {
             spacing: 16
             S.Label { width: parent.width; text: dialog.description; wrapMode: Text.Wrap; textFormat: Text.PlainText }
+            S.TextField {
+                id: note
+                visible: dialog.input; width: parent.width; placeholder: "Description (facultative)"
+                input.maximumLength: 80
+                onAccepted: dialog.accept()
+            }
             Row {
                 anchors.right: parent.right; spacing: 10
                 S.Button { text: "Annuler"; onClicked: dialog.reject() }

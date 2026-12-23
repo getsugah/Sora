@@ -159,7 +159,8 @@ fi
 if [[ $rootfs == btrfs ]] && $snapshots; then
     say "Instantanés Btrfs (Snapper)"
     apt-get install -y --no-install-recommends --no-install-suggests btrfs-progs snapper
-    install -m755 "$here/sora-instantanes" /usr/sbin/sora-instantanes
+    # Fourni par sora-session depuis la preview93 ; copie à côté du script pour les paquets plus anciens.
+    [[ -x /usr/sbin/sora-instantanes ]] || install -m755 "$here/sora-instantanes" /usr/sbin/sora-instantanes
     cat >/etc/systemd/system/sora-instantanes.service <<'EOT'
 [Unit]
 Description=Sora : fin du passage des dossiers personnels dans @home

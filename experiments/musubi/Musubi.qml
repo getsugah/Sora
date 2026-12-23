@@ -44,7 +44,7 @@ Rectangle {
         ["system","services","Services","tool","Système, session et démarrage automatique"],
         ["care","mamori","Santé et mises à jour","refresh","Diagnostic, mémoire, TRIM et nettoyage"],
         ["care","kudo","Pilotes et micrologiciels","tool","Matériel, microcode, OpenCL, ROCm et sources"],
-        ["care","kaeru","Sauvegarde","drive","Copies automatiques et restauration"],
+        ["care","kaeru","Sauvegarde","drive","Copies, instantanés et restauration"],
         ["tools","profiles","Profils d’utilisation","star","Plusieurs réglages appliqués en une fois"],
         ["tools","history","Historique des modifications","list","Consulter et annuler"],
         ["tools","modules","Modules","grid","Installer, masquer ou désinstaller"],

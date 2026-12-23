@@ -49,7 +49,30 @@ public:
             }
             return {};
         }
+        if (id == "restore_snapshot" || id == "delete_snapshot" || id == "forget_system") {
+            const auto list = items.value(id == "forget_system" ? "previous_systems" : "system_snapshots").toMap();
+            if (!list.value("available").toBool() || value.isEmpty()) return {};
+            for (const auto &entry : list.value("rows").toList()) {
+                const auto row = entry.toMap();
+                auto actions = row.value("more").toList();
+                actions.prepend(row.value("action"));
+                for (const auto &a : actions) {
+                    const auto action = a.toMap();
+                    if (action.value("item") == id && action.value("value") == value)
+                        return {"run","kaeru",id,value};
+                }
+            }
+            return {};
+        }
         if (!info.value("available").toBool()) return {};
+        if (id == "create_snapshot") {
+            value = value.simplified();
+            if (value.size() > 80 || value.startsWith('-')) return {};
+            return {"run","kaeru",id,value};
+        }
+        if ((id == "snapshot_timeline" || id == "snapshot_apt" || id == "home_timeline")
+            && value == (info.value("value").toBool() ? "off" : "on"))
+            return {"set","kaeru",id,value};
         if (id == "destination") {
             for (const auto &v : info.value("options").toList())
                 if (value.startsWith("uuid:") && v.toMap().value("value") == value)
@@ -81,7 +104,8 @@ public:
             return;
         }
         status.clear();
-        feedback = id == "backup_now" ? "Sauvegarde en cours…" : id == "restore_all" ? "Restauration en cours…" : "Opération en cours…";
+        feedback = id == "backup_now" ? "Sauvegarde en cours…" : id == "restore_all" ? "Restauration en cours…"
+            : id == "restore_snapshot" ? "Préparation du système restauré…" : id == "create_snapshot" ? "Création de l’instantané…" : "Opération en cours…";
         start(args,true);
     }
 };

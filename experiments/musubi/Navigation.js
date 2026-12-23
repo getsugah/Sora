@@ -27,7 +27,7 @@ var topics = {
     history: ["annuler modification journal des réglages"],
     modules: ["installer désinstaller masquer afficher"],
     about: ["version licence"],
-    kaeru: ["sauvegarde automatique","restaurer restauration récupérer","conservation copies temporaires"]
+    kaeru: ["sauvegarde automatique","restaurer restauration récupérer","instantanés snapper btrfs retour en arrière système","conservation copies temporaires"]
 }
 function normalize(text) {
     return text.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/['’‑-]/g,"")

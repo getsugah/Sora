@@ -5,8 +5,10 @@
 #   sora-instantanes preparer          dossiers personnels dans @home, Snapper (système et
 #                                      dossiers personnels), instantanés avant/après apt
 #   sora-instantanes liste             instantanés du système
-#   sora-instantanes restaurer N       remet le système dans l'état de l'instantané N (au
-#                                      prochain démarrage) ; les dossiers personnels ne bougent pas
+#   sora-instantanes restaurer N [--oui]  remet le système dans l'état de l'instantané N (au
+#                                      prochain démarrage) ; les dossiers personnels ne bougent pas ;
+#                                      --oui sans confirmation (Musubi)
+#   sora-instantanes anciens           anciens systèmes @rootfs-avant-… gardés après restauration
 #   sora-instantanes oublier NOM       supprime un ancien système @rootfs-avant-…
 #   sora-instantanes premier-demarrage (service, une fois) nettoyage après passage à @home
 #
@@ -28,7 +30,10 @@ fail() { printf 'Erreur : %s\n' "$*" >&2; exit 1; }
 device=$(findmnt -no SOURCE / | sed 's/\[.*//')
 uuid=$(blkid -s UUID -o value "$device")
 rootsub=$(findmnt -no FSROOT / | sed 's|^/||')
-[[ $rootsub == @rootfs ]] || fail "racine sur « ${rootsub:-sous-volume principal} », @rootfs attendu (installeur Debian)."
+# Restauration faite, redémarrage pas encore effectué : le système en cours porte déjà son nouveau nom.
+[[ $rootsub != @rootfs-avant-* || ${1:-} == anciens || ${1:-} == liste ]] ||
+    fail "une restauration attend le redémarrage : redémarrer d'abord."
+[[ $rootsub == @rootfs || $rootsub == @rootfs-avant-* ]] || fail "racine sur « ${rootsub:-sous-volume principal} », @rootfs attendu (installeur Debian)."
 
 mount_top() {
     mkdir -p "$top"
@@ -124,8 +129,10 @@ restaurer)
     snap=/.snapshots/$n/snapshot
     [[ -d $snap ]] || fail "instantané $n introuvable."
     snapper --no-dbus -c root list | awk -F'|' -v n="$n" '$1+0==n'
-    read -r -p "Remettre le système dans cet état au prochain démarrage ? Les dossiers personnels ne changent pas. [o/N] " answer
-    [[ $answer == [oO] ]] || { echo "Annulé."; exit 0; }
+    if [[ ${3:-} != --oui ]]; then
+        read -r -p "Remettre le système dans cet état au prochain démarrage ? Les dossiers personnels ne changent pas. [o/N] " answer
+        [[ $answer == [oO] ]] || { echo "Annulé."; exit 0; }
+    fi
     mount_top
     trap umount_top EXIT
     separate=false
@@ -150,6 +157,11 @@ restaurer)
     done
     echo "Système restauré depuis l'instantané $n. Redémarrer pour l'utiliser."
     echo "Ancien système gardé dans $old (supprimable : sora-instantanes oublier $old)."
+    ;;
+anciens)
+    mount_top
+    trap umount_top EXIT
+    find "$top" -mindepth 1 -maxdepth 1 -name '@rootfs-avant-*' -printf '%f\n' | sort
     ;;
 oublier)
     name=${2:?nom (@rootfs-avant-…)}
