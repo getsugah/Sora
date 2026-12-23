@@ -111,10 +111,14 @@ DESK
                 exec kwin_wayland --wayland-display "$WAYLAND_DISPLAY" --socket child --width 1280 --height 720 --exit-with-session "/bin/bash $HOME/check.sh --client"
             ' 2>"$root/log"
     fi
+    # Nommer l'étape fautive, sans avoir à relire tout le journal.
+    [[ -f $root/success ]] || grep -h "check.sh : échec ligne" "$root/log" >&2 || true
     test -f "$root/success"
     exit
 fi
 cd "$HOME"
+# set -e arrête le script sans dire où : la ligne et la commande vont dans le journal.
+trap 'echo "check.sh : échec ligne $LINENO : $BASH_COMMAND" >&2' ERR
 export SORA_SAMPLE_HOME="$HOME/home"
 export QT_QPA_PLATFORM=wayland
 export XDG_CURRENT_DESKTOP=Sora
@@ -453,6 +457,38 @@ apps() { qdbus6 org.sora.Probe /AppTest "org.sora.Applications.$@"; }
 [[ $(apps nameFor firefox-esr) == "$(grep -m1 '^Name=' /usr/share/applications/firefox-esr.desktop | cut -d= -f2)" ]]
 [[ -z $(apps nameFor sora-sample-0) ]]
 echo "SORA_APP_NAME_OK" >&2
+# Mado : progression publiée comme le font Firefox ou Chromium (LauncherEntry), sans adaptation.
+mdesc() { qdbus6 org.sora.Probe /Mado org.sora.Mado1.Describe; }
+# Émetteur vivant, comme une vraie application : Mado retire la progression d'un émetteur disparu.
+mkfifo launcher-in
+python3 -c '
+import sys
+from gi.repository import Gio, GLib
+bus = Gio.bus_get_sync(Gio.BusType.SESSION)
+for line in sys.stdin:
+    bus.emit_signal(None, "/com/canonical/unity/launcherentry/1", "com.canonical.Unity.LauncherEntry", "Update",
+                    GLib.Variant.parse(None, line.strip()))
+    bus.flush_sync()
+' <launcher-in &
+launcher_pid=$!
+exec 7>launcher-in
+launcher() { echo "(\"application://sora-test.desktop\", $1)" >&7; }
+launcher "{'progress': <0.4>, 'progress-visible': <true>}"
+for i in {1..40}; do mdesc | grep -q '"title":"Zéphyr Sora"' && break; sleep .1; done
+mdesc | grep -q '"progress":0.4' || { echo "Mado : $(mdesc)" >&2; false; }
+capture mado-activite
+launcher "{'progress-visible': <false>}"
+for i in {1..40}; do [[ $(mdesc) == "{}" ]] && break; sleep .1; done
+[[ $(mdesc) == "{}" ]]
+# Application fermée en pleine progression : l'activité disparaît avec elle.
+launcher "{'progress': <0.7>, 'progress-visible': <true>}"
+for i in {1..40}; do mdesc | grep -q '"progress":0.7' && break; sleep .1; done
+mdesc | grep -q '"progress":0.7'
+exec 7>&-
+wait "$launcher_pid"
+for i in {1..40}; do [[ $(mdesc) == "{}" ]] && break; sleep .1; done
+[[ $(mdesc) == "{}" ]]
+echo "SORA_MADO_OK" >&2
 toggle() { qdbus6 org.sora.Probe /Applications org.sora.Applications.toggle; }
 toggle
 apps search zePhYr

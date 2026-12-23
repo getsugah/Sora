@@ -209,3 +209,7 @@ Choix validé par Getsugah, qui n'aime pas Calamares : l'installeur officiel de 
 - Règle « aucun recommandé » appliquée à l'installeur lui-même : base-installer/install-recommends=false, tasksel sauté (il force les recommandés) au profit d'une liste explicite, matériel détecté sans recommandés. Conséquences à gérer explicitement : GRUB signé pour Secure Boot, AppArmor.
 - sora-session déclare `Provides: polkit-1-auth-agent` : sinon nm-connection-editor fait venir un autre agent.
 - Le support d'installation est retiré de la liste des disques et « utiliser le plus grand espace disponible » est supprimé (scripts/iso/sora-disques) : avec Ventoy, ce choix présélectionné visait la clé elle-même.
+
+## 23 décembre 2026 — Consommation du processeur lisible par la session (Mado)
+
+Getsugah a demandé la consommation du processeur dans Mado. Le compteur RAPL (`/sys/class/powercap/intel-rapl:*/energy_uj`, Intel comme AMD) n’est lisible que par root depuis Linux 5.10, à cause de l’attaque par canal auxiliaire « Platypus », qui en déduit une partie des calculs en cours. sora-session installe une règle udev qui le rend lisible par tous (0444). Le risque, faible sur un poste personnel à un seul utilisateur, est accepté. Il serait à reconsidérer pour un poste partagé ou une machine exposée : retirer `70-sora-rapl.rules` supprime seulement l’affichage de cette valeur.
