@@ -24,13 +24,22 @@ Item {
     // Conserver le contenu sortant durant le fondu vers les mesures.
     property var shownActivity: ({})
     onActivityChanged: if (activity.title) shownActivity = activity
-    readonly property int panelHeight: expanded ? 50 + (active ? activityDetails.implicitHeight : hardwareDetails.implicitHeight) : 36
+    readonly property int panelHeight: !expanded ? 36 : active ? 50 + activityDetails.implicitHeight
+                                                       : 18 + hardwareDetails.implicitHeight
 
     function percent(value) {
         return value === undefined ? "—" : value + " %"
     }
     function degrees(value) {
         return value === undefined ? "—" : value + " °C"
+    }
+
+    function join(parts) {
+        return parts.filter(Boolean).join(" · ")
+    }
+    // MHz → « 4,2 GHz ».
+    function ghz(mhz) {
+        return mhz ? (mhz / 1000).toLocaleString(Qt.locale("fr_FR"), "f", 1) + " GHz" : ""
     }
 
     function reading(label, load, temperature, showLoad, showTemperature) {
@@ -54,6 +63,55 @@ Item {
         font.pixelSize: 11
         textFormat: Text.PlainText
         elide: Text.ElideRight
+    }
+
+    // Colonne de la vue dépliée : nom, valeur principale, précisions, jauge facultative.
+    component Detail: Column {
+        id: detail
+        required property string label
+        required property string value
+        property var lines: []
+        property string gauge: ""
+        property real fill: -1
+        width: hardwareDetails.column
+        spacing: 2
+        Caption { width: parent.width; text: detail.label; color: S.Theme.textSecondary }
+        S.Label {
+            width: parent.width
+            text: detail.value
+            textFormat: Text.PlainText
+            elide: Text.ElideRight
+            font.pixelSize: 20
+            font.weight: Font.DemiBold
+        }
+        Repeater {
+            model: detail.lines.filter(Boolean)
+            Caption {
+                required property string modelData
+                width: detail.width
+                text: modelData
+            }
+        }
+        Caption {
+            visible: detail.gauge.length > 0
+            width: parent.width
+            topPadding: 2
+            text: detail.gauge
+            color: S.Theme.textSecondary
+        }
+        Rectangle {
+            visible: detail.fill >= 0
+            width: parent.width
+            height: 2
+            radius: 1
+            color: S.Theme.track
+            Rectangle {
+                height: parent.height
+                radius: 1
+                color: S.Theme.accent
+                width: parent.width * Math.min(100, Math.max(0, detail.fill)) / 100
+            }
+        }
     }
 
     component Metric: Item {
@@ -99,6 +157,8 @@ Item {
         Row {
             id: metricsRow
             x: 12
+            opacity: root.expanded ? 0 : 1
+            Behavior on opacity { NumberAnimation { duration: S.Theme.durationNormal } }
             width: parent.width - 24
             height: 36
             spacing: 10
@@ -123,29 +183,50 @@ Item {
             }
         }
 
-        Column {
+        // Vue dépliée : chaque colonne détaille sa mesure, sans répéter la ligne compacte.
+        Row {
             id: hardwareDetails
-            x: 12; y: 41; width: parent.width - 24
+            x: 12; y: 9
+            width: parent.width - 24
+            spacing: 10
             opacity: root.expanded && !root.active ? 1 : 0
+            visible: opacity > 0
             Behavior on opacity { NumberAnimation { duration: S.Theme.durationNormal } }
-            spacing: 4
+            readonly property real column: root.groups ? (width - (root.groups - 1) * spacing) / root.groups : 0
+            readonly property bool power: !!root.options.madoPower
 
-            Caption { visible: root.cpuWidth > 0; width: parent.width; text: root.cpuReading }
-            Caption {
+            Detail {
+                visible: root.cpuWidth > 0
+                label: "CPU"
+                value: root.options.madoCpu ? root.percent(root.metrics.cpu) : root.degrees(root.metrics.cpuTemperature)
+                lines: [
+                    root.join([root.options.madoCpu && root.options.madoCpuTemperature ? root.degrees(root.metrics.cpuTemperature) : "",
+                               hardwareDetails.power ? root.ghz(root.metrics.cpuFrequency) : ""]),
+                    hardwareDetails.power && root.metrics.cpuPower !== undefined ? root.metrics.cpuPower + " W" : ""
+                ]
+            }
+            Detail {
                 visible: root.gpuWidth > 0
-                width: parent.width
-                text: root.gpuReading + (root.metrics.gpuDriver ? " · " + root.metrics.gpuDriver : "")
+                label: "GPU"
+                value: root.options.madoGpu ? root.percent(root.metrics.gpu) : root.degrees(root.metrics.gpuTemperature)
+                lines: [
+                    root.join([root.options.madoGpu && root.options.madoGpuTemperature ? root.degrees(root.metrics.gpuTemperature) : "",
+                               hardwareDetails.power ? root.ghz(root.metrics.gpuFrequency) : ""]),
+                    hardwareDetails.power && root.metrics.gpuPower !== undefined
+                        ? root.metrics.gpuPower + (root.metrics.gpuPowerCap ? " / " + root.metrics.gpuPowerCap : "") + " W" : "",
+                    hardwareDetails.power && root.metrics.gpuFan !== undefined ? "Ventilateur " + root.metrics.gpuFan + " tr/min" : ""
+                ]
+                gauge: root.options.madoGpu && root.metrics.vram ? "VRAM " + root.metrics.vram : ""
+                fill: root.metrics.vramUsage === undefined ? -1 : root.metrics.vramUsage
             }
-            Caption {
-                visible: root.options.madoGpu && !!root.metrics.vram
-                width: parent.width
-                text: "VRAM · " + (root.metrics.vram || "")
-                color: S.Theme.textSecondary
-            }
-            Caption {
-                width: parent.width
+            Detail {
                 visible: root.ramWidth > 0
-                text: "RAM · " + (root.metrics.ramUsed ? root.metrics.ramUsed + " / " + root.metrics.ramTotal : "—")
+                label: "RAM"
+                value: root.metrics.ramUsed || "—"
+                lines: [root.metrics.ramTotal ? "sur " + root.metrics.ramTotal : "",
+                        root.metrics.swapUsed ? "Swap " + root.metrics.swapUsed : ""]
+                gauge: root.metrics.ram === undefined ? "" : root.percent(root.metrics.ram)
+                fill: root.metrics.ram === undefined ? -1 : root.metrics.ram
             }
         }
     }
@@ -176,13 +257,14 @@ Item {
             anchors.right: parent.right
             anchors.rightMargin: 12
             y: 6
-            text: !root.shownActivity.title ? "" : root.shownActivity.progress < 0
+            text: !root.shownActivity.title ? "" : root.shownActivity.caption ? root.shownActivity.caption
+                  : root.shownActivity.progress < 0
                   ? qsTr("En cours") : Math.round(root.shownActivity.progress * 100) + " %"
             color: S.Theme.textSecondary
         }
         C.ProgressBar {
             x: 38; y: 26; width: parent.width - x - 12; height: 2
-            visible: taskLayer.opacity > 0
+            visible: taskLayer.opacity > 0 && root.shownActivity.bar !== false
             indeterminate: root.shownActivity.progress < 0
             value: root.shownActivity.title ? Math.max(0, root.shownActivity.progress) : 0
         }

@@ -35,7 +35,9 @@ class SessionSettings : public QObject {
     QSettings config{"Sora", "Desktop"};
     Desktop &dock;
     Devices &devices;
-    inline static const QStringList madoSensors{"madoCpu", "madoCpuTemperature", "madoGpu", "madoGpuTemperature", "madoRam"};
+    inline static const QStringList madoSensors{"madoCpu", "madoCpuTemperature", "madoGpu", "madoGpuTemperature", "madoRam", "madoPower"};
+    // Activités (lecture en cours, progression des applications) : hors relevé matériel.
+    inline static const QStringList madoActivities{"madoMedia", "madoProgress"};
     inline static const QList<int> madoIntervals{1, 2, 5, 10};
     QVariantMap madoConfig;
     void saveMado(const QString &key, const QVariant &value) {
@@ -217,7 +219,7 @@ public:
     bool seconds() const { return tick; }
     QVariantMap madoOptions() const { return madoConfig; }
     SessionSettings(Desktop &desktop, Devices &hardware) : dock(desktop), devices(hardware) {
-        for (const auto &key : madoSensors)
+        for (const auto &key : madoSensors + madoActivities)
             madoConfig.insert(key, config.value("Mado/" + key, true).toBool());
         const int interval = config.value("Mado/madoInterval", 1).toInt();
         madoConfig.insert("madoInterval", madoIntervals.contains(interval) ? interval : 1);
@@ -299,7 +301,7 @@ public slots:
         else if (key == "resetDock") dock.resetDock();
         else if (key == "autoHide" && val.isBool()) dock.setAutoHide(val.toBool());
         else if (key == "secondScreen" && val.isString()) { if (!dock.setSecondScreen(val.toString())) report("Réglage non reconnu."); }
-        else if (madoSensors.contains(key)) {
+        else if (madoSensors.contains(key) || madoActivities.contains(key)) {
             if (val.isBool()) saveMado(key, val.toBool());
             else report("Réglage de Mado non reconnu.");
         }

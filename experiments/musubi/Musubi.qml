@@ -383,6 +383,9 @@ Rectangle {
                 Toggle { label: "Charge de la carte graphique"; key: "madoGpu"; source: root.mado }
                 Toggle { label: "Température de la carte graphique"; key: "madoGpuTemperature"; source: root.mado }
                 Toggle { label: "Occupation de la mémoire vive"; key: "madoRam"; source: root.mado }
+                Toggle { label: "Consommation et fréquences, au survol"; key: "madoPower"; source: root.mado }
+                Toggle { label: "Lecture en cours"; key: "madoMedia"; source: root.mado }
+                Toggle { label: "Progression des applications"; key: "madoProgress"; source: root.mado }
                 Choice {
                     label: "Intervalle de relevé"
                     description: "Sans capteur sélectionné, seules les activités des applications apparaissent."

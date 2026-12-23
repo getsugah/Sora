@@ -36,6 +36,9 @@ private:
 
     // État utilisé uniquement par le relevé en arrière-plan.
     std::optional<Parse::CpuTimes> previousCpu;
-    QString cpuTemperature, gpuDevice, gpuTemperature, gpuDriver;
+    QString cpuTemperature, gpuDevice, gpuTemperature, gpuDriver, gpuSensors, cpuEnergy;
+    // Compteur RAPL (µJ) et instant du relevé précédent, pour la consommation du processeur.
+    qint64 previousEnergy = -1;
+    QElapsedTimer energyClock;
     QElapsedTimer discovery;
 };
