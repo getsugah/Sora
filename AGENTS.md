@@ -14,3 +14,6 @@ Debian 13 + Backports ciblés ; KWin Wayland autonome sans Plasma Shell ni fork 
 Suivre design/DESIGN_SYSTEM.md et design/INTERACTIONS.md. Les futures maquettes validées sont les références visuelles. Les valeurs proposées sont ajustables. Super seul ouvre les fenêtres existantes, jamais la grille des applications. Le tiling est une extension du shell, pas un remplacement imposé du mode flottant.
 
 À chaque reprise, lire REPRISE.md et y ajouter après chaque étape les modifications, méthodes, commandes, résultats et limites, en complément de STATUS.md.
+
+## Publication
+Ne publier un paquet (`scripts/depot/publier.sh`) qu’à partir d’un commit : jamais depuis un arbre de travail non enregistré. Avant toute publication de `sora-session`, compiler entièrement, faire passer `ctest` et la suite complète `experiments/desktop/check.sh` jusqu’à son fichier `success`, au moins deux fois de suite, puisque certaines étapes dépendent du minutage. Ne jamais déclarer une suite verte sur un passage interrompu par une limite de temps. Consigner la commande et le résultat réel dans STATUS.md et REPRISE.md.

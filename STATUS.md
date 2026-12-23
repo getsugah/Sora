@@ -1235,3 +1235,26 @@ Preview90 publiée sur APT à la demande de Getsugah. Le paquet est présent dan
 ## 23 décembre 2026 — Claude Code, presse-papiers validé sur le PC
 
 Le bug persistait parce que la session du PC exécutait encore le shell lancé le 22 à 16 h 42, avant l installation de preview90 (`/proc/<pid>/exe` marqué « deleted »). Après redémarrage, shell lancé le 23 à 09 h 12 : Getsugah confirme que le test Firefox → Kotoba « semble concluant ». Correctif de Codex dans `experiments/panel/clipboard.{cpp,h}` toujours non enregistré dans Git, avec l OSD en cours ; rien commité par Claude pour ne pas mélanger ces travaux.
+
+## 23 décembre 2026 — Mado
+
+Mado ajoute un îlot centré avec les mesures CPU, GPU et RAM à 1 Hz et des détails au survol. Les applications publient des activités temporaires sur `org.sora.Mado1`. Le contrat et le client `sora-mado-demo` figurent dans `experiments/desktop/README.md`. Aucun commit ni paquet publié pour cette étape.
+
+Compilation ciblée `cmake --build /tmp/tmp.gEWF9DZ2oA --target sora-probe sora-mado-demo mado-test myaku-test -j2` et CTest `mado|myaku|couleurs|tokens` réussis. QML Mado, syntaxe Bash et `git diff --check` vérifiés. Sous KWin isolé, le shell a affiché les compteurs AMD et validé fermeture, expiration, masque animé et respect de la zone exclusive de 56 px en maximisation et en plein écran. Le relevé seul a consommé environ 21 ms CPU sur 12 s. À reprendre sur une session réelle pour vérifier le survol au pointeur et le rendu avec les deux thèmes.
+
+## 23 décembre 2026 — Réglages de Mado dans Musubi
+
+Bureau → Bureau et dock → Mado permet de choisir indépendamment charge et température du CPU, charge et température du GPU et occupation de la RAM. Intervalle de 1, 2, 5 ou 10 s. Le shell applique et conserve les choix via `org.sora.Settings1`. Sans capteur, le relevé s’arrête et Mado apparaît uniquement pendant les activités.
+
+Compilation incrémentale de `sora-probe`, CTest `mado|musubi-desktop|couleurs`, qmllint sur Mado et `git diff --check` réussis. Sous KWin isolé, choix appliqués par D-Bus, cadence de 5 s vérifiée, passage aux seules activités et retour à la RAM seule, puis relecture des choix après relance du shell. Musubi chargé hors écran sur le même bus. À vérifier au pointeur sur le bureau réel. Aucun commit ni déploiement.
+
+## 23 décembre 2026 — Claude Code, preview91 (Mado, fermeture du shell)
+
+Mado (Codex, 23 décembre) enregistré et publié. Avant publication, `check.sh` se figeait ou plantait à la fermeture du shell. Cause racine, établie sous gdb avec trois bancs réduits (shell seul, avec Mado, après verrouillage) : `quit()` atteint, `aboutToQuit` émis, puis `~PolkitAgent` → `PolkitQt1::Agent::Listener::~Listener` → `polkit_agent_listener_unregister` → `g_thread_join` sur un handle non initialisé (0x7ffff55f1b20). polkit-qt 0.200 laisse ce handle non initialisé tant qu’aucune inscription n’a eu lieu ; en `--selftest`, le shell ne l’inscrit jamais. Selon le déchet, blocage ou plantage GLib (`g_main_loop_quit` sur boucle libérée, `pthread_join` : No such process). Mado et le verrouillage hors de cause, `sora-sample` absent des bancs. Correctif : `PolkitAgent` devient un QObject ; `PolkitListener` (dérivé de Listener) n’est créé que dans `start()` pour s’inscrire. Bancs : fermeture en 0,3 s, ordre complet jusqu’à `exit_group`, aucun appel à `~Listener` sans inscription.
+
+Autres défauts trouvés en validant :
+- `qt6-svg-plugins` absent des dépendances de `sora-session` (icônes SVG du dock) ; ajouté. Il manquait aussi sur Kaji, installé.
+- `check.sh`, étape Hako par défaut : la fenêtre ouverte par `gio open` était recherchée parmi les actives (échec sous `pipefail`), puis fermée avant d’être placée par KWin (rect nul), donc jamais fermée ; elle réapparaissait plus loin dans le dock à la place de l’épingle retirée. Le test ferme la nouvelle fenêtre par identifiant après son placement et vérifie sa disparition. Diagnostic de l’état du dock ajouté en cas d’échec du menu de Hako.
+- Mado n’en était pas la cause : sans ses mesures 6/6, avec 5/6 avant correctif du test (minutage seulement).
+
+Vérifié : `cmake --build /tmp/tmp.gEWF9DZ2oA -j8`, `ctest` 63/63, `experiments/desktop/check.sh /tmp/tmp.gEWF9DZ2oA` 8 passages sur 8 jusqu’à `success` (22 scénarios). Règle de publication ajoutée dans AGENTS.md. Non vérifié : Mado sur le bureau réel (survol, deux thèmes), zone transparente de la barre de 144 px face aux clics.

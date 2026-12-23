@@ -1311,3 +1311,25 @@ La preview90 a été publiée avec `scripts/depot/publier.sh`. L’index APT sig
 ## 23 décembre 2026 — Claude Code, presse-papiers validé sur le PC
 
 Le bug persistait parce que la session du PC exécutait encore le shell lancé le 22 à 16 h 42, avant l installation de preview90 (`/proc/<pid>/exe` marqué « deleted »). Après redémarrage, shell lancé le 23 à 09 h 12 : Getsugah confirme que le test Firefox → Kotoba « semble concluant ». Correctif de Codex dans `experiments/panel/clipboard.{cpp,h}` toujours non enregistré dans Git, avec l OSD en cours ; rien commité par Claude pour ne pas mélanger ces travaux.
+
+## 23 décembre 2026 — Intégration de Mado
+
+Mado réutilise les parseurs et la détection des capteurs de Myaku avec un relevé léger partagé, sans balayage des processus. Activités éphémères via le bus de session de sora-probe. L’îlot central utilise le même composant visuel que les deux îlots existants. Seul le masque d’entrée suit son expansion, avec la zone exclusive conservée à 56 px. Validation ciblée en cours.
+
+Validation terminée. `cmake --build /tmp/tmp.gEWF9DZ2oA --target sora-probe sora-mado-demo mado-test myaku-test -j2`, `ctest --test-dir /tmp/tmp.gEWF9DZ2oA -R '^(mado|myaku|couleurs|tokens)$' --output-on-failure`, qmllint sur Mado.qml, `bash -n experiments/desktop/check.sh` et `git diff --check` réussis. Le test D-Bus vérifie deux clients, la propriété des activités, les actualisations, la priorité et l’expiration. Le banc KWin isolé (`/tmp/sora-mado-wayland.Rv0Tnv`) déclenche l’expansion par une condition dans la copie QML, reçoit les compteurs matériels et vérifie le masque, la fermeture puis l’expiration. Fenêtre maximisée à 1280 × 664 à y=56, plein écran à 1280 × 720 au-dessus du panneau, restauration correcte. Le relevé seul dans un QCoreApplication a pris environ 21 ms CPU sur 12 s, hors rendu. Aucun commit ni déploiement. Prochaine vérification sur le bureau réel, au pointeur et avec les deux thèmes.
+
+## 23 décembre 2026 — Réglages de Mado
+
+Section Mado ajoutée à Musubi → Bureau → Bureau et dock. `settings.h` conserve les cinq interrupteurs et l’intervalle dans `Desktop.conf`. `MadoMonitor` arrête son minuteur sans capteur et ignore le résultat d’un relevé devenu obsolète. La barre ajuste la largeur aux groupes sélectionnés. Les activités continuent d’utiliser l’API existante.
+
+`cmake --build /tmp/tmp.gEWF9DZ2oA --target sora-probe -j2`, `ctest --test-dir /tmp/tmp.gEWF9DZ2oA -R '^(mado|musubi-desktop|couleurs)$' --output-on-failure`, qmllint et `git diff --check` réussis. Le banc KWin isolé (`/tmp/sora-mado-settings.MbqVIX`) valide le refus d’un intervalle fractionnaire, la cadence de 5 s, le mode activités seules, le mode RAM seule et la persistance après relance. La première tentative attendait l’arrêt gracieux de l’agent Polkit sur bus système neutralisé. La seconde relance le shell de test par signal après synchronisation des réglages. Le test Musubi est hors écran, sans parcours utilisateur simulé. Aucun commit ni déploiement.
+## 23 décembre 2026 — Claude Code, preview91 (Mado, fermeture du shell)
+
+Mado (Codex, 23 décembre) enregistré et publié. Avant publication, `check.sh` se figeait ou plantait à la fermeture du shell. Cause racine, établie sous gdb avec trois bancs réduits (shell seul, avec Mado, après verrouillage) : `quit()` atteint, `aboutToQuit` émis, puis `~PolkitAgent` → `PolkitQt1::Agent::Listener::~Listener` → `polkit_agent_listener_unregister` → `g_thread_join` sur un handle non initialisé (0x7ffff55f1b20). polkit-qt 0.200 laisse ce handle non initialisé tant qu’aucune inscription n’a eu lieu ; en `--selftest`, le shell ne l’inscrit jamais. Selon le déchet, blocage ou plantage GLib (`g_main_loop_quit` sur boucle libérée, `pthread_join` : No such process). Mado et le verrouillage hors de cause, `sora-sample` absent des bancs. Correctif : `PolkitAgent` devient un QObject ; `PolkitListener` (dérivé de Listener) n’est créé que dans `start()` pour s’inscrire. Bancs : fermeture en 0,3 s, ordre complet jusqu’à `exit_group`, aucun appel à `~Listener` sans inscription.
+
+Autres défauts trouvés en validant :
+- `qt6-svg-plugins` absent des dépendances de `sora-session` (icônes SVG du dock) ; ajouté. Il manquait aussi sur Kaji, installé.
+- `check.sh`, étape Hako par défaut : la fenêtre ouverte par `gio open` était recherchée parmi les actives (échec sous `pipefail`), puis fermée avant d’être placée par KWin (rect nul), donc jamais fermée ; elle réapparaissait plus loin dans le dock à la place de l’épingle retirée. Le test ferme la nouvelle fenêtre par identifiant après son placement et vérifie sa disparition. Diagnostic de l’état du dock ajouté en cas d’échec du menu de Hako.
+- Mado n’en était pas la cause : sans ses mesures 6/6, avec 5/6 avant correctif du test (minutage seulement).
+
+Vérifié : `cmake --build /tmp/tmp.gEWF9DZ2oA -j8`, `ctest` 63/63, `experiments/desktop/check.sh /tmp/tmp.gEWF9DZ2oA` 8 passages sur 8 jusqu’à `success` (22 scénarios). Règle de publication ajoutée dans AGENTS.md. Non vérifié : Mado sur le bureau réel (survol, deux thèmes), zone transparente de la barre de 144 px face aux clics.

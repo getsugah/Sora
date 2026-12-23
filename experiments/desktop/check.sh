@@ -323,7 +323,7 @@ JS
         sleep 1
         sed "s/PHASE/$2/" >"popup-$2.js" <<'JS'
 for (const w of workspace.stackingOrder)
-    if (w.resourceClass === "sora-probe" && ![1000, 88, 84].includes(w.height)) print("SORA_POPUP PHASE", w.output.name, w.x, w.y, w.width, w.height)
+    if (w.resourceClass === "sora-probe" && ![1000, 144, 84].includes(w.height)) print("SORA_POPUP PHASE", w.output.name, w.x, w.y, w.width, w.height)
 JS
         script "popup-$2"
         sleep .5
@@ -742,7 +742,7 @@ for (const w of workspace.stackingOrder) {
 JS
 script place
 capture windows
-grep -F "SORA_SURFACE sora-probe  true 0 0 1280 88" log
+grep -F "SORA_SURFACE sora-probe  true 0 0 1280 144" log
 grep -F "SORA_SURFACE sora-probe  true 440 636 400 84" log
 dockWidth=400
 if test -f /usr/share/applications/firefox-esr.desktop; then
@@ -832,7 +832,10 @@ fi
 sed -e "s|^Exec=.*|Exec=$HOME/sora-sample 0 %U|" -e "/^StartupWMClass/d" hako.desktop > .local/share/applications/org.sora.Hako.desktop
 cp sora-mimeapps.list .config/sora-mimeapps.list
 [[ $(XDG_CURRENT_DESKTOP=Sora gio mime inode/directory | head -1) == *org.sora.Hako.desktop* ]]
-before=$(qdbus6 org.sora.Probe /Panel org.freedesktop.DBus.Properties.Get org.sora.Probe snapshot | grep -o '"name":"sora-sample-0"' | wc -l)
+hakos() { grep -o '"id":"[^"]*","name":"sora-sample-0"' "$1" | cut -d'"' -f4 | sort; }
+qdbus6 org.sora.Probe /Panel org.freedesktop.DBus.Properties.Get org.sora.Probe snapshot > snapshot.json
+known=$(hakos snapshot.json)
+before=$(grep -o '"name":"sora-sample-0"' snapshot.json | wc -l)
 env -u QT_WAYLAND_SHELL_INTEGRATION gio open "$HOME/home/Documents"
 for i in {1..40}; do
     qdbus6 org.sora.Probe /Panel org.freedesktop.DBus.Properties.Get org.sora.Probe snapshot > snapshot.json
@@ -842,8 +845,25 @@ done
 [[ $(grep -o '"name":"sora-sample-0"' snapshot.json | wc -l) -gt $before ]]
 sleep 1.5
 capture hako-dossier
-hid=$(grep -o '"active":true,"id":"[^"]*","name":"sora-sample-0"' snapshot.json | cut -d'"' -f6)
-[[ -n $hid ]] && qdbus6 org.sora.Probe /Panel org.sora.Probe.closeWindow "$hid"
+# Fermer la fenêtre ouverte par gio, qu'elle soit déjà active ou non (activation asynchrone).
+# Une demande de fermeture envoyée avant que KWin ait placé la fenêtre (rect nul) est perdue :
+# attendre sa géométrie, puis vérifier qu'elle a bien disparu.
+hid=$(comm -13 <(echo "$known") <(hakos snapshot.json) | head -1)
+[[ -n $hid ]]
+placed() { grep -q '"id":"'"$hid"'","name":"sora-sample-0","rect":\[[0-9]*,[0-9]*,[1-9]' snapshot.json; }
+for i in {1..40}; do
+    qdbus6 org.sora.Probe /Panel org.freedesktop.DBus.Properties.Get org.sora.Probe snapshot > snapshot.json
+    placed && break
+    sleep .1
+done
+placed || { echo "Hako par défaut : fenêtre $hid jamais placée" >&2; exit 1; }
+qdbus6 org.sora.Probe /Panel org.sora.Probe.closeWindow "$hid"
+for i in {1..40}; do
+    qdbus6 org.sora.Probe /Panel org.freedesktop.DBus.Properties.Get org.sora.Probe snapshot > snapshot.json
+    grep -q "$hid" snapshot.json || break
+    sleep .1
+done
+if grep -q "$hid" snapshot.json; then echo "Hako par défaut : fenêtre $hid toujours ouverte" >&2; exit 1; fi
 sleep .5
 echo "SORA_HAKO_DEFAULT_OK" >&2
 # Application Terminal=true : GLib passe par xdg-terminal-exec, donc par Kotoba.
@@ -983,6 +1003,8 @@ EOF
     if ! menu | grep -q '"open":true'; then
         capture echec-menu-hako
         echo "menu de Hako : non ouvert, épinglés « $(grep '^pinned=' .config/Sora/Minato.conf) »" >&2
+        # État du dock côté shell (QML) face à la géométrie vue par KWin.
+        echo "menu de Hako : dock du shell $(qdbus6 org.sora.Probe /OutputTest org.sora.OutputTest.describe), KWin $(dockgeo)" >&2
     fi
     menu | grep -q '"open":true' && menu | grep -q '"pinnable":false'
     menu | grep -q '"windows":\[{"active"'
