@@ -1298,3 +1298,7 @@ Vérifié :
 - `cmake --build /tmp/tmp.gEWF9DZ2oA -j8`, `ctest` 63/63, `experiments/desktop/check.sh /tmp/tmp.gEWF9DZ2oA` : passage 1 `success`, passage 2 échec à l'étape du menu de Hako dans le dock (clic droit sans menu, minutage déjà rencontré, sans lien avec Musubi), passages 3 et 4 `success` (23 scénarios).
 
 Limites : lancé par SSH hors de la session graphique, Musubi reçoit « Autorisation refusée » (pas d'agent polkit) : normal. Polkit redemande le mot de passe à chaque action (politique de Musubi, message anglais « Authentication is required to change system settings » à traduire). Pas de démarrage direct sur un instantané depuis GRUB (grub-btrfs absent de Debian 13). Instantanés des dossiers personnels : liste non affichée (dossier /home/.snapshots réservé à root), seulement le nombre.
+
+Publication (commit 09aaf7b, musubi-sora b33d7ab) : `packaging/build-packages.sh deb` → musubi_0.5.6-1_amd64.deb ; `SORA_DECORATION_BUILD=…/deco scripts/kvm/package.sh /tmp/tmp.gEWF9DZ2oA dist/preview93` → `dist/preview93/sora-session_0.1~preview93_amd64.deb` (dépend de musubi >= 0.5.6, contient /usr/sbin/sora-instantanes). `scripts/depot/publier.sh` pour les deux : publiés et relus, l'index annonce musubi 0.5.6-1 et sora-session 0.1~preview93. Chez Getsugah : mise à jour, puis Musubi → Sauvegarde → Instantanés (pas besoin de redémarrer).
+
+Suite : vérifier l'onglet sur le PC ; traduire le message polkit de Musubi ; menu de Hako dans check.sh (échec intermittent) ; erreur de vue d'ensemble KWin ; Shinka.
