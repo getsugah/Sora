@@ -76,15 +76,21 @@ GDesktopAppInfo *entryFor(qint64 pid) {
 }
 }
 
-PolkitAgent::PolkitAgent(QObject *parent) : Listener(parent) {}
+PolkitAgent::PolkitAgent(QObject *parent) : QObject(parent) {}
 PolkitAgent::~PolkitAgent() { if (m_result) cancel(); }
 
 bool PolkitAgent::start() {
     const QByteArray id = qgetenv("XDG_SESSION_ID");
     const UnixSessionSubject subject = id.isEmpty() ? UnixSessionSubject(qint64(getpid())) : UnixSessionSubject(QString::fromLatin1(id));
-    const bool ok = registerListener(subject, QStringLiteral("/org/sora/PolicyKit1/AuthenticationAgent"));
-    if (!ok) qWarning() << "Agent polkit : enregistrement refusé (un autre agent est-il actif ?)";
-    return ok;
+    if (m_listener) return true;
+    auto listener = std::make_unique<PolkitListener>(this);
+    // En cas d'échec, polkit-qt remet le handle à zéro : l'écouteur peut être détruit.
+    if (!listener->registerListener(subject, QStringLiteral("/org/sora/PolicyKit1/AuthenticationAgent"))) {
+        qWarning() << "Agent polkit : enregistrement refusé (un autre agent est-il actif ?)";
+        return false;
+    }
+    m_listener = std::move(listener);
+    return true;
 }
 
 void PolkitAgent::initiateAuthentication(const QString &actionId, const QString &message, const QString &,
