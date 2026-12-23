@@ -15,10 +15,15 @@ class Mado : public QObject, protected QDBusContext {
 public:
     Mado();
     QVariantMap activity() const { return shown; }
+    // Activités lues par le shell lui-même (lecture en cours, progression des applications) :
+    // sans expiration ni propriétaire D-Bus. Champs vides : retrait.
+    void setLocal(const QString &key, const QVariantMap &fields, int priority);
 
 public slots:
     bool Publish(const QString &appId, const QString &activityId, const QVariantMap &fields);
     bool Close(const QString &appId, const QString &activityId);
+    // Activité affichée, en JSON (essais ; rien que les applications ne puissent déjà lire).
+    QString Describe() const;
 
 signals:
     void activityChanged();

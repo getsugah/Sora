@@ -26,6 +26,7 @@
 #include "keystate.h"
 #include "mado.h"
 #include "madomonitor.h"
+#include "madosources.h"
 #include "polkitagent.h"
 #include "volumes.h"
 
@@ -177,7 +178,12 @@ int main(int argc, char **argv) {
             !bus.registerObject("/DockMenuTest", &dockMenu, QDBusConnection::ExportAllSlots | QDBusConnection::ExportAllProperties)) return 5;
         Mado mado;
         MadoMonitor madoMonitor;
-        auto configureMado = [&] { madoMonitor.configure(settings.madoOptions()); };
+        MadoSources madoSources(mado);
+        auto configureMado = [&] {
+            auto options = settings.madoOptions();
+            madoSources.configure(options.take("madoMedia").toBool(), options.take("madoProgress").toBool());
+            madoMonitor.configure(options);
+        };
         QObject::connect(&settings, &SessionSettings::madoChanged, &madoMonitor, configureMado);
         configureMado();
         if (!bus.registerObject("/Mado", &mado, QDBusConnection::ExportAllSlots)) return 5;

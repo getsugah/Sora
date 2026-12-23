@@ -139,6 +139,30 @@ apparaît uniquement pendant les activités et le relevé est arrêté. Le relev
 exposés par le pilote DRM de la carte retenue (AMD en priorité) et ses capteurs
 hwmon. Un tiret indique une valeur indisponible.
 
+Sans aucune adaptation, Mado lit aussi ce que les applications publient déjà
+(réglages « Lecture en cours » et « Progression des applications » dans Musubi) :
+
+- **progression** : signal `com.canonical.Unity.LauncherEntry.Update`, émis par
+  Firefox, Chromium et les applications Electron (`app.setProgressBar`), entre
+  autres. L’application doit avoir une fiche `.desktop` installée, qui donne le
+  nom et l’icône. L’activité disparaît avec `progress-visible` à faux, quand
+  l’émetteur quitte le bus, ou après dix minutes sans nouvelle. Elle passe devant
+  la lecture en cours (priorité 10) ;
+- **lecture en cours** : MPRIS. Au début de la lecture et à chaque nouveau
+  morceau, Mado affiche le titre six secondes (artiste au survol, nom du lecteur
+  à droite), puis rend la place aux mesures. Les commandes de lecture restent dans
+  le centre de contrôle.
+
+`Describe() → s` renvoie l’activité affichée en JSON, pour les essais.
+
+Au survol, la vue dépliée détaille chaque mesure dans sa colonne : valeur principale,
+température, fréquence moyenne des cœurs et de la carte graphique, consommation
+(processeur par RAPL, carte graphique et sa limite par hwmon), ventilateur, VRAM et
+swap. Le réglage « Consommation et fréquences, au survol » masque ces précisions.
+Le compteur RAPL n’est lisible que par root depuis Linux 5.10 : sora-session installe
+`/usr/lib/udev/rules.d/70-sora-rapl.rules`, qui le rend lisible par tous (voir
+docs/DECISIONS.md) ; sans lui, la consommation du processeur est simplement absente.
+
 Compiler la cible `sora-mado-demo` et lancer le binaire dans une session
 Sora. Il passe d’une progression indéterminée à un transfert chiffré, puis
 clôture l’activité. Lancer deux instances avec des priorités différentes pour

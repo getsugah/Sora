@@ -1,7 +1,9 @@
 #include "mado.h"
 #include <QDBusMessage>
+#include <QJsonDocument>
 #include <QRegularExpression>
 #include <cmath>
+#include <limits>
 
 Mado::Mado() {
     clock.start();
@@ -71,6 +73,34 @@ bool Mado::Close(const QString &appId, const QString &activityId) {
     });
     refresh();
     return removed != 0;
+}
+
+QString Mado::Describe() const {
+    return QString::fromUtf8(QJsonDocument::fromVariant(shown).toJson(QJsonDocument::Compact));
+}
+
+void Mado::setLocal(const QString &key, const QVariantMap &fields, int priority) {
+    const QString owner = QStringLiteral(":local");
+    auto same = [&](const Activity &entry) { return entry.owner == owner && entry.fields.value("activityId") == key; };
+    if (fields.isEmpty()) {
+        activities.removeIf(same);
+        refresh();
+        return;
+    }
+    auto entryFields = fields;
+    entryFields.insert("appId", owner);
+    entryFields.insert("activityId", key);
+    if (!entryFields.contains("progress")) entryFields.insert("progress", -1.0);
+    if (!entryFields.contains("details")) entryFields.insert("details", QStringList());
+    Activity updated{owner, entryFields, priority, std::numeric_limits<qint64>::max()};
+    for (auto &entry : activities)
+        if (same(entry)) {
+            entry = std::move(updated);
+            refresh();
+            return;
+        }
+    activities.append(std::move(updated));
+    refresh();
 }
 
 void Mado::expire() {
