@@ -13,6 +13,7 @@
 #include <QMutex>
 #include <QObject>
 #include <QQuickImageProvider>
+#include <QTimer>
 #include <QVariant>
 #include <memory>
 
@@ -68,6 +69,7 @@ private:
         QDateTime time;
     };
     void selectionChanged();
+    void restoreSelection();
     void add(Entry entry);
     void offer(const Entry &entry);
     void savePins() const;
@@ -80,8 +82,10 @@ private:
     QHash<int, QImage> thumbs;
     mutable QMutex thumbLock;
     int nextId = 1;
+    quint64 selectionRevision = 0;
+    int retainedId = 0;
+    QTimer restoreDelay;
     bool shown = false;
     bool paused = false;
-    bool seen = false;  // une sélection non vide vue depuis le démarrage
     friend class ClipThumbs;
 };

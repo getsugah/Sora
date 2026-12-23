@@ -144,13 +144,21 @@ Clipboard::Clipboard() {
     // Un lecteur qui ferme son tube avant la fin ne doit pas arrêter le shell.
     std::signal(SIGPIPE, SIG_IGN);
     loadPins();
+    restoreDelay.setSingleShot(true);
+    restoreDelay.setInterval(120);
+    connect(&restoreDelay, &QTimer::timeout, this, &Clipboard::restoreSelection);
     if (!display() || !seat()) return;
     manager = std::make_unique<DataControlManager>();
     connect(manager.get(), &QWaylandClientExtension::activeChanged, this, [this] {
         if (manager->isActive() && !device) {
             device = std::make_unique<DataControlDevice>(manager->get_data_device(seat()));
             connect(device.get(), &DataControlDevice::changed, this, &Clipboard::selectionChanged);
-        } else if (!manager->isActive()) device.reset();
+        } else if (!manager->isActive()) {
+            ++selectionRevision;
+            retainedId = 0;
+            restoreDelay.stop();
+            device.reset();
+        }
         emit availableChanged();
     });
     manager->start();
@@ -165,11 +173,13 @@ QQuickImageProvider *Clipboard::images() { return new ClipThumbs(this); }
 void Clipboard::selectionChanged() {
     auto *offer = device->selection.get();
     if (!offer) {
-        // Propriétaire parti (application fermée) : le dernier élément reste collable.
-        if (!paused && seen && !items.isEmpty() && !source) this->offer(items.first());
+        // Une sélection vide peut précéder immédiatement une nouvelle copie.
+        if (!paused && retainedId) restoreDelay.start();
         return;
     }
-    seen = true;
+    restoreDelay.stop();
+    retainedId = 0;
+    const auto revision = ++selectionRevision;
     if (paused) return;
     const auto &types = offer->types;
     if (types.contains("x-kde-passwordManagerHint")) return;  // mot de passe : jamais retenu
@@ -185,10 +195,10 @@ void Clipboard::selectionChanged() {
     ::close(fds[1]);
     wl_display_flush(display());
     auto *watcher = new QFutureWatcher<QByteArray>(this);
-    connect(watcher, &QFutureWatcher<QByteArray>::finished, this, [this, watcher, kind] {
+    connect(watcher, &QFutureWatcher<QByteArray>::finished, this, [this, watcher, kind, revision] {
         const QByteArray bytes = watcher->result();
         watcher->deleteLater();
-        if (bytes.isEmpty()) return;
+        if (paused || revision != selectionRevision || bytes.isEmpty()) return;
         Entry e;
         e.kind = kind;
         e.time = QDateTime::currentDateTime();
@@ -214,8 +224,16 @@ void Clipboard::selectionChanged() {
             for (const auto &t : textTypes) e.payload[t] = e.text.toUtf8();
         }
         add(std::move(e));
+        retainedId = items.first().id;
+        if (device && !device->selection) restoreDelay.start();
     });
     watcher->setFuture(QtConcurrent::run(drain, fds[0], cap));
+}
+
+void Clipboard::restoreSelection() {
+    if (paused || source || !device || device->selection) return;
+    // Rétablir uniquement cette sélection, jamais l'entrée précédente de l'historique.
+    if (const auto *entry = find(retainedId)) offer(*entry);
 }
 
 void Clipboard::add(Entry entry) {
@@ -250,6 +268,9 @@ void Clipboard::add(Entry entry) {
 
 void Clipboard::offer(const Entry &entry) {
     if (!manager || !manager->isActive() || !device) return;
+    restoreDelay.stop();
+    retainedId = 0;
+    ++selectionRevision;
     source = std::make_unique<DataControlSource>(manager->create_data_source(), entry.payload);
     auto *raw = source.get();
     // Un autre programme a pris la sélection : la source disparaît après l'évènement.
@@ -338,6 +359,11 @@ void Clipboard::clear() {
 void Clipboard::setPaused(bool value) {
     if (paused == value) return;
     paused = value;
+    if (paused) {
+        ++selectionRevision;
+        retainedId = 0;
+        restoreDelay.stop();
+    }
     emit pausedChanged();
 }
 
