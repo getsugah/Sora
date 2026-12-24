@@ -20,8 +20,9 @@ Rectangle {
     property alias query: search.text
     readonly property var entries: query.length ? browser.items.filter(item =>
         item.name.toLocaleLowerCase().includes(query.toLocaleLowerCase())) : browser.items
-    readonly property bool modalOpen: dialog.visible || menu.visible || more.visible || details.visible || transfer.visible
-    readonly property string title: browser.path === browser.home ? "Accueil" : browser.path.split("/").pop() || "/"
+    readonly property bool modalOpen: dialog.visible || menu.visible || trashMenu.visible || more.visible || details.visible || transfer.visible
+    readonly property bool inTrash: browser.inTrash
+    readonly property string title: inTrash ? "Corbeille" : browser.path === browser.home ? "Accueil" : browser.path.split("/").pop() || "/"
     property string lastPath: ""
     onQueryChanged: { selected = []; origin = -1 }
     function find() {
@@ -219,7 +220,28 @@ Rectangle {
             visible: parent.containsDrag
         }
     }
+    function nameOf(target) {
+        const item = browser.items.find(i => i.target === target)
+        return item ? item.name : target.split("/").pop()
+    }
+    function placeName(folder) {
+        return folder === browser.home ? "Accueil" : folder.startsWith(browser.home + "/") ? "Accueil" + folder.slice(browser.home.length).split("/").join(" › ") : folder
+    }
+    function contextMenu() { (inTrash ? trashMenu : menu).popup() }
+    // Corbeille : restaurer tout de suite ; supprimer ou vider après confirmation.
+    function trashRun(action) {
+        if (action === "restore") { if (selected.length) browser.trashAction("restore", selected) ; return }
+        if (action === "erase" && !selected.length) return
+        if (action === "empty" && !browser.items.length) return
+        dialog.action = action
+        dialog.targets = action === "empty" ? browser.items.map(item => item.target) : selected.slice()
+        dialog.open()
+    }
     function run(action) {
+        if (inTrash && action !== "open" && action !== "copy") {
+            if (action === "trash") trashRun("erase")
+            return
+        }
         if (action === "open" && selected.length === 1) browser.activate(selected[0])
         else if (action === "mkdir" || action === "rename" || action === "trash") {
             if (action === "rename" && selected.length !== 1) return
@@ -333,6 +355,7 @@ Rectangle {
         Option { visible: menu.empty; text: "Coller"; keyHint: "Ctrl+V"; glyph: "edit-paste-symbolic"; onTriggered: root.run("paste") }
         Option { visible: menu.empty; text: "Nouveau dossier"; keyHint: "Ctrl+Maj+N"; glyph: "folder-new-symbolic"; onTriggered: root.run("mkdir") }
         Option { visible: menu.empty; text: "Actualiser"; keyHint: "F5"; glyph: "view-refresh-symbolic"; onTriggered: browser.refresh() }
+        Option { visible: menu.empty; text: "Afficher les fichiers cachés"; keyHint: browser.showHidden ? "✓" : "Ctrl+H"; glyph: "view-reveal-symbolic"; onTriggered: browser.showHidden = !browser.showHidden }
         Option {
             readonly property string folder: root.chosen && root.chosen.folder ? root.chosen.target : browser.path
             visible: (menu.empty || !!(root.chosen && root.chosen.folder)) && browser.terminalAvailable()
@@ -345,14 +368,27 @@ Rectangle {
         Option { visible: !menu.empty; text: "Mettre à la corbeille"; keyHint: "Suppr"; caution: true; glyph: "user-trash-symbolic"; onTriggered: root.run("trash") }
     }
     HakoMenu {
+        id: trashMenu
+        readonly property bool empty: !root.selected.length
+        Option { visible: !trashMenu.empty; text: "Restaurer"; glyph: "edit-undo-symbolic"; onTriggered: root.trashRun("restore") }
+        Option { visible: !trashMenu.empty; text: "Copier"; keyHint: "Ctrl+C"; glyph: "edit-copy-symbolic"; onTriggered: root.run("copy") }
+        Option { visible: !!root.chosen; text: "Propriétés"; keyHint: "Alt+Entrée"; glyph: "document-properties-symbolic"; onTriggered: root.inspect(false) }
+        Rule { visible: !trashMenu.empty }
+        Option { visible: !trashMenu.empty; text: "Supprimer définitivement"; keyHint: "Suppr"; caution: true; glyph: "edit-delete-symbolic"; onTriggered: root.trashRun("erase") }
+        Option { visible: trashMenu.empty; text: "Vider la corbeille"; caution: true; glyph: "user-trash-symbolic"; enabled: browser.items.length > 0; onTriggered: root.trashRun("empty") }
+    }
+    HakoMenu {
         id: more
-        Option { text: "Nouveau dossier"; keyHint: "Ctrl+Maj+N"; glyph: "folder-new-symbolic"; enabled: !browser.busy; onTriggered: root.run("mkdir") }
+        Option { visible: !root.inTrash; text: "Nouveau dossier"; keyHint: "Ctrl+Maj+N"; glyph: "folder-new-symbolic"; enabled: visible && !browser.busy; onTriggered: root.run("mkdir") }
         Option { text: "Nouvel onglet"; keyHint: "Ctrl+T"; glyph: "document-open-symbolic"; onTriggered: root.newTabRequested() }
         Option { text: root.splitActive ? "Un seul panneau" : "Deux panneaux"; keyHint: "F3"; glyph: "edit-paste-symbolic"; onTriggered: root.splitRequested() }
         Rule {}
         Option { text: root.favorites.includes(browser.path) ? "Retirer des favoris" : "Ajouter aux favoris"; keyHint: "Ctrl+D"; glyph: "bookmark-new-symbolic"; onTriggered: root.bookmark(browser.path) }
         Option { text: "Modifier l’adresse"; keyHint: "Ctrl+L"; glyph: "document-edit-symbolic"; onTriggered: root.edit() }
         Option { text: "Actualiser"; keyHint: "F5"; glyph: "view-refresh-symbolic"; onTriggered: browser.refresh() }
+        Rule {}
+        Option { text: "Afficher les fichiers cachés"; keyHint: browser.showHidden ? "✓" : "Ctrl+H"; glyph: "view-reveal-symbolic"; onTriggered: browser.showHidden = !browser.showHidden }
+        Option { visible: root.inTrash; text: "Vider la corbeille"; caution: true; glyph: "user-trash-symbolic"; enabled: visible && browser.items.length > 0; onTriggered: root.trashRun("empty") }
     }
     // Boîte de confirmation, de saisie ou d'erreur, aux couleurs de Sora (le style Qt de base
     // donnait un fond blanc sous un texte clair, illisible en thème sombre).
@@ -369,7 +405,8 @@ Rectangle {
         padding: 20; topPadding: 4
         title: action === "error" ? "Opération interrompue" : action === "info" ? "Applications"
                : action === "run" ? "Lancer ce programme ?" : action === "rename" ? "Renommer"
-               : action === "trash" ? "Mettre à la corbeille ?" : "Créer un dossier"
+               : action === "trash" ? "Mettre à la corbeille ?" : action === "erase" ? "Supprimer définitivement ?"
+               : action === "empty" ? "Vider la corbeille ?" : "Créer un dossier"
         background: Rectangle {
             color: S.Theme.window; radius: S.Theme.radiusWindow; border.color: S.Theme.border
         }
@@ -392,8 +429,9 @@ Rectangle {
                 visible: !dialog.naming; width: parent.width; wrapMode: Text.Wrap
                 color: S.Theme.text; textFormat: Text.PlainText
                 font.family: S.Theme.font; font.pixelSize: S.Theme.fontBody
-                text: ["error", "info", "run"].includes(dialog.action) ? dialog.reason : dialog.targets.length === 1 ?
-                      dialog.targets[0].split("/").pop() : dialog.targets.length + " éléments"
+                text: ["error", "info", "run"].includes(dialog.action) ? dialog.reason
+                      : (dialog.targets.length === 1 ? root.nameOf(dialog.targets[0]) : dialog.targets.length + " éléments")
+                        + (dialog.action === "erase" || dialog.action === "empty" ? "\nCette action est irréversible." : "")
             }
         }
         footer: Item {
@@ -405,6 +443,7 @@ Rectangle {
                 S.Button {
                     primary: true
                     text: dialog.single ? "OK" : dialog.action === "trash" ? "Mettre à la corbeille"
+                        : dialog.action === "erase" ? "Supprimer" : dialog.action === "empty" ? "Vider"
                         : dialog.action === "run" ? "Lancer" : dialog.action === "rename" ? "Renommer" : "Créer"
                     onClicked: dialog.accept()
                 }
@@ -413,18 +452,20 @@ Rectangle {
         onOpened: if (naming) field.focusAndSelect(); else dialogBody.forceActiveFocus()
         onAccepted: {
             if (action === "run") browser.allowRun(targets[0])
+            else if (action === "erase" || action === "empty") browser.trashAction(action, action === "empty" ? [] : targets)
             else if (action !== "error" && action !== "info") browser.act(action, targets, field.text)
         }
     }
     Shortcut { enabled: root.available; sequence: "Ctrl+L"; onActivated: root.edit() }
     Shortcut { enabled: root.available; sequence: "Alt+Left"; onActivated: browser.move(-1) }
     Shortcut { enabled: root.available; sequence: "Alt+Right"; onActivated: browser.move(1) }
-    Shortcut { enabled: root.available; sequence: "Alt+Up"; onActivated: browser.open("..") }
+    Shortcut { enabled: root.available && !root.inTrash; sequence: "Alt+Up"; onActivated: browser.open("..") }
     Shortcut { enabled: root.available; sequence: "F5"; onActivated: browser.refresh() }
 
     Shortcut { enabled: root.available; sequence: "Ctrl+A"; onActivated: root.selected = root.entries.map(item => item.target) }
     Shortcut { enabled: root.available; sequence: "Ctrl+C"; onActivated: root.run("copy") }
     Shortcut { enabled: root.available; sequence: "Ctrl+X"; onActivated: root.run("cut") }
+    Shortcut { enabled: root.available; sequence: "Ctrl+H"; onActivated: browser.showHidden = !browser.showHidden }
     Shortcut { enabled: root.available; sequence: "Ctrl+V"; onActivated: root.run("paste") }
     Shortcut { enabled: root.available; sequence: "Ctrl+Shift+N"; onActivated: root.run("mkdir") }
     Shortcut { enabled: root.available; sequence: "F2"; onActivated: root.run("rename") }
@@ -534,7 +575,7 @@ Rectangle {
             x: 12; anchors.verticalCenter: parent.verticalCenter; spacing: 2
             S.IconButton { icon: "back"; name: "Précédent (Alt+Gauche)"; enabled: browser.back && !browser.busy; onClicked: browser.move(-1) }
             S.IconButton { icon: "fwd"; name: "Suivant (Alt+Droite)"; enabled: browser.forward && !browser.busy; onClicked: browser.move(1) }
-            S.IconButton { icon: "up"; name: "Dossier parent (Alt+Haut)"; enabled: browser.path !== "/" && !browser.busy; onClicked: browser.open("..") }
+            S.IconButton { icon: "up"; name: "Dossier parent (Alt+Haut)"; enabled: browser.path !== "/" && !root.inTrash && !browser.busy; onClicked: browser.open("..") }
         }
         // Emplacement : fil d'Ariane, modifiable au clic dans le vide ou avec Ctrl+L.
         Rectangle {
@@ -555,16 +596,16 @@ Rectangle {
                     id: crumbs
                     height: parent.height
                     Repeater {
-                        model: root.trail === "/" ? [""] : root.trail.split("/")
+                        model: root.inTrash || root.trail === "/" ? [""] : root.trail.split("/")
                         Rectangle {
                             required property int index
                             required property string modelData
-                            readonly property bool last: index === (root.trail === "/" ? 0 : root.trail.split("/").length - 1)
+                            readonly property bool last: index === (root.inTrash || root.trail === "/" ? 0 : root.trail.split("/").length - 1)
                             width: crumb.width + 14; height: 32; radius: S.Theme.radiusControl
                             color: over.hovered && !last ? S.Theme.control : "transparent"
                             Label {
                                 id: crumb; x: 7
-                                text: (parent.index ? "›  " : "") + (parent.index ? parent.modelData : root.inHome ? "Accueil" : "/")
+                                text: root.inTrash ? "Corbeille" : (parent.index ? "›  " : "") + (parent.index ? parent.modelData : root.inHome ? "Accueil" : "/")
                                 font.pixelSize: parent.last ? S.Theme.fontTitle : S.Theme.fontBody
                                 font.weight: parent.last ? Font.DemiBold : Font.Normal
                                 color: parent.last ? S.Theme.text : S.Theme.textSecondary
@@ -607,10 +648,37 @@ Rectangle {
         }
     }
 
+    // ----- Corbeille : actions toujours visibles, sans menu ni raccourci à connaître -----
+    Item {
+        id: trashBar
+        x: root.side; y: header.height
+        width: root.width - x; height: root.inTrash ? 46 : 0
+        visible: root.inTrash
+        Rectangle {
+            anchors.fill: parent; anchors.leftMargin: 14; anchors.rightMargin: 14; anchors.bottomMargin: 6
+            radius: S.Theme.radiusCard; color: S.Theme.card
+            Label {
+                x: 14; width: parent.width - trashButtons.width - 40
+                text: !browser.items.length ? "La corbeille est vide."
+                    : root.selected.length ? (root.selected.length === 1 ? "1 élément choisi" : root.selected.length + " éléments choisis")
+                    : "Choisissez des éléments à restaurer ou à supprimer."
+                color: S.Theme.textSecondary; font.pixelSize: S.Theme.fontSmall
+            }
+            Row {
+                id: trashButtons
+                anchors.right: parent.right; anchors.rightMargin: 6; anchors.verticalCenter: parent.verticalCenter
+                spacing: 6
+                S.Button { text: "Restaurer"; enabled: root.selected.length > 0 && !browser.busy; onClicked: root.trashRun("restore") }
+                S.Button { text: "Supprimer définitivement"; enabled: root.selected.length > 0 && !browser.busy; onClicked: root.trashRun("erase") }
+                S.Button { text: "Vider la corbeille"; enabled: browser.items.length > 0 && !browser.busy; onClicked: root.trashRun("empty") }
+            }
+        }
+    }
+
     // ----- Recherche, sous la barre, seulement quand elle est ouverte -----
     Rectangle {
         id: searchRow
-        x: root.side + 14; y: header.height
+        x: root.side + 14; y: header.height + trashBar.height
         width: root.width - x - 14; height: root.searching ? 34 : 0
         visible: root.searching
         radius: S.Theme.radiusControl; color: S.Theme.control; border.color: S.Theme.accent
@@ -641,7 +709,7 @@ Rectangle {
             acceptedButtons: Qt.LeftButton | Qt.RightButton
             onClicked: mouse => {
                 root.selected = []
-                if (mouse.button === Qt.RightButton) menu.popup()
+                if (mouse.button === Qt.RightButton) root.contextMenu()
             }
         }
         Destination { folder: browser.path }
@@ -669,6 +737,7 @@ Rectangle {
                 Item {
                     width: root.iconSize; height: width; y: root.listMode ? 7 : 9; x: root.listMode ? 9 : (parent.width-width)/2
                     visible: modelData.folder
+                    opacity: modelData.hidden ? .5 : 1
                     Rectangle {
                         y: parent.height * .12; width: parent.width * .45; height: parent.height * .36
                         radius: width * .16; color: "#5b93c3"  // fixe : dessin du dossier
@@ -686,6 +755,7 @@ Rectangle {
                 Image {
                     id: thumb
                     visible: !modelData.folder
+                    opacity: modelData.hidden ? .5 : 1
                     width: root.iconSize; height: width
                     fillMode: Image.PreserveAspectFit
                     autoTransform: true
@@ -702,6 +772,7 @@ Rectangle {
                     width: parent.width - x - (root.listMode ? 110 : 4)
                     horizontalAlignment: root.listMode ? Text.AlignLeft : Text.AlignHCenter
                     text: modelData.name
+                    opacity: modelData.hidden ? .6 : 1
                     color: parent.chosen && root.currentPane ? S.Theme.selectionText : S.Theme.text
                     font.weight: parent.chosen ? Font.Medium : Font.Normal
                 }
@@ -753,7 +824,7 @@ Rectangle {
                         root.editing = false
                         if (mouse.button === Qt.RightButton) {
                             if (!root.selected.includes(modelData.target)) root.select(index, 0)
-                            menu.popup()
+                            root.contextMenu()
                         } else {
                             root.select(index, mouse.modifiers)
                             if (!mouse.modifiers && browser.singleClick()) browser.activate(modelData.target)
@@ -767,7 +838,7 @@ Rectangle {
             Label {
                 anchors.horizontalCenter: parent.horizontalCenter
                 visible: !grid.count && !browser.busy && !browser.message
-                text: root.query ? "Aucun résultat" : "Dossier vide"; color: S.Theme.textSecondary
+                text: root.query ? "Aucun résultat" : root.inTrash ? "Corbeille vide" : "Dossier vide"; color: S.Theme.textSecondary
             }
         }
         // Transferts en cours ou en attente : progression, temps restant, annulation.
@@ -833,6 +904,7 @@ Rectangle {
                 x: 16; width: parent.width - 260 - spaceLabel.width; elide: Text.ElideRight; font.pixelSize: S.Theme.fontSmall
                 color: browser.message ? S.Theme.danger : S.Theme.textSecondary
                 text: browser.message || (browser.busy ? "Chargement…" :
+                      root.inTrash && root.chosen && root.chosen.origin ? "Venait de " + root.placeName(root.chosen.origin) :
                       (root.selected.length ? root.selected.length + " sur " : "") + grid.count
                       + (grid.count > 1 ? " éléments" : " élément") + (root.selected.length ? (root.selected.length > 1 ? " sélectionnés" : " sélectionné") : "")
 )

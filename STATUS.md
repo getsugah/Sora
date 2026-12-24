@@ -1355,3 +1355,16 @@ Publication Eiga (commit d031a70) : `cmake --build`, `ctest` 64/64, `experiments
 Limites : la grille ne montre pas les sous-dossiers (les enregistrements d'écran de « Vidéos/Enregistrements d'écran » s'ouvrent par le menu des dossiers → « Autre dossier… ») ; encodage en H.264 seulement (HEVC possible plus tard) ; pas encore d'essai sur la RX 7800 XT de Getsugah ni avec de vraies vidéos de téléphone (HEVC 10 bits, HDR) ; dans la VM sans carte graphique, lecture fluide mais rendu logiciel.
 
 Suite : retour de Getsugah sur Eiga ; lecture simple dans Kagami (facultatif) ; sous-dossiers dans la grille ; menu de Hako dans check.sh (intermittent) ; traduire le message polkit de Musubi ; Shinka.
+
+## 24 décembre 2026 — Claude Code, Hako : corbeille et fichiers cachés (preview96)
+
+Demande de Getsugah : pas de corbeille visible dans Hako, pas d'option pour les fichiers cachés. Consigne : Sora doit rester simple, chaque fonction a une commande visible ; les raccourcis ne sont qu'un plus.
+
+- **Corbeille** (freedesktop, `~/.local/share/Trash`, celle où Hako et les autres applications jettent déjà) : emplacement « Corbeille » dans les Favoris de la barre latérale. On y voit les éléments sous leur nom d'origine, les plus récemment jetés d'abord, et la barre d'état indique d'où vient l'élément choisi (« Venait de Accueil › Documents »). Bandeau toujours visible : « Restaurer », « Supprimer définitivement », « Vider la corbeille » ; mêmes choix au clic droit, Suppr = supprimer définitivement. Suppression et vidage demandent confirmation (« Cette action est irréversible. »). Une restauration ne remplace jamais rien : si le nom est repris, « nom (restauré) ». Rien ne peut être créé, collé ou déposé dans la corbeille (un élément sans fiche .trashinfo serait impossible à restaurer). Hako : `trashPath`, `inTrash`, `trashAction(restore|erase|empty)`, champs `origin` et `hidden` des éléments.
+- **Fichiers cachés** : « Afficher les fichiers cachés » dans le menu « ⋯ » et au clic droit dans le vide (coche quand actif), Ctrl+H. Réglage gardé (`showHidden` de ~/.config/Sora/Hako.conf), appliqué à toutes les fenêtres et panneaux ouverts ; éléments cachés estompés.
+- Pictogrammes de menu ajoutés (render-icons.py) : edit-undo, edit-delete, view-reveal.
+- hako-test : corbeille (emplacement listé, origine, restauration, nom déjà pris, refus de créer dans la corbeille, suppression définitive, vidage), fichiers cachés (masqués par défaut, affichés, réglage gardé, masqués de nouveau).
+
+Limite : seule la corbeille du dossier personnel est montrée ; les éléments jetés depuis une clé USB vont dans la corbeille de la clé (`.Trash-1000`), non affichée.
+
+Vérifié : `cmake --build /tmp/tmp.gEWF9DZ2oA -j8`, `ctest` 64/64 (hako-test étendu) ; captures d'une vraie fenêtre Hako (sora-sample sous `kwin_wayland --virtual`) : corbeille avec bandeau et noms d'origine, accueil avec fichiers cachés estompés. `experiments/desktop/check.sh /tmp/tmp.gEWF9DZ2oA` : passage 7 en échec à la ligne 1047 (menu de Hako dans le dock, échec intermittent déjà connu), passages 8, 9 et 10 `success` d'affilée.

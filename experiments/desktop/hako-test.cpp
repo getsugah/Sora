@@ -301,6 +301,73 @@ int main(int argc, char **argv) {
     CHECK(!QDir(docs + "/Archives").exists() && !QDir(dst).exists());
     QFile trashed(mounts.filePath("data/Trash/files/Archives/Été ici.txt"));
     CHECK(trashed.open(QIODevice::ReadOnly) && trashed.readAll() == "hako");
+    trashed.close();
+
+    // Corbeille : nom et emplacement d'origine, restauration, suppression définitive, vidage.
+    {
+        auto trashDo = [&](QString action, QStringList targets = {}) {
+            failure.clear();
+            h.trashAction(action, targets);
+            return ready() && failure.isEmpty();
+        };
+        auto names = [&] {
+            QStringList out;
+            for (const auto &item : h.property("items").toList()) out << item.toMap()["name"].toString();
+            return out;
+        };
+        const QString trash = Hako::trashPath();
+        CHECK(trash == mounts.filePath("data/Trash/files"));
+        bool listed = false;
+        for (const auto &item : h.property("places").toList()) listed = listed || item.toMap()["target"] == trash;
+        CHECK(listed);
+        h.open(trash);
+        CHECK(ready() && h.inTrash() && names().contains("Archives"));
+        QString origin;
+        for (const auto &item : h.property("items").toList())
+            if (item.toMap()["name"] == "Archives") origin = item.toMap()["origin"].toString();
+        CHECK(origin == docs);
+        // Rien n'entre dans la corbeille sans .trashinfo, rien ne s'y crée.
+        h.act("mkdir", {}, "Interdit");
+        CHECK(ready() && !QDir(trash + "/Interdit").exists());
+        CHECK(trashDo("restore", {trash + "/Archives"}));
+        CHECK(QFile::exists(docs + "/Archives/Été ici.txt") && !QFile::exists(trash + "/../info/Archives.trashinfo"));
+        // Même nom revenu entre-temps : « (restauré) », sans écraser.
+        h.open(docs);
+        CHECK(ready() && act("trash", {docs + "/Archives"}));
+        CHECK(act("mkdir", {}, "Archives"));
+        h.open(trash);
+        CHECK(ready() && trashDo("restore", {trash + "/Archives"}));
+        CHECK(QDir(docs + "/Archives").isEmpty() && QFile::exists(docs + "/Archives (restauré)/Été ici.txt"));
+        // Suppression définitive puis vidage.
+        h.open(docs);
+        CHECK(ready() && act("trash", {docs + "/Archives", docs + "/Archives (restauré)"}));
+        h.open(trash);
+        CHECK(ready() && names().size() == 2 + (names().contains(QFileInfo(dst).fileName()) ? 1 : 0));
+        CHECK(trashDo("erase", {trash + "/Archives"}));
+        CHECK(!QFileInfo::exists(trash + "/Archives") && !QFile::exists(trash + "/../info/Archives.trashinfo"));
+        CHECK(trashDo("empty"));
+        qInfo("corbeille vérifiée");
+        CHECK(QDir(trash).isEmpty() && QDir(trash + "/../info").isEmpty() && h.property("items").toList().isEmpty());
+    }
+
+    // Fichiers cachés : masqués par défaut, affichés sur demande (réglage gardé), estompés.
+    {
+        QFile dot(home.path() + "/.essai-cache");
+        CHECK(dot.open(QIODevice::WriteOnly));
+        dot.close();
+        h.open(h.home());
+        auto hasDot = [&] {
+            for (const auto &item : h.property("items").toList())
+                if (item.toMap()["name"] == ".essai-cache") return item.toMap()["hidden"].toBool();
+            return false;
+        };
+        CHECK(ready() && !h.showHidden() && !hasDot());
+        h.setShowHidden(true);
+        CHECK(ready() && h.showHidden() && HakoPreferences::showHidden() && hasDot());
+        h.setShowHidden(false);
+        CHECK(ready() && !hasDot());
+        CHECK(dot.remove());
+    }
     CHECK(file.exists());
 
     // Transferts : progression, annulation sans reste, déplacement entre deux volumes, refus d'écraser.

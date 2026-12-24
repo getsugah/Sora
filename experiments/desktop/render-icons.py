@@ -41,6 +41,9 @@ icons = {
     'power-profile': 'M13 2L4 14h7l-1 8 9-12h-7Z',
     'package-x-generic': 'M3 7l9-4 9 4v10l-9 4-9-4Z M3 7l9 4 9-4 M12 11v10',
     'archive-extract': 'M3 9v11h18V9 M2 5h20v4H2Z M12 11v6 M9 14l3 3 3-3',
+    'edit-undo': 'M9 14L4 9l5-5 M4 9h10.5a5.5 5.5 0 0 1 0 11H11',
+    'edit-delete': 'M3 6h18 M6 6l1 15h10l1-15 M9 6V3h6v3 M9.5 11l5 5 M14.5 11l-5 5',
+    'view-reveal': 'M2 12Q12 1 22 12Q12 23 2 12Z M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0',
 }
 icons['view-refresh'] = icons['system-reboot']
 dest = Path(__file__).parent / 'symbols'

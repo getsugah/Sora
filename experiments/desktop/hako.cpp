@@ -11,6 +11,8 @@
 #include <QMimeData>
 #include <QDrag>
 #include <filesystem>
+#include <algorithm>
+#include <QHash>
 #include <fcntl.h>
 #include <cstdio>
 #include "hako.h"
@@ -35,15 +37,41 @@ struct Listing {
     QString error, space;
     double usage = -1;  // part occupée du volume, -1 si inconnue
 };
-Listing scan(const QString &path) {
+// Fichier .trashinfo d'un élément de la corbeille : emplacement d'origine et date.
+struct TrashInfo { QString origin; QDateTime deleted; };
+TrashInfo trashInfo(const QString &trashed) {
+    TrashInfo info;
+    QFile file(QFileInfo(trashed).dir().filePath("../info/" + QFileInfo(trashed).fileName() + ".trashinfo"));
+    if (!file.open(QIODevice::ReadOnly)) return info;
+    for (const auto &line : QString::fromUtf8(file.readAll()).split('\n')) {
+        if (line.startsWith("Path=")) {
+            const auto value = QUrl::fromPercentEncoding(line.mid(5).trimmed().toUtf8());
+            info.origin = QDir::isAbsolutePath(value) ? value : QDir::home().filePath(value);
+        } else if (line.startsWith("DeletionDate=")) {
+            info.deleted = QDateTime::fromString(line.mid(13).trimmed(), Qt::ISODate);
+        }
+    }
+    return info;
+}
+
+Listing scan(const QString &path, bool hidden) {
     Listing out;
+    const bool trash = path == Hako::trashPath();
     QDir dir(path);
     if (!dir.exists() || !dir.isReadable() || !QFileInfo(path).isExecutable()) {
         out.error = "Dossier introuvable ou inaccessible";
         return out;
     }
-    const auto files = dir.entryInfoList(QDir::AllEntries | QDir::NoDotAndDotDot,
-                                         QDir::DirsFirst | QDir::Name | QDir::IgnoreCase);
+    auto files = dir.entryInfoList(QDir::AllEntries | QDir::NoDotAndDotDot | (hidden || trash ? QDir::Hidden | QDir::System : QDir::Filters{}),
+                                   QDir::DirsFirst | QDir::Name | QDir::IgnoreCase);
+    // Corbeille : nom et emplacement d'origine, éléments les plus récemment jetés d'abord.
+    QHash<QString, TrashInfo> infos;
+    if (trash) {
+        for (const auto &file : files) infos.insert(file.fileName(), trashInfo(file.absoluteFilePath()));
+        std::stable_sort(files.begin(), files.end(), [&](const QFileInfo &a, const QFileInfo &b) {
+            return infos[a.fileName()].deleted > infos[b.fileName()].deleted;
+        });
+    }
     for (const auto &file : files) {
         static const QStringList images{"png","jpg","jpeg","webp","bmp","gif"};
         const bool preview = images.contains(file.suffix().toLower()) && file.isFile();
@@ -61,7 +89,11 @@ Listing scan(const QString &path) {
         static const QMimeDatabase mimes;
         const bool archive = file.isFile() && !appimage
                              && archiveTypes.contains(mimes.mimeTypeForFile(file, QMimeDatabase::MatchExtension).name());
-        out.entries.append(QVariantMap{{"name", file.fileName()}, {"target", file.absoluteFilePath()},
+        const TrashInfo info = infos.value(file.fileName());
+        const QString name = trash && !info.origin.isEmpty() ? QFileInfo(info.origin).fileName() : file.fileName();
+        out.entries.append(QVariantMap{{"name", name}, {"target", file.absoluteFilePath()},
+                                       {"hidden", file.fileName().startsWith('.')},
+                                       {"origin", trash ? QFileInfo(info.origin).absolutePath() : QString()},
                                        {"preview", preview ? QUrl::fromLocalFile(file.absoluteFilePath()) : QUrl()},
                                        {"size", file.isDir() ? QString("Dossier") : QLocale(QLocale::French).formattedDataSize(file.size())},
                                        {"folder", file.isDir()}, {"appimage", appimage}, {"archive", archive}});
@@ -76,7 +108,29 @@ Listing scan(const QString &path) {
 }
 }
 
+static QList<Hako *> &instances() {
+    static QList<Hako *> list;
+    return list;
+}
+
+QString Hako::trashPath() {
+    return QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + "/Trash/files";
+}
+
+void Hako::setShowHidden(bool show) {
+    if (show == showHidden()) return;
+    if (!HakoPreferences::setShowHidden(show)) return emit failed("Impossible d’enregistrer le réglage de Hako.");
+    // Toutes les fenêtres et tous les panneaux suivent.
+    for (auto *hako : instances()) {
+        if (hako->busy) hako->pending = true;
+        else hako->refresh();
+    }
+}
+
+Hako::~Hako() { instances().removeAll(this); }
+
 Hako::Hako(QObject *parent) : QObject(parent) {
+    instances().append(this);
     connect(&watcher, &QFileSystemWatcher::directoryChanged, this, [this] {
         if (busy) pending = true;
         else refresh();
@@ -106,6 +160,7 @@ void Hako::open(QString target) {
         return;
     }
     if (target == "~" || target.startsWith("~/")) target.replace(0, 1, QDir::homePath());
+    if (QDir::cleanPath(target) == trashPath()) QDir().mkpath(trashPath());
     load(QDir::cleanPath(QDir(path).absoluteFilePath(target)), -1);
 }
 
@@ -150,7 +205,7 @@ void Hako::load(QString target, int index) {
             refresh();
         }
     });
-    job->setFuture(QtConcurrent::run(scan, target));
+    job->setFuture(QtConcurrent::run(scan, target, HakoPreferences::showHidden()));
 }
 
 static QVariantList listPlaces(const QVariantList &volumes) {
@@ -171,6 +226,7 @@ static QVariantList listPlaces(const QVariantList &volumes) {
     favorite(QStandardPaths::PicturesLocation,"Images","folder-pictures");
     favorite(QStandardPaths::MusicLocation,"Musique","folder-music");
     favorite(QStandardPaths::MoviesLocation,"Vidéos","folder-videos");
+    add("Corbeille", "user-trash", Hako::trashPath());
     add("Périphériques");
     add("Système", "drive-harddisk", "/");
     // Disques et clés connus d'UDisks2, montés ou non (montés au clic).
@@ -350,8 +406,82 @@ QString execute(const QString &action, const QStringList &sources, const QString
 }
 }
 
+namespace {
+// Nom libre pour une restauration : « nom (restauré).ext », puis « nom (restauré 2).ext »…
+QString freeOrigin(const QString &origin) {
+    if (!QFileInfo::exists(origin) && !QFileInfo(origin).isSymLink()) return origin;
+    const QFileInfo info(origin);
+    const QString base = info.completeBaseName().isEmpty() ? info.fileName() : info.completeBaseName();
+    const QString ext = info.completeBaseName().isEmpty() || info.suffix().isEmpty() ? QString() : "." + info.completeSuffix();
+    for (int i = 1; i < 1000; ++i) {
+        const QString candidate = info.dir().filePath(base + (i == 1 ? QString(" (restauré)") : QString(" (restauré %1)").arg(i)) + ext);
+        if (!QFileInfo::exists(candidate) && !QFileInfo(candidate).isSymLink()) return candidate;
+    }
+    return {};
+}
+
+QString trashExecute(const QString &action, const QStringList &targets) {
+    const QDir files(Hako::trashPath()), info(Hako::trashPath() + "/../info");
+    auto erase = [&](const QString &target) {
+        std::error_code error;
+        std::filesystem::remove_all(std::filesystem::path(QFile::encodeName(target).toStdString()), error);
+        QFile::remove(info.filePath(QFileInfo(target).fileName() + ".trashinfo"));
+        return !error;
+    };
+    if (action == "empty") {
+        bool ok = true;
+        for (const auto &entry : files.entryInfoList(QDir::AllEntries | QDir::Hidden | QDir::System | QDir::NoDotAndDotDot))
+            ok = erase(entry.absoluteFilePath()) && ok;
+        for (const auto &left : info.entryList({"*.trashinfo"}, QDir::Files | QDir::Hidden)) QFile::remove(info.filePath(left));
+        QFile::remove(QDir(Hako::trashPath() + "/..").filePath("directorysizes"));
+        return ok ? QString() : "Certains éléments n’ont pas pu être supprimés.";
+    }
+    for (const auto &target : targets) {
+        const QString name = QFileInfo(target).fileName();
+        if (action == "erase") {
+            if (!erase(target)) return "Suppression impossible pour " + name;
+            continue;
+        }
+        const TrashInfo trashed = trashInfo(target);
+        if (trashed.origin.isEmpty()) return "Emplacement d’origine inconnu pour " + name;
+        QDir().mkpath(QFileInfo(trashed.origin).absolutePath());
+        const QString dest = freeOrigin(trashed.origin);
+        if (dest.isEmpty() || ::renameat2(AT_FDCWD, QFile::encodeName(target).constData(),
+                                          AT_FDCWD, QFile::encodeName(dest).constData(), RENAME_NOREPLACE) != 0)
+            return "Restauration impossible pour " + QFileInfo(trashed.origin).fileName();
+        QFile::remove(info.filePath(name + ".trashinfo"));
+    }
+    return {};
+}
+}
+
+void Hako::trashAction(QString action, QStringList targets) {
+    if (busy || !inTrash() || !QStringList{"restore", "erase", "empty"}.contains(action)) return;
+    for (const auto &target : targets)
+        if (target != QDir(path).filePath(QFileInfo(target).fileName()) || target != QDir::cleanPath(target))
+            return emit failed("Sélection invalide.");
+    if (action != "empty" && targets.isEmpty()) return;
+    busy = true;
+    message.clear();
+    emit changed();
+    auto job = new QFutureWatcher<QString>(this);
+    connect(job, &QFutureWatcher<QString>::finished, this, [this,job] {
+        const auto error = job->result();
+        job->deleteLater();
+        busy = pending = false;
+        refresh();
+        if (!error.isEmpty()) emit failed(error);
+    });
+    job->setFuture(QtConcurrent::run(trashExecute, action, targets));
+}
+
 void Hako::act(QString action, QStringList targets, QString name) {
     if (busy || path.isEmpty()) return;
+    // Corbeille : seulement copier ce qu'elle contient ; rien n'y entre sans « Mettre à la corbeille »
+    // (sinon un élément sans .trashinfo, impossible à restaurer).
+    if (inTrash() && action != "copy") return;
+    if ((action == "dropCopy" || action == "dropMove" || action == "importCopy") && QDir::cleanPath(name) == trashPath())
+        return emit failed("Utilisez « Mettre à la corbeille » pour y placer des éléments.");
     QString destination = path;
     auto clipboard = QGuiApplication::clipboard();
     if (action == "paste") {

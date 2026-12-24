@@ -32,8 +32,18 @@ class Hako : public QObject {
     Q_PROPERTY(bool forward READ forward NOTIFY changed)
     Q_PROPERTY(bool busy MEMBER busy NOTIFY changed)
     Q_PROPERTY(QObject *transfers READ transfers CONSTANT)
+    // Fichiers cachés affichés : réglage commun à toutes les fenêtres de Hako.
+    Q_PROPERTY(bool showHidden READ showHidden WRITE setShowHidden NOTIFY changed)
+    // Corbeille (freedesktop, ~/.local/share/Trash) : dossier affiché et état.
+    Q_PROPERTY(QString trashPath READ trashPath CONSTANT)
+    Q_PROPERTY(bool inTrash READ inTrash NOTIFY changed)
 public:
     explicit Hako(QObject *parent = nullptr);
+    ~Hako() override;
+    bool showHidden() const { return HakoPreferences::showHidden(); }
+    void setShowHidden(bool show);
+    static QString trashPath();
+    bool inTrash() const { return path == trashPath(); }
     QObject *favorites() const;
     QObject *transfers() const;
     Q_INVOKABLE void wallpaper(QString target);
@@ -63,6 +73,8 @@ public:
     // Archives (Tsutsumi) : extract-here, extract-folder, compress.
     Q_INVOKABLE void archive(QString action, QStringList targets);
     Q_INVOKABLE void ejectVolume(QString id);
+    // Corbeille : restore, erase (suppression définitive), empty. Seulement dans la corbeille.
+    Q_INVOKABLE void trashAction(QString action, QStringList targets);
 signals:
     void dragOutDone();
     void changed();
