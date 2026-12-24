@@ -1525,3 +1525,8 @@ Confirmé sur le PC par Getsugah (« carrément top, nickel ») : affichage comp
 
 ## 24 décembre 2026 — Capture Tana de Tomo (preview103)
 - Seule la capture experiments/tana/catalogue/captures/tomo.jpg change (commit ba862e2). Tests et publication : voir STATUS.md (ctest 64/64, check.sh success ×2, index 0.1~preview103).
+
+## 25 décembre 2026 — Tomo 0.1.2-1 (icône dans la zone de notification)
+- Dans ../Tomo (commits jusqu'à d0038bf), détails dans ../Tomo/STATUS.md. Publié et relu (index : tomo 0.1.2-1). Rien de changé dans Sora.
+- Méthode d'essai d'une icône sans session graphique : petit hôte compilé avec experiments/panel/tray.h (moc de tray.h + programme, Qt6Quick Qt6DBus) qui devient recenseur sur le bus de session de Kaji, puis list(), describeMenu(), image(key, 72, encre), event(), activate().
+- Piège : hors écran (QT_QPA_PLATFORM=offscreen), Qt ne cherche les icônes que dans `:/icons` : `QIcon::setThemeSearchPaths({"/usr/share/icons"})` et `setThemeName("hicolor")` dans l'hôte. Autre piège : `timeout` sur l'hôte perd sa sortie (tampon non vidé).
