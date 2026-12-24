@@ -1403,3 +1403,5 @@ Remarque de Getsugah : impossible de déplacer les icônes du dock.
 - Option visible : « Déplacer à gauche » / « Déplacer à droite » dans le menu du clic droit, après « Épingler / Retirer du dock » (ordre gardé pour la navigation au clavier testée par check.sh).
 Vérifié dans la VM : Hako glissé après Fude (Kagami et Fude décalés pendant le geste, ordre `sora:kagami, sora:fude, sora:hako, sora:musubi` enregistré, rien lancé), puis « Déplacer à gauche » dans son menu (ordre et barre active suivent).
 Tests : `ctest` 64/64 ; `check.sh` passages 16 et 17 en échec à la ligne du menu du dock (les entrées Déplacer passaient avant « Retirer du dock »), corrigé, puis passages 18 et 19 `success` d'affilée.
+
+Publication (commit cbfe3c4) : paquet reconstruit depuis le commit → `dist/preview98/sora-session_0.1~preview98_amd64.deb`, installé dans la VM, nouvelle session, glisser Kagami vers la droite → ordre enregistré. `scripts/depot/publier.sh` : publié et relu, l’index annonce sora-session 0.1~preview98.
