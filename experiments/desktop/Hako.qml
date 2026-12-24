@@ -238,7 +238,7 @@ Rectangle {
         dialog.open()
     }
     function run(action) {
-        if (inTrash && action !== "open" && action !== "copy") {
+        if (inTrash && action !== "copy") {
             if (action === "trash") trashRun("erase")
             return
         }
@@ -661,7 +661,7 @@ Rectangle {
                 x: 14; width: parent.width - trashButtons.width - 40
                 text: !browser.items.length ? "La corbeille est vide."
                     : root.selected.length ? (root.selected.length === 1 ? "1 élément choisi" : root.selected.length + " éléments choisis")
-                    : "Choisissez des éléments à restaurer ou à supprimer."
+                    : "Choisissez des éléments."
                 color: S.Theme.textSecondary; font.pixelSize: S.Theme.fontSmall
             }
             Row {
@@ -827,11 +827,12 @@ Rectangle {
                             root.contextMenu()
                         } else {
                             root.select(index, mouse.modifiers)
-                            if (!mouse.modifiers && browser.singleClick()) browser.activate(modelData.target)
+                            // Corbeille : un clic choisit seulement (rien ne s'ouvre depuis la corbeille).
+                            if (!mouse.modifiers && browser.singleClick() && !root.inTrash) browser.activate(modelData.target)
                         }
                     }
                     onDoubleClicked: mouse => {
-                        if (mouse.button === Qt.LeftButton && !mouse.modifiers && !browser.singleClick()) browser.activate(modelData.target)
+                        if (mouse.button === Qt.LeftButton && !mouse.modifiers && !browser.singleClick() && !root.inTrash) browser.activate(modelData.target)
                     }
                 }
             }

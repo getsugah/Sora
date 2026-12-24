@@ -1440,3 +1440,7 @@ Demande de Getsugah : pas de corbeille visible dans Hako, pas d'option pour les 
 Limite : seule la corbeille du dossier personnel est montrée ; les éléments jetés depuis une clé USB vont dans la corbeille de la clé (`.Trash-1000`), non affichée.
 
 Vérifié : `cmake --build /tmp/tmp.gEWF9DZ2oA -j8`, `ctest` 64/64 (hako-test étendu) ; captures d'une vraie fenêtre Hako (sora-sample sous `kwin_wayland --virtual`) : corbeille avec bandeau et noms d'origine, accueil avec fichiers cachés estompés. `experiments/desktop/check.sh /tmp/tmp.gEWF9DZ2oA` : passage 7 en échec à la ligne 1047 (menu de Hako dans le dock, échec intermittent déjà connu), passages 8, 9 et 10 `success` d'affilée.
+
+Correction après essai dans la VM (preview96 installée, session réelle) : avec l'ouverture au simple clic, un clic sur un fichier de la corbeille l'ouvrait (Fude) au lieu de le choisir. Dans la corbeille, un clic choisit seulement, rien ne s'ouvre ; texte du bandeau raccourci (« Choisissez des éléments. », coupé en fenêtre étroite). Vérifié ensuite dans la VM : clic → « 1 élément choisi », barre d'état « Venait de Accueil › Documents », « Restaurer » → fichier revenu dans Documents et fiche .trashinfo retirée, « Vider la corbeille » → confirmation « Cette action est irréversible. » (annulée).
+
+Après correction : `ctest` 64/64, `check.sh` passages 11 et 12 `success` d'affilée.
