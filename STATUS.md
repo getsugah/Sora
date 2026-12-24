@@ -1426,3 +1426,13 @@ Essais VM : discussion du PC ouverte, défilement et clic droit sur la réponse 
 Tests : Shinka tests/memory-chat.sh et tests/discussions.sh OK ; Sora cmake --build, ctest 64/64, check.sh /tmp/tmp.ERYJBgEeWA/success puis /tmp/tmp.vmZgrUnFU6/success.
 Publication : sora-session 0.1~preview100 ; Shinka commit 8eb762c, packaging/build.sh, shinka, shinka-server, shinka-cli 0.20.1-1 (VM : installation et shinka-ui --check OK). GitHub de Shinka non poussé.
 Non vérifié : sur le PC ; cran de molette réel (l'outil EIS de la VM n'envoie que des pixels ; mesure faite par qmltestrunner).
+
+## 24 décembre 2026 — Claude Code, Shinka 0.20.2 (0.20.1 ne corrigeait pas le PC)
+
+Retour de Getsugah après mise à jour (shinka 0.20.1 installé, shinka-ui relancé à 16 h 04, vérifié par ssh) : affichage toujours tronqué, défilement toujours lent ; demande un défilement comme Firefox.
+- Cause de l'affichage (source Qt 6.8.2, qquicktextedit.cpp) : au-delà de 10 000 caractères (QQUICKTEXT_LARGETEXT_THRESHOLD), setText active ItemObservesViewport : seuls les blocs visibles sont dessinés et recalculés au défilement. La réponse fait 13 786 caractères. Correctif : Bridge::wholeText(item) retire ce drapeau après chaque changement du texte (Qt.callLater avec une fonction neuve par champ, sinon les appels sont regroupés). Journal qt.quick.viewport : plus de « text viewport » répétés pour la réponse.
+- Molette : le WheelHandler de 0.20.1 ne recevait aucun événement dans Shinka (journalisé : rien ; la liste les prend avant), d'où aucun changement pour Getsugah. Remplacé par une MouseArea sans bouton posée au-dessus de la liste (parent: view, z 3). Mesure de Firefox ESR dans la VM avec un vrai cran (QEMU mouse_move 0 0 -1) : ≈ 140 px. Réglage : 140 px par cran, glissé de 160 ms, crans cumulés ; pixelDelta direct.
+- Erreur trouvée en testant : la ligne `onContentHeightChanged: if (follow) positionViewAtEnd` avait été effacée en réécrivant la molette (discussion ouverte en haut, liste incomplète). Rétablie avant publication.
+Essais VM : discussion du PC ouverte à la fin ; crans réels vers le bas et défilement EIS vers le haut ; remontée de 4 200 px : tableaux et sections tous dessinés ; tests/memory-chat.sh et tests/discussions.sh OK ; shinka-ui --check OK sur le paquet installé.
+Publication : commit Shinka 7df6fe0, shinka, shinka-server, shinka-cli 0.20.2-1 (index relu). GitHub non poussé.
+Non vérifié : sur le PC (molette MX Master, écran 2560×1440).
