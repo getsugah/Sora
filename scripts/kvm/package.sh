@@ -86,6 +86,9 @@ install -m755 "$build/fude/fude" "$lib/"
 # Kagami : visionneuse de photos, application par défaut des images (sora-mimeapps.list).
 install -m755 "$build/kagami/kagami" "$lib/"
 cp experiments/kagami/Kagami.qml "$lib/"
+# Eiga : vidéos (libmpv pour la lecture, ffmpeg pour les modifications), application par défaut des vidéos.
+install -m755 "$build/eiga/eiga" "$lib/"
+cp experiments/eiga/Eiga.qml "$lib/"
 # Tsutsumi : archives (libarchive, 7-Zip pour le 7z), application par défaut des archives.
 install -m755 "$build/tsutsumi/tsutsumi" "$lib/"
 cp experiments/tsutsumi/Tsutsumi.qml "$lib/"
@@ -240,16 +243,16 @@ install -D -m644 scripts/kvm/sora-session.target "$root/usr/lib/systemd/user/sor
 python3 experiments/icons/make-icons.py "$root/usr/share/icons/Sora/scalable/apps" --theme >/dev/null
 chmod -R u=rwX,go=rX "$root/usr/share/icons/Sora"
 install -D -m644 -t "$root/usr/share/icons/hicolor/scalable/apps" \
-    "$root"/usr/share/icons/Sora/scalable/apps/org.sora.{Hako,Kotoba,Capture,Fude,Kagami,Tsutsumi,Tana,Myaku}.svg
+    "$root"/usr/share/icons/Sora/scalable/apps/org.sora.{Hako,Kotoba,Capture,Fude,Kagami,Eiga,Tsutsumi,Tana,Myaku}.svg
 mkdir -p "$lib/share/applications"
-install -m644 scripts/kvm/share/applications/org.sora.{Hako,Kotoba,Fude,Kagami,Tsutsumi,Tana,Myaku}.desktop "$lib/share/applications/"
+install -m644 scripts/kvm/share/applications/org.sora.{Hako,Kotoba,Fude,Kagami,Eiga,Tsutsumi,Tana,Myaku}.desktop "$lib/share/applications/"
 # Écran de verrouillage de Sora pour le verrou de KWin (paquet « Plasma/Shell » limité à
 # l'écran de verrouillage, trouvé grâce à XDG_DATA_DIRS de la session Sora seulement).
 mkdir -p "$lib/share/plasma/shells"
 cp -r scripts/kvm/share/plasma/shells/org.kde.plasma.desktop "$lib/share/plasma/shells/"
 sed 's|^Exec=/usr/bin/musubi|Exec=/usr/lib/sora/musubi|' /usr/share/applications/org.musubi.Musubi.desktop > "$lib/share/applications/org.musubi.Musubi.desktop"
-strip --strip-debug "$lib"/{musubi,musubi-gtk,sora-sample,sora-probe,kotoba,fude,kagami,tsutsumi,tana,myaku,sora-greeter,sora-capture}
-for file in "$lib"/{musubi,musubi-gtk,sora-sample,sora-probe,kotoba,fude,kagami,tsutsumi,tana,myaku,sora-greeter,sora-capture}; do
+strip --strip-debug "$lib"/{musubi,musubi-gtk,sora-sample,sora-probe,kotoba,fude,kagami,eiga,tsutsumi,tana,myaku,sora-greeter,sora-capture}
+for file in "$lib"/{musubi,musubi-gtk,sora-sample,sora-probe,kotoba,fude,kagami,eiga,tsutsumi,tana,myaku,sora-greeter,sora-capture}; do
     LC_ALL=C readelf -n "$file" | grep 'x86 ISA needed: x86-64-baseline'
 done
 cat > "$root/usr/share/wayland-sessions/sora.desktop" <<'EOT'
@@ -261,12 +264,12 @@ DesktopNames=Sora
 EOT
 cat > "$root/DEBIAN/control" <<'EOT'
 Package: sora-session
-Version: 0.1~preview94
+Version: 0.1~preview95
 Section: x11
 Priority: optional
 Architecture: amd64
 Maintainer: Sora <sora@localhost>
-Depends: musubi (>= 0.5.7), grub-btrfs (>= 4.14-0sora1), cage, kwin-wayland, kwin-common, kwin-data, xwayland, qdbus-qt6, libkscreen-bin, layer-shell-qt, liblayershellqtinterface6, qt6-wayland, libqt6waylandclient6, libqt6svg6, qt6-svg-plugins, qml6-module-qtquick, qml6-module-qtquick-controls, qml6-module-qtquick-templates, qml6-module-qtquick-window, qml6-module-qtqml-workerscript, libgdk-pixbuf-2.0-0, libkwaylandclient6, libkf6service-bin, libkdecorations3-6, libkf6idletime6, libqtermwidget6-2, libkf6syntaxhighlighting6, libexiv2-28, kimageformat6-plugins, qt6-image-formats-plugins, libheif-plugin-libde265, libarchive13t64, 7zip, qml6-module-qtquick-dialogs, qt6ct, fonts-jetbrains-mono, qt6-translations-l10n, nano, squashfs-tools, dbus-user-session, xdg-user-dirs, wl-clipboard, libkpipewirerecord6, packagekit, libpackagekitqt6-1, libappstreamqt3, appstream, flatpak, libflatpak0, extrepo, curl, gpg, pkexec, libqt6opengl6, libdrm-amdgpu1, libpolkit-qt6-1-1, polkitd
+Depends: musubi (>= 0.5.7), grub-btrfs (>= 4.14-0sora1), cage, kwin-wayland, kwin-common, kwin-data, xwayland, qdbus-qt6, libkscreen-bin, layer-shell-qt, liblayershellqtinterface6, qt6-wayland, libqt6waylandclient6, libqt6svg6, qt6-svg-plugins, qml6-module-qtquick, qml6-module-qtquick-controls, qml6-module-qtquick-templates, qml6-module-qtquick-window, qml6-module-qtqml-workerscript, libgdk-pixbuf-2.0-0, libkwaylandclient6, libkf6service-bin, libkdecorations3-6, libkf6idletime6, libqtermwidget6-2, libkf6syntaxhighlighting6, libexiv2-28, kimageformat6-plugins, qt6-image-formats-plugins, libheif-plugin-libde265, libmpv2, ffmpeg, mesa-va-drivers, libarchive13t64, 7zip, qml6-module-qtquick-dialogs, qt6ct, fonts-jetbrains-mono, qt6-translations-l10n, nano, squashfs-tools, dbus-user-session, xdg-user-dirs, wl-clipboard, libkpipewirerecord6, packagekit, libpackagekitqt6-1, libappstreamqt3, appstream, flatpak, libflatpak0, extrepo, curl, gpg, pkexec, libqt6opengl6, libdrm-amdgpu1, libpolkit-qt6-1-1, polkitd
 Provides: polkit-1-auth-agent
 Recommends: plymouth-label, unattended-upgrades, smartmontools, dmidecode, libfuse2t64, wireplumber, pipewire-pulse, sound-theme-freedesktop, pulseaudio-utils, fonts-inter, mako-notifier, bluez, network-manager, wpasupplicant, power-profiles-daemon, network-manager-gnome, blueman, gvfs-backends
 Description: Experimental Sora Wayland session with Musubi on Debian 13

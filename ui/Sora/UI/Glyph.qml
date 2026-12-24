@@ -65,6 +65,13 @@ Canvas {
         case "fullscreen": L([2.5,6,2.5,2.5,6,2.5]); L([10,2.5,13.5,2.5,13.5,6]); L([13.5,10,13.5,13.5,10,13.5]); L([6,13.5,2.5,13.5,2.5,10]); break
         case "copy": R(5.5,5.5,8,8,1.5); L([10.5,3.5, 10.5,2.5, 2.5,2.5, 2.5,10.5, 3.5,10.5]); break
         case "play": c.beginPath(); c.moveTo(5,3); c.lineTo(13,8); c.lineTo(5,13); c.closePath(); c.fill(); break
+        case "pause": c.fillRect(4,3,2.8,10); c.fillRect(9.2,3,2.8,10); break
+        case "crop": L([4.5,1.5,4.5,11.5,14.5,11.5]); L([1.5,4.5,11.5,4.5,11.5,14.5]); break
+        case "cut": O(4.5,12,2); O(11.5,12,2); L([5.8,10.5,12,2.5]); L([10.2,10.5,4,2.5]); break
+        case "mute": L([2.5,6.5,5,6.5,8.5,3.5,8.5,12.5,5,9.5,2.5,9.5]); c.closePath(); L([10.5,6,14,10]); L([14,6,10.5,10]); break
+        case "mirror": L([8,2,8,14]); c.beginPath(); c.moveTo(6,4); c.lineTo(2,12); c.lineTo(6,12); c.closePath(); c.stroke(); c.beginPath(); c.moveTo(10,4); c.lineTo(14,12); c.lineTo(10,12); c.closePath(); c.fill(); break
+        case "check": L([3,8.5,6.5,12,13,4.5]); break
+        case "film": R(2.5,2.5,11,11,1.5); L([5,2.5,5,13.5]); L([11,2.5,11,13.5]); L([2.5,8,5,8]); L([11,8,13.5,8]); break
         case "bell": L([4,11.5,4,7.5]); c.beginPath(); c.arc(8,7.5,4,Math.PI,0); c.stroke(); L([12,7.5,12,11.5]); L([3,11.5,13,11.5]); L([7,13.5,9,13.5]); break
         case "game": R(1.5,4.5,13,8,4); L([4.8,7,4.8,10]); L([3.3,8.5,6.3,8.5]); O(10.6,7.6,0.9,true); O(12,9.6,0.9,true); break
         case "brush": L([13.5,2.5, 8,8]); c.beginPath(); c.moveTo(8,8); c.bezierCurveTo(9.5,9.5, 8.5,12.5, 5.5,12.8); c.bezierCurveTo(4,13, 2.8,13.4, 2.5,13.5); c.bezierCurveTo(2.8,12.5, 2.8,11.2, 3.5,10); c.bezierCurveTo(4.5,8.5, 6.5,6.8, 8,8); c.fill(); break

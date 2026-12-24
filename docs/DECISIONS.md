@@ -223,3 +223,13 @@ Getsugah a demandé si récupérer les sources de grub-btrfs (absent de Debian 1
 - Le menu principal de GRUB ne change que par update-grub (sous-menu « Instantanés du système » qui lit /boot/grub/grub-btrfs.cfg) ; grub-btrfsd ne réécrit que ce fichier, à chaque instantané et au démarrage. Si le script échoue, il s'arrête sans erreur et l'ancien menu reste.
 - « Garder cet état » (Musubi, `sora-instantanes garder`) reprend la restauration existante : `@rootfs` actuel renommé `@rootfs-avant-…`, copie de l'instantané démarré en `@rootfs`.
 - sora-session dépend de grub-btrfs ; installer-sora.sh et l'ISO prennent `grub-btrfs_*.deb` dans le dossier des paquets.
+
+## 24 décembre 2026 — Eiga, application des vidéos
+
+Getsugah a demandé un lecteur vidéo avec quelques outils simples, comme l'app Photos de l'iPhone : recadrer, couper, assembler. Toutes les vidéos se lisent et se modifient dans une application à part, Eiga (映画). Kagami pourra lire une vidéo simplement, sans outils.
+
+- Lecture : libmpv (API de rendu OpenGL dans un QQuickFramebufferObject, donc Qt Quick forcé en OpenGL pour cette application). `hwdec=auto-safe` décode par la carte graphique (VA-API sur AMD) sans copie grâce à l'affichage Wayland transmis à mpv. Position reprise d'une ouverture à l'autre (watch-later dans ~/.local/state/eiga).
+- Modifications : ffmpeg en programme externe (pas de liaison aux bibliothèques FFmpeg), annulable, avec progression. Encodage H.264 par `h264_vaapi` si l'essai au premier usage réussit, sinon par libx264 ; un échec VA-API relance une fois en x264. Le résultat est une copie « nom (modifiée).mp4 » à côté de l'original (ou dans Vidéos si le dossier est en lecture seule) ; l'original n'est jamais modifié.
+- Taille de sortie : 1080p, 720p et 480p désignent le petit côté, pour qu'une vidéo de téléphone en hauteur garde sa forme. Jamais d'agrandissement.
+- Assemblage : forme de la première vidéo et plus grand petit côté de l'ensemble, bandes noires pour les autres, images par seconde de la plus fluide (au plus 60), son silencieux ajouté aux vidéos qui n'en ont pas.
+- sora-session dépend de libmpv2, ffmpeg et mesa-va-drivers.

@@ -62,6 +62,7 @@ add_test(NAME couleurs COMMAND python3 ${CMAKE_CURRENT_SOURCE_DIR}/../../ui/toke
 add_subdirectory(../kotoba kotoba)
 add_subdirectory(../fude fude)
 add_subdirectory(../kagami kagami)
+add_subdirectory(../eiga eiga)
 add_subdirectory(../tsutsumi tsutsumi)
 add_subdirectory(../tana tana)
 add_subdirectory(../musubi musubi)
@@ -95,7 +96,7 @@ add_test(NAME tray COMMAND dbus-run-session -- ${CMAKE_CURRENT_BINARY_DIR}/tray-
 set_tests_properties(tray PROPERTIES ENVIRONMENT QT_QPA_PLATFORM=offscreen)
 
 # Les programmes qui chargent Sora UI attendent le module compilé.
-foreach(user musubi-qt sora-probe sora-sample sora-capture hako-test kagami kagami-test tana tsutsumi tsutsumi-test myaku myaku-test)
+foreach(user musubi-qt sora-probe sora-sample sora-capture hako-test kagami kagami-test eiga tana tsutsumi tsutsumi-test myaku myaku-test)
     if(TARGET ${user})
         add_dependencies(${user} soraui sorastyle)
     endif()

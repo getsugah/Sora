@@ -8,7 +8,7 @@ Ordre de priorité fixé par Getsugah (18 décembre 2026) : Fude (éditeur de te
 |---|---|---|
 | Hako 箱 | Fichiers | Qt6/QML, Rust, UDisks2, XDG, miniatures |
 | Kagami 鏡 | Photos | Qt Quick, greffons d'images Qt/KDE, Exiv2 ; visionneuse dans experiments/kagami (preview38), photothèque ensuite |
-| Eiga 映画 | Vidéo | libmpv, FFmpeg, VA-API, intégration OpenGL à tester |
+| Eiga 映画 | Vidéos | experiments/eiga (preview95) : lecture libmpv (décodage VA-API, reprise, pistes son et sous-titres), modification façon « Photos » (couper, recadrer, tourner, miroir, taille, son) enregistrée en copie, assemblage ; ffmpeg h264_vaapi, repli x264 |
 | Oto 音 | Audio | Qt Multimedia/FFmpeg, TagLib, MPRIS |
 | Tegami 手紙 | Mail | Rust IMAP/SMTP/MIME, SQLite FTS5, OAuth2, Secret Service |
 | Fude 筆 | Texte simple | Qt Widgets + KSyntaxHighlighting, première version dans experiments/fude (preview37) |

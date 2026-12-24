@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Eiga
+GenericName=Vidéos
+Comment=Regarder, couper et assembler ses vidéos
+Exec=/usr/lib/sora/eiga %U
+Icon=org.sora.Eiga
+Terminal=false
+Categories=AudioVideo;Video;Player;AudioVideoEditing;
+MimeType=video/mp4;video/x-m4v;video/x-matroska;video/webm;video/quicktime;video/x-msvideo;video/ogg;video/mp2t;video/3gpp;video/3gpp2;video/x-ms-wmv;video/x-flv;video/mpeg;video/x-mpeg;video/dv;video/mxf;
+StartupWMClass=org.sora.Eiga
+Keywords=vidéos;films;lecteur;montage;couper;video;player;movie;

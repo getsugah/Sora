@@ -92,6 +92,14 @@ icons = {
     <rect x="28" y="34" width="72" height="60" rx="10" fill="{W}"/>
     <circle cx="80" cy="52" r="7" fill="#c43d8c" opacity=".75"/>
     <path d="M34 88 l20 -26 l14 17 l8 -9 l18 18 z" fill="#c43d8c" opacity=".85"/>'''),
+  # Eiga (映画) : pellicule et triangle de lecture
+  "org.sora.Eiga": ("#8f8cff", "#4b3fc4", f'''
+    <rect x="26" y="34" width="76" height="60" rx="10" fill="{W}"/>
+    <g fill="#4b3fc4" opacity=".55">
+      <rect x="32" y="40" width="8" height="7" rx="2"/><rect x="32" y="60" width="8" height="7" rx="2"/><rect x="32" y="80" width="8" height="7" rx="2"/>
+      <rect x="88" y="40" width="8" height="7" rx="2"/><rect x="88" y="60" width="8" height="7" rx="2"/><rect x="88" y="80" width="8" height="7" rx="2"/>
+    </g>
+    <path d="M56 50 l22 14 l-22 14 z" fill="#4b3fc4"/>'''),
   # Fude (筆) : pinceau à encre sur papier
   "org.sora.Fude": ("#f6ead4", "#d2b98e", '''
     <path d="M86 28 a7 7 0 0 1 10 10 l-30 34 l-10 -10 z" fill="#2b313c"/>
