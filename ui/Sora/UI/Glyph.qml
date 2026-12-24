@@ -20,6 +20,7 @@ Canvas {
         const R = (x, y, w, h, r) => { c.beginPath(); c.roundedRect(x, y, w, h, r, r); c.stroke() }
         const O = (x, y, r, f) => { c.beginPath(); c.arc(x, y, r, 0, 2*Math.PI); f ? c.fill() : c.stroke() }
         switch (kind) {
+        case "pin": c.beginPath(); c.moveTo(6,2.5); c.lineTo(10,2.5); c.lineTo(9.6,6.8); c.lineTo(12,9.5); c.lineTo(4,9.5); c.lineTo(6.4,6.8); c.closePath(); c.stroke(); L([8,9.5,8,14]); break
         case "back": L([10,3, 5,8, 10,13]); break
         case "fwd": L([6,3, 11,8, 6,13]); break
         case "up": L([3,10.5, 8,5.5, 13,10.5]); break

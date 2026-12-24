@@ -315,11 +315,16 @@ int main(int argc, char **argv) {
             popup->setScope(popupScope);
             popup->setLayer(W::LayerTop);
             const bool upper = name == "sora-session";
-            popup->setAnchors(upper ? W::Anchors(W::AnchorTop) | W::AnchorRight : W::Anchors(W::AnchorBottom));
-            popup->setExclusiveZone(0);
+            // Menu des applications : tout l'écran, transparent hors de son contenu (un clic y
+            // ferme le menu) ; le style (plein écran, panneau, compact) est dessiné en QML.
+            const bool cover = name == "sora-applications";
+            popup->setAnchors(cover ? W::Anchors(W::AnchorTop) | W::AnchorBottom | W::AnchorLeft | W::AnchorRight
+                              : upper ? W::Anchors(W::AnchorTop) | W::AnchorRight : W::Anchors(W::AnchorBottom));
+            popup->setExclusiveZone(cover ? -1 : 0);
+            if (cover) view.setResizeMode(QQuickView::SizeRootObjectToView);
             // Dock masqué automatiquement : il ne réserve plus sa place, la marge la reprend.
-            auto margins = [&desktop, popup, upper] {
-                popup->setMargins(upper ? QMargins(0, 0, 16, 0) : QMargins(0, 0, 0, desktop.autoHide() ? 92 : 8));
+            auto margins = [&desktop, popup, upper, cover] {
+                popup->setMargins(cover ? QMargins() : upper ? QMargins(0, 0, 16, 0) : QMargins(0, 0, 0, desktop.autoHide() ? 92 : 8));
             };
             margins();
             QObject::connect(&desktop, &Desktop::preferencesChanged, &view, margins);

@@ -1376,3 +1376,17 @@ Après correction : `ctest` 64/64, `check.sh` passages 11 et 12 `success` d'affi
 Publication Hako (commit 806a1ce) : paquet reconstruit depuis le commit (`scripts/kvm/package.sh` → `dist/preview96/sora-session_0.1~preview96_amd64.deb`), `scripts/depot/publier.sh` : publié et relu, l’index annonce sora-session 0.1~preview96.
 
 Suite : retour de Getsugah sur Eiga et sur la corbeille de Hako ; corbeilles des clés USB (.Trash-1000) ; sous-dossiers dans Eiga ; menu de Hako dans check.sh (intermittent).
+
+## Claude Code, dock animé et menu des applications au choix (preview97)
+
+Demande de Getsugah : petite animation du dock pour les applications, et nouveau menu d'applications (maquettes A panneau, B plein écran, C compact) ; préférence pour le plein écran, les trois au choix dans les réglages du bureau.
+
+- Dock (`experiments/desktop/Minato.qml`) : survol, l'icône monte de 5 px et grossit de 10 % (150 ms) ; lancement, l'icône rebondit jusqu'à l'arrivée d'une fenêtre (6 s au plus), depuis le dock ou depuis le menu (signal `Applications::started`, icônes épinglées et fixes Hako, Kagami, Fude, Musubi) ; une seule barre bleue sous l'application active, qui glisse d'une icône à l'autre (260 ms), les autres applications ouvertes gardent leur point.
+- Menu (`experiments/desktop/Launcher.qml`, réécrit) : surface Layer Shell sur tout l'écran (`main.cpp`, ancrée aux quatre bords, zone exclusive -1), transparente hors du contenu ; un clic en dehors ferme. Styles : 0 plein écran (défaut, voile sombre ou clair, grandes icônes 64 px, rubriques), 1 panneau (Récentes, rubriques, grille), 2 compact (Épinglées, liste). Sous chaque nom, le rôle (GenericName, sinon commentaire court). Rubriques Internet, Multimédia, Bureautique, Jeux, Système d'après les catégories freedesktop ; seules les rubriques présentes s'affichent. Épingler : bouton épingle au survol (bleu si déjà dans le dock, infobulle), Espace au clavier.
+- `Applications` : champs `role` et `group`, propriété `recent` (12 dernières, clé `recent` de Minato.conf), signal `started`.
+- Réglage : `Desktop::launcherStyle` (clé `launcherStyle`), API de session `{"key":"launcherStyle","value":0..2}` ; Musubi (musubi-sora, `sora.rs`) : « Menu des applications » (Plein écran, Panneau, Compact) en tête de la section Dock.
+- `ui/Sora/UI/Glyph.qml` : pictogramme `pin`.
+
+Vérifié dans la VM (shell, Sora.UI et musubi-gtk de ce build copiés) : plein écran, rubrique Bureautique, panneau avec Récentes après lancement de Fude depuis le menu, compact avec épingle au survol, choix dans Musubi enregistré (`launcherStyle=1`) et appliqué à chaud, survol du dock, barre active passée de Hako à Kagami. La VM est en anglais : les noms anglais (Calculator…) y viennent de la locale, pas du menu.
+Tests : `ctest` 64/64 (après marquage « fixe » de la couleur du voile), `check.sh` passages 13, 14 et 15 `success` d'affilée.
+Limite : le fond du plein écran est un voile, pas un flou (KWin ne floute pas une surface Layer Shell sans le protocole de flou).

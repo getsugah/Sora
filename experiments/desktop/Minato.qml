@@ -87,10 +87,31 @@ Item {
         border.color: S.Theme.islandLine
         Behavior on color { ColorAnimation { duration: S.Theme.durationNormal } }
         Behavior on height { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
+        // Barre de l'application active : glisse d'une icône à l'autre.
+        Rectangle {
+            id: activeBar
+            readonly property Item target: {
+                for (let i = 0; i < iconRepeater.count; ++i) {
+                    const it = iconRepeater.itemAt(i)
+                    if (it && it.isActive) return it
+                }
+                return null
+            }
+            property real at: 0
+            onTargetChanged: if (target) at = target.x + target.width / 2
+            x: icons.x + (target ? target.x + target.width / 2 : at) - width / 2
+            y: icons.y + icons.height + 2
+            width: 14; height: 4; radius: 2
+            color: S.Theme.accent
+            opacity: desktop.indicators && target ? 1 : 0
+            Behavior on opacity { NumberAnimation { duration: 150 } }
+            Behavior on x { enabled: activeBar.opacity > 0; NumberAnimation { duration: 260; easing.type: Easing.OutCubic } }
+        }
         Row {
             id: icons
             anchors.centerIn: parent
             Repeater {
+                id: iconRepeater
                 model: root.count
                 Item {
                     id: icon
@@ -123,23 +144,49 @@ Item {
                                        windows: mine.map(w => ({id: w.id, title: w.title, active: !!w.active}))})
                         return true
                     }
-                    DockGlyph {
-                        anchors.centerIn: parent; width: parent.height; height: width
-                        kind: Math.max(0, icon.kind); visible: icon.kind >= 0; hot: hover.hovered
+                    // Lancement en cours : l'icône rebondit jusqu'à l'arrivée d'une fenêtre (6 s au plus).
+                    property bool launching: false
+                    property real hop: 0
+                    readonly property bool isActive: !!client && !!client.active
+                    onMineChanged: if (mine.length) launching = false
+                    function startBounce() { if (!mine.length) { launching = true; giveUp.restart() } }
+                    Timer { id: giveUp; interval: 6000; onTriggered: icon.launching = false }
+                    SequentialAnimation {
+                        running: icon.launching
+                        loops: Animation.Infinite
+                        alwaysRunToEnd: true
+                        NumberAnimation { target: icon; property: "hop"; to: -14; duration: 230; easing.type: Easing.OutCubic }
+                        NumberAnimation { target: icon; property: "hop"; to: 0; duration: 230; easing.type: Easing.InCubic }
+                        PauseAnimation { duration: 140 }
                     }
-                    Image {
-                        anchors.centerIn: parent; width: parent.height; height: width
-                        sourceSize: Qt.size(64,64); fillMode: Image.PreserveAspectFit
-                        source: icon.app ? icon.app.icon : icon.run ? icon.run.icon : ""
-                        opacity: hover.hovered ? .8 : 1
+                    // Survol : l'icône monte et grossit un peu.
+                    Item {
+                        id: face
+                        anchors.fill: parent
+                        transform: Translate { y: (hover.hovered && !apps.opened ? -5 : 0) + icon.hop
+                            Behavior on y { enabled: !icon.launching && icon.hop === 0; NumberAnimation { duration: 150; easing.type: Easing.OutCubic } } }
+                        scale: hover.hovered && !apps.opened ? 1.1 : 1
+                        transformOrigin: Item.Bottom
+                        Behavior on scale { NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
+                        DockGlyph {
+                            anchors.centerIn: parent; width: parent.height; height: width
+                            kind: Math.max(0, icon.kind); visible: icon.kind >= 0; hot: hover.hovered
+                        }
+                        Image {
+                            anchors.centerIn: parent; width: parent.height; height: width
+                            sourceSize: Qt.size(128,128); fillMode: Image.PreserveAspectFit; mipmap: true
+                            source: icon.app ? icon.app.icon : icon.run ? icon.run.icon : ""
+                        }
                     }
+                    // Point des applications ouvertes ; l'active a la barre bleue qui glisse (activeBar).
                     Rectangle {
                         anchors.horizontalCenter: parent.horizontalCenter
                         y: parent.height + 2
-                        width: icon.client?.active ? 14 : 5
-                        height: 4; radius: 2
+                        width: 5; height: 4; radius: 2
                         visible: desktop.indicators && !!icon.client
-                        color: icon.client?.active ? S.Theme.accent : S.Theme.textSecondary
+                        opacity: icon.isActive ? 0 : 1
+                        Behavior on opacity { NumberAnimation { duration: 180 } }
+                        color: S.Theme.textSecondary
                     }
                     HoverHandler {
                         id: hover
@@ -158,14 +205,25 @@ Item {
                         desktop.showHint("")
                         if (kind !== 0) apps.close()
                         if (kind === 0) apps.toggle()
-                        else if (kind === 4 && !client) sessionSettings.openMusubi("")
+                        else if (kind === 4 && !client) { startBounce(); sessionSettings.openMusubi("") }
                         else if (kind === 5) { if (desktop.nativeSession) desktop.toggleSession(); else desktop.leave() }
                         else if (client && client.active && bridge.native && !fromOverview) bridge.minimize(client.id)
                         else if (client) bridge.activate(client.id)
-                        else if (app) apps.start(app.id)
-                        else desktop.launch(kind-1)
+                        else if (app) { if (apps.start(app.id)) startBounce() }
+                        else { startBounce(); desktop.launch(kind-1) }
                     }
                 }
+            }
+        }
+    }
+    // Application lancée depuis le menu : son icône épinglée rebondit aussi.
+    Connections {
+        target: apps
+        function onStarted(id) {
+            for (let i = 0; i < iconRepeater.count; ++i) {
+                const it = iconRepeater.itemAt(i)
+                const fixed = ["", "org.sora.hako.desktop", "org.sora.kagami.desktop", "org.sora.fude.desktop", "org.musubi.musubi.desktop"]
+                if (it && (it.app ? it.app.id === id : it.kind > 0 && fixed[it.kind] === id.toLowerCase())) it.startBounce()
             }
         }
     }

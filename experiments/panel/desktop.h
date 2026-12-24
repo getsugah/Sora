@@ -29,6 +29,8 @@ class Desktop : public QObject {
     Q_PROPERTY(bool indicators READ indicators NOTIFY preferencesChanged)
     Q_PROPERTY(QString secondScreen READ secondScreen NOTIFY preferencesChanged)
     Q_PROPERTY(bool autoHide READ autoHide NOTIFY preferencesChanged)
+    // Menu des applications : 0 plein écran, 1 panneau, 2 compact.
+    Q_PROPERTY(int launcherStyle READ launcherStyle NOTIFY preferencesChanged)
     Q_PROPERTY(QString hint READ hint NOTIFY hintChanged)
     Q_PROPERTY(int hintX READ hintX NOTIFY hintChanged)
     Q_PROPERTY(bool zen READ zen NOTIFY zenChanged)
@@ -40,6 +42,7 @@ class Desktop : public QObject {
     bool dots = settings.value("indicators", true).toBool();
     QString others = settings.value("secondScreen", "dock").toString();
     bool hiding = settings.value("autoHide", true).toBool();
+    int menuStyle = qBound(0, settings.value("launcherStyle", 0).toInt(), 2);
     QString tooltip;
     int tooltipX = -1;
     QProcess samples[3];
@@ -81,6 +84,15 @@ public:
         settings.setValue("autoHide", value);
         settings.sync();
         emit preferencesChanged();
+    }
+    int launcherStyle() const { return menuStyle; }
+    bool setLauncherStyle(int value) {
+        if (value < 0 || value > 2) return false;
+        menuStyle = value;
+        settings.setValue("launcherStyle", value);
+        settings.sync();
+        emit preferencesChanged();
+        return true;
     }
     QString hint() const { return tooltip; }
     int hintX() const { return tooltipX; }

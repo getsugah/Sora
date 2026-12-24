@@ -16,10 +16,13 @@ class Applications : public QObject {
     Q_PROPERTY(bool opened READ opened NOTIFY openedChanged)
     Q_PROPERTY(QString query READ query NOTIFY resultsChanged)
     Q_PROPERTY(QString error READ error NOTIFY errorChanged)
+    // Dernières applications lancées depuis le shell, la plus récente d'abord.
+    Q_PROPERTY(QVariantList recent READ recent NOTIFY recentChanged)
 public:
     Applications();
     QVariantList results() const;
     QVariantList pinned() const;
+    QVariantList recent() const;
     bool opened() const { return showing; }
     QString query() const { return filter; }
     QString error() const { return problem; }
@@ -51,12 +54,15 @@ signals:
     void pinsChanged();
     void openedChanged();
     void errorChanged();
+    void recentChanged();
+    // Lancement réussi : le dock fait rebondir l'icône jusqu'à l'arrivée de la fenêtre.
+    void started(const QString &id);
 private:
     void reload();
     void report(QString text);
     QVariantMap lookup(const QString &id) const;
     QVariantList catalog;
-    QStringList pins;
+    QStringList pins, recents;
     QSettings settings{"Sora", "Minato"};
     QString filter, problem;
     bool showing = false;

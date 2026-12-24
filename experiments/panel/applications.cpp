@@ -13,6 +13,19 @@
 #include <cctype>
 
 namespace {
+// Rubrique du menu d'après les catégories freedesktop de la fiche.
+QString groupOf(const char *categories) {
+    const auto list = QString::fromUtf8(categories ? categories : "").split(';', Qt::SkipEmptyParts);
+    auto has = [&](std::initializer_list<const char *> names) {
+        for (auto n : names) if (list.contains(QLatin1String(n))) return true;
+        return false;
+    };
+    if (has({"Game"})) return "Jeux";
+    if (has({"Network", "WebBrowser", "Email", "Chat", "InstantMessaging"})) return "Internet";
+    if (has({"AudioVideo", "Audio", "Video", "Graphics", "Photography", "Music"})) return "Multimédia";
+    if (has({"Office", "TextEditor", "WordProcessor", "Spreadsheet", "Calculator", "Dictionary"})) return "Bureautique";
+    return "Système";
+}
 QString normalized(QString text) {
     static const QRegularExpression accents("\\p{M}+");
     return text.normalized(QString::NormalizationForm_D).remove(accents).toCaseFolded();
@@ -67,6 +80,7 @@ QQuickImageProvider *Applications::icons() { return new AppIcons; }
 Applications::Applications() {
     pins = settings.value("pinned").toStringList();
     pins.removeDuplicates();
+    recents = settings.value("recent").toStringList();
     reload();
 }
 
@@ -92,7 +106,16 @@ void Applications::reload() {
         QString words = name + " " + QString::fromUtf8(g_app_info_get_display_name(app)) + " " + id + " " + QString::fromUtf8(g_desktop_app_info_get_generic_name(entry));
         for (auto keys = g_desktop_app_info_get_keywords(entry); keys && *keys; ++keys)
             words += " " + QString::fromUtf8(*keys);
-        next.append(QVariantMap{{"id",id}, {"name",name}, {"wm",wm.toLower()},
+        // Rôle affiché sous le nom : nom générique, sinon début du commentaire.
+        QString role = QString::fromUtf8(g_desktop_app_info_get_generic_name(entry));
+        // Commentaire seulement s'il est court : sinon il serait coupé sous l'icône.
+        if (role.isEmpty()) {
+            const auto comment = QString::fromUtf8(g_app_info_get_description(app)).section('.', 0, 0).simplified();
+            if (comment.size() <= 26) role = comment;
+        }
+        if (role.compare(name, Qt::CaseInsensitive) == 0) role.clear();
+        next.append(QVariantMap{{"id",id}, {"name",name}, {"wm",wm.toLower()}, {"role",role.simplified()},
+                                {"group",groupOf(g_desktop_app_info_get_categories(entry))},
                                 {"icon","image://apps/" + QString::fromLatin1(QUrl::toPercentEncoding(icon.isEmpty() ? "application-x-executable" : icon))},
                                 {"words",normalized(words)}});
     }
@@ -104,7 +127,16 @@ void Applications::reload() {
         catalog = next;
         emit resultsChanged();
         emit pinsChanged();
+        emit recentChanged();
     }
+}
+QVariantList Applications::recent() const {
+    QVariantList rows;
+    for (const auto &id : recents) {
+        auto item = lookup(id);
+        if (!item.isEmpty()) rows.append(item);
+    }
+    return rows;
 }
 
 QVariantMap Applications::lookup(const QString &id) const {
@@ -283,8 +315,15 @@ bool Applications::start(QString id) {
                     g_app_info_launch(G_APP_INFO(entry), nullptr, context, &error);
     if (entry) g_object_unref(entry);
     g_object_unref(context);
-    if (ok) close();
-    else {
+    if (ok) {
+        recents.removeAll(id);
+        recents.prepend(id);
+        while (recents.size() > 12) recents.removeLast();
+        settings.setValue("recent", recents);
+        emit recentChanged();
+        emit started(id);
+        close();
+    } else {
         if (!showing) toggle();
         report("Ouverture impossible. Vérifiez que l’application et ses dépendances sont installées.");
     }
