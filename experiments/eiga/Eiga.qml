@@ -148,6 +148,7 @@ Rectangle {
         if (testFlags.indexOf("info") >= 0) infoShown = true
         if (testFlags.indexOf("edit") >= 0) Qt.callLater(startEdit)
         if (testFlags.indexOf("crop") >= 0) Qt.callLater(() => { startEdit(); tool = "crop"; applyRatio(3); if (testFlags.indexOf("save") >= 0) save() })
+        if (testFlags.indexOf("turn") >= 0) Qt.callLater(() => { startEdit(); tool = "crop"; editMirror = true; rotateEdit(90); applyRatio(4); if (testFlags.indexOf("save") >= 0) save() })
         if (testFlags.indexOf("select") >= 0) { selecting = true; selection = [videos.path(0), videos.path(1)].filter(p => p) }
         if (testFlags.indexOf("assemble") >= 0) { selection = [videos.path(0), videos.path(1)].filter(p => p); mode = "assemble" }
     }
@@ -423,9 +424,17 @@ Rectangle {
             anchors.margins: root.mode === "edit" ? 24 : 0
             source: stage.visible ? root.currentPath : ""
             rotate: root.mode === "edit" ? root.editRotation : 0
-            mirror: root.mode === "edit" && root.editMirror
+            // Miroir (avant la rotation) fait à l'affichage : après un quart de tour, un miroir
+            // horizontal de la source devient un retournement vertical de l'image tournée.
+            transform: Scale {
+                origin.x: player.width / 2; origin.y: player.height / 2
+                xScale: root.mode === "edit" && root.editMirror && !stage.turned ? -1 : 1
+                yScale: root.mode === "edit" && root.editMirror && stage.turned ? -1 : 1
+            }
             resume: true
-            onLoadedChanged: if (loaded && testFlags.indexOf("pause") >= 0) paused = true
+            // Essais : une seule pause au premier chargement (loaded partage le signal d'état).
+            property bool testPaused: false
+            onLoadedChanged: if (loaded && !testPaused && testFlags.indexOf("pause") >= 0) { testPaused = true; paused = true }
         }
         // Boucle sur la partie gardée pendant la modification.
         Connections {

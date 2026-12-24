@@ -47,10 +47,8 @@ public:
     QOpenGLFramebufferObject *createFramebufferObject(const QSize &size) override {
         if (!item->context) {
             mpv_opengl_init_params gl{procAddress, nullptr};
-            int advanced = 1;
             QList<mpv_render_param> params{{MPV_RENDER_PARAM_API_TYPE, const_cast<char *>(MPV_RENDER_API_TYPE_OPENGL)},
-                                           {MPV_RENDER_PARAM_OPENGL_INIT_PARAMS, &gl},
-                                           {MPV_RENDER_PARAM_ADVANCED_CONTROL, &advanced}};
+                                           {MPV_RENDER_PARAM_OPENGL_INIT_PARAMS, &gl}};
             // Affichage Wayland : partage des images décodées par VA-API sans copie.
             if (auto *wayland = qGuiApp->nativeInterface<QNativeInterface::QWaylandApplication>())
                 if (wl_display *display = wayland->display()) params << mpv_render_param{MPV_RENDER_PARAM_WL_DISPLAY, display};
@@ -79,11 +77,10 @@ private:
 }
 
 MpvItem::MpvItem(QQuickItem *parent) : QQuickFramebufferObject(parent) {
-    setMirrorVertically(true);
     mpv = mpv_create();
     auto option = [this](const char *name, const char *value) { mpv_set_option_string(mpv, name, value); };
     option("vo", "libmpv");
-    option("hwdec", "auto-safe");
+    option("hwdec", qEnvironmentVariableIsSet("EIGA_HWDEC") ? qgetenv("EIGA_HWDEC").constData() : "auto-safe");
     option("keep-open", "yes");
     option("idle", "yes");
     option("terminal", "no");
@@ -206,13 +203,6 @@ void MpvItem::setRotate(int degrees) {
     emit stateChanged();
 }
 
-void MpvItem::setMirror(bool mirror) {
-    if (mirror == m_mirror) return;
-    m_mirror = mirror;
-    set("vf", mirror ? "hflip" : "");
-    emit stateChanged();
-}
-
 void MpvItem::seek(double seconds, bool exact) {
     command({"seek", QString::number(qMax(0.0, seconds), 'f', 3), "absolute", exact ? "exact" : "keyframes"});
     m_position = seconds;
@@ -263,6 +253,7 @@ void MpvItem::events() {
             }
             if (name == "time-pos") {
                 m_position = *static_cast<double *>(p->data);
+                if (qEnvironmentVariableIsSet("EIGA_TRACE")) qInfo() << "pos" << m_position;
                 emit positionChanged();
                 continue;
             }

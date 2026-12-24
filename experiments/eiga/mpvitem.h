@@ -21,7 +21,6 @@ class MpvItem : public QQuickFramebufferObject {
     Q_PROPERTY(int videoWidth READ videoWidth NOTIFY stateChanged)
     Q_PROPERTY(int videoHeight READ videoHeight NOTIFY stateChanged)
     Q_PROPERTY(int rotate READ rotate WRITE setRotate NOTIFY stateChanged)
-    Q_PROPERTY(bool mirror READ mirror WRITE setMirror NOTIFY stateChanged)
     Q_PROPERTY(QString hwdec READ hwdec NOTIFY stateChanged)
     Q_PROPERTY(QVariantList tracks READ tracks NOTIFY tracksChanged)
     Q_PROPERTY(QString error READ error NOTIFY stateChanged)
@@ -47,8 +46,6 @@ public:
     int videoHeight() const { return m_height; }
     int rotate() const { return m_rotate; }
     void setRotate(int degrees);
-    bool mirror() const { return m_mirror; }
-    void setMirror(bool mirror);
     QString hwdec() const { return m_hwdec; }
     QVariantList tracks() const { return m_tracks; }
     QString error() const { return m_error; }
@@ -85,7 +82,7 @@ private:
 
     mpv_handle *mpv = nullptr;
     QString m_source, m_hwdec, m_error;
-    bool m_paused = false, m_ended = false, m_loaded = false, m_muted = false, m_mirror = false, m_resume = true;
+    bool m_paused = false, m_ended = false, m_loaded = false, m_muted = false, m_resume = true;
     double m_position = 0, m_duration = 0;
     int m_volume = 100, m_width = 0, m_height = 0, m_rotate = 0;
     QVariantList m_tracks;

@@ -1342,3 +1342,10 @@ Vérifié sur Kaji (RX 6700 XT, sous `kwin_wayland --virtual`) :
 - `eiga-test` (ctest `eiga`) : lecture du JSON de ffprobe (rotation -90 → 1080 × 1920), tailles et arguments ffmpeg, noms libres, puis vrais fichiers : coupe recadrée 0,5–2 s (160 × 240, 1,5 s, son gardé), assemblage d'une vidéo 320 × 240 avec son et d'une 240 × 320 sans son (320 × 240, 5 s, son), vidéo de téléphone (rotation dans les métadonnées) recadrée dans l'image affichée (240 × 160), annulation sans fichier laissé. En x264 sous ctest et en VA-API lancé directement.
 - Interface : captures des six vues (grille, lecteur avec informations « Décodage : Carte graphique (vaapi) », Couper, Recadrer 4:3, sélection, assemblage). Journal de mpv : « Using hardware decoding (vaapi) », « VO: [libmpv] 1920x1080 vaapi[nv12] ». Enregistrement lancé depuis l'interface (recadrage 4:3 d'une vidéo 1080p de 8 s) : progression « encodage par la carte graphique », message « Enregistrée : paysage (modifiée).mp4 · Afficher », fichier H.264 1440 × 1080, 8 s, son AAC, original intact.
 - `cmake --build /tmp/tmp.gEWF9DZ2oA -j8`, `ctest` 64/64, `experiments/desktop/check.sh /tmp/tmp.gEWF9DZ2oA` : passages 1 et 2 `success` d'affilée (23 scénarios).
+
+### Eiga, corrections après l'essai dans la VM (même jour)
+
+- La lecture pouvait se bloquer avant la première image (VM, rendu et décodage logiciels) : `MPV_RENDER_PARAM_ADVANCED_CONTROL` exige d'appeler `mpv_render_context_update()` à chaque rappel, ce qu'Eiga ne faisait pas. Option retirée.
+- Image affichée à l'envers (passé inaperçu avec la mire, repéré au compteur de testsrc2) : `setMirrorVertically(true)` retiré. Vérifié avec une vidéo marquée « HAUT ».
+- Miroir de l'aperçu sans effet avec le décodage par la carte graphique (le filtre `vf=hflip` de mpv ne traite pas les images VA-API) : miroir fait par Qt Quick à l'affichage (retournement horizontal, ou vertical après un quart de tour). Aperçu « miroir + quart de tour + carré » comparé au fichier enregistré : identiques.
+- Réglages d'essai : `EIGA_HWDEC` (remplace `hwdec=auto-safe`), `EIGA_TRACE` (positions reçues de mpv), drapeau `turn` de `EIGA_TEST`.
