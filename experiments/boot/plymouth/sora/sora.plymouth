@@ -1,6 +1,6 @@
 [Plymouth Theme]
 Name=Sora
-Description=Démarrage et arrêt de Sora : logo et trois points.
+Description=Démarrage et arrêt de Sora : logo entouré d’un halo qui tourne.
 ModuleName=script
 
 [script]

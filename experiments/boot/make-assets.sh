@@ -58,10 +58,25 @@ logo(64).save(f"{grub}/logo.png")
 slices(rounded((96, 96), 20, (42, 47, 55, 222), (255, 255, 255, 46)), "menu", 24, grub)
 slices(rounded((64, 64), 10, (96, 155, 197, 90)), "select", 10, grub)
 
-# Plymouth : logo et point animé.
+# Plymouth : logo, halo (traînée de lumière qui tourne autour du logo) et lueur qui pulse.
 logo(120).save(f"{ply}/logo.png")
-dot = Image.new("RGBA", (12 * S, 12 * S), (0, 0, 0, 0)); ImageDraw.Draw(dot).ellipse([0, 0, 12 * S - 1, 12 * S - 1], fill="#e7eaef")
-dot.resize((12, 12), Image.LANCZOS).save(f"{ply}/point.png")
+import math
+from PIL import ImageFilter
+u = 6; size = 40 * u; R = 17 * u
+halo = Image.new("RGBA", (size * S, size * S), (0, 0, 0, 0)); hd = ImageDraw.Draw(halo)
+c = size * S / 2; r = R * S
+for i in range(90):
+    a = int(255 * (i / 90) ** 2.2)
+    start = -90 + i * 2.4
+    hd.arc([c - r, c - r, c + r, c + r], start, start + 2.6, fill=(140, 190, 230, a), width=int(0.9 * u * S))
+tip = Image.new("RGBA", halo.size, (0, 0, 0, 0))
+ang = math.radians(-90 + 90 * 2.4); hx, hy = c + r * math.cos(ang), c + r * math.sin(ang)
+ImageDraw.Draw(tip).ellipse([hx - 1.6 * u * S, hy - 1.6 * u * S, hx + 1.6 * u * S, hy + 1.6 * u * S], fill=(230, 245, 255, 255))
+halo.alpha_composite(tip.filter(ImageFilter.GaussianBlur(0.8 * u * S)))
+halo.resize((size, size), Image.LANCZOS).save(f"{ply}/halo.png")
+glow = Image.new("RGBA", (80 * u, 80 * u), (96, 155, 197, 0))
+ImageDraw.Draw(glow).ellipse([24 * u, 24 * u, 56 * u, 56 * u], fill=(96, 155, 197, 255))
+glow.filter(ImageFilter.GaussianBlur(10 * u)).save(f"{ply}/lueur.png")
 rounded((360, 48), 10, (31, 35, 42, 255), (96, 155, 197, 255)).save(f"{ply}/champ.png")
 PY
 inter=/usr/share/fonts/opentype/inter

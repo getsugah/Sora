@@ -1,6 +1,7 @@
-// Démarrage de Sora : fond graphite, logo au centre, trois points qui respirent.
-Window.SetBackgroundTopColor(0.051, 0.086, 0.141);
-Window.SetBackgroundBottomColor(0.106, 0.165, 0.247);
+// Démarrage de Sora : fond graphite, logo au centre, une traînée de lumière tourne autour
+// et une lueur bleue pulse derrière. Tourne en boucle : convient au démarrage comme à l'arrêt.
+Window.SetBackgroundTopColor(0.043, 0.067, 0.110);
+Window.SetBackgroundBottomColor(0.086, 0.137, 0.204);
 
 // Plusieurs écrans : Plymouth dessine sur une zone de la taille du plus grand et y centre
 // chacun (Window.GetX() sans indice donne le décalage du plus petit, pas une origine).
@@ -8,11 +9,13 @@ Window.SetBackgroundBottomColor(0.106, 0.165, 0.247);
 // reste visible partout. Recalculé si un écran arrive après le début (pilote chargé tard).
 logo.image = Image("logo.png");
 logo.sprite = Sprite(logo.image);
-point = Image("point.png");
-for (i = 0; i < 3; i++) {
-    dots[i] = Sprite(point);
-    dots[i].SetOpacity(0.25);
-}
+halo.image = Image("halo.png");
+halo.sprite = Sprite(halo.image);
+glow.image = Image("lueur.png");
+glow.sprite = Sprite(glow.image);
+logo.sprite.SetOpacity(0);
+halo.sprite.SetOpacity(0);
+glow.sprite.SetOpacity(0);
 
 fun layout() {
     global.w = Window.GetWidth();
@@ -25,28 +28,33 @@ fun layout() {
     global.cx = w / 2;
     global.cy = h / 2 - small * 0.06;
     global.bottom = h / 2 + small * 0.4;
-    logo.sprite.SetPosition(cx - logo.image.GetWidth() / 2, cy - logo.image.GetHeight() / 2, 1);
-    for (i = 0; i < 3; i++)
-        dots[i].SetPosition(cx + (i - 1) * 28 - point.GetWidth() / 2, cy + logo.image.GetHeight() / 2 + 70, 1);
+    logo.sprite.SetPosition(cx - logo.image.GetWidth() / 2, cy - logo.image.GetHeight() / 2, 3);
+    // Centre du halo : un peu au-dessus du milieu du logo, comme sur la maquette.
+    global.hy = cy - logo.image.GetHeight() / 20;
+    glow.sprite.SetPosition(cx - glow.image.GetWidth() / 2, hy - glow.image.GetHeight() / 2, 1);
     global.laid = w * 100000 + h;
 }
 layout();
 
+// Rafraîchi 50 fois par seconde : un tour en 1,8 s, une pulsation en 2 s, apparition en 0,4 s.
 tick = 0;
+shown = 1;
 fun refresh() {
     if (Window.GetWidth() * 100000 + Window.GetHeight() != laid) layout();
     tick++;
-    for (i = 0; i < 3; i++) {
-        wave = Math.Sin(tick / 50 * 2 * Math.Pi - i * 0.9);
-        dots[i].SetOpacity(0.25 + 0.75 * (0.5 + 0.5 * wave));
-    }
+    fade = tick / 20;
+    if (fade > 1) fade = 1;
+    turned = halo.image.Rotate(tick / 90 * 2 * Math.Pi);
+    halo.sprite.SetImage(turned);
+    halo.sprite.SetPosition(cx - turned.GetWidth() / 2, hy - turned.GetHeight() / 2, 2);
+    pulse = 0.5 + 0.5 * Math.Sin(tick / 100 * 2 * Math.Pi);
+    logo.sprite.SetOpacity(fade);
+    halo.sprite.SetOpacity(fade * shown);
+    glow.sprite.SetOpacity(fade * (0.16 + 0.2 * pulse));
 }
 Plymouth.SetRefreshFunction(refresh);
 
-// Mot de passe (disque chiffré) : champ sous le logo, points masqués.
-fun show_dots(visible) {
-    for (i = 0; i < 3; i++) dots[i].SetOpacity(visible * 0.25);
-}
+// Mot de passe (disque chiffré) : champ sous le logo, halo masqué pour ne pas le chevaucher.
 fun display_password(prompt, bullets) {
     global.field.image = Image("champ.png");
     global.field.sprite = Sprite(field.image);
@@ -61,18 +69,18 @@ fun display_password(prompt, bullets) {
     global.secret.image = Image.Text(text, 0.91, 0.92, 0.94, 1, "Sans 16");
     global.secret.sprite = Sprite(secret.image);
     global.secret.sprite.SetPosition(field.x + 16, field.y + field.image.GetHeight() / 2 - secret.image.GetHeight() / 2, 3);
-    show_dots(0);
+    global.shown = 0;
 }
 fun display_normal() {
     global.field.sprite = NULL;
     global.label.sprite = NULL;
     global.secret.sprite = NULL;
-    show_dots(1);
+    global.shown = 1;
 }
 Plymouth.SetDisplayPasswordFunction(display_password);
 Plymouth.SetDisplayNormalFunction(display_normal);
 
-// Messages du système (rares) sous les points.
+// Messages du système (rares) en bas.
 fun message(text) {
     global.note.image = Image.Text(text, 0.56, 0.6, 0.65, 1, "Sans 11");
     global.note.sprite = Sprite(note.image);
