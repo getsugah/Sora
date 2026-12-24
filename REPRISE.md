@@ -1496,3 +1496,5 @@ Note Kaji (24 déc., hors Sora) : la TV branchée en HDMI sur Kaji affiche Seiya
 - Seuil de Qt : TextEdit > 10 000 caractères → ItemObservesViewport (rendu partiel). `Bridge::wholeText(QQuickItem*)` le retire ; appelé depuis le composant Body de ChatPage.qml (onTextChanged, Component.onCompleted).
 - Molette : MouseArea { parent: view; z: 3; acceptedButtons: Qt.NoButton; onWheel } ; un WheelHandler attaché à la ListView ne reçoit rien dans Shinka (il fonctionnait dans qmltestrunner).
 - VM : console.log est masqué par Debian (debug désactivé) : utiliser console.warn pour tracer. Crans réels : `echo "mouse_move 0 0 -1" | socat - UNIX-CONNECT:/var/tmp/sora-iso2/mon` après un `ptr move` (vers le haut, QEMU ne passe pas ; EIS `scroll -10` = un cran vers le haut).
+
+Confirmé sur le PC par Getsugah (« carrément top, nickel ») : affichage complet des longues réponses et molette de Shinka 0.20.2.

@@ -1436,3 +1436,5 @@ Retour de Getsugah après mise à jour (shinka 0.20.1 installé, shinka-ui relan
 Essais VM : discussion du PC ouverte à la fin ; crans réels vers le bas et défilement EIS vers le haut ; remontée de 4 200 px : tableaux et sections tous dessinés ; tests/memory-chat.sh et tests/discussions.sh OK ; shinka-ui --check OK sur le paquet installé.
 Publication : commit Shinka 7df6fe0, shinka, shinka-server, shinka-cli 0.20.2-1 (index relu). GitHub non poussé.
 Non vérifié : sur le PC (molette MX Master, écran 2560×1440).
+
+Confirmé sur le PC par Getsugah (« carrément top, nickel ») : affichage complet des longues réponses et molette de Shinka 0.20.2.
