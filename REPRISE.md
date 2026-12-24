@@ -1503,3 +1503,10 @@ Confirmé sur le PC par Getsugah (« carrément top, nickel ») : affichage comp
 - tray.h : `image(key, side, ink)`, `original()`, `tint(src, ink, guess)` ; Top.qml ajoute `&ink=` + S.Theme.text à l'adresse de l'icône.
 - Essai VM : copie modifiée de fake-tray (FT_ID, FT_ICON, FT_PNG = ARGB brut 32×32) dans /tmp/ft ; ne pas faire `pkill -f /tmp/ft` dans la commande ssh (tue la commande elle-même) : `pgrep -f "^/usr/bin/python3 -I /tmp/ft "`.
 - Thème clair par D-Bus : Request {"key":"dark","value":false}. Le bouton lune de la barre n'est pas le thème.
+
+## 24 décembre 2026 — Tomo 0.1.0-1 publié (dépôt ../Tomo)
+- Nouveau projet hors Sora : assistant Tomo (service utilisateur Rust + fenêtre Qt/QML avec Sora UI). Suivi détaillé dans ../Tomo/STATUS.md.
+- Sora : `tomo` ajouté à la liste de scripts/depot/publier.sh et à docs/DEPOT.md (commit 99e3677).
+- Paquet : `../Tomo/packaging/build.sh` (construit depuis le dernier commit de Tomo, Sora UI pris dans le dernier commit de Sora). Commit Tomo 3ce24e1, sha256 8fc57f0b…d723.
+- Tests : cargo test --release 3/9/10, tomo-ui --check, installation sur Kaji, service activé, boucle échec → suggestion → rapport avec journal, confinement vérifié par nsenter (seul ~/.local/share/tomo inscriptible, après ajout de ProtectHome=read-only).
+- Publication : `scripts/depot/publier.sh …/tomo_0.1.0-1_amd64.deb` → « publié et relu », index HTTP relu (version et somme identiques). Pas de fiche Tana (demande une nouvelle version de sora-session).
