@@ -1455,3 +1455,9 @@ Publication : cmake --build (rien à refaire), ctest 64/64, check.sh /tmp/tmp.mE
 Essai : pas de VM (clé SSH de la VM en cours introuvable) ; à la place, catalogue installé temporairement sur Kaji avec un sora.sources vide, `TANA_TEST="app:org.sora.Tomo" TANA_CAPTURE=… QT_QPA_PLATFORM=offscreen tana` : fiche complète (icône, capture, description, « Ouvrir »), puis fichiers retirés. appstreamcli validate : seules erreurs du même type que les fiches existantes (captures file://).
 Retour de Getsugah : la fenêtre de Tomo se lance sur le PC et est « très propre ».
 Non vérifié : Tana sur le PC après mise à jour.
+
+## 24 décembre 2026 — Claude Code, capture Tana de Tomo 0.1.1 (preview103)
+
+La capture de preview102 montrait le défaut corrigé par Tomo 0.1.1 (« 1 fois » pour 3 échecs). Nouvelle capture (commit ba862e2) : service /usr/bin/tomo 0.1.1 sur une base isolée, deux unités d'essai (3 échecs acceptés, 4 échecs en attente), `QT_SCALE_FACTOR=1.25 tomo-ui --capture`, 1200×800.
+Publication : cmake --build (rien à refaire), ctest 64/64, check.sh /tmp/tmp.JzpVnAGK38/success puis /tmp/tmp.bKgrthG0rK/success ; décorations compilées depuis le commit ; package.sh → dist/preview103 ; capture du paquet identique au fichier du dépôt ; publier.sh → index 0.1~preview103.
+Non vérifié : Tana sur le PC.
