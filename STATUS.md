@@ -1407,3 +1407,11 @@ Tests : `ctest` 64/64 ; `check.sh` passages 16 et 17 en échec à la ligne du me
 Publication (commit cbfe3c4) : paquet reconstruit depuis le commit → `dist/preview98/sora-session_0.1~preview98_amd64.deb`, installé dans la VM, nouvelle session, glisser Kagami vers la droite → ordre enregistré. `scripts/depot/publier.sh` : publié et relu, l’index annonce sora-session 0.1~preview98.
 
 Note Kaji (24 déc., hors Sora) : la TV branchée en HDMI sur Kaji affiche Seiya (suivi du Père Noël, http://192.168.1.78:8096, conteneur Zima) via l’unité transitoire `tv-seiya` (cage + Chromium en kiosque sur tty1, getty@tty1 arrêté, sortie passée en 1920×1080 par wlr-randr, son de la page déplacé vers le HDMI). Arrêt : `sudo systemctl stop tv-seiya && sudo systemctl start getty@tty1`. Disparaît au redémarrage.
+
+## 24 décembre 2026 — Claude Code, nouveau thème Plymouth « Halo » (preview99)
+
+Demande de Getsugah : démarrage « trop statique », thème à changer. Trois maquettes animées (lever du jour, halo, aurore) ; choix : halo.
+Modifications (commit deddfc3) : experiments/boot/make-assets.sh génère halo.png (traînée de lumière en arc avec tête lumineuse, 240 px) et lueur.png (disque bleu flou) à la place de point.png ; sora.script : fond graphite plus sombre (#0b111c → #162334), halo tourné à chaque image (Image.Rotate, un tour en 1,8 s), lueur qui pulse (2 s), apparition en fondu (0,4 s) ; halo masqué pendant l'invite du mot de passe ; mise en page multi-écran inchangée. package.sh : preview99.
+Essais : VM, Plymouth lancé à la main (greetd arrêté, plymouthd --mode=boot, show-splash) : halo qui tourne, message, invite du mot de passe puis retour au halo ; plymouthd ≈ 10 % d'un cœur (rendu logiciel de la VM). preview99 installée dans la VM : postinst → initramfs régénéré contenant halo.png et lueur.png ; redémarrage réel capturé : halo ≈ 2 s puis écran de connexion.
+Publication : cmake --build (rien à refaire), ctest 64/64, check.sh /tmp/tmp.jVhVPtcUxu/success puis /tmp/tmp.nOIWitc39L/success ; publier.sh → index 0.1~preview99.
+Non vérifié : sur le PC réel (amdgpu, deux écrans) ; écran d'extinction.

@@ -1479,3 +1479,9 @@ Tests : `ctest` 64/64 ; `check.sh` passages 16 et 17 en échec à la ligne du me
 Publication (commit cbfe3c4) : paquet reconstruit depuis le commit → `dist/preview98/sora-session_0.1~preview98_amd64.deb`, installé dans la VM, nouvelle session, glisser Kagami vers la droite → ordre enregistré. `scripts/depot/publier.sh` : publié et relu, l’index annonce sora-session 0.1~preview98.
 
 Note Kaji (24 déc., hors Sora) : la TV branchée en HDMI sur Kaji affiche Seiya (suivi du Père Noël, http://192.168.1.78:8096, conteneur Zima) via l’unité transitoire `tv-seiya` (cage + Chromium en kiosque sur tty1, getty@tty1 arrêté, sortie passée en 1920×1080 par wlr-randr, son de la page déplacé vers le HDMI). Arrêt : `sudo systemctl stop tv-seiya && sudo systemctl start getty@tty1`. Disparaît au redémarrage.
+
+## 24 décembre 2026 — Plymouth « Halo » (preview99)
+- Images : `bash experiments/boot/make-assets.sh` (régénère aussi GRUB, identique) ; point.png supprimé, halo.png et lueur.png ajoutés.
+- Script : experiments/boot/plymouth/sora/sora.script — refresh() : `halo.image.Rotate(tick / 90 * 2π)` (Rotate garde la taille, centré sur le centre du halo = milieu du logo − hauteur/20), lueur 0,16 + 0,2 × sinus, fondu sur 20 images ; variable globale `shown` à 0 pendant le mot de passe.
+- Essai manuel dans la VM : copier le thème dans /usr/share/plymouth/themes/sora, `systemctl stop greetd; plymouthd --mode=boot --tty=/dev/tty1 --pid-file=/run/plymouth-test.pid; plymouth show-splash`, captures screendump ; `plymouth quit; systemctl start greetd`.
+- Résultats : ctest 64/64, check.sh success ×2, VM démarrage réel OK, publié (0.1~preview99). Le PC n'est pas vérifié.
