@@ -1477,3 +1477,5 @@ Vérifié dans la VM : Hako glissé après Fude (Kagami et Fude décalés pendan
 Tests : `ctest` 64/64 ; `check.sh` passages 16 et 17 en échec à la ligne du menu du dock (les entrées Déplacer passaient avant « Retirer du dock »), corrigé, puis passages 18 et 19 `success` d'affilée.
 
 Publication (commit cbfe3c4) : paquet reconstruit depuis le commit → `dist/preview98/sora-session_0.1~preview98_amd64.deb`, installé dans la VM, nouvelle session, glisser Kagami vers la droite → ordre enregistré. `scripts/depot/publier.sh` : publié et relu, l’index annonce sora-session 0.1~preview98.
+
+Note Kaji (24 déc., hors Sora) : la TV branchée en HDMI sur Kaji affiche Seiya (suivi du Père Noël, http://192.168.1.78:8096, conteneur Zima) via l’unité transitoire `tv-seiya` (cage + Chromium en kiosque sur tty1, getty@tty1 arrêté, sortie passée en 1920×1080 par wlr-randr, son de la page déplacé vers le HDMI). Arrêt : `sudo systemctl stop tv-seiya && sudo systemctl start getty@tty1`. Disparaît au redémarrage.
