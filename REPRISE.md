@@ -1462,3 +1462,7 @@ Demande de Getsugah : petite animation du dock pour les applications, et nouveau
 Vérifié dans la VM (shell, Sora.UI et musubi-gtk de ce build copiés) : plein écran, rubrique Bureautique, panneau avec Récentes après lancement de Fude depuis le menu, compact avec épingle au survol, choix dans Musubi enregistré (`launcherStyle=1`) et appliqué à chaud, survol du dock, barre active passée de Hako à Kagami. La VM est en anglais : les noms anglais (Calculator…) y viennent de la locale, pas du menu.
 Tests : `ctest` 64/64 (après marquage « fixe » de la couleur du voile), `check.sh` passages 13, 14 et 15 `success` d'affilée.
 Limite : le fond du plein écran est un voile, pas un flou (KWin ne floute pas une surface Layer Shell sans le protocole de flou).
+
+Publication (commit cd40568, musubi-sora 981b144) : paquet reconstruit depuis le commit (`scripts/kvm/package.sh` → `dist/preview97/sora-session_0.1~preview97_amd64.deb`, musubi-gtk inclus), installé dans la VM (`apt-get install`), nouvelle session : menu plein écran par défaut, épingle au survol. `scripts/depot/publier.sh` : publié et relu, l’index annonce sora-session 0.1~preview97.
+
+Suite : retour de Getsugah sur le dock et les trois menus ; flou derrière le plein écran (protocole de flou KWin) si le voile ne suffit pas ; corbeilles des clés USB.
