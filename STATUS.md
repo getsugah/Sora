@@ -1372,3 +1372,7 @@ Vérifié : `cmake --build /tmp/tmp.gEWF9DZ2oA -j8`, `ctest` 64/64 (hako-test é
 Correction après essai dans la VM (preview96 installée, session réelle) : avec l'ouverture au simple clic, un clic sur un fichier de la corbeille l'ouvrait (Fude) au lieu de le choisir. Dans la corbeille, un clic choisit seulement, rien ne s'ouvre ; texte du bandeau raccourci (« Choisissez des éléments. », coupé en fenêtre étroite). Vérifié ensuite dans la VM : clic → « 1 élément choisi », barre d'état « Venait de Accueil › Documents », « Restaurer » → fichier revenu dans Documents et fiche .trashinfo retirée, « Vider la corbeille » → confirmation « Cette action est irréversible. » (annulée).
 
 Après correction : `ctest` 64/64, `check.sh` passages 11 et 12 `success` d'affilée.
+
+Publication Hako (commit 806a1ce) : paquet reconstruit depuis le commit (`scripts/kvm/package.sh` → `dist/preview96/sora-session_0.1~preview96_amd64.deb`), `scripts/depot/publier.sh` : publié et relu, l’index annonce sora-session 0.1~preview96.
+
+Suite : retour de Getsugah sur Eiga et sur la corbeille de Hako ; corbeilles des clés USB (.Trash-1000) ; sous-dossiers dans Eiga ; menu de Hako dans check.sh (intermittent).
