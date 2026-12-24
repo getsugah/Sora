@@ -46,7 +46,14 @@ Item {
         return -1
     }
     function covered(w) { return fixedKind(w) !== -1 || apps.pinned.some(app => matches(w, app)) }
-    readonly property int count: 6 + apps.pinned.length + running.length
+    // Entre Applications et Session : icônes fixes et épinglées, dans l'ordre choisi (glisser
+    // une icône, ou « Déplacer » dans son menu), puis les autres applications ouvertes.
+    readonly property var order: apps.dockOrder
+    readonly property var fixedTokens: ["sora:hako", "sora:kagami", "sora:fude", "sora:musubi"]
+    readonly property int count: 2 + order.length + running.length
+    // Glisser-déposer : position de départ et position visée dans l'ordre (-1 : aucun).
+    property int dragFrom: -1
+    property int dragTo: -1
     // Aucune limite d'icônes : au-delà de la largeur de l'écran, elles se resserrent puis rapetissent.
     width: Math.min(DockLayout.widthFor(desktop.dockSize, count), Screen.width - 16)
     height: 84
@@ -116,10 +123,43 @@ Item {
                 Item {
                     id: icon
                     required property int index
-                    readonly property int kind: index < 4 ? index : index >= root.count - 2 ? index - root.count + 6 : -1
-                    readonly property int slot: index - 4
-                    readonly property var app: kind === -1 && slot < apps.pinned.length ? apps.pinned[slot] : null
-                    readonly property var run: kind === -1 && !app ? root.running[slot - apps.pinned.length] : null
+                    // Position dans l'ordre réglable (-1 : Applications, Session ou application ouverte non épinglée).
+                    readonly property int pos: index > 0 && index <= root.order.length ? index - 1 : -1
+                    readonly property string token: pos >= 0 ? root.order[pos] : ""
+                    readonly property int kind: index === 0 ? 0 : index === root.count - 1 ? 5
+                                              : token ? root.fixedTokens.indexOf(token) + 1 || -1 : -1
+                    readonly property var app: kind === -1 && token ? apps.pinned.find(a => a.id === token) || null : null
+                    readonly property var run: kind === -1 && !token && index > 0 ? root.running[index - 1 - root.order.length] || null : null
+                    // Décalage pendant un glisser-déposer : l'icône tirée suit le pointeur, les autres font place.
+                    readonly property real shift: drag.active ? drag.translation.x
+                        : root.dragFrom < 0 || pos < 0 ? 0
+                        : root.dragFrom < root.dragTo && pos > root.dragFrom && pos <= root.dragTo ? -width
+                        : root.dragFrom > root.dragTo && pos >= root.dragTo && pos < root.dragFrom ? width : 0
+                    property real shown: shift
+                    Behavior on shown { enabled: root.dragFrom >= 0 && !drag.active; NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
+                    transform: Translate { x: icon.shown }
+                    z: drag.active ? 1 : 0
+                    DragHandler {
+                        id: drag
+                        target: null
+                        enabled: icon.pos >= 0
+                        yAxis.enabled: false
+                        cursorShape: Qt.ClosedHandCursor
+                        onActiveChanged: {
+                            if (active) {
+                                desktop.showHint("")
+                                root.dragFrom = icon.pos
+                                root.dragTo = icon.pos
+                                return
+                            }
+                            const to = root.dragTo
+                            root.dragFrom = -1
+                            root.dragTo = -1
+                            if (to >= 0 && to !== icon.pos) apps.moveInDock(icon.token, to)
+                        }
+                        onTranslationChanged: if (active) root.dragTo = Math.max(0, Math.min(root.order.length - 1,
+                                                                    icon.pos + Math.round(translation.x / icon.width)))
+                    }
                     readonly property string title: app ? app.name : run ? run.title : root.names[kind] || ""
                     width: bar.width / root.count
                     height: Math.min([38,46,54][desktop.dockSize], Math.floor(width - 6))
@@ -137,9 +177,10 @@ Item {
                         const id = app ? app.id : run ? run.id : root.fixedApps[kind] ? apps.entryFor(root.fixedApps[kind]).id || "" : ""
                         const actions = id ? apps.actionsFor(id) : []
                         const pinnable = !!id && kind === -1
-                        if (!actions.length && !pinnable && !mine.length) return false
+                        if (!actions.length && !pinnable && !mine.length && pos < 0) return false
                         desktop.showHint("")
                         dockMenu.show({title: title, app: id, actions: actions, pinnable: pinnable,
+                                       token: token, position: pos, last: root.order.length - 1,
                                        pinned: !!id && apps.isPinned(id), x: center(),
                                        windows: mine.map(w => ({id: w.id, title: w.title, active: !!w.active}))})
                         return true
@@ -195,7 +236,7 @@ Item {
                     }
                     Timer {
                         interval: 450
-                        running: hover.hovered && !apps.opened && !dockMenu.open
+                        running: hover.hovered && !apps.opened && !dockMenu.open && root.dragFrom < 0
                         onTriggered: desktop.showHint(icon.title, icon.center())
                     }
                     TapHandler { onTapped: icon.activate(false) }

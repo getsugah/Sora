@@ -18,11 +18,17 @@ class Applications : public QObject {
     Q_PROPERTY(QString error READ error NOTIFY errorChanged)
     // Dernières applications lancées depuis le shell, la plus récente d'abord.
     Q_PROPERTY(QVariantList recent READ recent NOTIFY recentChanged)
+    // Ordre des icônes du dock entre Applications et Session : icônes fixes (sora:hako,
+    // sora:kagami, sora:fude, sora:musubi) et applications épinglées (identifiant .desktop).
+    Q_PROPERTY(QStringList dockOrder READ dockOrder NOTIFY pinsChanged)
 public:
     Applications();
     QVariantList results() const;
     QVariantList pinned() const;
     QVariantList recent() const;
+    QStringList dockOrder() const;
+    // Déplace une icône du dock à la position donnée (0 : juste après Applications).
+    Q_INVOKABLE void moveInDock(QString token, int position);
     bool opened() const { return showing; }
     QString query() const { return filter; }
     QString error() const { return problem; }
@@ -62,7 +68,7 @@ private:
     void report(QString text);
     QVariantMap lookup(const QString &id) const;
     QVariantList catalog;
-    QStringList pins, recents;
+    QStringList pins, recents, order;
     QSettings settings{"Sora", "Minato"};
     QString filter, problem;
     bool showing = false;

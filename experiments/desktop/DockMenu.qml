@@ -16,6 +16,11 @@ Item {
         if (windows.length > 1) groups.push(windows.map(w => ({kind: "window", label: w.title || entry.title, id: w.id, active: w.active})))
         const own = []
         if (entry.pinnable) own.push({kind: "pin", label: entry.pinned ? "Retirer du dock" : "Épingler au dock"})
+        // Déplacer l'icône : même chose que la glisser dans le dock.
+        if (entry.position >= 0 && entry.last > 0) {
+            if (entry.position > 0) own.push({kind: "left", label: "Déplacer à gauche"})
+            if (entry.position < entry.last) own.push({kind: "right", label: "Déplacer à droite"})
+        }
         if (windows.length) own.push({kind: "close", label: windows.length > 1 ? "Fermer les " + windows.length + " fenêtres" : "Fermer la fenêtre"})
         if (own.length) groups.push(own)
         let out = []
@@ -39,7 +44,9 @@ Item {
         else if (row.kind === "pin") {
             apps.pin(entry.app)
             if (apps.error) { desktop.showHint(apps.error); clearHint.restart() }
-        } else if (row.kind === "close") for (const w of windows) bridge.closeWindow(w.id)
+        } else if (row.kind === "left" || row.kind === "right")
+            apps.moveInDock(entry.token, entry.position + (row.kind === "left" ? -1 : 1))
+        else if (row.kind === "close") for (const w of windows) bridge.closeWindow(w.id)
         dockMenu.close()
     }
     Timer { id: clearHint; interval: 3500; onTriggered: if (desktop.hint === apps.error) desktop.showHint("") }

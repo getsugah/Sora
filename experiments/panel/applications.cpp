@@ -81,6 +81,7 @@ Applications::Applications() {
     pins = settings.value("pinned").toStringList();
     pins.removeDuplicates();
     recents = settings.value("recent").toStringList();
+    order = settings.value("dockOrder").toStringList();
     reload();
 }
 
@@ -129,6 +130,36 @@ void Applications::reload() {
         emit pinsChanged();
         emit recentChanged();
     }
+}
+QStringList Applications::dockOrder() const {
+    static const QStringList fixed{"sora:hako", "sora:kagami", "sora:fude", "sora:musubi"};
+    auto known = [&](const QString &t) { return fixed.contains(t) || (pins.contains(t) && !lookup(t).isEmpty()); };
+    QStringList out;
+    for (const auto &t : order) if (known(t) && !out.contains(t)) out << t;
+    // Icônes fixes absentes de l'ordre enregistré : à leur place par défaut.
+    for (int i = 0; i < 3; ++i) if (!out.contains(fixed[i])) out.insert(qMin(i, int(out.size())), fixed[i]);
+    const bool musubiLast = !out.contains(fixed[3]) || out.last() == fixed[3];
+    out.removeAll(fixed[3]);
+    // Nouvelles épingles : après les autres, avant Musubi s'il fermait la liste.
+    for (const auto &p : pins) if (known(p) && !out.contains(p)) out << p;
+    if (musubiLast) out << fixed[3];
+    else {
+        const int at = order.indexOf(fixed[3]);
+        out.insert(qBound(0, at, int(out.size())), fixed[3]);
+    }
+    return out;
+}
+void Applications::moveInDock(QString token, int position) {
+    auto list = dockOrder();
+    const int from = list.indexOf(token);
+    if (from < 0) return;
+    const int to = qBound(0, position, int(list.size()) - 1);
+    if (from == to) return;
+    list.move(from, to);
+    order = list;
+    settings.setValue("dockOrder", order);
+    settings.sync();
+    emit pinsChanged();
 }
 QVariantList Applications::recent() const {
     QVariantList rows;

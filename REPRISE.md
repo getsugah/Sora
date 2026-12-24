@@ -1466,3 +1466,12 @@ Limite : le fond du plein écran est un voile, pas un flou (KWin ne floute pas u
 Publication (commit cd40568, musubi-sora 981b144) : paquet reconstruit depuis le commit (`scripts/kvm/package.sh` → `dist/preview97/sora-session_0.1~preview97_amd64.deb`, musubi-gtk inclus), installé dans la VM (`apt-get install`), nouvelle session : menu plein écran par défaut, épingle au survol. `scripts/depot/publier.sh` : publié et relu, l’index annonce sora-session 0.1~preview97.
 
 Suite : retour de Getsugah sur le dock et les trois menus ; flou derrière le plein écran (protocole de flou KWin) si le voile ne suffit pas ; corbeilles des clés USB.
+
+## Claude Code, déplacer les icônes du dock (preview98)
+
+Remarque de Getsugah : impossible de déplacer les icônes du dock.
+- `Applications::dockOrder` (clé `dockOrder` de Minato.conf) : un seul ordre pour les icônes fixes (`sora:hako`, `sora:kagami`, `sora:fude`, `sora:musubi`) et les épinglées ; Applications reste en premier, Session en dernier, les applications ouvertes non épinglées après les autres. Par défaut : Hako, Kagami, Fude, épinglées, Musubi (Musubi passe donc avant les applications ouvertes non épinglées). `moveInDock(token, position)`.
+- Dock : glisser une icône (DragHandler horizontal) ; les voisines font place avec une animation, l'ordre est enregistré au lâcher ; un glisser ne lance pas l'application.
+- Option visible : « Déplacer à gauche » / « Déplacer à droite » dans le menu du clic droit, après « Épingler / Retirer du dock » (ordre gardé pour la navigation au clavier testée par check.sh).
+Vérifié dans la VM : Hako glissé après Fude (Kagami et Fude décalés pendant le geste, ordre `sora:kagami, sora:fude, sora:hako, sora:musubi` enregistré, rien lancé), puis « Déplacer à gauche » dans son menu (ordre et barre active suivent).
+Tests : `ctest` 64/64 ; `check.sh` passages 16 et 17 en échec à la ligne du menu du dock (les entrées Déplacer passaient avant « Retirer du dock »), corrigé, puis passages 18 et 19 `success` d'affilée.
