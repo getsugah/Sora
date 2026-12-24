@@ -1438,3 +1438,11 @@ Publication : commit Shinka 7df6fe0, shinka, shinka-server, shinka-cli 0.20.2-1 
 Non vérifié : sur le PC (molette MX Master, écran 2560×1440).
 
 Confirmé sur le PC par Getsugah (« carrément top, nickel ») : affichage complet des longues réponses et molette de Shinka 0.20.2.
+
+## 24 décembre 2026 — Claude Code, icônes de la zone d'une seule couleur (preview101)
+
+Demande de Getsugah : icônes de la zone réduite de toutes les couleurs, à harmoniser (blanc en sombre, inversement en clair). Sur le PC : Kura (logo sur pastille orange), pont vidéo XWayland (video-display), G933 (audio-headset-symbolic, quasi noir sur le fond sombre).
+Modifications (commit 22b33d0) : experiments/panel/tray.h — `image(key, side, ink)` : version « -symbolic » du thème si elle existe, sinon image d'origine teintée (`tint`) ; icône au trait : forme telle quelle ; icône pleine (> 45 % couverte) : fond pris sur le pourtour rendu transparent, dessin distinct teinté puis recadré à 86 % ; aplat sans dessin : forme gardée. Fournisseur `image://tray/…?rév&ink=couleur`. Top.qml passe S.Theme.text. tray-test : contrôle d'un aplat teinté.
+Essais VM avec quatre icônes d'essai (dérivé de fake-tray : logo Kura en pixmap, video-display, audio-headset-symbolic, aplat orange) : avant (preview100) couleurs et casque invisible ; après, maison, écran, casque et carré dans la couleur du texte ; thème clair : tout en sombre.
+Publication : cmake --build, ctest 64/64, check.sh /tmp/tmp.xfxOfiBBSb/success puis /tmp/tmp.GspeMTKUmZ/success ; preview101 construite depuis le commit, publiée (index 0.1~preview101).
+Non vérifié : sur le PC (vraies icônes Kura et XWayland). Limite : une icône d'application colorée sans version symbolique devient une silhouette, moins reconnaissable que l'original.

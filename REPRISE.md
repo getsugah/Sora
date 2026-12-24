@@ -1498,3 +1498,8 @@ Note Kaji (24 déc., hors Sora) : la TV branchée en HDMI sur Kaji affiche Seiya
 - VM : console.log est masqué par Debian (debug désactivé) : utiliser console.warn pour tracer. Crans réels : `echo "mouse_move 0 0 -1" | socat - UNIX-CONNECT:/var/tmp/sora-iso2/mon` après un `ptr move` (vers le haut, QEMU ne passe pas ; EIS `scroll -10` = un cran vers le haut).
 
 Confirmé sur le PC par Getsugah (« carrément top, nickel ») : affichage complet des longues réponses et molette de Shinka 0.20.2.
+
+## 24 décembre 2026 — Icônes de la zone d'une seule couleur (preview101)
+- tray.h : `image(key, side, ink)`, `original()`, `tint(src, ink, guess)` ; Top.qml ajoute `&ink=` + S.Theme.text à l'adresse de l'icône.
+- Essai VM : copie modifiée de fake-tray (FT_ID, FT_ICON, FT_PNG = ARGB brut 32×32) dans /tmp/ft ; ne pas faire `pkill -f /tmp/ft` dans la commande ssh (tue la commande elle-même) : `pgrep -f "^/usr/bin/python3 -I /tmp/ft "`.
+- Thème clair par D-Bus : Request {"key":"dark","value":false}. Le bouton lune de la barre n'est pas le thème.
