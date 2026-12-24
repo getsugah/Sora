@@ -1415,3 +1415,14 @@ Modifications (commit deddfc3) : experiments/boot/make-assets.sh génère halo.p
 Essais : VM, Plymouth lancé à la main (greetd arrêté, plymouthd --mode=boot, show-splash) : halo qui tourne, message, invite du mot de passe puis retour au halo ; plymouthd ≈ 10 % d'un cœur (rendu logiciel de la VM). preview99 installée dans la VM : postinst → initramfs régénéré contenant halo.png et lueur.png ; redémarrage réel capturé : halo ≈ 2 s puis écran de connexion.
 Publication : cmake --build (rien à refaire), ctest 64/64, check.sh /tmp/tmp.jVhVPtcUxu/success puis /tmp/tmp.nOIWitc39L/success ; publier.sh → index 0.1~preview99.
 Non vérifié : sur le PC réel (amdgpu, deux écrans) ; écran d'extinction.
+
+## 24 décembre 2026 — Claude Code, Shinka 0.20.1 et clic droit des champs (preview100)
+
+Retours de Getsugah (Shinka 0.20.0, Glimmer 1.5 30B, analyse de Shinka) : réponse tronquée, défilement très lent, pas de clic droit pour coller un lien de téléchargement.
+- Réponse tronquée : reproduite hors écran (qmltestrunner, réponse réelle copiée du PC en lecture seule) : écrite en texte brut puis passée en Markdown sur le même TextEdit, Qt 6.8.2 ne dessine plus les parties qui entrent dans la vue au défilement (zone vide alors que l'élément couvre la vue). Markdown dès la création : rendu correct. Correctif (../Shinka ui/ChatPage.qml) : Loader qui recrée le champ (composant Body) au passage écriture → Markdown ; bridge.airy appliqué au champ chargé.
+- Molette : ~72 px par cran mesurés (flick de Qt). WheelHandler sur la liste : un huitième de la vue par cran (≥ 100 px), pixelDelta du pavé tactile gardé, suivi de la fin mis à jour.
+- Clic droit : ui/Sora/UI/TextField.qml (commit 2ac892d) : menu Couper/Copier/Coller/Tout sélectionner posé sur la fenêtre, sans copie pour les mots de passe. Toutes les applications Sora qui utilisent S.TextField, et Shinka qui embarque Sora UI.
+Essais VM : discussion du PC ouverte, défilement et clic droit sur la réponse ; lien collé par clic droit dans « Lien direct GGUF » (bouton Télécharger activé) ; réponse en direct du modèle stories puis remontée : texte entier.
+Tests : Shinka tests/memory-chat.sh et tests/discussions.sh OK ; Sora cmake --build, ctest 64/64, check.sh /tmp/tmp.ERYJBgEeWA/success puis /tmp/tmp.vmZgrUnFU6/success.
+Publication : sora-session 0.1~preview100 ; Shinka commit 8eb762c, packaging/build.sh, shinka, shinka-server, shinka-cli 0.20.1-1 (VM : installation et shinka-ui --check OK). GitHub de Shinka non poussé.
+Non vérifié : sur le PC ; cran de molette réel (l'outil EIS de la VM n'envoie que des pixels ; mesure faite par qmltestrunner).

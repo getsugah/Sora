@@ -1485,3 +1485,9 @@ Note Kaji (24 déc., hors Sora) : la TV branchée en HDMI sur Kaji affiche Seiya
 - Script : experiments/boot/plymouth/sora/sora.script — refresh() : `halo.image.Rotate(tick / 90 * 2π)` (Rotate garde la taille, centré sur le centre du halo = milieu du logo − hauteur/20), lueur 0,16 + 0,2 × sinus, fondu sur 20 images ; variable globale `shown` à 0 pendant le mot de passe.
 - Essai manuel dans la VM : copier le thème dans /usr/share/plymouth/themes/sora, `systemctl stop greetd; plymouthd --mode=boot --tty=/dev/tty1 --pid-file=/run/plymouth-test.pid; plymouth show-splash`, captures screendump ; `plymouth quit; systemctl start greetd`.
 - Résultats : ctest 64/64, check.sh success ×2, VM démarrage réel OK, publié (0.1~preview99). Le PC n'est pas vérifié.
+
+## 24 décembre 2026 — Shinka 0.20.1, clic droit des champs (preview100)
+- Reproduction : `$S/rep/tst_rep.qml` (ListView + TextEdit, texte écrit par morceaux puis textFormat → Markdown, contentY −1500 → capture vide) ; variante Markdown dès le départ et variante Loader : rendu correct.
+- ../Shinka/ui/ChatPage.qml : Loader `bodyLoader` (plainBody / richBody, composant `Body`), WheelHandler sur `view`. CHANGELOG 0.20.1, Cargo.toml et shinka.spec.
+- ui/Sora/UI/TextField.qml : menu du clic droit reparenté à `Window.window.contentItem`, fermé par un clic ailleurs.
+- Tests et publication : voir STATUS.md (memory-chat, discussions, ctest 64/64, check.sh success ×2, preview100 et Shinka 0.20.1 publiés).
