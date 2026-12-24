@@ -1517,3 +1517,8 @@ Confirmé sur le PC par Getsugah (« carrément top, nickel ») : affichage comp
 - package.sh produit dist/previewN/sora-session.deb : renommer en sora-session_0.1~previewN_amd64.deb.
 - Essai de Tana sans VM : installer le catalogue dans /usr/share/swcatalog + /usr/share/sora/catalogue, `touch /etc/apt/sources.list.d/sora.sources`, `appstreamcli refresh-cache --force`, capture TANA_TEST/TANA_CAPTURE, puis tout retirer.
 - Résultats : ctest 64/64, check.sh success ×2, publié (0.1~preview102), tomo 0.1.0-2 publié avant.
+
+## 24 décembre 2026 — Tomo 0.1.1-1 (nombre d'échecs à jour)
+- Correctif dans ../Tomo (commit 754a109), détails dans ../Tomo/STATUS.md. Paquet construit par `packaging/build.sh`, installé sur Kaji, `scripts/depot/publier.sh` → publié et relu (index : tomo 0.1.1-1).
+- Essai des notifications sans session graphique : faux serveur org.freedesktop.Notifications en python-dbus sur le bus de session de Kaji, qui journalise replaces_id et hints.
+- La capture Tana de Tomo (preview102) montre encore l'ancien défaut (« 1 fois ») : à remplacer à la prochaine sora-session.
