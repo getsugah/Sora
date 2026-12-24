@@ -1349,3 +1349,9 @@ Vérifié sur Kaji (RX 6700 XT, sous `kwin_wayland --virtual`) :
 - Image affichée à l'envers (passé inaperçu avec la mire, repéré au compteur de testsrc2) : `setMirrorVertically(true)` retiré. Vérifié avec une vidéo marquée « HAUT ».
 - Miroir de l'aperçu sans effet avec le décodage par la carte graphique (le filtre `vf=hflip` de mpv ne traite pas les images VA-API) : miroir fait par Qt Quick à l'affichage (retournement horizontal, ou vertical après un quart de tour). Aperçu « miroir + quart de tour + carré » comparé au fichier enregistré : identiques.
 - Réglages d'essai : `EIGA_HWDEC` (remplace `hwdec=auto-safe`), `EIGA_TRACE` (positions reçues de mpv), drapeau `turn` de `EIGA_TEST`.
+
+Publication Eiga (commit d031a70) : `cmake --build`, `ctest` 64/64, `experiments/desktop/check.sh /tmp/tmp.gEWF9DZ2oA` passages 5 et 6 `success` d'affilée sur ce commit (avant les corrections : passages 1 à 4 `success`). `SORA_DECORATION_BUILD=…/deco scripts/kvm/package.sh /tmp/tmp.gEWF9DZ2oA dist/preview95` → `dist/preview95/sora-session_0.1~preview95_amd64.deb`, installé dans la VM (libmpv2 0.40, ffmpeg 7.1.6, mesa-va-drivers tirés de Debian) : grille, lecture au clic, image à l'endroit. `scripts/depot/publier.sh` : publié et relu, l'index annonce sora-session 0.1~preview95.
+
+Limites : la grille ne montre pas les sous-dossiers (les enregistrements d'écran de « Vidéos/Enregistrements d'écran » s'ouvrent par le menu des dossiers → « Autre dossier… ») ; encodage en H.264 seulement (HEVC possible plus tard) ; pas encore d'essai sur la RX 7800 XT de Getsugah ni avec de vraies vidéos de téléphone (HEVC 10 bits, HDR) ; dans la VM sans carte graphique, lecture fluide mais rendu logiciel.
+
+Suite : retour de Getsugah sur Eiga ; lecture simple dans Kagami (facultatif) ; sous-dossiers dans la grille ; menu de Hako dans check.sh (intermittent) ; traduire le message polkit de Musubi ; Shinka.
