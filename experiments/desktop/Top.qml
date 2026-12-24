@@ -156,7 +156,8 @@ Item {
                     }
                     property bool pressedHere: false
                     contentItem: Image {
-                        source: item.modelData.icon
+                        // Une seule couleur pour toutes les icônes, celle du texte du thème (claire en sombre).
+                        source: item.modelData.icon + "&ink=" + encodeURIComponent(String(S.Theme.text))
                         sourceSize: Qt.size(36, 36)
                         width: 18; height: 18
                         fillMode: Image.PreserveAspectFit

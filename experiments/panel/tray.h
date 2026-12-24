@@ -15,12 +15,15 @@
 #include <QDirIterator>
 #include <QIcon>
 #include <QImage>
+#include <QPainter>
 #include <QJsonDocument>
 #include <QMap>
 #include <QObject>
 #include <QQuickImageProvider>
 #include <QUrl>
 #include <QtEndian>
+#include <algorithm>
+#include <cmath>
 #include <QCoreApplication>
 #include <QPointer>
 
@@ -145,7 +148,10 @@ public:
         explicit Icons(Tray *owner) : QQuickImageProvider(Image), tray(owner) {}
         QImage requestImage(const QString &id, QSize *size, const QSize &requested) override {
             const int side = qBound(16, requested.width() > 0 ? requested.width() : 22, 64);
-            QImage image = tray ? tray->image(QUrl::fromPercentEncoding(id.section('?', 0, 0).toUtf8()), side) : QImage();
+            const QString query = id.section('?', 1);
+            const int at = query.indexOf("ink=");
+            const QColor ink = at >= 0 ? QColor(QUrl::fromPercentEncoding(query.mid(at + 4).section('&', 0, 0).toUtf8())) : QColor();
+            QImage image = tray ? tray->image(QUrl::fromPercentEncoding(id.section('?', 0, 0).toUtf8()), side, ink) : QImage();
             if (image.isNull()) { image = QImage(side, side, QImage::Format_ARGB32); image.fill(Qt::transparent); }
             if (size) *size = image.size();
             return image;
@@ -198,16 +204,29 @@ public:
         }
         return out;
     }
-    QImage image(const QString &key, int side) const {
+    // Icône d'un élément. Avec ink valide, icône d'une seule couleur (celle du texte du thème) :
+    // version « -symbolic » du thème si elle existe, sinon l'image d'origine teintée.
+    QImage image(const QString &key, int side, const QColor &ink = QColor()) const {
         const auto it = items.constFind(key);
         if (it == items.cend()) return {};
         const bool attention = it->status == "NeedsAttention";
         const QString name = attention && !it->attentionName.isEmpty() ? it->attentionName : it->iconName;
-        const QImage pix = attention && !it->attentionPixmap.isNull() ? it->attentionPixmap : it->pixmap;
+        if (ink.isValid() && !name.isEmpty() && !name.startsWith('/')) {
+            const QString symbolic = name.endsWith("-symbolic") ? name : name + "-symbolic";
+            if (QIcon::hasThemeIcon(symbolic)) {
+                const QImage img = QIcon::fromTheme(symbolic).pixmap(side).toImage();
+                if (!img.isNull()) return tint(img, ink, false);
+            }
+        }
+        const QImage img = original(*it, attention, name, side);
+        return ink.isValid() && !img.isNull() ? tint(img, ink, true) : img;
+    }
+    QImage original(const Item &i, bool attention, const QString &name, int side) const {
+        const QImage pix = attention && !i.attentionPixmap.isNull() ? i.attentionPixmap : i.pixmap;
         if (!name.isEmpty()) {
             if (name.startsWith('/')) { QImage file(name); if (!file.isNull()) return file.scaled(side, side, Qt::KeepAspectRatio, Qt::SmoothTransformation); }
-            if (!it->themePath.isEmpty()) {
-                QDirIterator files(it->themePath, {name + ".png", name + ".svg", name + ".xpm"}, QDir::Files, QDirIterator::Subdirectories);
+            if (!i.themePath.isEmpty()) {
+                QDirIterator files(i.themePath, {name + ".png", name + ".svg", name + ".xpm"}, QDir::Files, QDirIterator::Subdirectories);
                 QString found;
                 while (files.hasNext()) { const auto f = files.next(); if (found.isEmpty() || f.contains("scalable") || f.contains(QString::number(side))) found = f; }
                 if (!found.isEmpty()) { const auto img = QIcon(found).pixmap(side).toImage(); if (!img.isNull()) return img; }
@@ -217,6 +236,60 @@ public:
         }
         if (!pix.isNull()) return pix.scaled(side, side, Qt::KeepAspectRatio, Qt::SmoothTransformation);
         return {};
+    }
+    // Teinte unie. Icône au trait (peu de surface couverte) : sa forme telle quelle. Icône pleine
+    // (logo sur une pastille colorée) : le fond, pris sur le pourtour, devient transparent et le
+    // dessin qui s'en distingue prend la couleur ; sinon on n'obtiendrait qu'un carré blanc.
+    static QImage tint(const QImage &source, const QColor &ink, bool guess) {
+        const QImage src = source.convertToFormat(QImage::Format_ARGB32);
+        const int w = src.width(), h = src.height();
+        int covered = 0;
+        QList<QRgb> edge;
+        for (int y = 0; y < h; ++y) {
+            const auto *line = reinterpret_cast<const QRgb *>(src.constScanLine(y));
+            for (int x = 0; x < w; ++x) {
+                if (qAlpha(line[x]) < 200) continue;
+                ++covered;
+                if (qMin(qMin(x, y), qMin(w - 1 - x, h - 1 - y)) < w * 0.22) edge << line[x];
+            }
+        }
+        const bool filled = guess && w * h > 0 && covered > w * h * 0.45 && !edge.isEmpty();
+        QRgb ground = 0;
+        if (filled) {
+            std::sort(edge.begin(), edge.end(), [](QRgb a, QRgb b) { return qGray(a) < qGray(b); });
+            ground = edge.at(edge.size() / 2);
+        }
+        QImage out(w, h, QImage::Format_ARGB32_Premultiplied);
+        qreal kept = 0;
+        for (int y = 0; y < h; ++y) {
+            const auto *in = reinterpret_cast<const QRgb *>(src.constScanLine(y));
+            auto *o = reinterpret_cast<QRgb *>(out.scanLine(y));
+            for (int x = 0; x < w; ++x) {
+                qreal a = qAlpha(in[x]) / 255.0;
+                if (filled) {
+                    const int dr = qRed(in[x]) - qRed(ground), dg = qGreen(in[x]) - qGreen(ground), db = qBlue(in[x]) - qBlue(ground);
+                    a *= qBound(0.0, (std::sqrt(qreal(dr * dr + dg * dg + db * db)) - 30) / 60, 1.0);
+                }
+                kept += a;
+                a *= ink.alphaF();
+                o[x] = qRgba(qRound(ink.red() * a), qRound(ink.green() * a), qRound(ink.blue() * a), qRound(a * 255));
+            }
+        }
+        // Pastille sans dessin distinct (aplat) : il ne resterait presque rien, on garde sa forme.
+        if (filled && kept < covered * 0.08) return tint(source, ink, false);
+        if (!filled) return out;
+        // Le dessin isolé n'occupe souvent qu'une partie de la pastille : recadré et agrandi.
+        QRect box;
+        for (int y = 0; y < h; ++y) {
+            const auto *line = reinterpret_cast<const QRgb *>(out.constScanLine(y));
+            for (int x = 0; x < w; ++x) if (qAlpha(line[x]) > 24) box |= QRect(x, y, 1, 1);
+        }
+        if (box.isEmpty()) return out;
+        QImage fitted(w, h, QImage::Format_ARGB32_Premultiplied);
+        fitted.fill(Qt::transparent);
+        const QImage part = out.copy(box).scaled(qRound(w * 0.86), qRound(h * 0.86), Qt::KeepAspectRatio, Qt::SmoothTransformation);
+        QPainter(&fitted).drawImage((w - part.width()) / 2, (h - part.height()) / 2, part);
+        return fitted;
     }
 
     Q_INVOKABLE void activate(const QString &key, int x, int y) {

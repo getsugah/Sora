@@ -27,6 +27,9 @@ int main(int argc, char **argv) {
         check(!key.isEmpty(), "icône Ayatana (chemin d'objet)");
         const auto image = tray.image(key, 22);
         check(image.width() == 22 && image.pixel(5, 5) == 0xfff08c32, "image ARGB");
+        // Teinte unie : un aplat orange garde sa forme, dans la couleur demandée.
+        const auto inked = tray.image(key, 22, QColor("#e7eaef"));
+        check(inked.width() == 22 && inked.pixel(5, 5) == 0xffe7eaef, "icône d'une seule couleur");
         const auto rows = tray.menu(key);
         QStringList labels;
         for (const auto &r : rows) labels << r.toMap().value("label", "—").toString();
