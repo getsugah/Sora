@@ -8,6 +8,9 @@
 #   sora-instantanes restaurer N [--oui]  remet le système dans l'état de l'instantané N (au
 #                                      prochain démarrage) ; les dossiers personnels ne bougent pas ;
 #                                      --oui sans confirmation (Musubi)
+#   sora-instantanes garder            démarré sur un instantané depuis GRUB (grub-btrfs) : en
+#                                      fait le système permanent au prochain démarrage
+#   sora-instantanes etat              « instantané N » si démarré sur un instantané, sinon « normal »
 #   sora-instantanes anciens           anciens systèmes @rootfs-avant-… gardés après restauration
 #   sora-instantanes oublier NOM       supprime un ancien système @rootfs-avant-…
 #   sora-instantanes premier-demarrage (service, une fois) nettoyage après passage à @home
@@ -19,6 +22,11 @@
 # Restauration : @rootfs actuel renommé @rootfs-avant-AAAAMMJJ-HHMMSS (gardé), copie
 # inscriptible de l'instantané sous le nom @rootfs, que GRUB démarre. Possible depuis Sora,
 # une console texte (Ctrl+Alt+F3) ou SSH.
+#
+# Démarrage sur un instantané : l'initramfs (sora-instantane, paquet grub-btrfs) le monte en
+# lecture seule sous /run/sora-instantane/lower avec une couche en mémoire par-dessus, et
+# note son chemin dans /run/sora-instantane/source. « garder » fait alors la même chose que
+# « restaurer » avec cet instantané.
 set -euo pipefail
 export PATH=/usr/sbin:/usr/bin:/sbin:/bin LC_ALL=C.UTF-8
 top=/run/sora-btrfs
@@ -26,20 +34,69 @@ flag=/var/lib/sora/instantanes-home
 
 fail() { printf 'Erreur : %s\n' "$*" >&2; exit 1; }
 [[ $EUID == 0 ]] || fail "lancer en root."
-[[ $(findmnt -no FSTYPE /) == btrfs ]] || fail "la racine n'est pas en Btrfs."
-device=$(findmnt -no SOURCE / | sed 's/\[.*//')
+live=/run/sora-instantane
+booted=
+if [[ -f $live/source && $(findmnt -no FSTYPE /) == overlay ]]; then
+    rootsub=$(<"$live/source")
+    [[ $rootsub =~ ^(@rootfs/\.snapshots|@snapshots)/([0-9]+)/snapshot$ ]] || fail "instantané démarré inconnu : $rootsub"
+    booted=${BASH_REMATCH[2]}
+    device=$(findmnt -no SOURCE "$live/lower" | sed 's/\[.*//')
+    [[ -b $device ]] || fail "volume de l'instantané introuvable."
+    case ${1:-} in
+    garder | etat | anciens) ;;
+    *) fail "démarré sur l'instantané $booted : seules « garder », « etat » et « anciens » sont possibles." ;;
+    esac
+    [[ ! -e $live/garde || ${1:-} != garder ]] || fail "déjà gardé : redémarrer."
+else
+    [[ $(findmnt -no FSTYPE /) == btrfs ]] || fail "la racine n'est pas en Btrfs."
+    device=$(findmnt -no SOURCE / | sed 's/\[.*//')
+    rootsub=$(findmnt -no FSROOT / | sed 's|^/||')
+    # Restauration faite, redémarrage pas encore effectué : le système en cours porte déjà son nouveau nom.
+    [[ $rootsub != @rootfs-avant-* || ${1:-} == anciens || ${1:-} == liste || ${1:-} == etat ]] ||
+        fail "une restauration attend le redémarrage : redémarrer d'abord."
+    [[ $rootsub == @rootfs || $rootsub == @rootfs-avant-* ]] || fail "racine sur « ${rootsub:-sous-volume principal} », @rootfs attendu (installeur Debian)."
+fi
 uuid=$(blkid -s UUID -o value "$device")
-rootsub=$(findmnt -no FSROOT / | sed 's|^/||')
-# Restauration faite, redémarrage pas encore effectué : le système en cours porte déjà son nouveau nom.
-[[ $rootsub != @rootfs-avant-* || ${1:-} == anciens || ${1:-} == liste ]] ||
-    fail "une restauration attend le redémarrage : redémarrer d'abord."
-[[ $rootsub == @rootfs || $rootsub == @rootfs-avant-* ]] || fail "racine sur « ${rootsub:-sous-volume principal} », @rootfs attendu (installeur Debian)."
 
 mount_top() {
     mkdir -p "$top"
     mountpoint -q "$top" || mount -o subvolid=5 "$device" "$top"
 }
 umount_top() { if mountpoint -q "$top"; then umount "$top"; fi; }
+
+# Le système revient à l'instantané N au prochain démarrage ; @rootfs actuel gardé.
+restore() {
+    local n=$1 separate=false source stamp old
+    mount_top
+    trap umount_top EXIT
+    if [[ -n $booted ]]; then
+        [[ $rootsub == @snapshots/* ]] && separate=true
+    elif separate_snapshots; then
+        separate=true
+    fi
+    if $separate; then source=$top/@snapshots/$n/snapshot; else source=$top/@rootfs/.snapshots/$n/snapshot; fi
+    [[ -d $source ]] || fail "instantané $n introuvable."
+    stamp=$(date +%Y%m%d-%H%M%S)
+    old=@rootfs-avant-$stamp
+    mv "$top/@rootfs" "$top/$old"
+    $separate || source=$top/$old/.snapshots/$n/snapshot
+    btrfs subvolume snapshot "$source" "$top/@rootfs" >/dev/null
+    if $separate; then
+        mkdir -p "$top/@rootfs/.snapshots"
+    else
+        # Les instantanés suivent le système restauré.
+        rmdir "$top/@rootfs/.snapshots" 2>/dev/null || true
+        mv "$top/$old/.snapshots" "$top/@rootfs/.snapshots"
+    fi
+    for d in var/cache/apt/archives var/tmp; do
+        if btrfs subvolume show "$top/$old/$d" >/dev/null 2>&1; then
+            rmdir "$top/@rootfs/$d" 2>/dev/null || true
+            mv "$top/$old/$d" "$top/@rootfs/$d"
+        fi
+    done
+    echo "Système restauré depuis l'instantané $n. Redémarrer pour l'utiliser."
+    echo "Ancien système gardé dans $old (supprimable : sora-instantanes oublier $old)."
+}
 
 # /.snapshots monté depuis @snapshots (ISO Sora) plutôt que rangé dans @rootfs.
 separate_snapshots() { findmnt -no FSROOT /.snapshots 2>/dev/null | grep -qx /@snapshots; }
@@ -133,30 +190,25 @@ restaurer)
         read -r -p "Remettre le système dans cet état au prochain démarrage ? Les dossiers personnels ne changent pas. [o/N] " answer
         [[ $answer == [oO] ]] || { echo "Annulé."; exit 0; }
     fi
-    mount_top
-    trap umount_top EXIT
-    separate=false
-    if separate_snapshots; then separate=true; source=$top/@snapshots/$n/snapshot; fi
-    stamp=$(date +%Y%m%d-%H%M%S)
-    old=@rootfs-avant-$stamp
-    mv "$top/@rootfs" "$top/$old"
-    $separate || source=$top/$old/.snapshots/$n/snapshot
-    btrfs subvolume snapshot "$source" "$top/@rootfs" >/dev/null
-    if $separate; then
-        mkdir -p "$top/@rootfs/.snapshots"
-    else
-        # Les instantanés suivent le système restauré.
-        rmdir "$top/@rootfs/.snapshots" 2>/dev/null || true
-        mv "$top/$old/.snapshots" "$top/@rootfs/.snapshots"
+    restore "$n"
+    ;;
+garder)
+    [[ -n $booted ]] || fail "le système n'a pas démarré sur un instantané."
+    if [[ ${2:-} != --oui ]]; then
+        read -r -p "Garder l'état de l'instantané $booted au prochain démarrage ? Les dossiers personnels ne changent pas. [o/N] " answer
+        [[ $answer == [oO] ]] || { echo "Annulé."; exit 0; }
     fi
-    for d in var/cache/apt/archives var/tmp; do
-        if btrfs subvolume show "$top/$old/$d" >/dev/null 2>&1; then
-            rmdir "$top/@rootfs/$d" 2>/dev/null || true
-            mv "$top/$old/$d" "$top/@rootfs/$d"
-        fi
-    done
-    echo "Système restauré depuis l'instantané $n. Redémarrer pour l'utiliser."
-    echo "Ancien système gardé dans $old (supprimable : sora-instantanes oublier $old)."
+    restore "$booted"
+    touch "$live/garde"
+    ;;
+etat)
+    if [[ -n $booted ]]; then
+        if [[ -e $live/garde ]]; then echo "instantané $booted gardé"; else echo "instantané $booted"; fi
+    elif [[ $rootsub == @rootfs-avant-* ]]; then
+        echo "restauration en attente"
+    else
+        echo normal
+    fi
     ;;
 anciens)
     mount_top

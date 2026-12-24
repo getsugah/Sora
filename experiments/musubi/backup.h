@@ -65,6 +65,7 @@ public:
             return {};
         }
         if (!info.value("available").toBool()) return {};
+        if (id == "keep_snapshot") return value.isEmpty() ? QStringList{"run","kaeru",id} : QStringList{};
         if (id == "create_snapshot") {
             value = value.simplified();
             if (value.size() > 80 || value.startsWith('-')) return {};
@@ -105,7 +106,7 @@ public:
         }
         status.clear();
         feedback = id == "backup_now" ? "Sauvegarde en cours…" : id == "restore_all" ? "Restauration en cours…"
-            : id == "restore_snapshot" ? "Préparation du système restauré…" : id == "create_snapshot" ? "Création de l’instantané…" : "Opération en cours…";
+            : id == "restore_snapshot" || id == "keep_snapshot" ? "Préparation du système restauré…" : id == "create_snapshot" ? "Création de l’instantané…" : "Opération en cours…";
         start(args,true);
     }
 };

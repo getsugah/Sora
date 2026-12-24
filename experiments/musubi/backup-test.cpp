@@ -23,6 +23,9 @@ int main() {
     if (cmd("create_snapshot","  Avant   essai ").value(3)!="Avant essai" || !cmd("create_snapshot","-x").isEmpty()
         || !cmd("create_snapshot",QString(81,'a')).isEmpty() || cmd("create_snapshot","").size()!=4) return 12;
     if (cmd("snapshot_timeline","off").size()!=4 || !cmd("snapshot_timeline","on").isEmpty() || !cmd("home_timeline","off").isEmpty()) return 13;
+    if (!cmd("keep_snapshot","").isEmpty()) return 14;
+    state["keep_snapshot"] = QVariantMap{{"available",true}};
+    if (cmd("keep_snapshot","").size()!=3 || !cmd("keep_snapshot","--oui").isEmpty()) return 15;
     QTemporaryDir tmp;
     if (!tmp.isValid() || !QDir(tmp.path()).mkdir("nested")) return 6;
     if (Backup::validFolder(tmp.filePath("nested"),tmp.path()) || Backup::validFolder(tmp.path(),tmp.path())) return 7;

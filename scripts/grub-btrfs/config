@@ -1,0 +1,10 @@
+# grub-btrfs pour Sora (paquet construit par scripts/grub-btrfs/construire.sh).
+# Toutes les options : man grub-btrfs ou /usr/share/doc/grub-btrfs/README.md.
+GRUB_BTRFS_VERSION=4.14-sora
+GRUB_BTRFS_SUBMENUNAME="Instantanés du système"
+GRUB_BTRFS_TITLE_FORMAT=("date" "description")
+GRUB_BTRFS_LIMIT="20"
+GRUB_BTRFS_SHOW_SNAPSHOTS_FOUND="false"
+# Démarré depuis la mémoire : ni nouveaux instantanés, ni régénération du menu, ni remontage
+# de la racine d'après fstab (la couche en mémoire n'est pas le sous-volume @rootfs).
+GRUB_BTRFS_SNAPSHOT_KERNEL_PARAMETERS="systemd.mask=snapper-timeline.timer systemd.mask=snapper-cleanup.timer systemd.mask=snapper-boot.timer systemd.mask=grub-btrfsd.service systemd.mask=systemd-remount-fs.service"

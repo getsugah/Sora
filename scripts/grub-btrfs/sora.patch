@@ -1,0 +1,35 @@
+--- a/41_snapshots-btrfs	2026-12-24 08:29:59.207207852 +0100
++++ b/41_snapshots-btrfs	2026-12-24 08:41:03.404409811 +0100
+@@ -37,6 +37,7 @@
+ #
+ 
+ set -e
++export LC_ALL=C.UTF-8 # Sora : alignement des libellés accentués (largeur en caractères)
+ 
+ sysconfdir="/etc"
+ grub_btrfs_config="${sysconfdir}/default/grub-btrfs/config"
+@@ -347,6 +348,10 @@
+             done
+         fi
+         [ ! -d "$grub_btrfs_mount_point/$path_snapshot/boot" ] && continue; # Discard snapshots without /boot folder
++        # Sora : uniquement les instantanés Snapper du système dont l'initramfs sait démarrer
++        # une racine en lecture seule (couche en mémoire de sora-instantane).
++        [[ $path_snapshot =~ ^(@rootfs/\.snapshots|@snapshots)/[0-9]+/snapshot$ ]] || continue
++        [ -e "$grub_btrfs_mount_point/$path_snapshot/usr/share/initramfs-tools/scripts/local-bottom/sora-instantane" ] || continue
+ 
+         # Parse Snapper & timeshift & yabsnap information
+         local type_snapshot="N/A"
+@@ -366,6 +371,13 @@
+             description_snapshot=$(grep -P '^\s*"comment"' $yabsnap_info | awk -F'"' '{print $4}') # search matching string beginning "comment"
+         fi
+ 
++        # Sora : libellés Snapper en français.
++        case "$type_snapshot/$description_snapshot" in
++            pre/apt) description_snapshot="Avant une mise à jour" ;;
++            post/apt) description_snapshot="Après une mise à jour" ;;
++            */boot) description_snapshot="Au démarrage" ;;
++            */timeline) description_snapshot="Régulier" ;;
++        esac
+         [ -z "$type_snapshot" ] && type_snapshot=("N/A")
+         [ -z "$description_snapshot" ] && description_snapshot=("N/A")
+ 

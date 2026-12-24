@@ -179,7 +179,13 @@ Column {
             width: parent.width; height: 36
             S.Title { anchors.verticalCenter: parent.verticalCenter; text: "Instantanés du système" }
             S.Button {
-                anchors.right: parent.right
+                anchors.right: parent.right; visible: !!view.items.keep_snapshot?.available
+                text: "Garder cet état…"; enabled: !backupApi.busy
+                onClicked: view.ask("keep_snapshot","","Garder cet état ?",
+                    "Le système redémarrera dans l’état de cet instantané, cette fois de façon permanente. Les dossiers personnels ne changent pas. Le système d’avant reste disponible dans Anciens systèmes.","Garder")
+            }
+            S.Button {
+                anchors.right: parent.right; visible: !view.items.keep_snapshot?.available
                 text: "Créer un instantané…"; enabled: !!view.items.create_snapshot?.available && !backupApi.busy
                 onClicked: view.ask("create_snapshot","","Créer un instantané",
                     "État actuel du système, hors dossiers personnels. Les 10 plus récents créés ici sont gardés.","Créer",true)

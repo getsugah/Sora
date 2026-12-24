@@ -213,3 +213,13 @@ Choix validé par Getsugah, qui n'aime pas Calamares : l'installeur officiel de 
 ## 23 décembre 2026 — Consommation du processeur lisible par la session (Mado)
 
 Getsugah a demandé la consommation du processeur dans Mado. Le compteur RAPL (`/sys/class/powercap/intel-rapl:*/energy_uj`, Intel comme AMD) n’est lisible que par root depuis Linux 5.10, à cause de l’attaque par canal auxiliaire « Platypus », qui en déduit une partie des calculs en cours. sora-session installe une règle udev qui le rend lisible par tous (0444). Le risque, faible sur un poste personnel à un seul utilisateur, est accepté. Il serait à reconsidérer pour un poste partagé ou une machine exposée : retirer `70-sora-rapl.rules` supprime seulement l’affichage de cette valeur.
+
+## 24 décembre 2026 — grub-btrfs empaqueté par Sora, démarrage sur un instantané en mémoire
+
+Getsugah a demandé si récupérer les sources de grub-btrfs (absent de Debian 13) était jouable ; Claude Code a jugé que le gain valait le risque : sans lui, un système qui ne démarre plus après une mise à jour ne se répare qu'avec une clé USB et des commandes Btrfs. Getsugah a donné son accord à cette condition.
+
+- Paquet `grub-btrfs` (4.14-0sora1, Architecture all) construit par scripts/grub-btrfs/construire.sh depuis l'archive officielle v4.14, vérifiée par SHA-256. Une seule retouche du code (sora.patch) : seuls les instantanés Snapper du système (`@rootfs/.snapshots/N/snapshot` ou `@snapshots/N/snapshot`) qui contiennent le script d'initramfs de Sora sont proposés, avec des libellés français. Les instantanés pris avant l'installation du paquet n'apparaissent donc pas : leur initramfs ne saurait pas les démarrer.
+- Démarrage : `scripts/local-bottom/sora-instantane` (initramfs-tools, outils de klibc seulement) ne s'active que si `rootflags` désigne un tel instantané. Il pose une couche overlayfs sur tmpfs (la moitié de la mémoire) et note le chemin dans /run/sora-instantane/source. Un démarrage normal n'est pas modifié. Le noyau reçoit aussi `systemd.mask` pour Snapper, grub-btrfsd et systemd-remount-fs.
+- Le menu principal de GRUB ne change que par update-grub (sous-menu « Instantanés du système » qui lit /boot/grub/grub-btrfs.cfg) ; grub-btrfsd ne réécrit que ce fichier, à chaque instantané et au démarrage. Si le script échoue, il s'arrête sans erreur et l'ancien menu reste.
+- « Garder cet état » (Musubi, `sora-instantanes garder`) reprend la restauration existante : `@rootfs` actuel renommé `@rootfs-avant-…`, copie de l'instantané démarré en `@rootfs`.
+- sora-session dépend de grub-btrfs ; installer-sora.sh et l'ISO prennent `grub-btrfs_*.deb` dans le dossier des paquets.

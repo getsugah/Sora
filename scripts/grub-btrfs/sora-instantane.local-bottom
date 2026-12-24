@@ -1,0 +1,47 @@
+#!/bin/sh
+# Sora : démarrage sur un instantané Btrfs choisi dans le menu « Instantanés du système » de
+# GRUB (grub-btrfs). L'instantané est en lecture seule ; une couche en mémoire (overlayfs sur
+# tmpfs) le recouvre pour que le système démarre normalement. Rien n'est écrit dans
+# l'instantané : les changements disparaissent à l'arrêt, sauf dans les dossiers personnels.
+# `sora-instantanes garder` en fait ensuite le système permanent.
+# Sans effet sur un démarrage normal. Outils de klibc seulement (pas de sed ni de grep).
+PREREQ=""
+prereqs() { echo "$PREREQ"; }
+case $1 in prereqs) prereqs; exit 0 ;; esac
+
+read -r cmdline < /proc/cmdline
+source=
+for arg in $cmdline; do
+    case $arg in
+    rootflags=*subvol=*)
+        source=${arg#*subvol=}
+        source=${source%%,*}
+        source=${source#\"}
+        source=${source%\"}
+        ;;
+    esac
+done
+case $source in
+@rootfs/.snapshots/[0-9]*/snapshot | @snapshots/[0-9]*/snapshot) ;;
+*) exit 0 ;;
+esac
+
+say() { echo "sora-instantane : $*" > /dev/kmsg 2>/dev/null || true; }
+dir=/run/sora-instantane
+modprobe overlay 2>/dev/null || true
+mkdir -p "$dir/lower" "$dir/ram"
+if ! mount -n -o move "$rootmnt" "$dir/lower"; then
+    say "déplacement de la racine impossible, démarrage en lecture seule"
+    exit 0
+fi
+if mount -n -t tmpfs -o mode=0755,size=50% sora-instantane "$dir/ram" &&
+    mkdir -p "$dir/ram/upper" "$dir/ram/work" &&
+    mount -n -t overlay -o "lowerdir=$dir/lower,upperdir=$dir/ram/upper,workdir=$dir/ram/work" sora-instantane "$rootmnt"; then
+    echo "$source" > "$dir/source"
+    say "instantané $source démarré avec une couche en mémoire"
+else
+    say "couche en mémoire impossible, démarrage en lecture seule"
+    umount "$dir/ram" 2>/dev/null || true
+    mount -n -o move "$dir/lower" "$rootmnt"
+fi
+exit 0

@@ -378,6 +378,7 @@ dock, island = (440, 640, 840, 712), (16, 10, 112, 46)
 assert box(z, dock) and box(z, island), "Zen : dock ou îlot encore visibles"
 diff = ImageChops.difference(d, o).convert("L").point(lambda v: 255 if v > 40 else 0)
 diff.paste(0, (900, 0, 1280, 56))  # l'horloge peut changer de minute entre les deux captures
+diff.paste(0, (440, 0, 840, 56))  # et les mesures de Mado (processeur, mémoire) de valeur
 assert sum(diff.histogram()[255:]) < 400, "Zen : le bureau n'est pas revenu à l'identique"
 PY
 echo "SORA_ZEN_OK" >&2
