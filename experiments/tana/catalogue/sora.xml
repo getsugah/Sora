@@ -102,4 +102,22 @@
     <keywords><keyword>IA</keyword><keyword>GGUF</keyword><keyword>LLM</keyword><keyword>Vulkan</keyword></keywords>
     <launchable type="desktop-id">org.sora.Shinka.desktop</launchable>
   </component>
+  <component type="desktop-application">
+    <id>org.sora.Tomo</id>
+    <pkgname>tomo</pkgname>
+    <name>Tomo</name>
+    <summary>Assistant personnel local</summary>
+    <description>
+      <p>Tomo surveille la mémoire et les services du système, reconnaît les situations déjà rencontrées et propose une analyse quand elle est utile.</p>
+      <p>Tomo apprend de vos réponses et attend la fin d'une session de jeu ou de développement avant de vous interrompre. Rien ne quitte la machine ; l'analyse approfondie utilise Shinka si elle est installée.</p>
+      <p>Le service démarre uniquement à votre demande, depuis la fenêtre de Tomo.</p>
+    </description>
+    <developer id="org.sora"><name>Getsugah</name></developer>
+    <project_license>LicenseRef-proprietary</project_license>
+    <icon type="cached" width="128" height="128">tomo.png</icon>
+    <categories><category>Utility</category><category>System</category></categories>
+    <keywords><keyword>assistant</keyword><keyword>suggestions</keyword><keyword>mémoire</keyword><keyword>services</keyword><keyword>systemd</keyword></keywords>
+    <launchable type="desktop-id">org.sora.Tomo.desktop</launchable>
+    <screenshots><screenshot type="default"><image type="source">file:///usr/share/sora/catalogue/tomo.jpg</image></screenshot></screenshots>
+  </component>
 </components>
