@@ -1446,3 +1446,12 @@ Modifications (commit 22b33d0) : experiments/panel/tray.h — `image(key, side, 
 Essais VM avec quatre icônes d'essai (dérivé de fake-tray : logo Kura en pixmap, video-display, audio-headset-symbolic, aplat orange) : avant (preview100) couleurs et casque invisible ; après, maison, écran, casque et carré dans la couleur du texte ; thème clair : tout en sombre.
 Publication : cmake --build, ctest 64/64, check.sh /tmp/tmp.xfxOfiBBSb/success puis /tmp/tmp.GspeMTKUmZ/success ; preview101 construite depuis le commit, publiée (index 0.1~preview101).
 Non vérifié : sur le PC (vraies icônes Kura et XWayland). Limite : une icône d'application colorée sans version symbolique devient une silhouette, moins reconnaissable que l'original.
+
+## 24 décembre 2026 — Claude Code, fiche Tana de Tomo (preview102)
+
+Demande de Getsugah : fiche Tana pour Tomo (paquet `tomo`, dépôt ../Tomo, publié le même jour) et nouvelle sora-session.
+Modifications (commit 4ce95c1) : experiments/tana/catalogue/sora.xml (org.sora.Tomo, launchable org.sora.Tomo.desktop), icons/tomo.png (rendu de ../Tomo/ui/org.sora.Tomo.svg, même style que make-icons.py), captures/tomo.jpg (fenêtre réelle, 1200×800). Tomo 0.1.0-2 publié avant (icône dans le paquet, lanceur Icon=org.sora.Tomo).
+Publication : cmake --build (rien à refaire), ctest 64/64, check.sh /tmp/tmp.mER80EEUXQ/success puis /tmp/tmp.VhvztBIV0X/success ; décorations compilées depuis le commit ; `SORA_DECORATION_BUILD=… bash scripts/kvm/package.sh /tmp/tmp.gEWF9DZ2oA dist/preview102` ; publier.sh → index 0.1~preview102.
+Essai : pas de VM (clé SSH de la VM en cours introuvable) ; à la place, catalogue installé temporairement sur Kaji avec un sora.sources vide, `TANA_TEST="app:org.sora.Tomo" TANA_CAPTURE=… QT_QPA_PLATFORM=offscreen tana` : fiche complète (icône, capture, description, « Ouvrir »), puis fichiers retirés. appstreamcli validate : seules erreurs du même type que les fiches existantes (captures file://).
+Retour de Getsugah : la fenêtre de Tomo se lance sur le PC et est « très propre ».
+Non vérifié : Tana sur le PC après mise à jour.

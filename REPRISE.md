@@ -1510,3 +1510,10 @@ Confirmé sur le PC par Getsugah (« carrément top, nickel ») : affichage comp
 - Paquet : `../Tomo/packaging/build.sh` (construit depuis le dernier commit de Tomo, Sora UI pris dans le dernier commit de Sora). Commit Tomo 3ce24e1, sha256 8fc57f0b…d723.
 - Tests : cargo test --release 3/9/10, tomo-ui --check, installation sur Kaji, service activé, boucle échec → suggestion → rapport avec journal, confinement vérifié par nsenter (seul ~/.local/share/tomo inscriptible, après ajout de ProtectHome=read-only).
 - Publication : `scripts/depot/publier.sh …/tomo_0.1.0-1_amd64.deb` → « publié et relu », index HTTP relu (version et somme identiques). Pas de fiche Tana (demande une nouvelle version de sora-session).
+
+## 24 décembre 2026 — Fiche Tana de Tomo (preview102)
+- Fiche : sora.xml + icons/tomo.png (`rsvg-convert -w 128 ../Tomo/ui/org.sora.Tomo.svg`) + captures/tomo.jpg (`QT_SCALE_FACTOR=1.25 tomo-ui --capture`).
+- check.sh n'est pas exécutable : le lancer par `bash experiments/desktop/check.sh BUILD` (un premier essai sans bash n'a rien testé).
+- package.sh produit dist/previewN/sora-session.deb : renommer en sora-session_0.1~previewN_amd64.deb.
+- Essai de Tana sans VM : installer le catalogue dans /usr/share/swcatalog + /usr/share/sora/catalogue, `touch /etc/apt/sources.list.d/sora.sources`, `appstreamcli refresh-cache --force`, capture TANA_TEST/TANA_CAPTURE, puis tout retirer.
+- Résultats : ctest 64/64, check.sh success ×2, publié (0.1~preview102), tomo 0.1.0-2 publié avant.
