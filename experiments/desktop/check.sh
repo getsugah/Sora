@@ -5,6 +5,9 @@ set -euo pipefail
 unlock_hint() {
     busctl call org.freedesktop.login1 /org/freedesktop/login1/session/auto \
         org.freedesktop.login1.Session SetLockedHint b false 2>/dev/null || true
+    # Même chose pour la marque d'inactivité que le shell de test pose (SORA_IDLE hint).
+    busctl call org.freedesktop.login1 /org/freedesktop/login1/session/auto \
+        org.freedesktop.login1.Session SetIdleHint b false 2>/dev/null || true
 }
 if [[ ${1:-} != --client ]]; then
     unlock_hint
@@ -1320,6 +1323,31 @@ preq '{"key":"screenOff","value":2}' >/dev/null; [[ $(power screenOff) == 2 ]]
 grep -qx 'Timeout=2' .config/kscreenlockerrc && grep -qx 'Autolock=false' .config/kscreenlockerrc
 for i in {1..30}; do grep -q 'SORA_IDLE screen-off' log && break; sleep .2; done
 grep -q 'SORA_IDLE screen-off' log
+# Inactivité signalée à logind (IdleHint), au plus tard à l'extinction de l'écran, puis levée
+# par une activité.
+idlehint() { busctl get-property org.freedesktop.login1 /org/freedesktop/login1/session/auto org.freedesktop.login1.Session IdleHint; }
+# logind n'accepte la marque que d'une session graphique : depuis une session texte (essais
+# lancés par SSH), seul le journal du shell est vérifié.
+grep -q 'SORA_IDLE hint true' log
+graphical=false
+[[ $(busctl get-property org.freedesktop.login1 /org/freedesktop/login1/session/auto org.freedesktop.login1.Session Type 2>/dev/null) =~ (wayland|x11) ]] && graphical=true
+if $graphical; then
+    for i in {1..20}; do [[ $(idlehint) == "b true" ]] && break; sleep .2; done
+    [[ $(idlehint) == "b true" ]] || { echo "inactivité : IdleHint de logind non posé ($(idlehint))" >&2; exit 1; }
+else
+    echo "inactivité : session texte, IdleHint de logind non vérifié" >&2
+fi
+if [[ -x "$HOME/sora-pointer" ]]; then
+    before=$(grep -c 'SORA_IDLE hint false' log)
+    printf 'move 640 300\nwait 100\nmove 650 310\nwait 400\n' | "$HOME/sora-pointer"
+    for i in {1..20}; do (( $(grep -c 'SORA_IDLE hint false' log) > before )) && break; sleep .2; done
+    (( $(grep -c 'SORA_IDLE hint false' log) > before )) || { echo "inactivité : pas levée par le pointeur" >&2; exit 1; }
+    if $graphical; then
+        for i in {1..20}; do [[ $(idlehint) == "b false" ]] && break; sleep .2; done
+        [[ $(idlehint) == "b false" ]] || { echo "inactivité : IdleHint de logind resté posé" >&2; exit 1; }
+    fi
+    echo "inactivité : marque posée puis levée" >&2
+fi
 preq '{"key":"screenOff","value":0}' >/dev/null
 grep -qx 'Autolock=false' .config/kscreenlockerrc
 kscreen-doctor --dpms on >/dev/null 2>&1 || true

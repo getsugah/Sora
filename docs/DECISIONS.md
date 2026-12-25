@@ -242,3 +242,7 @@ Pas dans Mado : Mado montre une activité en cours, sans bouton, effacée au plu
 
 Application active : le shell expose `org.sora.ActiveApplication1` sur `/ActiveApplication` (nom org.sora.Probe) : `Watch()` rend l'identifiant de l'application au premier plan (fiche .desktop, jamais le titre de la fenêtre) et abonne l'appelant ; le signal `Changed(s)` n'est émis que tant qu'un abonné est présent, après une seconde de stabilité. Sans abonné (capteur `fenetre_active` de Tomo désactivé par défaut), rien n'est diffusé. Ce n'est pas une fuite nouvelle : tout client de la session peut déjà interroger KWin par D-Bus ; le choix limite seulement ce que le shell diffuse de lui-même.
 
+## 25 décembre 2026 — Inactivité déclarée à logind (phase 9 de Tomo)
+
+Le shell déclare l'inactivité de la session à logind (`SetIdleHint true`) après 5 minutes sans activité, ou à l'extinction de l'écran si elle est réglée plus tôt, et la retire (`SetIdleHint false`) à la première activité ; au démarrage, il la remet à faux. KWin seul ne la pose pas, et rien d'autre ne le faisait dans une session Sora : `IdleHint` restait faux, ce qui privait Tomo (et tout autre client standard de logind) de la classe « inactif ». Mesure par KIdleTime, déjà utilisé pour l'écran : aucun réveil ajouté. 5 minutes : assez pour ne pas basculer pendant une lecture, assez court pour que Tomo retienne ses suggestions non urgentes quand tu t'es éloigné. Pas de réglage visible : la valeur ne change que le moment où les clients de logind te considèrent absent, sans effet à l'écran.
+

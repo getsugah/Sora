@@ -4,7 +4,10 @@
 // - extinction de l'écran et mise en veille après inactivité (KIdleTime, détection
 //   d'inactivité de KWin, qui respecte les applications qui l'empêchent) ;
 // - verrouillage automatique : verrou d'écran de KWin (kscreenlockerrc), aligné sur
-//   l'extinction de l'écran, et au réveil.
+//   l'extinction de l'écran, et au réveil ;
+// - inactivité signalée à logind (IdleHint de la session) après 5 minutes, ou à l'extinction de
+//   l'écran si elle vient avant : lue par les services de la session (Tomo). logind n'en fait rien
+//   lui-même tant que IdleAction vaut « ignore » (défaut Debian).
 // SORA_IDLE_UNIT_MS (tests) remplace la minute par une durée plus courte.
 #include <KIdleTime>
 #include <QDBusArgument>
@@ -28,12 +31,15 @@ public:
     Power() {
         load();
         connect(KIdleTime::instance(), &KIdleTime::timeoutReached, this, [this](int id) {
+            if (id == hintTimer) setIdleHint(true);
             if (id == screenTimer) screenOff();
             else if (id == suspendTimer) suspend();
         });
         connect(KIdleTime::instance(), &KIdleTime::resumingFromIdle, this, [this] {
+            if (idleHint) setIdleHint(false);
             if (dark) setScreens(true);
         });
+        setIdleHint(false);  // une marque laissée par un shell précédent
         arm();
     }
     QVariantMap state() const {
@@ -71,8 +77,9 @@ private:
     static inline const QString ppdService = "org.freedesktop.UPower.PowerProfiles";
     static inline const QString ppdPath = "/org/freedesktop/UPower/PowerProfiles";
     QSettings config{"Sora", "Desktop"};
-    int screenMinutes = 10, suspendMinutes = 0, screenTimer = -1, suspendTimer = -1;
-    bool autolock = true, lockOnResume = true, dark = false;
+    static constexpr int idleHintMinutes = 5;
+    int screenMinutes = 10, suspendMinutes = 0, screenTimer = -1, suspendTimer = -1, hintTimer = -1;
+    bool autolock = true, lockOnResume = true, dark = false, idleHint = false;
 
     static int unit() {
         const int test = qEnvironmentVariableIntValue("SORA_IDLE_UNIT_MS");
@@ -103,6 +110,7 @@ private:
     void arm() {
         auto *idle = KIdleTime::instance();
         idle->removeAllIdleTimeouts();
+        hintTimer = idle->addIdleTimeout((screenMinutes ? qMin(idleHintMinutes, screenMinutes) : idleHintMinutes) * unit());
         screenTimer = screenMinutes ? idle->addIdleTimeout(screenMinutes * unit()) : -1;
         suspendTimer = suspendMinutes && canSuspend() ? idle->addIdleTimeout(suspendMinutes * unit()) : -1;
     }
@@ -120,6 +128,16 @@ private:
         QDBusConnection::sessionBus().call(QDBusMessage::createMethodCall(
             "org.freedesktop.ScreenSaver", "/ScreenSaver", "org.kde.screensaver", "configure"), QDBus::NoBlock);
         return locker.status() == QSettings::NoError;
+    }
+    // IdleHint de la session logind de l'appelant (le shell tourne dans la session graphique).
+    void setIdleHint(bool on) {
+        idleHint = on;
+        if (on) KIdleTime::instance()->catchNextResumeEvent();
+        qInfo("SORA_IDLE hint %s", on ? "true" : "false");
+        auto m = QDBusMessage::createMethodCall("org.freedesktop.login1", "/org/freedesktop/login1/session/auto",
+                                                "org.freedesktop.login1.Session", "SetIdleHint");
+        m.setArguments({on});
+        QDBusConnection::systemBus().call(m, QDBus::NoBlock);
     }
     void screenOff() {
         dark = true;
