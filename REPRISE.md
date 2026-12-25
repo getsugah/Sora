@@ -1530,3 +1530,6 @@ Confirmé sur le PC par Getsugah (« carrément top, nickel ») : affichage comp
 - Dans ../Tomo (commits jusqu'à d0038bf), détails dans ../Tomo/STATUS.md. Publié et relu (index : tomo 0.1.2-1). Rien de changé dans Sora.
 - Méthode d'essai d'une icône sans session graphique : petit hôte compilé avec experiments/panel/tray.h (moc de tray.h + programme, Qt6Quick Qt6DBus) qui devient recenseur sur le bus de session de Kaji, puis list(), describeMenu(), image(key, 72, encre), event(), activate().
 - Piège : hors écran (QT_QPA_PLATFORM=offscreen), Qt ne cherche les icônes que dans `:/icons` : `QIcon::setThemeSearchPaths({"/usr/share/icons"})` et `setThemeName("hicolor")` dans l'hôte. Autre piège : `timeout` sur l'hôte perd sa sortie (tampon non vidé).
+
+## 25 décembre 2026 — Tomo 0.1.3-1 (phase 1b complète)
+- Dans ../Tomo (commit ab52814) : arrêt d'urgence, Arrêter Tomo, Exporter et Pause sans limite dans la fenêtre ; aucune inférence en pause même pour une suggestion acceptée. Détails dans ../Tomo/STATUS.md. Publié et relu (index : tomo 0.1.3-1). Retour de Getsugah : l'icône de Tomo s'affiche bien dans la zone.
