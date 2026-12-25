@@ -1540,3 +1540,9 @@ Confirmé sur le PC par Getsugah (« carrément top, nickel ») : affichage comp
 - Mesure au repos : première version 1,04 réveil/s (seuil dépassé, GameMode et /proc interrogés toutes les 15 s) ; corrigée (GameMode par signaux, Steam 30 s) : 0,72 réveil/s, 0,020 % CPU, 9,0 Mio.
 - Piège : un `wait` dans le même shell que des services lancés en arrière-plan attend aussi les services (la commande a dépassé sa limite).
 - Pour Sora, à proposer : le shell ne renseigne pas IdleHint de logind (KIdleTime seulement) ; la classe « inactivité » de Tomo reste inerte sans cela.
+
+## 25 décembre 2026 — Shinka 0.20.3 et Tomo 0.1.5 (état de génération)
+- Accord de Getsugah pour modifier Shinka. ../Shinka (commit e9a4eec) : `/api/status` indique `generating` (compté jusqu'à la fin du flux ou au départ du client, par un garde tenu dans le corps de réponse) et `last_generation_end`. `cargo test --release --offline` 32+7 (1+4 ignorés), clippy sans avertissement. Paquets shinka, shinka-cli, shinka-server 0.20.3-1 construits par `bash packaging/build.sh` (moteur 13530-1 inchangé, non republié), publiés et relus.
+- ../Tomo (commits 195485f, puis suivi) : attente de la fin des générations avant une analyse (5 s, 2 min au plus), notée dans le rapport ; résultat d'une unité libérée dès son échec lu dans le signal Service (affichait « success »). Publié et relu (tomo 0.1.5-1). Mesure au repos : 0,74 réveil/s, 0,019 % CPU, 9,1 Mio.
+- Méthode d'essai réel de Shinka sur Kaji sans profil : `XDG_DATA_HOME=<tmp> shinka optimize --engine ~/.cache/shinka-test/bin/llama-completion --model ~/.cache/shinka-trials/instructions/Qwen3.5-9B-Q4_K_M.gguf --context 4096 --budget-seconds 300`, puis `shinka serve --engine … --profile 1 --port 8790`. Sans `--engine`, « llama-completion: No such file or directory ». Dossier temporaire supprimé, GGUF conservé.
+- État laissé sur Kaji : tomo 0.1.5-1 installé, service arrêté (comme avant l'essai) ; paquet gamemode installé pour les essais.
