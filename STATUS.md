@@ -1466,4 +1466,5 @@ Non vérifié : Tana sur le PC.
 
 Phase 8 de Tomo : tuile Tomo dans le centre de contrôle (si le service tourne), page des suggestions en attente avec réponse, pause d'une heure par la tuile ; application active exposée aux seuls abonnés (`org.sora.ActiveApplication1`, identifiant seulement) pour le capteur facultatif de Tomo. Détails : DECISIONS du 25 décembre, REPRISE.
 Tests : cmake --build /tmp/tmp.gEWF9DZ2oA, ctest 64/64, check.sh /tmp/tmp.OwVCEx2jn3/success puis /tmp/tmp.sfRSMHLzNs/success (texte de la tuile modifié entre les deux).
-Non publié : attente de la validation visuelle de Getsugah sur les maquettes `docs/captures/tomo/`. Avant publication : deux passages check.sh consécutifs sur le commit.
+Puis /tmp/tmp.UQvxweyZLM/success sur le commit fdf58fb (avec sfRSMHLzNs : deux passages consécutifs sur le code final).
+Non publié : attente de la validation visuelle de Getsugah sur les maquettes `docs/captures/tomo/`.
