@@ -1546,3 +1546,9 @@ Confirmé sur le PC par Getsugah (« carrément top, nickel ») : affichage comp
 - ../Tomo (commits 195485f, puis suivi) : attente de la fin des générations avant une analyse (5 s, 2 min au plus), notée dans le rapport ; résultat d'une unité libérée dès son échec lu dans le signal Service (affichait « success »). Publié et relu (tomo 0.1.5-1). Mesure au repos : 0,74 réveil/s, 0,019 % CPU, 9,1 Mio.
 - Méthode d'essai réel de Shinka sur Kaji sans profil : `XDG_DATA_HOME=<tmp> shinka optimize --engine ~/.cache/shinka-test/bin/llama-completion --model ~/.cache/shinka-trials/instructions/Qwen3.5-9B-Q4_K_M.gguf --context 4096 --budget-seconds 300`, puis `shinka serve --engine … --profile 1 --port 8790`. Sans `--engine`, « llama-completion: No such file or directory ». Dossier temporaire supprimé, GGUF conservé.
 - État laissé sur Kaji : tomo 0.1.5-1 installé, service arrêté (comme avant l'essai) ; paquet gamemode installé pour les essais.
+
+## 25 décembre 2026 — Tomo 0.1.6-1 (Git et santé, fin de la phase 2)
+- Dans ../Tomo (commit af7c2b2), détails dans ../Tomo/STATUS.md. Publié et relu (index : tomo 0.1.6-1). Mesure au repos : 0,74 réveil/s, 0,020 % CPU, 9,1 Mio.
+- Git : dépôts listés dans `capteurs.git` (vide par défaut), inotify, rien n'est lu dans le dépôt. Santé : `GetState("mamori")` de Musubi toutes les 30 min, lecture seule.
+- Essai du service installé et confiné : politique temporaire avec un dépôt d'essai → « developpement », projet « depot-essai » ; relevé Musubi à 2 min (rien à signaler sur Kaji). Politique de Kaji rétablie (aucun fichier, comme avant) ; service arrêté comme avant.
+- Méthode de lecture de Musubi en JSON : `busctl --system --json=short call org.musubi.Manager1 /org/musubi/Manager1 org.musubi.Manager1 Describe s mamori` (la sortie texte de busctl échappe mal le JSON).
