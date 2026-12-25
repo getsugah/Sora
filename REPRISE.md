@@ -1559,3 +1559,13 @@ Confirmé sur le PC par Getsugah (« carrément top, nickel ») : affichage comp
 - Réglage par simulation : les valeurs de l'étude (demi-vie 30 j, Wilson bilatéral ≥ 0,6) ne donnaient que 77 % de rappel ; retenu : demi-vie 45 j, Wilson unilatérale ≥ 0,55. Variables d'essai temporaires retirées avant l'enregistrement.
 - Mesure au repos : 0,77 réveil/s, 0,018 % CPU, 9,4 Mio.
 - Piège : `sqlite3` n'est pas installé sur Kaji ; copie de base par `sqlite3.connect(...).backup()` en Python (source ouverte en lecture seule, `mode=ro`).
+
+## 25 décembre 2026 — Tomo 0.1.8-1 (phase 4 : moteurs évalués)
+- Dans ../Tomo (commits 9cee9df, 57f55e3, a24948f), détails dans ../Tomo/STATUS.md et docs/DECISIONS.md. Publié et relu (tomo 0.1.8-1). Installé sur Kaji : base réelle migrée au schéma 3 ; service arrêté comme avant.
+- Analyse en flux, abandonnée quand une discussion Shinka commence : la discussion démarre 0,36 s après sa demande (critère < 1 s). Un correctif dans Shinka a été essayé puis annulé : sans effet mesurable une fois Tomo en flux. Shinka n'a pas été modifié.
+- Banc `tomo eval` (54 cas), qualification par modèle servi (empreinte = profil Shinka), bouton « Évaluer ». Un moteur non évalué ne reçoit plus rien : sur le PC, cliquer « Évaluer » après la mise à jour.
+- Essais : Qwen3.5 9B qualifié (100 %) ; Qwen3.5 4B qualifié seulement avec schéma JSON imposé (carte 100 %, processeur 98 %, 22 s par cas) ; Gemma 4 E4B et gpt-oss 20B non qualifiés. Modèles téléchargés supprimés, fichiers préexistants (~/.cache/shinka-trials) conservés.
+- Mesures : relais Python d'essai vers le socket de llama-server (`/tmp/shinka-*/model.sock`), pour mesurer température 0 et schéma sans toucher à Shinka.
+- Pièges : `cargo test` ne reconstruit pas le binaire du service, relancer `cargo build` avant un essai réel ; à température 0,2 la qualification variait d'un passage à l'autre.
+- À proposer : Shinka devrait accepter `response_format` (sa liste de champs le refuse).
+- Mesure au repos : 0,80 réveil/s, 0,020 % CPU, 9,5 Mio.
