@@ -1552,3 +1552,10 @@ Confirmé sur le PC par Getsugah (« carrément top, nickel ») : affichage comp
 - Git : dépôts listés dans `capteurs.git` (vide par défaut), inotify, rien n'est lu dans le dépôt. Santé : `GetState("mamori")` de Musubi toutes les 30 min, lecture seule.
 - Essai du service installé et confiné : politique temporaire avec un dépôt d'essai → « developpement », projet « depot-essai » ; relevé Musubi à 2 min (rien à signaler sur Kaji). Politique de Kaji rétablie (aucun fichier, comme avant) ; service arrêté comme avant.
 - Méthode de lecture de Musubi en JSON : `busctl --system --json=short call org.musubi.Manager1 /org/musubi/Manager1 org.musubi.Manager1 Describe s mamori` (la sortie texte de busctl échappe mal le JSON).
+
+## 25 décembre 2026 — Tomo 0.1.7-1 (phase 3 : habitudes)
+- Dans ../Tomo (commit aee1a7b), détails dans ../Tomo/STATUS.md et docs/DECISIONS.md. Publié et relu (index : tomo 0.1.7-1). Installé sur Kaji : la vraie base est passée au schéma 2 au démarrage, suggestions conservées ; service arrêté comme avant.
+- Critères : 6/6 habitudes plantées, 0 sur bruit, abandon obsolète en 20,5 jours, préférence confirmée seulement contestée. Robustesse : 289/300 sur 50 graines (`scenarios/generer.py --graines N DOSSIER`).
+- Réglage par simulation : les valeurs de l'étude (demi-vie 30 j, Wilson bilatéral ≥ 0,6) ne donnaient que 77 % de rappel ; retenu : demi-vie 45 j, Wilson unilatérale ≥ 0,55. Variables d'essai temporaires retirées avant l'enregistrement.
+- Mesure au repos : 0,77 réveil/s, 0,018 % CPU, 9,4 Mio.
+- Piège : `sqlite3` n'est pas installé sur Kaji ; copie de base par `sqlite3.connect(...).backup()` en Python (source ouverte en lecture seule, `mode=ro`).
