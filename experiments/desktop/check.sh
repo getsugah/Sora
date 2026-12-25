@@ -45,6 +45,7 @@ DESK
     chmod +x "$root/term-bin/xdg-terminal-exec"
     cp "$here/fake-pactl" "$root/term-bin/pactl"
     cp "$here/fake-mpris" "$root/"
+    cp "$here/fake-tomo" "$root/"
     cp "$here/fake-nmcli" "$root/"
     cp "$here/fake-wpctl" "$root/term-bin/wpctl"
     # Faux rétroéclairage pour la luminosité du centre de contrôle.
@@ -607,6 +608,48 @@ if [[ -n ${mako_pid:-} ]]; then
     ! makoctl mode | grep -qx do-not-disturb
     [[ $(ccget doNotDisturb) == False ]]
 fi
+# Tomo (faux service) : tuile à côté de Zen, page des suggestions, réponse et pause.
+# L'application active n'est transmise qu'à un abonné (capteur facultatif de Tomo).
+tomotest() { qdbus6 org.sora.Probe /TomoTest "$@"; }
+tomoget() { /usr/bin/python3 -I -c 'import json,sys; print(json.loads(sys.argv[1])[sys.argv[2]])' "$(tomotest describe)" "$1"; }
+watchers() { qdbus6 org.sora.Probe /ActiveApplication org.sora.ActiveApplication1.Watchers; }
+[[ $(tomoget present) == False ]]
+[[ $(watchers) == 0 ]]
+: > tomo.log
+./fake-tomo "$HOME/tomo.log" watch &
+tomo_pid=$!
+for i in {1..40}; do [[ $(tomoget present) == True ]] && break; sleep .2; done
+[[ $(tomoget present) == True ]] || { echo "Tomo : service d'essai non vu par le shell" >&2; exit 1; }
+[[ $(watchers) == 1 ]]
+grep -q '^app ' tomo.log
+echo "Tomo : application active à l'abonnement « $(grep '^app ' tomo.log | head -1 | cut -c5-) »" >&2
+cc show ""; sleep .6
+capture centre-controle-tomo
+cc setPage tomo; sleep .5
+capture centre-controle-tomo-page
+tomotest respond 8 non
+for i in {1..20}; do grep -qx 'Respond 8 non' tomo.log && break; sleep .2; done
+grep -qx 'Respond 8 non' tomo.log
+for i in {1..20}; do [[ $(tomoget suggestions) == 1 ]] && break; sleep .2; done
+[[ $(tomoget suggestions) == 1 ]] || { echo "Tomo : suggestion répondue encore affichée" >&2; exit 1; }
+capture centre-controle-tomo-reponse
+cc setPage ""; sleep .4
+if [[ -x "$HOME/sora-pointer" ]]; then
+    # Clic sur la partie gauche de la tuile Tomo (deuxième colonne, sous Ne pas déranger).
+    printf 'move 1130 166\nwait 250\ndown\nwait 50\nup\nwait 700\n' | "$HOME/sora-pointer"
+    grep -qx 'Pause 60' tomo.log || { echo "Tomo : la tuile n'a pas mis en pause" >&2; exit 1; }
+    for i in {1..20}; do [[ $(tomoget mode) == pause ]] && break; sleep .2; done
+    [[ $(tomoget mode) == pause ]]
+    capture centre-controle-tomo-pause
+    printf 'move 1130 166\nwait 250\ndown\nwait 50\nup\nwait 700\n' | "$HOME/sora-pointer"
+    grep -qx 'Resume' tomo.log || { echo "Tomo : la tuile n'a pas repris" >&2; exit 1; }
+fi
+kill $tomo_pid; wait $tomo_pid 2>/dev/null || true
+for i in {1..20}; do [[ $(tomoget present) == False ]] && break; sleep .2; done
+[[ $(tomoget present) == False ]] || { echo "Tomo : tuile encore là après l'arrêt du service" >&2; exit 1; }
+for i in {1..20}; do [[ $(watchers) == 0 ]] && break; sleep .2; done
+[[ $(watchers) == 0 ]] || { echo "Tomo : abonnement à l'application active resté après l'arrêt" >&2; exit 1; }
+echo "SORA_TOMO_OK" >&2
 cc close
 [[ $(ccget open) == False ]]
 # Surfaces surgissantes du shell : type « utilitaire » pour KWin, donc sans l'effet Échelle

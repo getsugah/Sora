@@ -3,7 +3,7 @@ import Sora.Controls as C
 import Sora.UI as S
 
 // Centre de contrôle, ouvert depuis l'îlot de droite. Surface transparente sur tout l'écran :
-// un clic hors du panneau le ferme. Pages : principale, Wi-Fi, Bluetooth, Son, Calendrier.
+// un clic hors du panneau le ferme. Pages : principale, Wi-Fi, Bluetooth, Son, Calendrier, Tomo.
 Item {
     id: root
     readonly property var hw: control.state.hardware || ({})
@@ -15,11 +15,30 @@ Item {
     readonly property var available: hw.available || []
     readonly property var paired: hw.paired || []
     property string joining: ""   // réseau dont on saisit le mot de passe
+    // Tomo (assistant) : mode, arrêt d'urgence, suggestions qui attendent une réponse.
+    readonly property var tomoMode: tomo.status.mode || ({})
+    readonly property bool tomoStopped: String(tomo.status.bloque || "").indexOf("STOP") >= 0
+    readonly property string tomoDetail: {
+        if (root.tomoStopped) return "Arrêt d'urgence"
+        if (root.tomoMode.mode === "pause") {
+            return "En pause"   // l'heure de reprise est sur la page (place comptée dans la tuile)
+        }
+        if (root.tomoMode.mode === "observation") return "Observation"
+        const n = tomo.suggestions.length
+        return n === 0 ? "Aucune suggestion" : n === 1 ? "1 suggestion" : n + " suggestions"
+    }
+    readonly property string tomoUntil: root.tomoMode.until ? Qt.formatTime(new Date(root.tomoMode.until * 1000), "hh:mm") : ""
+    // Phrase de la page Tomo (la tuile n'a la place que pour quelques mots).
+    readonly property string tomoSentence: root.tomoStopped ? "Arrêt d'urgence : Tomo ne propose rien."
+        : root.tomoMode.mode === "pause" ? "En pause" + (root.tomoUntil ? " jusqu'à " + root.tomoUntil : "") + ". Les suggestions attendent."
+        : root.tomoMode.mode === "observation" ? "Observation seule : Tomo ne propose rien."
+        : root.tomoDetail
+    function openTomo() { control.close(); apps.start("org.sora.Tomo.desktop") }
     property bool wasOpen: false
     function focusPage() {
         if (control.page === "") (first.visible ? first.main : wired.main).forceActiveFocus()
         else if (control.page === "calendrier") calendar.forceActiveFocus()
-        else ({wifi: wifiHead, bluetooth: btHead, son: soundHead})[control.page].focusBack()
+        else ({wifi: wifiHead, bluetooth: btHead, son: soundHead, tomo: tomoHead})[control.page].focusBack()
     }
 
     function ask(object) { control.request(JSON.stringify(object)) }
@@ -322,6 +341,26 @@ Item {
                             glyph: "weather-clear-night"; label: "Zen"; detail: "Super+Z"
                             onActivated: { control.close(); desktop.toggleZen() }
                         }
+                        // Tomo, s'il tourne : la tuile met en pause une heure ou reprend ; la flèche
+                        // montre les suggestions en attente.
+                        Tile {
+                            id: tomoTile
+                            visible: tomo.present
+                            glyph: "tomo"; label: "Tomo"; more: "tomo"
+                            on: root.tomoMode.mode === "normal" && !root.tomoStopped
+                            detail: root.tomoDetail
+                            onActivated: {
+                                if (root.tomoStopped) root.openTomo()
+                                else if (root.tomoMode.mode === "normal") tomo.pause(60)
+                                else if (root.tomoMode.mode === "observation") tomo.observeOnly(false)
+                                else tomo.resume()
+                            }
+                            Rectangle {
+                                visible: tomo.suggestions.length > 0 && tomoTile.on
+                                x: 26; y: 16; width: 7; height: 7; radius: 4
+                                color: S.Theme.warm; border.color: S.Theme.accent; border.width: 1
+                            }
+                        }
                     }
                     Item { width: 1; height: 2 }
                     Level {
@@ -537,6 +576,74 @@ Item {
                     id: calendar
                     visible: control.page === "calendrier"
                     width: parent.width
+                }
+
+                // Tomo : suggestions en attente, réponses, fenêtre complète.
+                Column {
+                    width: parent.width; spacing: 8
+                    visible: control.page === "tomo"
+                    PageHead { id: tomoHead; title: "Tomo" }
+                    Note { text: root.tomoSentence }
+                    Repeater {
+                        model: tomo.suggestions
+                        Rectangle {
+                            id: card
+                            required property var modelData
+                            readonly property var s: modelData
+                            width: parent.width
+                            height: cardBody.implicitHeight + 24
+                            radius: 14
+                            color: S.Theme.control
+                            border.color: s.urgent ? S.Theme.warm : "transparent"
+                            Column {
+                                id: cardBody
+                                x: 12; y: 12; width: parent.width - 24; spacing: 6
+                                Label { width: parent.width; text: card.s.title || ""; font.weight: Font.DemiBold; wrapMode: Text.WordWrap; maximumLineCount: 2 }
+                                Label {
+                                    width: parent.width; text: card.s.body || ""
+                                    font.pixelSize: S.Theme.fontSmall; color: S.Theme.textSecondary
+                                    wrapMode: Text.WordWrap; maximumLineCount: 4
+                                }
+                                // Action proposée : faite depuis la fenêtre de Tomo (certaines passent par Musubi).
+                                Label {
+                                    visible: !!card.s.agir && !card.s.action_etat
+                                    width: parent.width; text: "Proposé : " + (card.s.agir || "")
+                                    font.pixelSize: S.Theme.fontSmall; color: S.Theme.textSecondary
+                                    wrapMode: Text.WordWrap
+                                }
+                                Item { width: 1; height: 2 }
+                                Row {
+                                    width: parent.width; spacing: 6
+                                    readonly property bool waiting: card.s.state === "presentee"
+                                    Button {
+                                        visible: parent.waiting
+                                        width: (parent.width - 12) / 3
+                                        text: card.s.action || "Oui"
+                                        palette.buttonText: S.Theme.accentText
+                                        background: Rectangle {
+                                            radius: 10
+                                            color: parent.down ? Qt.darker(S.Theme.accent, 1.15) : parent.hovered ? Qt.lighter(S.Theme.accent, 1.08) : S.Theme.accent
+                                            border.color: parent.visualFocus ? S.Theme.text : "transparent"
+                                        }
+                                        onClicked: tomo.respond(card.s.id, "oui")
+                                    }
+                                    Button { visible: parent.waiting; width: (parent.width - 12) / 3; text: "Plus tard"; onClicked: tomo.respond(card.s.id, "plus-tard") }
+                                    Button { visible: parent.waiting; width: (parent.width - 12) / 3; text: "Non"; onClicked: tomo.respond(card.s.id, "non") }
+                                    Label {
+                                        visible: !parent.waiting
+                                        height: 34; verticalAlignment: Text.AlignVCenter
+                                        text: "Reportée"; color: S.Theme.textSecondary
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    Note { visible: !tomo.suggestions.length; text: "Aucune suggestion en attente." }
+                    Note { visible: !!tomo.error; text: tomo.error; color: S.Theme.warm }
+                    Button {
+                        width: parent.width; text: "Ouvrir Tomo"; glyph: "tomo"
+                        onClicked: root.openTomo()
+                    }
                 }
 
                 // Son : sortie et micro (pactl).

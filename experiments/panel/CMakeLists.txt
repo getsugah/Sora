@@ -18,7 +18,7 @@ add_executable(sora-probe main.cpp ../common/soratheme.h ../common/volumes.cpp .
 qt6_generate_wayland_protocol_client_sources(sora-probe FILES
     ${CMAKE_CURRENT_SOURCE_DIR}/protocols/wlr-data-control-unstable-v1.xml
     ${CMAKE_CURRENT_SOURCE_DIR}/protocols/keystate.xml)
-target_sources(sora-probe PRIVATE keystate.h mado.cpp mado.h madomonitor.cpp madomonitor.h madosources.cpp madosources.h)
+target_sources(sora-probe PRIVATE keystate.h tomo.h mado.cpp mado.h madomonitor.cpp madomonitor.h madosources.cpp madosources.h)
 target_include_directories(sora-probe PRIVATE ../common)
 target_compile_definitions(sora-probe PRIVATE SORA_UI_DIR="${SORA_UI_IMPORT_DIR}")
 target_link_libraries(sora-probe PRIVATE Qt6::Concurrent PkgConfig::GIO Qt6::Quick Qt6::DBus Qt6::Network LayerShellQt::Interface Plasma::KWaylandClient KF6::IdleTime Qt6::WaylandClient PolkitQt6-1::Agent)

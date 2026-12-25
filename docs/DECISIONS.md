@@ -233,3 +233,12 @@ Getsugah a demandé un lecteur vidéo avec quelques outils simples, comme l'app 
 - Taille de sortie : 1080p, 720p et 480p désignent le petit côté, pour qu'une vidéo de téléphone en hauteur garde sa forme. Jamais d'agrandissement.
 - Assemblage : forme de la première vidéo et plus grand petit côté de l'ensemble, bandes noires pour les autres, images par seconde de la plus fluide (au plus 60), son silencieux ajouté aux vidéos qui n'en ont pas.
 - sora-session dépend de libmpv2, ffmpeg et mesa-va-drivers.
+
+## 25 décembre 2026 — Tomo dans le centre de contrôle (phase 8 de Tomo)
+
+Tomo (assistant, dépôt ../Tomo) a sa tuile dans le centre de contrôle, à côté de Zen, quand son service est sur le bus (org.sora.Tomo1) ; sinon rien n'apparaît et rien n'est lu. La tuile allumée signifie « Tomo propose » ; un clic met en pause une heure ou reprend ; la flèche ouvre la page Tomo : suggestions en attente avec leur bouton principal (souvent « Analyser »), Plus tard et Non, puis « Ouvrir Tomo ». Les actions proposées (relancer une unité, réglage Musubi) restent dans la fenêtre de Tomo : certaines demandent Musubi et ton mot de passe, ce que le centre de contrôle ne gère pas. L'état est relu au signal Changed de Tomo, sans relevé périodique (pont `panel/tomo.h`).
+
+Pas dans Mado : Mado montre une activité en cours, sans bouton, effacée au plus tard après 5 minutes. Une suggestion attend une réponse et peut rester des heures ; le centre de contrôle a déjà des boutons et une page par sujet. L'icône de Tomo reste dans la zone de notification (point d'attention quand une suggestion attend).
+
+Application active : le shell expose `org.sora.ActiveApplication1` sur `/ActiveApplication` (nom org.sora.Probe) : `Watch()` rend l'identifiant de l'application au premier plan (fiche .desktop, jamais le titre de la fenêtre) et abonne l'appelant ; le signal `Changed(s)` n'est émis que tant qu'un abonné est présent, après une seconde de stabilité. Sans abonné (capteur `fenetre_active` de Tomo désactivé par défaut), rien n'est diffusé. Ce n'est pas une fuite nouvelle : tout client de la session peut déjà interroger KWin par D-Bus ; le choix limite seulement ce que le shell diffuse de lui-même.
+

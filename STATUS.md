@@ -1461,3 +1461,9 @@ Non vérifié : Tana sur le PC après mise à jour.
 La capture de preview102 montrait le défaut corrigé par Tomo 0.1.1 (« 1 fois » pour 3 échecs). Nouvelle capture (commit ba862e2) : service /usr/bin/tomo 0.1.1 sur une base isolée, deux unités d'essai (3 échecs acceptés, 4 échecs en attente), `QT_SCALE_FACTOR=1.25 tomo-ui --capture`, 1200×800.
 Publication : cmake --build (rien à refaire), ctest 64/64, check.sh /tmp/tmp.JzpVnAGK38/success puis /tmp/tmp.bKgrthG0rK/success ; décorations compilées depuis le commit ; package.sh → dist/preview103 ; capture du paquet identique au fichier du dépôt ; publier.sh → index 0.1~preview103.
 Non vérifié : Tana sur le PC.
+
+## 25 décembre 2026 — Claude Code, Tomo dans le centre de contrôle (non publié)
+
+Phase 8 de Tomo : tuile Tomo dans le centre de contrôle (si le service tourne), page des suggestions en attente avec réponse, pause d'une heure par la tuile ; application active exposée aux seuls abonnés (`org.sora.ActiveApplication1`, identifiant seulement) pour le capteur facultatif de Tomo. Détails : DECISIONS du 25 décembre, REPRISE.
+Tests : cmake --build /tmp/tmp.gEWF9DZ2oA, ctest 64/64, check.sh /tmp/tmp.OwVCEx2jn3/success puis /tmp/tmp.sfRSMHLzNs/success (texte de la tuile modifié entre les deux).
+Non publié : attente de la validation visuelle de Getsugah sur les maquettes `docs/captures/tomo/`. Avant publication : deux passages check.sh consécutifs sur le commit.

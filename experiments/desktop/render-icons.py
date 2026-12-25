@@ -45,6 +45,7 @@ icons = {
     'edit-delete': 'M3 6h18 M6 6l1 15h10l1-15 M9 6V3h6v3 M9.5 11l5 5 M14.5 11l-5 5',
     'view-reveal': 'M2 12Q12 1 22 12Q12 23 2 12Z M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0',
 }
+icons['tomo'] = 'M6 4h12a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3h-6l-5 4v-4H6a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3Z M9 10h.2 M15 10h.2'
 icons['view-refresh'] = icons['system-reboot']
 dest = Path(__file__).parent / 'symbols'
 dest.mkdir(exist_ok=True)

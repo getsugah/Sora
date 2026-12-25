@@ -25,6 +25,7 @@
 #include "hoshi.h"
 #include "keystate.h"
 #include "mado.h"
+#include "tomo.h"
 #include "madomonitor.h"
 #include "madosources.h"
 #include "polkitagent.h"
@@ -187,6 +188,14 @@ int main(int argc, char **argv) {
         QObject::connect(&settings, &SessionSettings::madoChanged, &madoMonitor, configureMado);
         configureMado();
         if (!bus.registerObject("/Mado", &mado, QDBusConnection::ExportAllSlots)) return 5;
+        // Tomo : tuile du centre de contrôle, et application active pour son capteur facultatif.
+        TomoLink tomo;
+        ActiveApplication activeApplication;
+        if (app.arguments().contains("--selftest") &&
+            !bus.registerObject("/TomoTest", &tomo, QDBusConnection::ExportAllInvokables | QDBusConnection::ExportAllProperties)) return 5;
+        if (!bus.registerObject("/ActiveApplication", &activeApplication, QDBusConnection::ExportAllSlots | QDBusConnection::ExportAllSignals)) return 5;
+        QObject::connect(&bridge, &Bridge::changed, &activeApplication, [&] { activeApplication.update(bridge.snapshot()); });
+        activeApplication.update(bridge.snapshot());
         Snap snap;
         if (!bus.registerObject("/Snap", &snap, QDBusConnection::ExportAllSlots | QDBusConnection::ExportAllProperties)) return 5;
         Clipboard clipboard;
@@ -351,7 +360,7 @@ int main(int argc, char **argv) {
         // le ferme), panneau sous l'îlot de droite, clavier exclusif (Échap, Tab).
         for (auto [name, object] : std::initializer_list<std::pair<const char *, QObject *>>{
                  {"quickStatus", &status}, {"sessionSettings", &settings}, {"audio", &audio},
-                 {"control", &control}, {"desktop", &desktop}})
+                 {"control", &control}, {"desktop", &desktop}, {"tomo", &tomo}, {"apps", &apps}})
             controlView.rootContext()->setContextProperty(name, object);
         controlView.setColor(Qt::transparent);
         controlView.setResizeMode(QQuickView::SizeRootObjectToView);

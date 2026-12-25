@@ -78,7 +78,7 @@ public slots:
         if (level != percent) { level = percent; emit brightnessChanged(); }
     }
     void setPage(const QString &value) {
-        static const QStringList pages{"", "wifi", "bluetooth", "son", "calendrier"};
+        static const QStringList pages{"", "wifi", "bluetooth", "son", "calendrier", "tomo"};
         if (!pages.contains(value) || value == current) return;
         current = value;
         if (value == "wifi") scan();

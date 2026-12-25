@@ -1,0 +1,89 @@
+#!/usr/bin/python3 -I
+"""Tomo d'essai pour check.sh : org.sora.Tomo1, /org/sora/Tomo1.
+
+Deux suggestions en attente (#7 avec une action proposée, #8 urgente). Respond retire la
+suggestion, Pause/Resume/ObserveOnly changent le mode ; chaque appel est écrit dans le journal
+donné en argument, et le signal Changed suit. Avec un second argument, s'abonne à
+l'application active du shell (org.sora.Probe /ActiveApplication) et écrit chaque changement
+sous la forme « app <identifiant> ».
+"""
+import json, sys, time
+from gi.repository import Gio, GLib
+
+XML = """<node><interface name="org.sora.Tomo1">
+  <method name="Status"><arg type="s" direction="out"/></method>
+  <method name="Suggestions"><arg type="s" direction="out"/></method>
+  <method name="Respond"><arg type="x" direction="in"/><arg type="s" direction="in"/><arg type="s" direction="out"/></method>
+  <method name="Pause"><arg type="u" direction="in"/><arg type="s" direction="out"/></method>
+  <method name="Resume"><arg type="s" direction="out"/></method>
+  <method name="ObserveOnly"><arg type="b" direction="in"/><arg type="s" direction="out"/></method>
+  <signal name="Changed"/>
+</interface></node>"""
+PATH = "/org/sora/Tomo1"
+journal = open(sys.argv[1], "a", buffering=1)
+WATCH = len(sys.argv) > 2
+now = int(time.time())
+state = {"mode": {"mode": "normal"}, "suggestions": [
+    {"id": 7, "title": "Échecs répétés : sauvegarde.service",
+     "body": "sauvegarde.service (session utilisateur) a échoué 3 fois depuis 14:02 (exit-code). "
+             "Même cause que le 12 décembre : le disque de sauvegarde n'était pas monté.",
+     "action": "Analyser", "state": "presentee", "urgent": False, "created": now - 600, "presented": now - 600,
+     "agir": "Relancer sauvegarde.service", "agir_niveau": "demander", "action_etat": None},
+    {"id": 8, "title": "Mémoire saturée pendant le chargement d'un modèle",
+     "body": "Le swap a dépassé 6 Gio pendant le chargement de Qwen 32B, comme le 20 décembre. "
+             "Activer la mémoire compressée (zram) éviterait le blocage.",
+     "action": "Analyser", "state": "presentee", "urgent": True, "created": now - 120, "presented": now - 120},
+]}
+
+
+def changed(conn):
+    conn.emit_signal(None, PATH, "org.sora.Tomo1", "Changed", None)
+
+
+def status():
+    return {"mode": state["mode"], "bloque": None, "contexte": "bureau",
+            "suggestions_en_attente": len(state["suggestions"])}
+
+
+def call(conn, sender, path, iface, method, params, invocation):
+    args = params.unpack()
+    journal.write(" ".join([method] + [str(a).lower() if isinstance(a, bool) else str(a) for a in args]) + "\n")
+    if method == "Status":
+        return invocation.return_value(GLib.Variant("(s)", (json.dumps(status()),)))
+    if method == "Suggestions":
+        return invocation.return_value(GLib.Variant("(s)", (json.dumps(state["suggestions"]),)))
+    if method == "Respond":
+        sid, answer = args
+        if answer == "plus-tard":
+            for s in state["suggestions"]:
+                if s["id"] == sid:
+                    s["state"] = "differee"
+        else:
+            state["suggestions"] = [s for s in state["suggestions"] if s["id"] != sid]
+    elif method == "Pause":
+        state["mode"] = {"mode": "pause", "until": int(time.time()) + 60 * args[0]}
+    elif method == "Resume":
+        state["mode"] = {"mode": "normal"}
+    elif method == "ObserveOnly":
+        state["mode"] = {"mode": "observation" if args[0] else "normal"}
+    invocation.return_value(GLib.Variant("(s)", ('{"ok":true}',)))
+    changed(conn)
+
+
+def application(conn, sender, path, iface, signal, params):
+    journal.write("app " + params.unpack()[0] + "\n")
+
+
+def acquired(conn, name):
+    conn.register_object(PATH, Gio.DBusNodeInfo.new_for_xml(XML).interfaces[0], call, None, None)
+    if WATCH:
+        conn.signal_subscribe("org.sora.Probe", "org.sora.ActiveApplication1", "Changed", "/ActiveApplication",
+                              None, Gio.DBusSignalFlags.NONE, application)
+        first = conn.call_sync("org.sora.Probe", "/ActiveApplication", "org.sora.ActiveApplication1", "Watch",
+                               None, GLib.VariantType("(s)"), Gio.DBusCallFlags.NONE, 3000, None)
+        journal.write("app " + first.unpack()[0] + "\n")
+
+
+Gio.bus_own_name(Gio.BusType.SESSION, "org.sora.Tomo1", Gio.BusNameOwnerFlags.NONE,
+                 acquired, None, lambda *a: sys.exit(1))
+GLib.MainLoop().run()
