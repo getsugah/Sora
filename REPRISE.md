@@ -1575,3 +1575,11 @@ Confirmé sur le PC par Getsugah (« carrément top, nickel ») : affichage comp
 - Vérifié : `cargo test --release --offline` (32 et 7 réussites) ; serveur empaqueté extrait (binaire et moteur du paquet) : schéma imposé, épisodes limités à l'énumération, grammaire brute refusée ; banc de Tomo avec `schema = true` à travers Shinka : 54/54.
 - Publiés et relus : shinka, shinka-cli, shinka-server 0.20.4-1 ; moteur 13530-1 inchangé.
 - Tomo (commit f32336c) : commentaires mis à jour ; `schema` reste désactivé par défaut, car Shinka 0.20.3 refuserait la requête. Sur le PC, après la mise à jour de Shinka : `schema = true` dans le `[[moteur]]`, puis « Évaluer ».
+
+## 25 décembre 2026 — Tomo 0.1.9-1 (phase 5, sans les fiches Shinka)
+- Dans ../Tomo (commits 2e9ac19, f976672, b288525, 500ccec, 9833ccb), détails dans ../Tomo/STATUS.md et docs/DECISIONS.md. Publié et relu (tomo 0.1.9-1, sha256 c1d45c31…). Installé sur Kaji : base réelle migrée au schéma 4 ; service arrêté comme avant.
+- Ressemblances par famille (N0) : scénario `semblables`, 20/22 retrouvés (91 %), 0 rapprochement à tort. Une suggestion en attente couvre sa famille (sinon la tempête de 30 unités `essai-NN` dépassait le budget).
+- Procédures observées, jamais exécutées : processus arrêté ou réduit, unité de nouveau réussie après une vraie relance (`reset-failed` ne compte pas, vérifié sur Kaji), santé rétablie.
+- Consolidation : après 10 min de verrou, lots de 300 lignes à 1 par seconde, point de reprise en base. Lot le plus long 4,8 ms sur une grosse base ; sur Kaji (`busctl call org.freedesktop.login1 /org/freedesktop/login1/session/ID … SetLockedHint b true/false`), arrêt 7 ms après le retour, aucun lot ensuite.
+- Tests : `cargo test --release` 14/19/23. Mesure au repos : 0,75 réveil/s, 0,019 % CPU, 9,7 Mio.
+- Non fait : fiches Shinka et `suggest`. Le service confiné (`ProtectHome=read-only`) ne peut pas ouvrir la base SQLite (WAL) de Shinka, même `mode=ro`. Décision demandée à Getsugah : (A) donner au service l'écriture sur le dossier de la mémoire de Shinka, (B) service D-Bus de Shinka limité à list/recall/get/suggest (recommandé), (C) renoncer.
