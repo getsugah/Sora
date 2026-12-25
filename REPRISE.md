@@ -1533,3 +1533,10 @@ Confirmé sur le PC par Getsugah (« carrément top, nickel ») : affichage comp
 
 ## 25 décembre 2026 — Tomo 0.1.3-1 (phase 1b complète)
 - Dans ../Tomo (commit ab52814) : arrêt d'urgence, Arrêter Tomo, Exporter et Pause sans limite dans la fenêtre ; aucune inférence en pause même pour une suggestion acceptée. Détails dans ../Tomo/STATUS.md. Publié et relu (index : tomo 0.1.3-1). Retour de Getsugah : l'icône de Tomo s'affiche bien dans la zone.
+
+## 25 décembre 2026 — Tomo 0.1.4-1 (phase 2 : présence et jeux)
+- Dans ../Tomo (commit 1c6af29), détails dans ../Tomo/STATUS.md. Publié et relu (index : tomo 0.1.4-1), installé sur Kaji ; service confiné vérifié : SetLockedHint sur la session tty1 → « verrouille » puis « bureau », faux `reaper SteamLaunch AppId=570` → « jeu » puis « bureau ».
+- Méthode : verrou et inactivité simulés par `sudo busctl --system call org.freedesktop.login1 /org/freedesktop/login1/session/_33390 org.freedesktop.login1.Session SetLockedHint b true` (et SetIdleHint) ; jeu Steam simulé par un python qui se renomme `reaper` (prctl PR_SET_NAME) avec les arguments `SteamLaunch AppId=N` ; GameMode par `gamemoderun sleep` (paquet gamemode installé sur Kaji pour l'essai).
+- Mesure au repos : première version 1,04 réveil/s (seuil dépassé, GameMode et /proc interrogés toutes les 15 s) ; corrigée (GameMode par signaux, Steam 30 s) : 0,72 réveil/s, 0,020 % CPU, 9,0 Mio.
+- Piège : un `wait` dans le même shell que des services lancés en arrière-plan attend aussi les services (la commande a dépassé sa limite).
+- Pour Sora, à proposer : le shell ne renseigne pas IdleHint de logind (KIdleTime seulement) ; la classe « inactivité » de Tomo reste inerte sans cela.
