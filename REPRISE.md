@@ -1569,3 +1569,9 @@ Confirmé sur le PC par Getsugah (« carrément top, nickel ») : affichage comp
 - Pièges : `cargo test` ne reconstruit pas le binaire du service, relancer `cargo build` avant un essai réel ; à température 0,2 la qualification variait d'un passage à l'autre.
 - À proposer : Shinka devrait accepter `response_format` (sa liste de champs le refuse).
 - Mesure au repos : 0,80 réveil/s, 0,020 % CPU, 9,5 Mio.
+
+## 25 décembre 2026 — Shinka 0.20.4-1 (response_format)
+- Dans ../Shinka (commit 0a45c6a), à la demande de Getsugah : `response_format` accepté sous les formes OpenAI `text`, `json_object`, `json_schema` (schéma de 16 Kio au plus), transmis à llama-server. Une grammaire brute reste refusée (400). Détails dans ../Shinka/TESTING.md.
+- Vérifié : `cargo test --release --offline` (32 et 7 réussites) ; serveur empaqueté extrait (binaire et moteur du paquet) : schéma imposé, épisodes limités à l'énumération, grammaire brute refusée ; banc de Tomo avec `schema = true` à travers Shinka : 54/54.
+- Publiés et relus : shinka, shinka-cli, shinka-server 0.20.4-1 ; moteur 13530-1 inchangé.
+- Tomo (commit f32336c) : commentaires mis à jour ; `schema` reste désactivé par défaut, car Shinka 0.20.3 refuserait la requête. Sur le PC, après la mise à jour de Shinka : `schema = true` dans le `[[moteur]]`, puis « Évaluer ».
