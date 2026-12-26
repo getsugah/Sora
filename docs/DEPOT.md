@@ -18,4 +18,4 @@ Accord permanent de Getsugah (19 décembre 2026) : chaque correctif de Sora test
 
 Tana n'affiche que les logiciels qui ont une fiche AppStream, et aptly n'en produit pas. Les fiches du dépôt sont donc livrées par `sora-session` : `experiments/tana/catalogue/` (`sora.xml`, icônes de 128 px, captures), installées dans `/usr/share/swcatalog`. Elles ne s'affichent que si `/etc/apt/sources.list.d/sora.sources` existe. La version affichée vient d'APT.
 
-Pour un nouveau logiciel : l'ajouter à la liste de `publier.sh`, puis sa fiche dans `sora.xml` avec son icône, et publier une nouvelle version de `sora-session`. Sans fenêtre (service), ne pas mettre de `launchable` : Tana masque alors « Ouvrir ».
+Pour un nouveau logiciel : paquet, liste de `publier.sh`, fiche dans `sora.xml` avec icône et capture, puis nouvelle version de `sora-session` : règle complète dans `../AGENTS.md` (« Dépôt APT Sora : toute nouvelle application »). Sans fenêtre (service), ne pas mettre de `launchable` : Tana masque alors « Ouvrir ».
