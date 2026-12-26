@@ -1656,3 +1656,11 @@ Confirmé sur le PC par Getsugah (« carrément top, nickel ») : affichage comp
 - Diagnostic par ssh sur le PC (getsugah@192.168.1.5, ~/.ssh/kaji_to_sora) : moteur déclaré correctement, Shinka 0.20.5 en service mais jamais sollicité ; Tomo en mode Observation → Eval refusé, erreur affichée en haut de la fenêtre.
 - ../Tomo fc35d2a : banc permis en pause et observation (seul l'arrêt d'urgence bloque), échecs du banc en rouge sous le moteur et dans `tomo eval`, section Moteurs d'analyse remontée sous le mode (demande de Getsugah).
 - Essai sur Kaji (dbus-run-session, observation, moteur injoignable) + capture ; tests Tomo OK. tomo 0.11.2-1 publié, relu, installé sur Kaji. Le PC a encore Shinka 0.20.5 et tomo 0.11.1 : mise à jour à faire par Getsugah.
+
+## 26 décembre 2026 — Hako : icônes par type de fichier (preview106)
+- Demande de Getsugah : distinguer les types de fichiers et les dossiers dans Hako. Nouveau experiments/desktop/FileIcon.qml (couleur + pictogramme + extension par type), glyphes archive/disc/slides/sheet/code/text/package/font/app dans Glyph.qml, `kindOf`/`placeOf` dans hako.cpp, pictogramme sur Bureau/Documents/Téléchargements/Musique/Images/Vidéos.
+- Piège : Debian 13 nomme les ISO `application/vnd.efi.iso` (sous-classe de `vnd.efi.img`), plus `x-cd-image` → ajouté au type disque et aux archives (Tsutsumi les ouvre déjà).
+- Le test `couleurs` exige « // fixe » sur chaque ligne d'une table multiligne.
+- Essai VM : Hako est réglé en simple clic ; un double-clic ouvre deux fois le fichier (Firefox via xdg-open). Utiliser des clics simples.
+- Codex avait publié preview102 à preview105 entre-temps : version passée à preview106 (commit 2b65d39). Un paquet construit par erreur avec la version 105 a été refusé par publier.sh (déjà présent) puis supprimé localement.
+- ctest 64/64 ; check.sh : success, un échec de minutage (verrouillage), puis deux success consécutifs (UikLrnPXPt, AJxpAiKgNX). Publié et relu, contrôlé dans la VM. Non vérifié sur le PC.
