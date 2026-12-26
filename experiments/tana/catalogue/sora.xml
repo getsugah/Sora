@@ -120,4 +120,22 @@
     <launchable type="desktop-id">org.sora.Tomo.desktop</launchable>
     <screenshots><screenshot type="default"><image type="source">file:///usr/share/sora/catalogue/tomo.jpg</image></screenshot></screenshots>
   </component>
+  <component type="desktop-application">
+    <id>io.github.getsugah.takumi</id>
+    <pkgname>takumi</pkgname>
+    <name>Takumi</name>
+    <summary>Imprimante 3D Flashforge Adventurer 5M</summary>
+    <description>
+      <p>Takumi surveille l'imprimante en direct : températures, avancement, temps restant et alertes expliquées simplement, avec un historique des impressions.</p>
+      <p>Pause, reprise, envoi et lancement d'un fichier, chacun après confirmation. La vue 3D montre l'objet couche par couche pendant l'impression, avec la position de la buse.</p>
+      <p>Notifications de bureau à la fin ou en cas de problème. Tout reste sur le réseau local, sans compte ni service en ligne. Version alpha.</p>
+    </description>
+    <developer id="io.github.getsugah"><name>Getsugah</name></developer>
+    <project_license>AGPL-3.0-or-later</project_license>
+    <icon type="cached" width="128" height="128">takumi.png</icon>
+    <categories><category>Graphics</category><category>3DGraphics</category><category>Engineering</category></categories>
+    <keywords><keyword>imprimante 3D</keyword><keyword>Flashforge</keyword><keyword>Adventurer 5M</keyword><keyword>G-code</keyword><keyword>impression</keyword><keyword>3MF</keyword></keywords>
+    <launchable type="desktop-id">takumi.desktop</launchable>
+    <screenshots><screenshot type="default"><image type="source">file:///usr/share/sora/catalogue/takumi.jpg</image></screenshot></screenshots>
+  </component>
 </components>
