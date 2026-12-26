@@ -1664,3 +1664,10 @@ Confirmé sur le PC par Getsugah (« carrément top, nickel ») : affichage comp
 - Essai VM : Hako est réglé en simple clic ; un double-clic ouvre deux fois le fichier (Firefox via xdg-open). Utiliser des clics simples.
 - Codex avait publié preview102 à preview105 entre-temps : version passée à preview106 (commit 2b65d39). Un paquet construit par erreur avec la version 105 a été refusé par publier.sh (déjà présent) puis supprimé localement.
 - ctest 64/64 ; check.sh : success, un échec de minutage (verrouillage), puis deux success consécutifs (UikLrnPXPt, AJxpAiKgNX). Publié et relu, contrôlé dans la VM. Non vérifié sur le PC.
+
+## 26 décembre 2026 — Tana : fiche de Takumi (preview107)
+- Demande de Getsugah : fiche de Takumi (../Takumi, imprimante 3D) comme les autres applications du dépôt. a8884d8 : composant `io.github.getsugah.takumi` dans sora.xml (launchable `takumi.desktop`, AGPL-3.0-or-later), icône 128 px tirée de l'icône SVG du paquet, capture 1200 × 794 de la Vue 3D (essai sur simulateur). `takumi` ajouté à la liste de publier.sh, DEPOT.md à jour (289a5f4).
+- Écart corrigé : takumi 0.1.0~alpha1+git20261226.7e97fb1 avait d'abord été publié par `docker exec` + aptly directs (signature vérifiée correcte, clé A83266C1…). Désormais : publier.sh seulement. Règle « Dépôt APT Sora : toute nouvelle application » ajoutée à ../AGENTS.md (paquet + fiche + preview, à la demande de Getsugah).
+- Tests : `cmake --build /tmp/tmp.gEWF9DZ2oA` (rien à faire), `ctest --test-dir /tmp/tmp.gEWF9DZ2oA` 64/64 ; check.sh : échec de minutage connu au menu de Hako (ligne 1093, 3YWSKrwIz8), puis deux success consécutifs (DwJ98ivhyZ, zeiLpER8lO).
+- Paquet : décorations compilées depuis le commit, `SORA_DECORATION_BUILD=… scripts/kvm/package.sh /tmp/tmp.gEWF9DZ2oA dist/preview107`, renommé `sora-session_0.1~preview107_amd64.deb` (eced848d…), publié et relu par publier.sh.
+- Non vérifié : affichage de la fiche dans Tana (pas d'essai TANA_CAPTURE), installation sur le PC de Getsugah.

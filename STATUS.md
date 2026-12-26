@@ -2,6 +2,8 @@
 
 ## Résumé (au 19 décembre 2026, preview78)
 
+**26 décembre 2026 — preview107** : fiche de Takumi dans Tana (a8884d8, 289a5f4), `takumi` autorisé par publier.sh ; ctest 64/64, check.sh success ×2 ; publié et relu. Fiche non vérifiée dans Tana.
+
 **Version installée sur le PC de Getsugah** — `sora-session 0.1~preview78`. Les previews 56 à 76 (Codex) sont dans le commit `de432f8`, les suivantes ont chacune leur commit. Rien n’est poussé.
 
 **Musubi Qt en cours de portage.** La maquette V2 de `design/maquettes/musubi/v2/` guide l’interface. L’accueil résume la machine et donne accès aux actions courantes. Les six rubriques regroupent les réglages par usage. Le principe reste la détection automatique avec une action directe quand elle est possible.
