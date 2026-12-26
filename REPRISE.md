@@ -1651,3 +1651,8 @@ Confirmé sur le PC par Getsugah (« carrément top, nickel ») : affichage comp
 - Test réel : `PATH=/usr/lib/shinka/engine:$PATH SHINKA_START_DEVICE=Vulkan0 SHINKA_START_TEST_MODEL=…/stories.gguf bash tests/memory-chat.sh` → tous les contrôles OK, « Bascule carte / processeur : OK (nice 10, /dev/dri 2 -> 0) », « Démarrer et Arrêter : OK ». Capture de la ligne vérifiée (état raccourci après une première capture tronquée). cargo test : 33 (+1) et 7 (+4) OK, clippy sans avertissement.
 - Corrigé pendant le test : nom setEngine déjà pris (renommé switchEngine) ; setpriority(10) aurait échoué si le parent avait déjà une priorité plus basse.
 - shinka, shinka-cli, shinka-server 0.20.7-1 publiés, relus, installés sur Kaji. GitHub non poussé. Limite : pas mesuré pendant un vrai jeu ; Tomo ne lit pas encore tuning.processor.
+
+## 26 décembre 2026 — Tomo 0.11.2 (« Évaluer » ne faisait rien)
+- Diagnostic par ssh sur le PC (getsugah@192.168.1.5, ~/.ssh/kaji_to_sora) : moteur déclaré correctement, Shinka 0.20.5 en service mais jamais sollicité ; Tomo en mode Observation → Eval refusé, erreur affichée en haut de la fenêtre.
+- ../Tomo fc35d2a : banc permis en pause et observation (seul l'arrêt d'urgence bloque), échecs du banc en rouge sous le moteur et dans `tomo eval`, section Moteurs d'analyse remontée sous le mode (demande de Getsugah).
+- Essai sur Kaji (dbus-run-session, observation, moteur injoignable) + capture ; tests Tomo OK. tomo 0.11.2-1 publié, relu, installé sur Kaji. Le PC a encore Shinka 0.20.5 et tomo 0.11.1 : mise à jour à faire par Getsugah.
