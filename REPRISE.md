@@ -1645,3 +1645,9 @@ Confirmé sur le PC par Getsugah (« carrément top, nickel ») : affichage comp
 - Test : `PATH=/usr/lib/shinka/engine:$PATH SHINKA_START_TEST_MODEL=…/stories.gguf bash tests/memory-chat.sh` → contrôles existants OK et « Démarrer et Arrêter : OK » (API /health joignable, page non changée, port fermé après arrêt). Pas de capture graphique.
 - shinka, shinka-cli, shinka-server 0.20.6-1 publiés, relus, installés sur Kaji. GitHub de Shinka non poussé.
 - Question en attente : bouton de bascule Processeur / Carte graphique pour libérer la VRAM en jeu (relance de llama-server avec --gpu-layers 0, moins de threads, priorité basse).
+
+## 26 décembre 2026 — Shinka 0.20.7 (bascule carte / processeur)
+- Demande de Getsugah : garder le modèle actif pendant un jeu gourmand en VRAM, avec choix des cœurs. ../Shinka 5af69e3 : bascule « Carte / Processeur » et « Cœurs » sur le modèle en service ; relance du réglage avec `shinka serve --processor --threads N` (carte masquée comme Shikō, nice 10 jamais relevé) ; choix mémorisé ; `tuning.processor` dans /api/status.
+- Test réel : `PATH=/usr/lib/shinka/engine:$PATH SHINKA_START_DEVICE=Vulkan0 SHINKA_START_TEST_MODEL=…/stories.gguf bash tests/memory-chat.sh` → tous les contrôles OK, « Bascule carte / processeur : OK (nice 10, /dev/dri 2 -> 0) », « Démarrer et Arrêter : OK ». Capture de la ligne vérifiée (état raccourci après une première capture tronquée). cargo test : 33 (+1) et 7 (+4) OK, clippy sans avertissement.
+- Corrigé pendant le test : nom setEngine déjà pris (renommé switchEngine) ; setpriority(10) aurait échoué si le parent avait déjà une priorité plus basse.
+- shinka, shinka-cli, shinka-server 0.20.7-1 publiés, relus, installés sur Kaji. GitHub non poussé. Limite : pas mesuré pendant un vrai jeu ; Tomo ne lit pas encore tuning.processor.

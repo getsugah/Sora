@@ -1488,3 +1488,5 @@ Limites : critères des phases 10 à 13 vérifiés en simulation seulement ; pha
 Chez Getsugah : `sudo apt update && sudo apt install tomo` (0.11.0-1). Prochaine tâche : validation de la phase 15 et essai de plusieurs semaines sur le PC.
 
 Shinka 0.20.6 (26 décembre 2026) : bouton « Démarrer » dans Modèles (commit Shinka 8203cad), test hors écran réel OK, paquets shinka/shinka-cli/shinka-server 0.20.6-1 publiés et relus.
+
+Shinka 0.20.7 (26 décembre 2026) : bascule carte / processeur et choix des cœurs (commit Shinka 5af69e3), test réel sur la carte de Kaji, paquets 0.20.7-1 publiés et relus.
