@@ -20,3 +20,13 @@ Le bureau et les applications Sora doivent être utilisables dès la première p
 ## Textes de l'interface (16 décembre 2026, demande de Getsugah)
 
 Aucune phrase d'accompagnement dans Musubi, le shell et les applications Sora : pas de « Que souhaitez-vous régler ? », de « Bienvenue dans… », d'invitation (« Cliquez sur… », « Essayez… »). Titres, libellés et faits courts seulement ; une explication reste quand elle apporte une information réelle (conséquence, condition, raccourci).
+
+## Toutes les fenêtres suivent l'interface de Sora (26 décembre 2026, demande de Getsugah)
+
+Règle pour chaque fenêtre, boîte de dialogue, menu et confirmation visible dans Sora : le shell, les applications du paquet sora-session et les applications maison distribuées à part (Shinka, Takumi, Tomo, Kura…).
+
+- **Composants Sora** : fenêtres et boîtes faites avec Sora UI (`S.*` : Dialog, Button, TextField, Menu…), couleurs et tailles par les jetons du thème. Une application maison qui n'utilise pas Sora UI reprend ses couleurs, rayons et polices.
+- **Aucune boîte par défaut d'une bibliothèque** : pas de QMessageBox, de `MessageDialog` Qt Quick, de boîte de secours Qt Quick pour les fichiers, de confirmation intégrée d'un composant (QTermWidget, KDE…). Désactiver la boîte du composant, ou la remplacer par une boîte Sora.
+- **Boîtes d'ouverture et d'enregistrement** : celles du portail (sélecteur de fichiers du système, en français et dans le thème), obtenues par qt6ct `standard_dialogs=xdgdesktopportal` ; jamais la boîte de secours Qt Quick, claire et en anglais, qui devient illisible quand l'application change sa palette.
+- **Lisibilité** : texte toujours contrasté sur son fond ; pas de blanc sur blanc, pas de fenêtre blanche dans le thème sombre (ni l'inverse).
+- **Vérification avant publication** : capture de chaque nouvelle fenêtre ou boîte, dans le thème sombre et dans le thème clair, à joindre au compte rendu. Une fenêtre étrangère au style de Sora (palette, textes en anglais, boutons d'une autre bibliothèque) est un défaut à corriger, pas une limite à signaler.

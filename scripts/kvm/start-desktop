@@ -2,6 +2,9 @@
 set -eu
 cd "$HOME"
 export QT_QPA_PLATFORM=wayland
+# Thème Qt des applications, retiré à KWin seul (voir sora-session).
+[[ -n ${SORA_QT_PLATFORMTHEME:-} ]] && export QT_QPA_PLATFORMTHEME=$SORA_QT_PLATFORMTHEME
+unset SORA_QT_PLATFORMTHEME
 # Variables de Sora aussi pour les programmes lancés par D-Bus ou systemd (Myaku, Capture,
 # vérification de Tana) : fiches et icônes de /usr/lib/sora/share, thème Qt, Sora UI.
 dbus-update-activation-environment --systemd WAYLAND_DISPLAY DISPLAY XDG_CURRENT_DESKTOP XDG_SESSION_TYPE PATH \

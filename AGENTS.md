@@ -11,7 +11,7 @@ Codex et Claude Code travaillent alternativement sur le même dépôt Git, sans 
 Debian 13 + Backports ciblés ; KWin Wayland autonome sans Plasma Shell ni fork initial ; Qt6/QML, Rust pour les backends lorsque pertinent, C++ pour les ponts Qt/KWin si nécessaire ; OpenGL via Qt Quick RHI. Sessions Linux standards PAM/logind/systemd utilisateur, D-Bus et XDG. Pas de pile propriétaire parallèle. Construire d’abord un bureau installable sur Debian, pas une ISO. Voir docs/ARCHITECTURE.md et docs/ROADMAP.md.
 
 ## Design
-Suivre design/DESIGN_SYSTEM.md et design/INTERACTIONS.md. Les futures maquettes validées sont les références visuelles. Les valeurs proposées sont ajustables. Super seul ouvre les fenêtres existantes, jamais la grille des applications. Le tiling est une extension du shell, pas un remplacement imposé du mode flottant.
+Suivre design/DESIGN_SYSTEM.md et design/INTERACTIONS.md. Les futures maquettes validées sont les références visuelles. Toute fenêtre, boîte ou confirmation, y compris dans les applications maison distribuées à part (Shinka, Takumi, Tomo…), suit l'interface de Sora : voir « Toutes les fenêtres suivent l'interface de Sora » dans design/DESIGN_SYSTEM.md. Les valeurs proposées sont ajustables. Super seul ouvre les fenêtres existantes, jamais la grille des applications. Le tiling est une extension du shell, pas un remplacement imposé du mode flottant.
 
 À chaque reprise, lire REPRISE.md et y ajouter après chaque étape les modifications, méthodes, commandes, résultats et limites, en complément de STATUS.md.
 

@@ -728,6 +728,87 @@ Rectangle {
                     root.wheelZoom(event.angleDelta.y, event.pixelDelta.y)
                 }
             }
+            // Sélection au cadre : glisser depuis un espace vide trace un rectangle et choisit
+            // les éléments touchés (Ctrl ou Maj : ajoutés à la sélection en cours). Un simple
+            // clic dans le vide désélectionne ; clic droit : menu du dossier. Sous les éléments
+            // (z: -1), qui gardent leur clic et leur glisser-déposer.
+            MouseArea {
+                id: lasso
+                parent: grid.contentItem  // sinon enfant de la vue, sous son contenu
+                z: -1
+                x: grid.originX; y: grid.originY
+                width: Math.max(grid.width, grid.contentWidth)
+                height: Math.max(grid.height, grid.contentHeight + grid.cellHeight)
+                acceptedButtons: Qt.LeftButton | Qt.RightButton
+                preventStealing: true
+                property point start
+                property point end
+                property bool active: false
+                property var base: []
+                onPressed: mouse => {
+                    search.focus = false
+                    root.editing = false
+                    start = end = Qt.point(mouse.x, mouse.y)
+                    active = false
+                    base = (mouse.modifiers & (Qt.ControlModifier | Qt.ShiftModifier)) ? root.selected.slice() : []
+                }
+                onPositionChanged: mouse => {
+                    if (!(mouse.buttons & Qt.LeftButton)) return
+                    end = Qt.point(mouse.x, mouse.y)
+                    if (!active && Math.abs(end.x - start.x) + Math.abs(end.y - start.y) < 6) return
+                    active = true
+                    pick()
+                    scroller.running = true
+                }
+                onReleased: mouse => {
+                    scroller.running = false
+                    if (active) { active = false; return }
+                    if (mouse.button === Qt.RightButton) {
+                        root.selected = []
+                        root.contextMenu()
+                    } else if (!(mouse.modifiers & (Qt.ControlModifier | Qt.ShiftModifier))) root.selected = []
+                }
+                onCanceled: { active = false; scroller.running = false }
+                function pick() {
+                    const left = Math.min(start.x, end.x) + x, right = Math.max(start.x, end.x) + x
+                    const top = Math.min(start.y, end.y) + y, bottom = Math.max(start.y, end.y) + y
+                    const columns = Math.max(1, Math.floor(grid.width / grid.cellWidth + 0.001))
+                    const hits = []
+                    for (let i = 0; i < root.entries.length; ++i) {
+                        const cx = (i % columns) * grid.cellWidth, cy = Math.floor(i / columns) * grid.cellHeight
+                        if (cx < right && cx + grid.cellWidth > left && cy < bottom && cy + grid.cellHeight > top)
+                            hits.push(root.entries[i].target)
+                    }
+                    root.selected = base.concat(hits.filter(t => !base.includes(t)))
+                }
+                // Défilement quand le pointeur s'approche du haut ou du bas pendant le tracé.
+                Timer {
+                    id: scroller
+                    interval: 30; repeat: true
+                    onTriggered: {
+                        const pointer = lasso.end.y + lasso.y - grid.contentY
+                        const step = pointer < 24 ? -12 : pointer > grid.height - 24 ? 12 : 0
+                        if (!step) return
+                        const top = grid.originY, bottom = grid.originY + Math.max(0, grid.contentHeight - grid.height)
+                        const next = Math.max(top, Math.min(bottom, grid.contentY + step))
+                        if (next === grid.contentY) return
+                        lasso.end = Qt.point(lasso.end.x, lasso.end.y + next - grid.contentY)
+                        grid.contentY = next
+                        lasso.pick()
+                    }
+                }
+            }
+            // Le cadre, au-dessus des éléments.
+            Rectangle {
+                parent: grid.contentItem
+                visible: lasso.active
+                z: 100
+                x: lasso.x + Math.min(lasso.start.x, lasso.end.x); y: lasso.y + Math.min(lasso.start.y, lasso.end.y)
+                width: Math.abs(lasso.end.x - lasso.start.x); height: Math.abs(lasso.end.y - lasso.start.y)
+                color: Qt.rgba(S.Theme.accent.r, S.Theme.accent.g, S.Theme.accent.b, .18)
+                border.color: S.Theme.accent; border.width: 1
+                radius: 3
+            }
             delegate: Rectangle {
                 required property var modelData
                 required property int index

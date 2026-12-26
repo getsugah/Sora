@@ -18,6 +18,14 @@ if [[ -e $conf ]]; then
         grep -qx 'style=Fusion' "$conf" && sed -i 's/^style=Fusion$/style=Sora/' "$conf"
         mkdir -p "$(dirname "$mark")" && : > "$mark"
     fi
+    # Une seule fois : boîtes d'ouverture et d'enregistrement par le portail (sélecteur du système,
+    # sombre et en français) au lieu de la boîte de secours Qt Quick, claire et en anglais,
+    # illisible dans les applications qui changent leur palette (Takumi).
+    mark="${XDG_CONFIG_HOME:-$HOME/.config}/sora/dialogues-portail"
+    if [[ ! -e $mark ]]; then
+        grep -qx 'standard_dialogs=default' "$conf" && sed -i 's/^standard_dialogs=default$/standard_dialogs=xdgdesktopportal/' "$conf"
+        mkdir -p "$(dirname "$mark")" && : > "$mark"
+    fi
     exit 0
 fi
 dark=true
@@ -31,7 +39,7 @@ cat > "$conf" <<EOT
 color_scheme_path=$colors/$scheme.conf
 custom_palette=true
 icon_theme=Sora
-standard_dialogs=default
+standard_dialogs=xdgdesktopportal
 style=Sora
 
 [Fonts]

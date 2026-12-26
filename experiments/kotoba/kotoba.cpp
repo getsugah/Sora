@@ -163,7 +163,10 @@ QTermWidget *Kotoba::createTerminal(const QString &workdir, const QStringList &c
     term->setMargin(8);
     term->setBlinkingCursor(true);
     term->setKeyboardCursorShape(QTermWidget::KeyboardCursorShape::IBeamCursor);
-    term->setConfirmMultilinePaste(true);
+    // Pas de boîte « Coller des textes multiligne » (fenêtre QTermWidget hors du style de Sora,
+    // jugée gênante par Getsugah) : bash 5.2 et les outils récents reçoivent le collage entre
+    // balises (bracketed paste) et n'exécutent rien avant Entrée.
+    term->setConfirmMultilinePaste(false);
     term->setFlowControlEnabled(false);
     term->setWorkingDirectory(QFileInfo(workdir).isDir() ? workdir : QDir::homePath());
     auto env = QProcessEnvironment::systemEnvironment();

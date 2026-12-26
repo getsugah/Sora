@@ -27,4 +27,9 @@ if [[ -z ${DBUS_SESSION_BUS_ADDRESS:-} ]]; then
     exec dbus-run-session -- "$0" "$@"
 fi
 kbuildsycoca6 >/dev/null 2>&1 || true
-exec kwin_wayland --drm --xwayland --exit-with-session /usr/lib/sora/start-desktop
+# KWin sans le thème Qt des applications : avec les boîtes de fichiers du portail (qt6ct,
+# standard_dialogs=xdgdesktopportal), KWin attendrait au démarrage le portail, qui attend
+# KWin (écran noir). Ses décorations et son aperçu ont leurs propres couleurs ; start-desktop
+# rend le thème au bureau et aux applications.
+exec env -u QT_QPA_PLATFORMTHEME SORA_QT_PLATFORMTHEME="${QT_QPA_PLATFORMTHEME:-}" \
+    kwin_wayland --drm --xwayland --exit-with-session /usr/lib/sora/start-desktop
