@@ -220,6 +220,16 @@ cat >>"$lib/xdg/kwinrc" <<'EOT'
 [EdgeBarrier]
 EdgeBarrier=0
 CornerBarrier=false
+
+# Animations d'ouverture, de fermeture et de réduction : avec les 200 ms de KWin, l'ouverture
+# paraît « sèche » (Getsugah). Un peu plus longues et un zoom un peu plus marqué.
+[Effect-scale]
+Duration=280
+InScale=0.85
+OutScale=0.85
+
+[Effect-squash]
+Duration=300
 EOT
 # Pavé numérique actif à l'ouverture de la session (KWin : 0 = allumé). ~/.config/kcminputrc reste prioritaire.
 install -D -m644 /dev/stdin "$lib/xdg/kcminputrc" <<'EOT'
@@ -264,7 +274,7 @@ DesktopNames=Sora
 EOT
 cat > "$root/DEBIAN/control" <<'EOT'
 Package: sora-session
-Version: 0.1~preview108
+Version: 0.1~preview109
 Section: x11
 Priority: optional
 Architecture: amd64
