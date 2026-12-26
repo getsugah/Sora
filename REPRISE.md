@@ -1671,3 +1671,10 @@ Confirmé sur le PC par Getsugah (« carrément top, nickel ») : affichage comp
 - Tests : `cmake --build /tmp/tmp.gEWF9DZ2oA` (rien à faire), `ctest --test-dir /tmp/tmp.gEWF9DZ2oA` 64/64 ; check.sh : échec de minutage connu au menu de Hako (ligne 1093, 3YWSKrwIz8), puis deux success consécutifs (DwJ98ivhyZ, zeiLpER8lO).
 - Paquet : décorations compilées depuis le commit, `SORA_DECORATION_BUILD=… scripts/kvm/package.sh /tmp/tmp.gEWF9DZ2oA dist/preview107`, renommé `sora-session_0.1~preview107_amd64.deb` (eced848d…), publié et relu par publier.sh.
 - Non vérifié : affichage de la fiche dans Tana (pas d'essai TANA_CAPTURE), installation sur le PC de Getsugah.
+
+## 26 décembre 2026 — Essai des apps sous GNOME (VM, sans changement de code)
+- Question de Getsugah : les apps (surtout autonomes : Shinka, Takumi…) fonctionnent-elles sur une Debian GNOME ? GNOME Shell 48 minimal installé dans la VM et lancé par le greeter Sora (`SORA_GREETER_CMD` → `gnome-shell --wayland --display-server` ; gnome-session échoue car la session greetd n'est pas de type wayland).
+- Shinka, Takumi, Tomo (paquets autonomes) : s'ouvrent et s'affichent comme sous Sora, avec en plus une barre de titre blanche (décoration Qt pour GNOME), restée blanche même en `color-scheme prefer-dark` (pas de portail dans ce GNOME minimal : non concluant).
+- Apps du paquet sora-session (Hako, Fude, Kagami, Tsutsumi, Myaku, Tana, Kotoba) : sans `SORA_UI_PATH=/usr/lib/sora/ui`, « module Sora.UI is not installed » ; leurs .desktop sont dans /usr/lib/sora/share (invisibles hors session Sora). Avec la variable : rendu identique, Hako sans barre en double, les autres avec la barre blanche.
+- Kura (GTK) : pas de fenêtre, mais la console GNOME non plus → limite du GNOME minimal, non concluant.
+- VM remise en état : config greetd d'origine, GNOME, takumi, tomo, kura purgés, session Sora vérifiée.
