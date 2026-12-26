@@ -1685,3 +1685,8 @@ Confirmé sur le PC par Getsugah (« carrément top, nickel ») : affichage comp
 - Tests : `cmake --build /tmp/tmp.gEWF9DZ2oA` (rien à faire), `ctest --test-dir /tmp/tmp.gEWF9DZ2oA` 64/64 ; `bash experiments/desktop/check.sh /tmp/tmp.gEWF9DZ2oA` deux success consécutifs (ThDGCfEd8W, adaa8cV0oM).
 - Paquet : décorations compilées depuis le commit (cmake experiments/decoration), `SORA_DECORATION_BUILD=… scripts/kvm/package.sh /tmp/tmp.gEWF9DZ2oA …`, renommé `sora-session_0.1~preview108_amd64.deb` (de64407f…), publié et relu par publier.sh avec takumi-orca 2.5.4-1 et takumi 0.1.0~alpha6+git20261226.4c5142d.
 - Non vérifié : fiche dans Tana, installation sur le PC de Getsugah.
+
+## 26 décembre 2026 — Animations des fenêtres (preview109)
+- Getsugah trouve l'ouverture et la fermeture « sèches ». Sur le PC, les effets par défaut de KWin sont chargés (scale, squash…) avec 200 ms. Dans la VM, rien ne s'anime car KWin désactive les animations sous rendu logiciel : pour essayer, ajouter `KWIN_EFFECTS_FORCE_ANIMATIONS=1` devant `exec kwin_wayland` dans /usr/bin/sora-session (VM seulement), puis enchaîner des `screendump` QEMU (~40 ms) et mesurer la luminosité d'une zone.
+- package.sh : [Effect-scale] Duration=280, InScale=0.85, OutScale=0.85 ; [Effect-squash] Duration=300 dans /usr/lib/sora/xdg/kwinrc (le ~/.config/kwinrc reste prioritaire).
+- ctest 64/64, check.sh trois success consécutifs, preview109 publié et relu, VM remise sans la variable (réinstallation, dpkg --verify OK).
