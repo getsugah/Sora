@@ -1678,3 +1678,10 @@ Confirmé sur le PC par Getsugah (« carrément top, nickel ») : affichage comp
 - Apps du paquet sora-session (Hako, Fude, Kagami, Tsutsumi, Myaku, Tana, Kotoba) : sans `SORA_UI_PATH=/usr/lib/sora/ui`, « module Sora.UI is not installed » ; leurs .desktop sont dans /usr/lib/sora/share (invisibles hors session Sora). Avec la variable : rendu identique, Hako sans barre en double, les autres avec la barre blanche.
 - Kura (GTK) : pas de fenêtre, mais la console GNOME non plus → limite du GNOME minimal, non concluant.
 - VM remise en état : config greetd d'origine, GNOME, takumi, tomo, kura purgés, session Sora vérifiée.
+
+## 26 décembre 2026 — Tana : Takumi prépare les impressions (preview108)
+- Demande de Getsugah : préparation des impressions dans Takumi sans OrcaSlicer ni Flash Studio, en autonomie, publication à la fin. Takumi phase 3 (../Takumi 2d83004, 4c5142d) : page « Préparer », découpage par le moteur Orca 2.5.4 du nouveau paquet `takumi-orca` (moteur sans interface + profils Adventurer 5M, `outils/paquet-orca.sh`, dépendance de `takumi`, pas d'application donc pas de fiche).
+- 9088f71 : fiche de Takumi (résumé, description, mots-clés), capture 1200 × 794 de la page Préparer (essai sur simulateur), `takumi-orca` dans la liste de publier.sh, DEPOT.md.
+- Tests : `cmake --build /tmp/tmp.gEWF9DZ2oA` (rien à faire), `ctest --test-dir /tmp/tmp.gEWF9DZ2oA` 64/64 ; `bash experiments/desktop/check.sh /tmp/tmp.gEWF9DZ2oA` deux success consécutifs (ThDGCfEd8W, adaa8cV0oM).
+- Paquet : décorations compilées depuis le commit (cmake experiments/decoration), `SORA_DECORATION_BUILD=… scripts/kvm/package.sh /tmp/tmp.gEWF9DZ2oA …`, renommé `sora-session_0.1~preview108_amd64.deb` (de64407f…), publié et relu par publier.sh avec takumi-orca 2.5.4-1 et takumi 0.1.0~alpha6+git20261226.4c5142d.
+- Non vérifié : fiche dans Tana, installation sur le PC de Getsugah.
