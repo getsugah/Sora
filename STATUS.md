@@ -1486,3 +1486,5 @@ Phases : 10 écarts appris par mesure, contexte et heure ; 11 projets et tâches
 Commandes : `cargo test --release --offline` (21 +1 ignoré / 32 / 2 / 39), `cargo clippy --all-targets`, `ui/build.sh`, `packaging/build.sh`, `scripts/mesure-repos.sh PID 900` (0,76 réveil/s, 0,029 % CPU, 13,9 Mio), `scripts/depot/publier.sh target/packages/tomo_0.11.0-1_amd64.deb` : publié et relu (sha256 827deda5…). Installé sur Kaji, service arrêté.
 Limites : critères des phases 10 à 13 vérifiés en simulation seulement ; phase 15 à valider par Getsugah ; llama.cpp a changé de numérotation (`v1.2.0` au lieu de `bNNNN`), ce qui fausse la comparaison avec une version locale `bNNNN`.
 Chez Getsugah : `sudo apt update && sudo apt install tomo` (0.11.0-1). Prochaine tâche : validation de la phase 15 et essai de plusieurs semaines sur le PC.
+
+Shinka 0.20.6 (26 décembre 2026) : bouton « Démarrer » dans Modèles (commit Shinka 8203cad), test hors écran réel OK, paquets shinka/shinka-cli/shinka-server 0.20.6-1 publiés et relus.
