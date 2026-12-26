@@ -1633,3 +1633,5 @@ Confirmé sur le PC par Getsugah (« carrément top, nickel ») : affichage comp
 - Phase 14 : la vraie requête GitHub depuis Kaji renvoie llama.cpp `v1.2.0`, un changement de numérotation à connaître.
 - Vérifié : tests 21 (+1) / 32 / 2 / 39 ; base réelle de Kaji (copie) migrée de 6 à 8 sans perte ; essai de bout en bout et captures des pages ; mesure au repos 0,76 réveil/s. tomo 0.11.0-1 publié et relu (827deda5…), installé sur Kaji, service arrêté. Sora inchangé, pas de sora-session.
 - Limites : rien de vérifié sur le PC de Getsugah ; interface Kura reportée (dépôt squelette, travail verrouillé ailleurs) ; N1 non activé ; phase 15 à valider.
+
+- Retour de Getsugah (26 déc.) : tomo 0.11.0 installé sur le PC, page « Projets et tâches » correcte.
