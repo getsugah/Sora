@@ -1690,3 +1690,11 @@ Confirmé sur le PC par Getsugah (« carrément top, nickel ») : affichage comp
 - Getsugah trouve l'ouverture et la fermeture « sèches ». Sur le PC, les effets par défaut de KWin sont chargés (scale, squash…) avec 200 ms. Dans la VM, rien ne s'anime car KWin désactive les animations sous rendu logiciel : pour essayer, ajouter `KWIN_EFFECTS_FORCE_ANIMATIONS=1` devant `exec kwin_wayland` dans /usr/bin/sora-session (VM seulement), puis enchaîner des `screendump` QEMU (~40 ms) et mesurer la luminosité d'une zone.
 - package.sh : [Effect-scale] Duration=280, InScale=0.85, OutScale=0.85 ; [Effect-squash] Duration=300 dans /usr/lib/sora/xdg/kwinrc (le ~/.config/kwinrc reste prioritaire).
 - ctest 64/64, check.sh trois success consécutifs, preview109 publié et relu, VM remise sans la variable (réinstallation, dpkg --verify OK).
+
+## 26 décembre 2026 — preview110 : boîtes de fichiers, Kotoba, cadre de Hako, règle d'interface
+- Boîtes de fichiers Qt par le portail (qt6ct standard_dialogs=xdgdesktopportal + qt6-xdgdesktopportal-platformtheme). KWin ne doit jamais charger ce réglage (attente mutuelle avec xdg-desktop-portal → écran noir au démarrage) : `exec env -u QT_QPA_PLATFORMTHEME SORA_QT_PLATFORMTHEME=… kwin_wayland` dans sora-session, réexport dans start-desktop.
+- Kotoba : setConfirmMultilinePaste(false).
+- Hako : MouseArea `lasso` avec `parent: grid.contentItem`, z -1, preventStealing ; rectangle du cadre séparé (z 100).
+- Essais VM : attention, `pkill -f motif` dans une commande ssh tue la commande elle-même si le motif y figure (utiliser `^/usr/lib/...`) ; `wl-copy` garde la sortie ssh ouverte : `setsid wl-copy >/dev/null 2>&1`.
+- Règle commune : design/DESIGN_SYSTEM.md (« Toutes les fenêtres suivent l'interface de Sora »).
+- ctest 64/64, check.sh trois success, preview110 publié et relu.
