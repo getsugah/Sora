@@ -1,4 +1,8 @@
 #include "mpvitem.h"
+#include <QDBusConnection>
+#include <QDBusMessage>
+#include <QDBusPendingCallWatcher>
+#include <QDBusPendingReply>
 #include <QDebug>
 #include <mpv/client.h>
 #include <mpv/render_gl.h>
@@ -113,6 +117,37 @@ MpvItem::MpvItem(QQuickItem *parent) : QQuickFramebufferObject(parent) {
     mpv_observe_property(mpv, 0, "track-list", MPV_FORMAT_NODE);
     if (qEnvironmentVariableIsSet("EIGA_DEBUG")) mpv_request_log_messages(mpv, qgetenv("EIGA_DEBUG").constData());
     mpv_set_wakeup_callback(mpv, onWakeup, this);
+    connect(this, &MpvItem::stateChanged, this, &MpvItem::keepScreenOn);
+}
+
+// Écran allumé pendant la lecture d'une vidéo (pas en pause, pas à la fin) : demande
+// org.freedesktop.ScreenSaver, levée à la pause ou à la fermeture d'Eiga.
+void MpvItem::keepScreenOn() {
+    const bool want = m_loaded && !m_paused && !m_ended && m_width > 0;
+    if (want == m_keepOn) return;
+    m_keepOn = want;
+    auto unInhibit = [](uint cookie) {
+        auto m = QDBusMessage::createMethodCall("org.freedesktop.ScreenSaver", "/ScreenSaver",
+                                                "org.freedesktop.ScreenSaver", "UnInhibit");
+        m << cookie;
+        QDBusConnection::sessionBus().call(m, QDBus::NoBlock);
+    };
+    if (!want) {
+        if (m_inhibit) unInhibit(m_inhibit);
+        m_inhibit = 0;
+        return;
+    }
+    auto m = QDBusMessage::createMethodCall("org.freedesktop.ScreenSaver", "/ScreenSaver",
+                                            "org.freedesktop.ScreenSaver", "Inhibit");
+    m << QStringLiteral("Eiga") << QStringLiteral("Lecture vidéo");
+    auto *w = new QDBusPendingCallWatcher(QDBusConnection::sessionBus().asyncCall(m, 3000), this);
+    connect(w, &QDBusPendingCallWatcher::finished, this, [this, unInhibit](QDBusPendingCallWatcher *w) {
+        const QDBusPendingReply<uint> reply = *w;
+        w->deleteLater();
+        if (reply.isError()) return;
+        if (m_keepOn && !m_inhibit) m_inhibit = reply.value();
+        else unInhibit(reply.value());  // lecture arrêtée entre-temps
+    });
 }
 
 MpvItem::~MpvItem() {

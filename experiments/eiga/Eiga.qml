@@ -459,8 +459,11 @@ Rectangle {
         }
         TapHandler {
             enabled: root.mode === "player"
-            onTapped: player.paused = !player.paused
-            onDoubleTapped: { player.paused = !player.paused; root.toggleFullscreen() }
+            // Un clic dans la barre de commandes (bouton pause, position, volume) ne compte pas
+            // aussi pour la vidéo : sinon le bouton pause basculait deux fois.
+            function onControls(p) { return controls.shown && controls.contains(controls.mapFromItem(parent, p)) }
+            onTapped: (e) => { if (!onControls(e.position)) player.paused = !player.paused }
+            onDoubleTapped: (e) => { if (!onControls(e.position)) { player.paused = !player.paused; root.toggleFullscreen() } }
         }
         WheelHandler {
             enabled: root.mode === "player"

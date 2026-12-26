@@ -2,6 +2,7 @@
 // Eiga : lecteur mpv (libmpv, API de rendu OpenGL) dans Qt Quick.
 // Décodage par la carte graphique (hwdec=auto-safe : VA-API sur AMD et Intel), reprise de
 // la lecture là où elle s'était arrêtée, pistes audio et sous-titres.
+// Écran maintenu allumé pendant la lecture (org.freedesktop.ScreenSaver.Inhibit).
 #include <QQuickFramebufferObject>
 #include <QVariantList>
 
@@ -72,13 +73,15 @@ signals:
 private slots:
     void events();
     void contextReady();   // contexte de rendu créé (fil de rendu) : chargement possible
+    void keepScreenOn();
 
 private:
     void command(const QStringList &args);
     void set(const char *name, const QString &value);
     void saveResume();
     void load();
-    bool m_ready = false;
+    bool m_ready = false, m_keepOn = false;
+    uint m_inhibit = 0;
 
     mpv_handle *mpv = nullptr;
     QString m_source, m_hwdec, m_error;

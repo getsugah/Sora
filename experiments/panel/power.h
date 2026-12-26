@@ -1,8 +1,14 @@
 #pragma once
 // Énergie de la session Sora :
 // - profil d'énergie manuel (power-profiles-daemon, D-Bus système) ;
-// - extinction de l'écran et mise en veille après inactivité (KIdleTime, détection
-//   d'inactivité de KWin, qui respecte les applications qui l'empêchent) ;
+// - extinction de l'écran et mise en veille après inactivité (KIdleTime : inactivité du clavier et
+//   de la souris seulement, il ignore les applications qui l'empêchent) ;
+// - demandes « écran allumé » des applications (vidéo dans Firefox ou Chromium, présentation) :
+//   org.freedesktop.ScreenSaver.Inhibit, que le verrou d'écran de KWin relaie au service
+//   org.kde.Solid.PowerManagement.PolicyAgent (PowerDevil sous Plasma, fourni ici), ainsi que
+//   org.freedesktop.PowerManagement.Inhibit et les verrous « idle » de logind (systemd-inhibit).
+//   Tant qu'une demande tient, ni extinction, ni veille, ni marque d'inactivité ; le décompte
+//   repart de zéro quand la dernière est levée ;
 // - verrouillage automatique : verrou d'écran de KWin (kscreenlockerrc), aligné sur
 //   l'extinction de l'écran, et au réveil ;
 // - inactivité signalée à logind (IdleHint de la session) après 5 minutes, ou à l'extinction de
@@ -12,6 +18,8 @@
 #include <KIdleTime>
 #include <QDBusArgument>
 #include <QDBusConnection>
+#include <QDBusContext>
+#include <QDBusServiceWatcher>
 #include <QDBusMetaType>
 #include <QDBusMessage>
 #include <QDBusVariant>
@@ -19,7 +27,87 @@
 #include <QProcess>
 #include <QSettings>
 #include <QStandardPaths>
+#include <QTimer>
 #include <QVariantMap>
+
+// Demandes « écran allumé » reçues par D-Bus, levées aussi quand leur auteur quitte le bus.
+class Inhibitions : public QObject {
+    Q_OBJECT
+public:
+    Inhibitions() {
+        watch.setConnection(QDBusConnection::sessionBus());
+        watch.setWatchMode(QDBusServiceWatcher::WatchForUnregistration);
+        connect(&watch, &QDBusServiceWatcher::serviceUnregistered, this, [this](const QString &owner) {
+            watch.removeWatchedService(owner);
+            for (auto it = held.begin(); it != held.end();) {
+                if (it->owner == owner) {
+                    qInfo("SORA_IDLE uninhibit %u (parti)", it.key());
+                    it = held.erase(it);
+                } else ++it;
+            }
+            emit changed();
+        });
+    }
+    bool active() const { return !held.isEmpty(); }
+    QStringList apps() const {
+        QStringList out;
+        for (const auto &h : held) if (!out.contains(h.app)) out << h.app;
+        return out;
+    }
+    uint add(const QString &owner, const QString &app, const QString &reason) {
+        const uint cookie = ++last;
+        held.insert(cookie, {owner, app.isEmpty() ? owner : app});
+        if (!owner.isEmpty()) watch.addWatchedService(owner);
+        qInfo("SORA_IDLE inhibit %u %s : %s", cookie, qUtf8Printable(app), qUtf8Printable(reason));
+        emit changed();
+        return cookie;
+    }
+    void release(uint cookie) {
+        if (!held.remove(cookie)) return;
+        qInfo("SORA_IDLE uninhibit %u", cookie);
+        emit changed();
+    }
+signals:
+    void changed();
+private:
+    struct Hold { QString owner, app; };
+    QHash<uint, Hold> held;
+    uint last = 0;
+    QDBusServiceWatcher watch;
+};
+
+// Interface de PowerDevil, appelée par le verrou d'écran de KWin pour chaque
+// org.freedesktop.ScreenSaver.Inhibit (l'appelant vu ici est KWin ; il lève la demande au départ
+// de l'application).
+class InhibitAgent : public QObject, protected QDBusContext {
+    Q_OBJECT
+    Q_CLASSINFO("D-Bus Interface", "org.kde.Solid.PowerManagement.PolicyAgent")
+public:
+    explicit InhibitAgent(Inhibitions &list) : list(list) {}
+public slots:
+    uint AddInhibition(uint, const QString &app, const QString &reason) {
+        return list.add(calledFromDBus() ? message().service() : QString(), app, reason);
+    }
+    void ReleaseInhibition(uint cookie) { list.release(cookie); }
+private:
+    Inhibitions &list;
+};
+
+// Interface freedesktop historique, utilisée par certains lecteurs.
+class PowerInhibit : public QObject, protected QDBusContext {
+    Q_OBJECT
+    Q_CLASSINFO("D-Bus Interface", "org.freedesktop.PowerManagement.Inhibit")
+public:
+    explicit PowerInhibit(Inhibitions &list) : list(list) {}
+public slots:
+    uint Inhibit(const QString &app, const QString &reason) {
+        return list.add(calledFromDBus() ? message().service() : QString(), app, reason);
+    }
+    void UnInhibit(uint cookie) { list.release(cookie); }
+    bool HasInhibit() const { return list.active(); }
+private:
+    Inhibitions &list;
+};
 
 class Power : public QObject {
     Q_OBJECT
@@ -30,7 +118,21 @@ public:
 
     Power() {
         load();
+        auto bus = QDBusConnection::sessionBus();
+        if (bus.registerObject("/org/kde/Solid/PowerManagement/PolicyAgent", &agent, QDBusConnection::ExportAllSlots))
+            bus.registerService("org.kde.Solid.PowerManagement.PolicyAgent");
+        if (bus.registerObject("/org/freedesktop/PowerManagement/Inhibit", &fdoInhibit, QDBusConnection::ExportAllSlots))
+            bus.registerService("org.freedesktop.PowerManagement.Inhibit");
+        // Une demande en cours suspend les actions d'inactivité ; à sa levée, le décompte repart.
+        held.setInterval(30000);
+        connect(&held, &QTimer::timeout, this, &Power::recheck);
+        connect(&inhibitions, &Inhibitions::changed, this, [this] { if (held.isActive()) recheck(); });
         connect(KIdleTime::instance(), &KIdleTime::timeoutReached, this, [this](int id) {
+            if (inhibited()) {
+                if (!held.isActive()) qInfo("SORA_IDLE held");
+                held.start();
+                return;
+            }
             if (id == hintTimer) setIdleHint(true);
             if (id == screenTimer) screenOff();
             else if (id == suspendTimer) suspend();
@@ -49,6 +151,7 @@ public:
         s["profiles"] = ppd.value("profiles");
         s["profile"] = ppd.value("active");
         s["degraded"] = ppd.value("degraded");
+        s["inhibitedBy"] = inhibitions.apps();
         return s;
     }
     bool setProfile(const QString &name) {
@@ -80,6 +183,38 @@ private:
     static constexpr int idleHintMinutes = 5;
     int screenMinutes = 10, suspendMinutes = 0, screenTimer = -1, suspendTimer = -1, hintTimer = -1;
     bool autolock = true, lockOnResume = true, dark = false, idleHint = false;
+    Inhibitions inhibitions;
+    InhibitAgent agent{inhibitions};
+    PowerInhibit fdoInhibit{inhibitions};
+    QTimer held;
+
+    bool inhibited() const { return inhibitions.active() || logindIdleBlocked(); }
+    void recheck() {
+        if (inhibited()) return;
+        held.stop();
+        qInfo("SORA_IDLE released");
+        arm();  // nouvelles notifications d'inactivité : le décompte repart de maintenant
+    }
+    // Verrous « idle » de logind (systemd-inhibit --what=idle --mode=block).
+    static bool logindIdleBlocked() {
+        auto m = QDBusMessage::createMethodCall("org.freedesktop.login1", "/org/freedesktop/login1",
+                                                "org.freedesktop.login1.Manager", "ListInhibitors");
+        const auto reply = QDBusConnection::systemBus().call(m, QDBus::Block, 1500);
+        if (reply.type() != QDBusMessage::ReplyMessage || reply.arguments().isEmpty()) return false;
+        const QDBusArgument arg = reply.arguments().first().value<QDBusArgument>();
+        bool blocked = false;
+        arg.beginArray();
+        while (!arg.atEnd()) {
+            QString what, who, why, mode;
+            uint uid = 0, pid = 0;
+            arg.beginStructure();
+            arg >> what >> who >> why >> mode >> uid >> pid;
+            arg.endStructure();
+            if (mode == "block" && what.split(':').contains("idle")) blocked = true;
+        }
+        arg.endArray();
+        return blocked;
+    }
 
     static int unit() {
         const int test = qEnvironmentVariableIntValue("SORA_IDLE_UNIT_MS");

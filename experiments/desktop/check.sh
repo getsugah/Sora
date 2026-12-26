@@ -109,7 +109,7 @@ DESK
         sed -i "/TEST_DRIVER/r $here/driver.qml.in" "$dest/contents/ui/main.qml"
         env -i HOME="$root" XDG_RUNTIME_DIR="$root" PATH=/usr/bin:/bin LANG=C.UTF-8 \
             WLR_BACKENDS=headless WLR_RENDERER=gles2 WLR_RENDER_DRM_DEVICE=/dev/dri/renderD128 WLR_LIBINPUT_NO_DEVICES=1 \
-            timeout -k 3 "$([[ -f $root/wifi-test || -f $root/bt-test ]] && echo 250 || echo 150)" dbus-run-session -- cage -- bash -c '
+            timeout -k 3 "$([[ -f $root/wifi-test || -f $root/bt-test ]] && echo 250 || echo 170)" dbus-run-session -- cage -- bash -c '
                 cd "$HOME"
                 echo "$WAYLAND_DISPLAY" >parent
                 exec kwin_wayland --wayland-display "$WAYLAND_DISPLAY" --socket child --width 1280 --height 720 --exit-with-session "/bin/bash $HOME/check.sh --client"
@@ -1323,6 +1323,30 @@ preq '{"key":"screenOff","value":2}' >/dev/null; [[ $(power screenOff) == 2 ]]
 grep -qx 'Timeout=2' .config/kscreenlockerrc && grep -qx 'Autolock=false' .config/kscreenlockerrc
 for i in {1..30}; do grep -q 'SORA_IDLE screen-off' log && break; sleep .2; done
 grep -q 'SORA_IDLE screen-off' log
+# Demande « écran allumé » (ce que KWin relaie pour Firefox qui lit une vidéo) : pas d'extinction
+# tant qu'elle tient, extinction de nouveau après le départ de l'application qui l'a posée.
+/usr/bin/python3 -I -c 'import sys,time
+from gi.repository import Gio, GLib
+b = Gio.bus_get_sync(Gio.BusType.SESSION)
+b.call_sync("org.kde.Solid.PowerManagement.PolicyAgent", "/org/kde/Solid/PowerManagement/PolicyAgent",
+            "org.kde.Solid.PowerManagement.PolicyAgent", "AddInhibition",
+            GLib.Variant("(uss)", (4, "essai-video", "Lecture vidéo")), None, 0, 3000, None)
+time.sleep(float(sys.argv[1]))' 4 &
+holder=$!
+for i in {1..30}; do grep -q 'SORA_IDLE inhibit .* essai-video' log && break; sleep .2; done
+grep -q 'SORA_IDLE inhibit .* essai-video' log
+offs=$(grep -c 'SORA_IDLE screen-off' log)
+preq '{"key":"screenOff","value":2}' >/dev/null  # décompte repris de zéro
+for i in {1..30}; do grep -q 'SORA_IDLE held' log && break; sleep .2; done
+grep -q 'SORA_IDLE held' log
+[[ $(power inhibitedBy) == *essai-video* ]]
+(( $(grep -c 'SORA_IDLE screen-off' log) == offs )) || { echo "écran éteint malgré la demande" >&2; exit 1; }
+wait "$holder"
+for i in {1..30}; do grep -q 'SORA_IDLE released' log && break; sleep .2; done
+grep -q 'SORA_IDLE released' log
+for i in {1..30}; do (( $(grep -c 'SORA_IDLE screen-off' log) > offs )) && break; sleep .2; done
+(( $(grep -c 'SORA_IDLE screen-off' log) > offs )) || { echo "écran jamais éteint après la levée de la demande" >&2; exit 1; }
+echo "inactivité : demande « écran allumé » respectée puis levée" >&2
 # Inactivité signalée à logind (IdleHint), au plus tard à l'extinction de l'écran, puis levée
 # par une activité.
 idlehint() { busctl get-property org.freedesktop.login1 /org/freedesktop/login1/session/auto org.freedesktop.login1.Session IdleHint; }
