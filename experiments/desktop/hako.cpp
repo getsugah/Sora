@@ -39,6 +39,47 @@ struct Listing {
 };
 // Fichier .trashinfo d'un élément de la corbeille : emplacement d'origine et date.
 struct TrashInfo { QString origin; QDateTime deleted; };
+
+// Famille d'un fichier pour son icône (FileIcon.qml), d'après le type MIME de l'extension.
+QString kindOf(const QMimeType &mime) {
+    const QString n = mime.name();
+    const auto any = [&](std::initializer_list<const char *> keys) {
+        for (const char *k : keys) if (n.contains(QLatin1String(k))) return true;
+        return false;
+    };
+    const auto is = [&](const char *type) { return mime.inherits(QLatin1String(type)); };
+    // Debian 13 : .iso = application/vnd.efi.iso, .img = application/vnd.efi.img (anciens noms en alias).
+    if (n.startsWith("application/vnd.efi.") || n == "application/x-cd-image" || n == "application/x-raw-disk-image"
+        || n == "application/x-apple-diskimage") return "disc";
+    if (n == "application/vnd.debian.binary-package" || any({"x-rpm", "vnd.flatpak", "x-redhat-package"})) return "package";
+    if (n.startsWith("video/")) return "video";
+    if (n.startsWith("audio/")) return "audio";
+    if (n.startsWith("image/")) return "image";
+    if (n == "application/pdf") return "pdf";
+    if (any({"spreadsheet", "ms-excel"}) || n == "text/csv") return "sheet";
+    if (any({"presentation", "powerpoint"})) return "slides";
+    if (any({"wordprocessing", "msword", "opendocument.text", "application/rtf", "epub"})) return "document";
+    if (n.startsWith("font/") || any({"x-font", "font-"})) return "font";
+    if (any({"zip", "compressed", "x-tar", "x-7z", "rar", "gzip", "x-xz", "bzip", "zstd", "x-cpio", "x-lz", "java-archive", "cab"})) return "archive";
+    if (n == "application/x-executable" || n == "application/x-desktop" || n == "application/vnd.appimage") return "app";
+    if (n == "text/plain" || n == "text/markdown" || n == "text/x-log") return "text";
+    if (n.startsWith("text/") || is("text/plain") || any({"json", "xml", "javascript", "x-shellscript", "yaml", "toml", "x-sql"})) return "code";
+    return "file";
+}
+
+// Dossier personnel connu (Documents, Musique…) : pictogramme posé sur le dossier.
+QString placeOf(const QString &path) {
+    static const QList<QPair<QStandardPaths::StandardLocation, QString>> known{
+        {QStandardPaths::DesktopLocation, "desktop"}, {QStandardPaths::DocumentsLocation, "doc"},
+        {QStandardPaths::DownloadLocation, "download"}, {QStandardPaths::MusicLocation, "music"},
+        {QStandardPaths::PicturesLocation, "image"}, {QStandardPaths::MoviesLocation, "video"}};
+    const QString home = QDir::homePath();
+    for (const auto &[where, glyph] : known) {
+        const QString dir = QStandardPaths::writableLocation(where);
+        if (dir == path && dir != home) return glyph;
+    }
+    return {};
+}
 TrashInfo trashInfo(const QString &trashed) {
     TrashInfo info;
     QFile file(QFileInfo(trashed).dir().filePath("../info/" + QFileInfo(trashed).fileName() + ".trashinfo"));
@@ -83,20 +124,24 @@ Listing scan(const QString &path, bool hidden) {
             "application/x-tar", "application/x-compressed-tar", "application/x-bzip2-compressed-tar",
             "application/x-bzip-compressed-tar", "application/x-xz-compressed-tar", "application/x-zstd-compressed-tar",
             "application/x-lzip-compressed-tar", "application/gzip", "application/x-xz", "application/x-bzip2",
-            "application/x-bzip", "application/zstd", "application/x-zstd", "application/x-cd-image",
+            "application/x-bzip", "application/zstd", "application/x-zstd", "application/x-cd-image", "application/vnd.efi.iso",
             "application/vnd.debian.binary-package", "application/x-cpio", "application/vnd.ms-cab-compressed",
             "application/x-lzma", "application/x-lzip", "application/java-archive"};
         static const QMimeDatabase mimes;
         const bool archive = file.isFile() && !appimage
                              && archiveTypes.contains(mimes.mimeTypeForFile(file, QMimeDatabase::MatchExtension).name());
         const TrashInfo info = infos.value(file.fileName());
+        const QString kind = file.isDir() ? QString() : appimage ? QStringLiteral("app")
+                             : kindOf(mimes.mimeTypeForFile(file, QMimeDatabase::MatchExtension));
         const QString name = trash && !info.origin.isEmpty() ? QFileInfo(info.origin).fileName() : file.fileName();
         out.entries.append(QVariantMap{{"name", name}, {"target", file.absoluteFilePath()},
                                        {"hidden", file.fileName().startsWith('.')},
                                        {"origin", trash ? QFileInfo(info.origin).absolutePath() : QString()},
                                        {"preview", preview ? QUrl::fromLocalFile(file.absoluteFilePath()) : QUrl()},
                                        {"size", file.isDir() ? QString("Dossier") : QLocale(QLocale::French).formattedDataSize(file.size())},
-                                       {"folder", file.isDir()}, {"appimage", appimage}, {"archive", archive}});
+                                       {"folder", file.isDir()}, {"appimage", appimage}, {"archive", archive},
+                                       {"kind", kind}, {"extension", file.isDir() ? QString() : appimage ? QStringLiteral("app") : file.suffix()},
+                                       {"place", file.isDir() ? placeOf(file.absoluteFilePath()) : QString()}});
     }
     const QStorageInfo volume(path);
     const auto bytes = volume.bytesAvailable();

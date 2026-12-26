@@ -750,11 +750,26 @@ Rectangle {
                             GradientStop { position: 1; color: "#5f9ccc" }  // fixe : dessin du dossier
                         }
                         Rectangle { y: 1; width: parent.width; height: 1; color: "#66ffffff" }  // fixe : dessin du dossier
+                        // Dossier personnel connu : son pictogramme sur la face avant.
+                        S.Glyph {
+                            visible: !!modelData.place && root.iconSize >= 28
+                            anchors.centerIn: parent; anchors.verticalCenterOffset: parent.height * .04
+                            width: parent.width * .42; height: width
+                            kind: modelData.place || ""; ink: "#2f5f8a"  // fixe : pictogramme sur le dossier
+                        }
                     }
+                }
+                // Fichier sans aperçu : icône de sa famille (vidéo, archive, ISO, présentation…).
+                FileIcon {
+                    visible: !modelData.folder && !modelData.preview.toString()
+                    opacity: modelData.hidden ? .5 : 1
+                    width: root.iconSize; height: width
+                    y: root.listMode ? 7 : 9; x: root.listMode ? 9 : (parent.width-width)/2
+                    kind: modelData.kind || "file"; extension: root.listMode ? "" : (modelData.extension || "")
                 }
                 Image {
                     id: thumb
-                    visible: !modelData.folder
+                    visible: !modelData.folder && !!modelData.preview.toString()
                     opacity: modelData.hidden ? .5 : 1
                     width: root.iconSize; height: width
                     fillMode: Image.PreserveAspectFit
