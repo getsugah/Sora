@@ -8,7 +8,7 @@ t=$(mktemp -d); trap 'rm -rf "$t"' EXIT; mkdir "$t/lot"
 curl -fsS "$DEPOT_URL/dists/trixie/main/binary-amd64/Packages" -o "$t/avant" 2>/dev/null || : > "$t/avant"
 for deb; do
 	n=$(dpkg-deb -f "$deb" Package) v=$(dpkg-deb -f "$deb" Version) a=$(dpkg-deb -f "$deb" Architecture)
-	case $n in sora-*|shinka|shinka-cli|shinka-engine|shinka-server|musubi|grub-btrfs|kura|g933ctl|gameshift|coolerdisplay|rkclock|tomo|takumi) ;; *) echo "$n : paquet non prévu dans ce dépôt" >&2; exit 1 ;; esac
+	case $n in sora-*|shinka|shinka-cli|shinka-engine|shinka-server|musubi|grub-btrfs|kura|g933ctl|gameshift|coolerdisplay|rkclock|tomo|takumi|takumi-orca) ;; *) echo "$n : paquet non prévu dans ce dépôt" >&2; exit 1 ;; esac
 	while read -r old; do
 		dpkg --compare-versions "$v" gt "$old" || { echo "$n $v : le dépôt contient déjà $old" >&2; exit 1; }
 	done < <(awk -v n="$n" '/^Package:/{p=$2} /^Version:/&&p==n{print $2}' "$t/avant")
