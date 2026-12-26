@@ -1635,3 +1635,7 @@ Confirmé sur le PC par Getsugah (« carrément top, nickel ») : affichage comp
 - Limites : rien de vérifié sur le PC de Getsugah ; interface Kura reportée (dépôt squelette, travail verrouillé ailleurs) ; N1 non activé ; phase 15 à valider.
 
 - Retour de Getsugah (26 déc.) : tomo 0.11.0 installé sur le PC, page « Projets et tâches » correcte.
+
+## 26 décembre 2026 — Tomo 0.11.1 (politique modifiable depuis la fenêtre)
+- Demande de Getsugah : rendre la déclaration de Shinka claire. ../Tomo fd46893 : « Modifier » et « Déclarer un moteur » ouvrent ~/.config/tomo/policy.toml dans l'éditeur (copie de l'exemple si absente) ; erreur sur une ligne, rechargement, redémarrage proposé si capteurs ou sources changent. Le service ne l'écrit toujours pas.
+- Vérifié sur Kaji avec un service d'essai et des captures ; ouverture réelle de l'éditeur non vérifiée (pas de session graphique). tomo 0.11.1-1 publié et relu (646b2c40…).
