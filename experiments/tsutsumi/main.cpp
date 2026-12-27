@@ -1,6 +1,7 @@
 // tsutsumi [ARCHIVE]                      parcourir une archive (rien : choisir une archive)
 // tsutsumi --extract-here ARCHIVE         extraire à côté (un dossier racine, sinon un dossier au nom de l'archive)
 // tsutsumi --extract-folder ARCHIVE       extraire dans un dossier au nom de l'archive
+// tsutsumi --extract-to ARCHIVE           choisir le dossier (sélecteur du portail), puis extraire
 // tsutsumi --compress FICHIER…            créer une archive à côté des fichiers
 // Les deux derniers modes (menu de Hako) n'affichent une fenêtre qu'au-delà d'un court délai,
 // ou pour demander un mot de passe ou signaler une erreur.
@@ -9,6 +10,7 @@
 #include <QGuiApplication>
 #include <QQmlContext>
 #include <QQmlEngine>
+#include <QQuickItem>
 #include <QQuickView>
 #include <QTimer>
 
@@ -18,11 +20,12 @@ int main(int argc, char **argv) {
     app.setDesktopFileName("org.sora.Tsutsumi");
 
     QString mode = "browse";
-    bool intoFolder = false;
+    bool intoFolder = false, chooseFolder = false;
     QStringList paths;
     for (const QString &arg : app.arguments().mid(1)) {
         if (arg == "--extract-here") { mode = "here"; continue; }
         if (arg == "--extract-folder") { mode = "here"; intoFolder = true; continue; }
+        if (arg == "--extract-to") { mode = "here"; chooseFolder = true; continue; }
         if (arg == "--compress") { mode = "compress"; continue; }
         if (arg.startsWith('-')) continue;
         const QUrl url(arg);
@@ -37,6 +40,8 @@ int main(int argc, char **argv) {
     if (ui.isEmpty()) ui = QFileInfo::exists(app.applicationDirPath() + "/ui/Sora/UI/qmldir") ? app.applicationDirPath() + "/ui"
                                                                                             : QStringLiteral(SORA_UI_DIR);
     view.engine()->addImportPath(ui);
+    // Qt.quit() (Annuler, Fermer) : QQuickView ne relie pas le signal du moteur à l'application.
+    QObject::connect(view.engine(), &QQmlEngine::quit, &app, &QCoreApplication::quit, Qt::QueuedConnection);
     SoraTheme theme;
     attachSoraTheme(view.engine(), &theme);
     view.rootContext()->setContextProperty("tsutsumi", &tsutsumi);
@@ -63,11 +68,13 @@ int main(int argc, char **argv) {
         });
         QTimer::singleShot(400, &app, [&] { if (tsutsumi.property("busy").toBool()) reveal(); });
         tsutsumi.open(paths.first());   // titre et liste (mot de passe demandé si besoin)
-        QObject::connect(&tsutsumi, &Tsutsumi::opened, &app, [&, intoFolder] {
+        QObject::connect(&tsutsumi, &Tsutsumi::opened, &app, [&, intoFolder, chooseFolder] {
             static bool started = false;
             if (started || tsutsumi.property("busy").toBool() || !tsutsumi.property("summary").toString().size()) return;
             started = true;
-            tsutsumi.extractHere(intoFolder);
+            // Choix du dossier : dialogue de Tsutsumi.qml, qui lance extractTo ou quitte.
+            if (chooseFolder) QMetaObject::invokeMethod(view.rootObject(), "chooseDestination");
+            else tsutsumi.extractHere(intoFolder);
         });
         if (qEnvironmentVariableIsSet("TSUTSUMI_CAPTURE")) reveal();
     } else {

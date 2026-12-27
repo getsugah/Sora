@@ -340,7 +340,8 @@ void Hako::archive(QString action, QStringList targets) {
     QString program = QCoreApplication::applicationDirPath() + "/tsutsumi";
     if (!QFileInfo(program).isExecutable()) program = QStandardPaths::findExecutable("tsutsumi");
     if (program.isEmpty() || targets.isEmpty()) return emit failed("Tsutsumi (archives) n'est pas installé.");
-    const QString flag = action == "extract-folder" ? "--extract-folder" : action == "compress" ? "--compress" : "--extract-here";
+    const QString flag = action == "extract-folder" ? "--extract-folder" : action == "extract-to" ? "--extract-to"
+                       : action == "compress" ? "--compress" : "--extract-here";
     auto env = QProcessEnvironment::systemEnvironment();
     env.remove("QT_WAYLAND_SHELL_INTEGRATION");
     QProcess p;

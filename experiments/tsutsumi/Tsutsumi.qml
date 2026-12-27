@@ -97,6 +97,15 @@ Rectangle {
         nameFilters: ["Archives (*.zip *.7z *.rar *.tar *.tar.gz *.tgz *.tar.bz2 *.tar.xz *.txz *.tar.zst *.iso *.deb *.cab *.cpio *.gz *.xz *.bz2 *.zst)", "Tous les fichiers (*)"]
         onAccepted: tsutsumi.open(selectedFile)
     }
+    // « Extraire vers… » depuis Hako : dossier choisi avant l'extraction ; abandon = rien.
+    function chooseDestination() { destinationDialog.open() }
+    FolderDialog {
+        id: destinationDialog
+        title: "Extraire vers"
+        currentFolder: tsutsumi.archive ? "file://" + tsutsumi.archive.substring(0, tsutsumi.archive.lastIndexOf("/")) : ""
+        onAccepted: tsutsumi.extractTo(selectedFolder)
+        onRejected: Qt.quit()
+    }
     FolderDialog {
         id: folderDialog
         title: "Extraire vers"

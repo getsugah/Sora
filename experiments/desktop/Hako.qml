@@ -344,6 +344,11 @@ Rectangle {
             onTriggered: browser.archive("extract-folder", [root.chosen.target])
         }
         Option {
+            visible: menu.single && !!root.chosen.archive
+            text: "Extraire vers…"; glyph: "document-send-symbolic"
+            onTriggered: browser.archive("extract-to", [root.chosen.target])
+        }
+        Option {
             visible: !menu.empty
             text: "Compresser…"; glyph: "package-x-generic-symbolic"
             onTriggered: browser.archive("compress", root.selected)

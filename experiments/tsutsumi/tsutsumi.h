@@ -127,6 +127,16 @@ public:
         }, [this](const Archive::Result &r) { if (!r.created.isEmpty()) emit done(); });
     }
 
+    // Extraire vers un dossier choisi (Hako, « Extraire vers… ») : rangé comme « Extraire ici ».
+    Q_INVOKABLE void extractTo(QString destination) {
+        if (destination.startsWith("file://")) destination = QUrl(destination).toLocalFile();
+        if (destination.isEmpty()) return;
+        const QString archivePath = archive;
+        start("Extraction", [=, this](const Archive::Control &c) {
+            return Archive::extractHere(archivePath, password, false, c, destination);
+        }, [this](const Archive::Result &r) { if (!r.created.isEmpty()) emit done(); });
+    }
+
     // ── Compresser (depuis Hako) ──────────────────────────────────────────────
     Q_INVOKABLE QString outputName(QString name, QString format) const {
         name = name.trimmed().replace('/', '-');
