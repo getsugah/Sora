@@ -507,7 +507,10 @@ private:
         }
         hints["desktop-entry"] = "org.sora.Capture";
         QDBusInterface n("org.freedesktop.Notifications", "/org/freedesktop/Notifications", "org.freedesktop.Notifications");
-        const QDBusReply<uint> reply = n.call("Notify", "Capture d'écran", uint(0), "", summary, body, actions, hints, -1);
+        // Remplace la notification précédente au lieu d'en empiler une par capture : deux
+        // bulles rapprochées avaient laissé une bulle vide figée chez mako 1.10 (« no buffer
+        // available », 28 décembre).
+        const QDBusReply<uint> reply = n.call("Notify", "Capture d'écran", notification, "", summary, body, actions, hints, -1);
         notification = reply.isValid() ? reply.value() : 0;
     }
 
