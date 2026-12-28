@@ -302,6 +302,7 @@ private:
             "width=360",
             "max-icon-size=40",
             "icon-location=left",
+            "max-history=50",  // historique du centre de contrôle (5 par défaut)
             QString("default-timeout=%1").arg(seconds * 1000),
             "",
             "[urgency=critical]",

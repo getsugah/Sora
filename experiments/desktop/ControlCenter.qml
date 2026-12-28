@@ -3,7 +3,8 @@ import Sora.Controls as C
 import Sora.UI as S
 
 // Centre de contrôle, ouvert depuis l'îlot de droite. Surface transparente sur tout l'écran :
-// un clic hors du panneau le ferme. Pages : principale, Wi-Fi, Bluetooth, Son, Calendrier, Tomo.
+// un clic hors du panneau le ferme. Pages : principale, Wi-Fi, Bluetooth, Son, Calendrier, Tomo,
+// Notifications.
 Item {
     id: root
     readonly property var hw: control.state.hardware || ({})
@@ -38,12 +39,15 @@ Item {
     function focusPage() {
         if (control.page === "") (first.visible ? first.main : wired.main).forceActiveFocus()
         else if (control.page === "calendrier") calendar.forceActiveFocus()
-        else ({wifi: wifiHead, bluetooth: btHead, son: soundHead, tomo: tomoHead})[control.page].focusBack()
+        else ({wifi: wifiHead, bluetooth: btHead, son: soundHead, tomo: tomoHead, notifications: noticeHead})[control.page].focusBack()
     }
 
     function ask(object) { control.request(JSON.stringify(object)) }
+    // Échap : retour à la page principale, sauf pour les pages ouvertes depuis l'îlot
+    // (calendrier par la date, notifications par leur icône), fermées directement.
+    property bool direct: false
     function back() {
-        if (control.page !== "" && control.page !== "calendrier") control.setPage("")
+        if (control.page !== "" && control.page !== "calendrier" && !root.direct) control.setPage("")
         else control.close()
     }
 
@@ -54,7 +58,8 @@ Item {
         function onOpenChanged() {
             root.joining = ""
             if (!control.open) { wasOpen = false; return }
-            if (!wasOpen) appear.restart()
+            if (!wasOpen) { appear.restart(); root.direct = control.page === "notifications" }
+            else if (control.page === "") root.direct = false
             if (control.page === "calendrier") calendar.reset()
             wasOpen = true
             Qt.callLater(root.focusPage)
@@ -332,7 +337,7 @@ Item {
                             onActivated: if (!root.busy) root.ask({key: "radio", wifi: false, value: !root.hw.btOn})
                         }
                         Tile {
-                            glyph: "notifications-disabled"; label: "Ne pas déranger"
+                            glyph: "notifications-disabled"; label: "Ne pas déranger"; more: "notifications"
                             on: root.quiet
                             detail: root.quiet ? "Activé" : "Désactivé"
                             onActivated: root.ask({key: "doNotDisturb", value: !root.quiet})
@@ -643,6 +648,87 @@ Item {
                     Button {
                         width: parent.width; text: "Ouvrir Tomo"; glyph: "tomo"
                         onClicked: root.openTomo()
+                    }
+                }
+
+                // Notifications : ne pas déranger et historique (icône de l'îlot).
+                Column {
+                    width: parent.width; spacing: 8
+                    visible: control.page === "notifications"
+                    PageHead { id: noticeHead; title: "Notifications" }
+                    Item {
+                        width: parent.width; height: 40
+                        Label {
+                            x: 10; anchors.verticalCenter: parent.verticalCenter; width: parent.width - 70
+                            text: "Ne pas déranger"
+                        }
+                        Toggle {
+                            anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
+                            on: root.quiet
+                            Accessible.name: "Ne pas déranger"
+                            onClicked: root.ask({key: "doNotDisturb", value: !root.quiet})
+                        }
+                    }
+                    Note { visible: root.quiet; text: "Seules les notifications urgentes s'affichent." }
+                    Repeater {
+                        model: control.notifications
+                        C.AbstractButton {
+                            id: notice
+                            required property var modelData
+                            readonly property var n: modelData
+                            width: parent.width
+                            height: noticeBody.implicitHeight + 20
+                            enabled: !!n.current
+                            Accessible.name: n.summary
+                            onClicked: control.activateNotification(n.id)
+                            background: Rectangle {
+                                radius: 14
+                                color: notice.hovered && notice.enabled ? S.Theme.hover : S.Theme.control
+                                border.color: notice.visualFocus ? S.Theme.accent : "transparent"
+                            }
+                            contentItem: Item {}
+                            Row {
+                                id: noticeBody
+                                x: 12; y: 10; width: parent.width - 24; spacing: 10
+                                Image {
+                                    visible: !!notice.n.image
+                                    source: notice.n.image || ""
+                                    width: visible ? 40 : 0; height: 40
+                                    sourceSize: Qt.size(80, 80)
+                                    fillMode: Image.PreserveAspectCrop; asynchronous: true
+                                }
+                                Column {
+                                    width: parent.width - (notice.n.image ? 50 : 0); spacing: 3
+                                    Label {
+                                        width: parent.width
+                                        text: (notice.n.app || "") + (notice.n.time ? " · " + notice.n.time : "")
+                                        font.pixelSize: S.Theme.fontSmall; color: S.Theme.textSecondary
+                                    }
+                                    Label { width: parent.width; text: notice.n.summary || ""; font.weight: Font.DemiBold; wrapMode: Text.WordWrap; maximumLineCount: 2 }
+                                    Label {
+                                        visible: !!notice.n.body
+                                        width: parent.width; text: notice.n.body || ""
+                                        font.pixelSize: S.Theme.fontSmall; color: S.Theme.textSecondary
+                                        wrapMode: Text.WordWrap; maximumLineCount: 3
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    Note { visible: !control.notifications.length; text: "Aucune notification." }
+                    Item { width: 1; height: 2 }
+                    Row {
+                        width: parent.width; spacing: 8
+                        Button {
+                            visible: control.notifications.length > 0
+                            width: (parent.width - 8) / 2; text: "Tout effacer"; glyph: "edit-delete"
+                            onClicked: control.clearNotifications()
+                        }
+                        Button {
+                            width: control.notifications.length > 0 ? (parent.width - 8) / 2 : parent.width
+                            text: "Réglages…"; glyph: "preferences-system"
+                            onClicked: { control.close(); sessionSettings.openMusubi("notifications") }
+                        }
                     }
                 }
 

@@ -1449,6 +1449,15 @@ if [[ -n ${mako_pid:-} ]]; then
     capture ne-pas-deranger
     preq '{"key":"doNotDisturb","value":false}' >/dev/null
     ! makoctl mode | grep -qx do-not-disturb
+    # Historique (icône « ne pas déranger » de l'îlot) : notifications passées, même cachées.
+    cc show notifications
+    cc describe | grep -qF '"quiet":false'
+    cc describe | grep -qF 'Sauvegarde terminée'
+    cc describe | grep -qF "Ne doit pas s'afficher"
+    cc clearNotifications
+    cc describe | grep -qF '"notifications":[]'
+    cc close
+    echo "notifications : historique lu puis vidé" >&2
     makoctl dismiss --all
     preq '{"key":"noticeTimeout","value":10}' >/dev/null
     echo "SORA_NOTIFICATIONS_OK" >&2

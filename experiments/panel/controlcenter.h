@@ -1,5 +1,6 @@
 // Centre de contrôle, ouvert depuis l'îlot de droite : Wi-Fi, Bluetooth, ne pas déranger,
-// Zen, volume, luminosité, profil d'énergie et lecture en cours (MPRIS).
+// Zen, volume, luminosité, profil d'énergie et lecture en cours (MPRIS) ; page Notifications
+// (icône « ne pas déranger » de l'îlot) : historique de mako (fr.emersion.Mako).
 // Réseau, Bluetooth, notifications et énergie passent par la même API que Musubi
 // (SessionSettings::Request) : mêmes vérifications, aucune commande arbitraire.
 #pragma once
@@ -11,6 +12,8 @@
 #include <QDBusPendingCall>
 #include <QDBusReply>
 #include <QDBusVariant>
+#include <QDateTime>
+#include <QMap>
 #include <QDir>
 #include <QFile>
 #include <QJsonDocument>
@@ -30,6 +33,11 @@ class ControlCenter : public QObject {
     Q_PROPERTY(QVariantMap media READ media NOTIFY mediaChanged)
     // Rétroéclairage en pour cent, -1 sans écran à rétroéclairage réglable.
     Q_PROPERTY(int brightness READ brightness NOTIFY brightnessChanged)
+    // « Ne pas déranger », connu même centre fermé (icône de la barre du haut).
+    Q_PROPERTY(bool quiet READ quiet NOTIFY quietChanged)
+    // Notifications affichées puis passées (mako), la plus récente d'abord :
+    // id, app, summary, body, time (hh:mm, vide si inconnue), current.
+    Q_PROPERTY(QVariantList notifications READ notifications NOTIFY notificationsChanged)
 public:
     ControlCenter(SessionSettings &s, Devices &d) : settings(s), devices(d) {
         poll.setInterval(6000);
@@ -48,8 +56,14 @@ public:
         bus.connect("org.freedesktop.DBus", "/org/freedesktop/DBus", "org.freedesktop.DBus", "NameOwnerChanged",
                     this, SLOT(nameOwnerChanged(QString,QString,QString)));
         readBrightness();
+        // Heure des notifications : mako ne la garde pas ; le shell note leur fermeture.
+        bus.connect("org.freedesktop.Notifications", "/org/freedesktop/Notifications", "org.freedesktop.Notifications",
+                    "NotificationClosed", this, SLOT(noticeClosed(uint,uint)));
+        quietNow = settings.notificationState().value("doNotDisturb").toBool();
     }
     bool isOpen() const { return shown; }
+    bool quiet() const { return quietNow; }
+    QVariantList notifications() const { return history; }
     QString page() const { return current; }
     QVariantMap state() const { return data; }
     QVariantMap media() const { return playing; }
@@ -78,10 +92,11 @@ public slots:
         if (level != percent) { level = percent; emit brightnessChanged(); }
     }
     void setPage(const QString &value) {
-        static const QStringList pages{"", "wifi", "bluetooth", "son", "calendrier", "tomo"};
+        static const QStringList pages{"", "wifi", "bluetooth", "son", "calendrier", "tomo", "notifications"};
         if (!pages.contains(value) || value == current) return;
         current = value;
         if (value == "wifi") scan();
+        if (value == "notifications") readNotifications();
         emit openChanged();
     }
     void toggle() { shown ? close() : show({}); }
@@ -110,18 +125,40 @@ public slots:
         QDBusConnection::sessionBus().asyncCall(QDBusMessage::createMethodCall(
             playing["player"].toString(), "/org/mpris/MediaPlayer2", "org.mpris.MediaPlayer2.Player", what));
     }
+    // Historique vidé : les notifications affichées sont fermées, les passées masquées.
+    void clearNotifications() {
+        for (const auto &n : std::as_const(history)) clearedUpTo = std::max(clearedUpTo, n.toMap().value("id").toUInt());
+        QDBusConnection::sessionBus().asyncCall(makoCall("DismissNotifications", {QVariantMap{{"all", true}}}));
+        history.clear();
+        emit notificationsChanged();
+    }
+    // Clic sur une notification encore affichée : son action par défaut.
+    void activateNotification(uint id) {
+        QDBusConnection::sessionBus().asyncCall(makoCall("InvokeAction", {id, QStringLiteral("default")}));
+    }
     // Essais : état affiché, en JSON.
     QString describe() const {
         const auto &hw = data.value("hardware").toMap();
         QVariantMap map{{"open", shown}, {"page", current}, {"media", playing}, {"brightness", level},
                         {"doNotDisturb", data.value("notifications").toMap().value("doNotDisturb")},
                         {"hardware", hw}, {"busy", data.value("busy")},
-                        {"profile", data.value("power").toMap().value("profile")}};
+                        {"profile", data.value("power").toMap().value("profile")}, {"quiet", quietNow}};
+        QStringList notices;
+        for (const auto &n : history) notices << n.toMap().value("summary").toString();
+        map["notifications"] = notices;
         return QString::fromUtf8(QJsonDocument::fromVariant(map).toJson(QJsonDocument::Compact));
     }
 
 private slots:
     void mediaPoke() { if (shown) mediaDelay.start(); }
+    void noticeClosed(uint id, uint) {
+        // mako relancé : numérotation repartie de 1.
+        if (id < lastClosed && lastClosed - id > 1000) { seen.clear(); clearedUpTo = 0; }
+        lastClosed = id;
+        if (!seen.contains(id)) seen.insert(id, QDateTime::currentDateTime());
+        if (seen.size() > 200) seen.erase(seen.begin());
+        if (shown && current == "notifications") readNotifications();
+    }
     void nameOwnerChanged(const QString &name, const QString &, const QString &) {
         if (shown && name.startsWith("org.mpris.MediaPlayer2.")) mediaDelay.start();
     }
@@ -131,11 +168,57 @@ signals:
     void stateChanged();
     void mediaChanged();
     void brightnessChanged();
+    void quietChanged();
+    void notificationsChanged();
 
 private:
     void apply(const QString &json) {
         data = QJsonDocument::fromJson(json.toUtf8()).toVariant().toMap();
         emit stateChanged();
+        const QVariant q = data.value("notifications").toMap().value("doNotDisturb");
+        if (q.isValid() && q.toBool() != quietNow) { quietNow = q.toBool(); emit quietChanged(); }
+    }
+    static QDBusMessage makoCall(const QString &method, const QVariantList &args = {}) {
+        auto m = QDBusMessage::createMethodCall("org.freedesktop.Notifications", "/fr/emersion/Mako", "fr.emersion.Mako", method);
+        m.setArguments(args);
+        return m;
+    }
+    QVariantList makoList(const QString &method, bool currentOnes) {
+        const QDBusMessage reply = QDBusConnection::sessionBus().call(makoCall(method), QDBus::Block, 800);
+        QVariantList out;
+        if (reply.type() != QDBusMessage::ReplyMessage || reply.arguments().isEmpty()) return out;
+        const auto arg = reply.arguments().first().value<QDBusArgument>();
+        arg.beginArray();
+        while (!arg.atEnd()) {
+            QVariantMap raw;
+            arg >> raw;
+            auto text = [&](const char *key) {
+                QVariant v = raw.value(key);
+                if (v.canConvert<QDBusVariant>()) v = v.value<QDBusVariant>().variant();
+                return v.toString();
+            };
+            QVariant idv = raw.value("id");
+            if (idv.canConvert<QDBusVariant>()) idv = idv.value<QDBusVariant>().variant();
+            const uint id = idv.toUInt();
+            if (id <= clearedUpTo) continue;
+            if (currentOnes && !seen.contains(id)) seen.insert(id, QDateTime::currentDateTime());
+            const QString icon = text("app-icon");
+            out << QVariantMap{{"id", id}, {"app", text("app-name")}, {"summary", text("summary")},
+                               {"body", text("body")}, {"current", currentOnes},
+                               {"image", icon.startsWith("file://") ? icon : QString()},
+                               {"time", seen.contains(id) ? seen[id].toString("hh:mm") : QString()}};
+        }
+        arg.endArray();
+        return out;
+    }
+    void readNotifications() {
+        QVariantList all = makoList("ListNotifications", true) + makoList("ListHistory", false);
+        std::sort(all.begin(), all.end(), [](const QVariant &a, const QVariant &b) {
+            return a.toMap().value("id").toUInt() > b.toMap().value("id").toUInt();
+        });
+        if (all == history) return;
+        history = all;
+        emit notificationsChanged();
     }
     void readState() { apply(settings.Request(R"({"key":"read"})")); }
     // Recherche des réseaux à l'ouverture de la page Wi-Fi, après la lecture en cours.
@@ -197,6 +280,10 @@ private:
     SessionSettings &settings;
     Devices &devices;
     QVariantMap data, playing;
+    QVariantList history;
+    QMap<uint, QDateTime> seen;
+    uint clearedUpTo = 0, lastClosed = 0;
+    bool quietNow = false;
     QString current;
     bool shown = false, scanPending = false;
     QTimer poll, mediaDelay;

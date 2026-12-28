@@ -121,9 +121,11 @@ Item {
             background: Rectangle { radius: 9; color: key.hovered || key.visualFocus ? S.Theme.hover : "transparent" }
             property bool controls: false
             property bool zen: false
+            property string page: ""   // page du centre de contrôle ouverte directement
             onClicked: {
                 apps.close()
                 if (zen) desktop.toggleZen()
+                else if (page) control.open && control.page === page ? control.close() : control.show(page)
                 else if (controls) control.toggle()
                 else desktop.toggleSession()
             }
@@ -243,6 +245,13 @@ Item {
                 controls: true
                 description: quickStatus.sound + " · Molette pour le volume, clic pour le centre de contrôle"
                 WheelHandler { onWheel: event => quickStatus.adjust(event.angleDelta.y > 0 ? 1 : -1) }
+            }
+            // Ne pas déranger : blanche quand actif, grisée sinon ; clic pour l'historique.
+            Key {
+                glyph: "notifications-disabled-symbolic"
+                page: "notifications"
+                icon.color: control.quiet ? S.Theme.text : S.Theme.textDisabled
+                description: (control.quiet ? "Ne pas déranger activé" : "Notifications") + " · Historique"
             }
             Text {
                 visible: quickStatus.battery.length > 0

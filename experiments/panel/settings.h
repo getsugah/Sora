@@ -70,6 +70,9 @@ class SessionSettings : public QObject {
     Keyboard keys;
     Clock clock;
     Notices notices{shared.dark()};
+public:
+    QVariantMap notificationState() const { return notices.state(); }
+private:
     // Applications KDE : le kdeglobals de la session (/usr/lib/sora/xdg) est Sora sombre.
     // En clair, ~/.config/kdeglobals reçoit les couleurs de SoraClair ; en sombre, elles en
     // sont retirées. Rien n'est touché si l'utilisateur a choisi un autre schéma.
