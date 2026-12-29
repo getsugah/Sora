@@ -26,9 +26,11 @@ Hako : sidebar favoris/périphériques/réseau, dossiers bleus, grille/liste, on
 
 Tegami : trois panneaux, comptes multiples, boîte unifiée, recherche locale, pièces jointes. HTML isolé, JavaScript désactivé, images distantes bloquées par défaut ; moteur de rendu à évaluer (Qt WebEngine est une possibilité, pas une obligation). Aucun navigateur ou suite bureautique maison. Pas de gestionnaire autonome de notes, polices ou mots de passe prévu ; Secret Service reste une infrastructure utile.
 
-## Hako — volet Propriétés à reprendre ultérieurement
+## Hako — volet Propriétés
 
-Le volet actuel est jugé trop succinct. Appliquer les principes de prise en main de design/DESIGN_SYSTEM.md. Pistes à valider lors de la reprise du volet.
+Repris le 29 décembre 2026 (type en clair, taille ou contenu, dimensions, emplacement copiable, application qui ouvre, dates, accès en clair, détails techniques repliés). Principes d'origine ci-dessous.
+
+Le volet d'origine était jugé trop succinct. Appliquer les principes de prise en main de design/DESIGN_SYSTEM.md. Pistes à valider lors de la reprise du volet.
 
 - Afficher le type en langage courant, la taille, l’emplacement copiable, les dates disponibles et l’application qui ouvre le fichier.
 - Adapter les informations au contenu, par exemple les dimensions d’une image ou le nombre d’éléments d’un dossier.

@@ -7,6 +7,7 @@ import Sora.UI as S
 // codes Unix et type MIME dans « Détails techniques » (docs/APPLICATIONS.md).
 C.Popup {
     id: popup
+    property var browser: null   // panneau de Hako (objet Hako)
     property var info: ({})
     property var item: null          // élément de la liste (icône, vignette)
     property bool preview: false
@@ -134,6 +135,11 @@ C.Popup {
                 }
                 Fact { label: "Lien vers"; value: popup.info.link || "" }
                 Fact { label: "S'ouvre avec"; value: popup.info.opener || "" }
+                Fact {
+                    readonly property var rule: popup.item && popup.item.folder && browser.automation ? browser.automationFor(popup.target) : ({})
+                    readonly property var known: rule.action ? browser.automationActions().find(a => a.id === rule.action) : null
+                    label: "Action automatique"; value: known ? known.label : ""
+                }
                 Text {
                     visible: copied.running; x: 150
                     text: "Chemin copié"; color: S.Theme.accent

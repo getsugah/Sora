@@ -255,3 +255,7 @@ Décision : le shell (power.h) fournit `org.kde.Solid.PowerManagement.PolicyAgen
 ## 29 décembre 2026 — Zen vidéo annulé ; suppression définitive hors corbeille
 
 Getsugah annule les scènes vidéo du mode Zen (docs/EVOLUTIONS.md §2) : le Zen garde sa scène dessinée. Dans Hako, Maj+Suppr et l'entrée « Supprimer définitivement » du menu suppriment sans passer par la corbeille, après la même confirmation que dans la corbeille (« Cette action est irréversible »). Un lien est retiré sans toucher à sa cible.
+
+## 29 décembre 2026 — Karakuri (dossiers automatisés)
+
+Demande de Getsugah. Réglage dans Hako (« Action automatique… »), exécution dans le shell pour fonctionner Hako fermé, sans démon supplémentaire. Une action par dossier, originaux gardés par défaut, seuls les fichiers arrivés ensuite traités. Détails et limites dans docs/KARAKURI.md. Enchaînements et scripts personnalisés écartés de la version 1.

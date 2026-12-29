@@ -37,6 +37,10 @@ class Hako : public QObject {
     // Corbeille (freedesktop, ~/.local/share/Trash) : dossier affiché et état.
     Q_PROPERTY(QString trashPath READ trashPath CONSTANT)
     Q_PROPERTY(bool inTrash READ inTrash NOTIFY changed)
+    // Dossiers automatisés (Karakuri, dans le shell Sora) : dossiers ayant une règle ;
+    // automation faux hors de Sora (entrées masquées).
+    Q_PROPERTY(QStringList automated READ automated NOTIFY automationChanged)
+    Q_PROPERTY(bool automation MEMBER automationReady NOTIFY automationChanged)
 public:
     explicit Hako(QObject *parent = nullptr);
     ~Hako() override;
@@ -74,6 +78,13 @@ public:
     // Archives (Tsutsumi) : extract-here, extract-folder, extract-to (dossier choisi), compress.
     Q_INVOKABLE void archive(QString action, QStringList targets);
     Q_INVOKABLE void ejectVolume(QString id);
+    // Karakuri : actions proposées, règle d'un dossier (vide sans règle), enregistrement
+    // (erreur affichable, vide si enregistrée), retrait.
+    Q_INVOKABLE QVariantList automationActions() const;
+    Q_INVOKABLE QVariantMap automationFor(QString folder) const;
+    Q_INVOKABLE QString setAutomation(QVariantMap rule);
+    Q_INVOKABLE void removeAutomation(QString folder);
+    QStringList automated() const;
     // Corbeille : restore, erase (suppression définitive), empty, seulement dans la corbeille ;
     // ailleurs : delete (Maj+Suppr, suppression définitive sans passer par la corbeille).
     Q_INVOKABLE void trashAction(QString action, QStringList targets);
@@ -85,9 +96,13 @@ signals:
     void failed(QString reason);
     void notice(QString text);
     void confirmRun(QString target);
+    void automationChanged();
 private:
     void load(QString target, int index);
     void updatePlaces();
+    void refreshAutomation();
+    QVariantList automationRules;
+    bool automationReady = false;
     QString path, message, space;
     double usage = -1;
     QVariantList items, places;

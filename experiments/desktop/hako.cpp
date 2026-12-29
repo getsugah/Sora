@@ -2,6 +2,10 @@
 #include <QDBusConnection>
 #include <QDBusPendingReply>
 #include <QDBusMessage>
+#include <QDBusPendingCallWatcher>
+#include <QDBusReply>
+#include <QJsonDocument>
+#include <QJsonObject>
 #include <QSettings>
 #include <QMimeDatabase>
 #include <QDateTime>
@@ -234,6 +238,7 @@ void Hako::load(QString target, int index) {
         job->deleteLater();
         busy = false;
         message = result.error;
+        refreshAutomation();
         if (message.isEmpty()) {
             if (index >= 0) position = index;
             else if (target != path) {
@@ -727,6 +732,50 @@ void Hako::inspect(QString target, bool preview) {
         job->deleteLater();
     });
     job->setFuture(QtConcurrent::run(describe, target, preview));
+}
+
+// ----- Karakuri (dossiers automatisés, objet /Karakuri du shell) -----
+static QDBusMessage karakuri(const QString &method, const QVariantList &args = {}) {
+    auto call = QDBusMessage::createMethodCall("org.sora.Probe", "/Karakuri", "org.sora.Karakuri", method);
+    call.setArguments(args);
+    return call;
+}
+void Hako::refreshAutomation() {
+    auto *job = new QDBusPendingCallWatcher(QDBusConnection::sessionBus().asyncCall(karakuri("Rules"), 2000), this);
+    connect(job, &QDBusPendingCallWatcher::finished, this, [this, job] {
+        QDBusPendingReply<QString> reply = *job;
+        job->deleteLater();
+        const bool ready = !reply.isError();
+        const auto rules = ready ? QJsonDocument::fromJson(reply.value().toUtf8()).toVariant().toList() : QVariantList{};
+        if (ready == automationReady && rules == automationRules) return;
+        automationReady = ready;
+        automationRules = rules;
+        emit automationChanged();
+    });
+}
+QStringList Hako::automated() const {
+    QStringList out;
+    for (const auto &r : automationRules) out << r.toMap().value("folder").toString();
+    return out;
+}
+QVariantList Hako::automationActions() const {
+    const QDBusReply<QString> reply = QDBusConnection::sessionBus().call(karakuri("Actions"), QDBus::Block, 2000);
+    return reply.isValid() ? QJsonDocument::fromJson(reply.value().toUtf8()).toVariant().toList() : QVariantList{};
+}
+QVariantMap Hako::automationFor(QString folder) const {
+    for (const auto &r : automationRules) if (r.toMap().value("folder") == QDir::cleanPath(folder)) return r.toMap();
+    return {};
+}
+QString Hako::setAutomation(QVariantMap rule) {
+    const QString json = QString::fromUtf8(QJsonDocument(QJsonObject::fromVariantMap(rule)).toJson(QJsonDocument::Compact));
+    const QDBusReply<QString> reply = QDBusConnection::sessionBus().call(karakuri("SetRule", {json}), QDBus::Block, 3000);
+    refreshAutomation();
+    if (!reply.isValid()) return "Le bureau Sora ne répond pas.";
+    return reply.value();
+}
+void Hako::removeAutomation(QString folder) {
+    QDBusConnection::sessionBus().call(karakuri("RemoveRule", {folder}), QDBus::Block, 3000);
+    refreshAutomation();
 }
 
 void Hako::copyText(QString text) {

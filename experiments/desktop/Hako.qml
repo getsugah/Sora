@@ -20,7 +20,7 @@ Rectangle {
     property alias query: search.text
     readonly property var entries: query.length ? browser.items.filter(item =>
         item.name.toLocaleLowerCase().includes(query.toLocaleLowerCase())) : browser.items
-    readonly property bool modalOpen: dialog.visible || menu.visible || trashMenu.visible || more.visible || details.visible || transfer.visible
+    readonly property bool modalOpen: dialog.visible || menu.visible || trashMenu.visible || more.visible || details.visible || transfer.visible || automation.visible
     readonly property bool inTrash: browser.inTrash
     readonly property string title: inTrash ? "Corbeille" : browser.path === browser.home ? "Accueil" : browser.path.split("/").pop() || "/"
     property string lastPath: ""
@@ -106,7 +106,9 @@ Rectangle {
         details.open()
         browser.inspect(chosen.target, preview)
     }
-    HakoDetails { id: details; places: root.placeName }
+    HakoDetails { id: details; browser: root.browser; places: root.placeName }
+    HakoAutomation { id: automation; browser: root.browser; places: root.placeName }
+    function automate(folder) { automation.openFor(folder, placeName(folder)) }
     Shortcut {
         enabled: details.visible || (root.available && !!root.chosen)
         sequence: "Space"
@@ -369,6 +371,13 @@ Rectangle {
             onTriggered: browser.openTerminal(folder)
         }
         Option { visible: menu.single; text: "Renommer"; keyHint: "F2"; glyph: "document-edit-symbolic"; onTriggered: root.run("rename") }
+        Option {
+            readonly property string folder: root.chosen && root.chosen.folder ? root.chosen.target : browser.path
+            visible: browser.automation && (menu.empty || (menu.single && !!root.chosen.folder))
+            text: browser.automated.includes(folder) ? "Action automatique (active)…" : "Action automatique…"
+            glyph: "preferences-system-symbolic"
+            onTriggered: root.automate(folder)
+        }
         Rule { visible: !menu.empty }
         Option { visible: menu.single; text: "Propriétés"; keyHint: "Alt+Entrée"; glyph: "document-properties-symbolic"; onTriggered: root.inspect(false) }
         Option { visible: !menu.empty; text: "Mettre à la corbeille"; keyHint: "Suppr"; caution: true; glyph: "user-trash-symbolic"; onTriggered: root.run("trash") }
@@ -392,6 +401,11 @@ Rectangle {
         Rule {}
         Option { text: root.favorites.includes(browser.path) ? "Retirer des favoris" : "Ajouter aux favoris"; keyHint: "Ctrl+D"; glyph: "bookmark-new-symbolic"; onTriggered: root.bookmark(browser.path) }
         Option { text: "Modifier l’adresse"; keyHint: "Ctrl+L"; glyph: "document-edit-symbolic"; onTriggered: root.edit() }
+        Option {
+            visible: browser.automation && !root.inTrash
+            text: browser.automated.includes(browser.path) ? "Action automatique (active)…" : "Action automatique…"
+            glyph: "preferences-system-symbolic"; onTriggered: root.automate(browser.path)
+        }
         Option { text: "Actualiser"; keyHint: "F5"; glyph: "view-refresh-symbolic"; onTriggered: browser.refresh() }
         Rule {}
         Option { text: "Afficher les fichiers cachés"; keyHint: browser.showHidden ? "✓" : "Ctrl+H"; glyph: "view-reveal-symbolic"; onTriggered: browser.showHidden = !browser.showHidden }
@@ -841,6 +855,15 @@ Rectangle {
                         }
                         Rectangle { y: 1; width: parent.width; height: 1; color: "#66ffffff" }  // fixe : dessin du dossier
                         // Dossier personnel connu : son pictogramme sur la face avant.
+                        // Dossier automatisé (Karakuri) : pastille en bas à droite.
+                        Rectangle {
+                            visible: browser.automated.includes(modelData.target)
+                            width: Math.max(13, parent.width * .4); height: width; radius: width / 2
+                            anchors.right: parent.right; anchors.bottom: parent.bottom
+                            anchors.rightMargin: -width * .18; anchors.bottomMargin: -width * .18
+                            color: S.Theme.window; border.color: S.Theme.line
+                            S.Glyph { anchors.centerIn: parent; width: parent.width * .6; height: width; kind: "tool"; ink: S.Theme.text }
+                        }
                         S.Glyph {
                             visible: !!modelData.place && root.iconSize >= 28
                             anchors.centerIn: parent; anchors.verticalCenterOffset: parent.height * .04
