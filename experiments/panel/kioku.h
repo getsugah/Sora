@@ -257,12 +257,14 @@ const screens = workspace.screens.map(o => {
 const order = workspace.stackingOrder;
 const waiting = new Set();
 for (const w of order) if (w.modal && w.transientFor) waiting.add(w.transientFor.internalId.toString());
+// Hako, Kagami et Fude se présentent sous leur nom d'essai : fiche .desktop réelle.
+const alias = {"sora-sample-0": "org.sora.Hako", "sora-sample-1": "org.sora.Kagami", "sora-sample-2": "org.sora.Fude"};
 const windows = [];
 order.forEach((w, i) => {
     if (!w.normalWindow || w.skipTaskbar || w.dialog || w.transient || w.resourceClass === "sora-probe") return;
     if (!w.onAllDesktops && !w.desktops.some(d => d.id === desk.id)) return;
     const g = w.frameGeometry, id = w.internalId.toString();
-    windows.push({id: id, app: w.desktopFileName || w.resourceClass, screen: w.output ? w.output.name : "",
+    windows.push({id: id, app: alias[w.desktopFileName || w.resourceClass] || w.desktopFileName || w.resourceClass, screen: w.output ? w.output.name : "",
                   x: g.x, y: g.y, w: g.width, h: g.height, order: i, minimized: w.minimized,
                   maximized: w.maximizeMode === 3, fullscreen: w.fullScreen, keepAbove: w.keepAbove,
                   modal: waiting.has(id)});
