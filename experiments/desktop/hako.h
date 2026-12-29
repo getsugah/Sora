@@ -80,7 +80,12 @@ public:
     Q_INVOKABLE void ejectVolume(QString id);
     // Karakuri : actions proposées, règle d'un dossier (vide sans règle), enregistrement
     // (erreur affichable, vide si enregistrée), retrait.
-    Q_INVOKABLE QVariantList automationActions() const;
+    // {categories, actions, hq} (voir KarakuriFolders::Actions).
+    Q_INVOKABLE QVariantMap automationActions() const;
+    // Traitement en cours {folder, file, action, queue}, vide sinon ; arrêt ; exemple de nom.
+    Q_INVOKABLE QVariantMap automationStatus() const;
+    Q_INVOKABLE void automationCancel();
+    Q_INVOKABLE QString automationExample(QVariantMap rule) const;
     Q_INVOKABLE QVariantMap automationFor(QString folder) const;
     Q_INVOKABLE QString setAutomation(QVariantMap rule);
     Q_INVOKABLE void removeAutomation(QString folder);

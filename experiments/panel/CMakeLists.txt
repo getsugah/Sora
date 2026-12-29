@@ -82,6 +82,10 @@ target_link_libraries(kioku-host PRIVATE Qt6::Core Qt6::DBus)
 add_executable(karakuri-test karakuri-test.cpp karakuricore.h)
 target_link_libraries(karakuri-test PRIVATE Qt6::Core Qt6::Test)
 add_test(NAME karakuri COMMAND karakuri-test)
+# Travaux internes de Karakuri dans un processus à part (archives, carte Vulkan) ; sans Qt.
+pkg_check_modules(LIBARCHIVE REQUIRED IMPORTED_TARGET libarchive)
+add_executable(sora-karakuri-task ../karakuri/karakuri-task.cpp)
+target_link_libraries(sora-karakuri-task PRIVATE PkgConfig::LIBARCHIVE ${CMAKE_DL_LIBS})
 add_executable(karakuri-host ../karakuri/karakuri-host.cpp karakuri.cpp karakuri.h karakuricore.h)
 target_link_libraries(karakuri-host PRIVATE Qt6::Gui Qt6::DBus Qt6::Concurrent PkgConfig::GIO)
 # Écran de connexion graphique (greetd + cage).

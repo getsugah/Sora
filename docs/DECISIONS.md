@@ -259,3 +259,7 @@ Getsugah annule les scènes vidéo du mode Zen (docs/EVOLUTIONS.md §2) : le Zen
 ## 29 décembre 2026 — Karakuri (dossiers automatisés)
 
 Demande de Getsugah. Réglage dans Hako (« Action automatique… »), exécution dans le shell pour fonctionner Hako fermé, sans démon supplémentaire. Une action par dossier, originaux gardés par défaut, seuls les fichiers arrivés ensuite traités. Détails et limites dans docs/KARAKURI.md. Enchaînements et scripts personnalisés écartés de la version 1.
+
+## 29 décembre 2026 — Karakuri, évolution complète
+
+Demande de Getsugah. Karakuri reste dans le shell, mais chaque traitement passe par un processus à part : outils de Debian (FFmpeg, libvips, exiftool, ocrmypdf, LibreOffice sans interface, b3sum) ou `sora-karakuri-task` (libarchive, détection Vulkan). Ces processus sont isolés (mémoire limitée, sans réseau, priorité basse). Agrandissement haute qualité par Real-ESRGAN ncnn Vulkan (paquet `sora-upscale`, binaire officiel, licences MIT et BSD-3), sans Electron, ROCm, CUDA ni LLM, et sans repli silencieux. Les dépendances OCR et LibreOffice sont intégrées à `sora-session` (poids accepté), en variantes `-nogui` quand LibreOffice n'est pas déjà installé. Fichier des règles en version 2, la version 1 restant relue. Détails dans docs/KARAKURI.md.

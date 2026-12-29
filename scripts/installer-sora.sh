@@ -5,7 +5,7 @@
 #
 # Usage (en root) :
 #   installer-sora.sh [--utilisateur NOM] [--nvidia] [--verifier] DOSSIER
-#   DOSSIER contient musubi_*.deb, grub-btrfs_*.deb et sora-session.deb (copiés par scp par exemple).
+#   DOSSIER contient musubi_*.deb, grub-btrfs_*.deb, sora-upscale_*.deb et sora-session.deb (copiés par scp par exemple).
 #   --utilisateur : compte qui ouvrira Sora (par défaut : le compte créé à l'installation).
 #   --nvidia      : pilote propriétaire NVIDIA (sinon nouveau, libre, est utilisé).
 #   --verifier    : contrôles seulement, aucune modification.
@@ -46,6 +46,9 @@ session=$dir/sora-session.deb
 # Dépendance de sora-session depuis la preview94 (instantanés dans le menu de démarrage).
 grubbtrfs=$(ls "$dir"/grub-btrfs_*.deb 2>/dev/null | sort -V | tail -n1 || true)
 [[ -f $grubbtrfs ]] || fail "grub-btrfs_*.deb absent de $dir (scripts/grub-btrfs/construire.sh)."
+# Dépendance de sora-session depuis la preview117 (agrandissement haute qualité de Karakuri).
+upscale=$(ls "$dir"/sora-upscale_*.deb 2>/dev/null | sort -V | tail -n1 || true)
+[[ -f $upscale ]] || fail "sora-upscale_*.deb absent de $dir (scripts/upscale/paquet.sh)."
 if [[ -z $user ]]; then
     user=$(getent passwd | awk -F: '$3 >= 1000 && $3 < 60000 && $7 !~ /nologin|false/ {print $1; exit}')
 fi
@@ -146,7 +149,7 @@ if $nvidia; then
 fi
 # Sora et Musubi dans la même opération : sora-session fournit l'agent polkit que réclame
 # nm-connection-editor ; séparément, apt en choisissait un autre (ukui-polkit, avec Qt 5 et OpenCV).
-apt-get install -y --no-install-recommends --no-install-suggests "${packages[@]}" "$musubi" "$grubbtrfs" "$session"
+apt-get install -y --no-install-recommends --no-install-suggests "${packages[@]}" "$musubi" "$grubbtrfs" "$upscale" "$session"
 
 # ---------------------------------------------------------------- configuration
 say "Compte $user"

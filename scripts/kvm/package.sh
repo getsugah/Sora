@@ -37,7 +37,7 @@ cp -r experiments/overview/{metadata.json,contents} "$effect/"
 cp experiments/desktop/*.qml experiments/desktop/launcher.js experiments/panel/windows.js design/maquettes/Landscape.qml \
    experiments/overview/contents/ui/DockLayout.js "$lib/"
 cp -r experiments/desktop/dock "$lib/"
-install -m755 "$build"/{sora-probe,sora-sample} scripts/kvm/start-desktop "$lib/"
+install -m755 "$build"/{sora-probe,sora-sample,sora-karakuri-task} scripts/kvm/start-desktop "$lib/"
 # Interface Qt de Sora. Repli GTK pour les pages en cours de portage et les commandes Hashi.
 install -m755 "$build/musubi/musubi-qt" "$lib/musubi"
 install -m644 experiments/musubi/Navigation.js experiments/musubi/PageTabs.qml "$lib/"
@@ -261,8 +261,8 @@ install -m644 scripts/kvm/share/applications/org.sora.{Hako,Kotoba,Fude,Kagami,E
 mkdir -p "$lib/share/plasma/shells"
 cp -r scripts/kvm/share/plasma/shells/org.kde.plasma.desktop "$lib/share/plasma/shells/"
 sed 's|^Exec=/usr/bin/musubi|Exec=/usr/lib/sora/musubi|' /usr/share/applications/org.musubi.Musubi.desktop > "$lib/share/applications/org.musubi.Musubi.desktop"
-strip --strip-debug "$lib"/{musubi,musubi-gtk,sora-sample,sora-probe,kotoba,fude,kagami,eiga,tsutsumi,tana,myaku,sora-greeter,sora-capture}
-for file in "$lib"/{musubi,musubi-gtk,sora-sample,sora-probe,kotoba,fude,kagami,eiga,tsutsumi,tana,myaku,sora-greeter,sora-capture}; do
+strip --strip-debug "$lib"/{sora-karakuri-task,musubi,musubi-gtk,sora-sample,sora-probe,kotoba,fude,kagami,eiga,tsutsumi,tana,myaku,sora-greeter,sora-capture}
+for file in "$lib"/{sora-karakuri-task,musubi,musubi-gtk,sora-sample,sora-probe,kotoba,fude,kagami,eiga,tsutsumi,tana,myaku,sora-greeter,sora-capture}; do
     LC_ALL=C readelf -n "$file" | grep 'x86 ISA needed: x86-64-baseline'
 done
 cat > "$root/usr/share/wayland-sessions/sora.desktop" <<'EOT'
@@ -279,7 +279,7 @@ Section: x11
 Priority: optional
 Architecture: amd64
 Maintainer: Sora <sora@localhost>
-Depends: musubi (>= 0.5.7), grub-btrfs (>= 4.14-0sora1), cage, kwin-wayland, kwin-common, kwin-data, xwayland, qdbus-qt6, libkscreen-bin, layer-shell-qt, liblayershellqtinterface6, qt6-wayland, libqt6waylandclient6, libqt6svg6, qt6-svg-plugins, qml6-module-qtquick, qml6-module-qtquick-controls, qml6-module-qtquick-templates, qml6-module-qtquick-window, qml6-module-qtqml-workerscript, libgdk-pixbuf-2.0-0, libkwaylandclient6, libkf6service-bin, libkdecorations3-6, libkf6idletime6, libqtermwidget6-2, libkf6syntaxhighlighting6, libexiv2-28, kimageformat6-plugins, qt6-image-formats-plugins, libheif-plugin-libde265, libmpv2, ffmpeg, mesa-va-drivers, libarchive13t64, 7zip, qml6-module-qtquick-dialogs, qt6ct, qt6-xdgdesktopportal-platformtheme, fonts-jetbrains-mono, qt6-translations-l10n, nano, squashfs-tools, dbus-user-session, xdg-user-dirs, wl-clipboard, libkpipewirerecord6, packagekit, libpackagekitqt6-1, libappstreamqt3, appstream, flatpak, libflatpak0, extrepo, curl, gpg, pkexec, libqt6opengl6, libdrm-amdgpu1, libpolkit-qt6-1-1, polkitd
+Depends: musubi (>= 0.5.7), grub-btrfs (>= 4.14-0sora1), cage, kwin-wayland, kwin-common, kwin-data, xwayland, qdbus-qt6, libkscreen-bin, layer-shell-qt, liblayershellqtinterface6, qt6-wayland, libqt6waylandclient6, libqt6svg6, qt6-svg-plugins, qml6-module-qtquick, qml6-module-qtquick-controls, qml6-module-qtquick-templates, qml6-module-qtquick-window, qml6-module-qtqml-workerscript, libgdk-pixbuf-2.0-0, libkwaylandclient6, libkf6service-bin, libkdecorations3-6, libkf6idletime6, libqtermwidget6-2, libkf6syntaxhighlighting6, libexiv2-28, kimageformat6-plugins, qt6-image-formats-plugins, libheif-plugin-libde265, libmpv2, ffmpeg, mesa-va-drivers, libarchive13t64, 7zip, qml6-module-qtquick-dialogs, qt6ct, qt6-xdgdesktopportal-platformtheme, fonts-jetbrains-mono, qt6-translations-l10n, nano, squashfs-tools, dbus-user-session, xdg-user-dirs, wl-clipboard, libkpipewirerecord6, packagekit, libpackagekitqt6-1, libappstreamqt3, appstream, flatpak, libflatpak0, extrepo, curl, gpg, pkexec, libqt6opengl6, libdrm-amdgpu1, libpolkit-qt6-1-1, polkitd, libvips-tools, libheif-plugin-aomenc, libheif-plugin-x265, libimage-exiftool-perl, tesseract-ocr, tesseract-ocr-fra, tesseract-ocr-eng, tesseract-ocr-osd, ocrmypdf, poppler-utils, libreoffice-writer-nogui | libreoffice-writer, libreoffice-calc-nogui | libreoffice-calc, libreoffice-impress-nogui | libreoffice-impress, b3sum, sora-upscale
 Provides: polkit-1-auth-agent
 Recommends: plymouth-label, unattended-upgrades, smartmontools, dmidecode, libfuse2t64, wireplumber, pipewire-pulse, sound-theme-freedesktop, pulseaudio-utils, fonts-inter, mako-notifier, bluez, network-manager, wpasupplicant, power-profiles-daemon, network-manager-gnome, blueman, gvfs-backends
 Description: Experimental Sora Wayland session with Musubi on Debian 13

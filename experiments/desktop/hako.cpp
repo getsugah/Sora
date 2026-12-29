@@ -758,9 +758,21 @@ QStringList Hako::automated() const {
     for (const auto &r : automationRules) out << r.toMap().value("folder").toString();
     return out;
 }
-QVariantList Hako::automationActions() const {
+QVariantMap Hako::automationActions() const {
     const QDBusReply<QString> reply = QDBusConnection::sessionBus().call(karakuri("Actions"), QDBus::Block, 2000);
-    return reply.isValid() ? QJsonDocument::fromJson(reply.value().toUtf8()).toVariant().toList() : QVariantList{};
+    return reply.isValid() ? QJsonDocument::fromJson(reply.value().toUtf8()).toVariant().toMap() : QVariantMap{};
+}
+QVariantMap Hako::automationStatus() const {
+    const QDBusReply<QString> reply = QDBusConnection::sessionBus().call(karakuri("Status"), QDBus::Block, 1000);
+    return reply.isValid() ? QJsonDocument::fromJson(reply.value().toUtf8()).toVariant().toMap() : QVariantMap{};
+}
+void Hako::automationCancel() {
+    QDBusConnection::sessionBus().call(karakuri("Cancel"), QDBus::Block, 2000);
+}
+QString Hako::automationExample(QVariantMap rule) const {
+    const QString json = QString::fromUtf8(QJsonDocument(QJsonObject::fromVariantMap(rule)).toJson(QJsonDocument::Compact));
+    const QDBusReply<QString> reply = QDBusConnection::sessionBus().call(karakuri("Example", {json}), QDBus::Block, 1000);
+    return reply.isValid() ? reply.value() : QString();
 }
 QVariantMap Hako::automationFor(QString folder) const {
     for (const auto &r : automationRules) if (r.toMap().value("folder") == QDir::cleanPath(folder)) return r.toMap();
