@@ -127,6 +127,11 @@ icons = {
     <path d="M26 54 h76 M26 74 h76" stroke="{W}" stroke-width="2" opacity=".35"/>
     <path d="M30 66 h16 l7 -20 l10 38 l9 -28 l6 10 h22" fill="none" stroke="{W}" stroke-width="7"
           stroke-linecap="round" stroke-linejoin="round"/>'''),
+  # Activités (Kioku, dock) : disposition de fenêtres mémorisée
+  "org.sora.Activities": ("#8fb6ff", "#3d5fb0", f'''
+    <rect x="28" y="32" width="40" height="64" rx="8" fill="{W}"/>
+    <rect x="74" y="32" width="26" height="29" rx="7" fill="{W}" opacity=".8"/>
+    <rect x="74" y="67" width="26" height="29" rx="7" fill="{W}" opacity=".6"/>'''),
   # Session et alimentation (dock)
   "org.sora.Session": ("#7a8394", "#3b424f", f'''
     <g fill="none" stroke="{W}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">
@@ -136,7 +141,7 @@ icons = {
 }
 
 # Icônes fixes du dock (DockGlyph.qml), dans l'ordre des emplacements
-DOCK = ["org.sora.Applications", "org.sora.Hako", "org.sora.Kagami", "org.sora.Fude", "org.musubi.Musubi", "org.sora.Session"]
+DOCK = ["org.sora.Applications", "org.sora.Hako", "org.sora.Kagami", "org.sora.Fude", "org.musubi.Musubi", "org.sora.Session", "org.sora.Activities"]
 MUSUBI = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "musubi-sora", "data", "icons", "org.musubi.Musubi.svg")
 
 # Noms génériques utilisés par les fichiers .desktop (alias dans le thème Sora)

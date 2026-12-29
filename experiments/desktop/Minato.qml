@@ -50,7 +50,8 @@ Item {
     // une icône, ou « Déplacer » dans son menu), puis les autres applications ouvertes.
     readonly property var order: apps.dockOrder
     readonly property var fixedTokens: ["sora:hako", "sora:kagami", "sora:fude", "sora:musubi"]
-    readonly property int count: 2 + order.length + running.length
+    // + Applications, Activités (Kioku, avant Session) et Session.
+    readonly property int count: 3 + order.length + running.length
     // Glisser-déposer : position de départ et position visée dans l'ordre (-1 : aucun).
     property int dragFrom: -1
     property int dragTo: -1
@@ -65,7 +66,7 @@ Item {
                y >= Screen.virtualY && y < Screen.virtualY + Screen.height
     }
     readonly property var names: ["Applications", "Hako · Fichiers", "Kagami · Photos", "Fude · Éditeur de texte",
-                                 "Musubi · Réglages", desktop.nativeSession ? "Session et alimentation" : "Quitter la démo"]
+                                 "Musubi · Réglages", desktop.nativeSession ? "Session et alimentation" : "Quitter la démo", "Activités"]
     // Clic droit : menu de l'icône (actions rapides, fenêtres, épingler, fermer) ; sur la grille
     // des applications, le menu de session ou le fond du dock, réglages du dock dans Musubi.
     TapHandler {
@@ -126,10 +127,10 @@ Item {
                     // Position dans l'ordre réglable (-1 : Applications, Session ou application ouverte non épinglée).
                     readonly property int pos: index > 0 && index <= root.order.length ? index - 1 : -1
                     readonly property string token: pos >= 0 ? root.order[pos] : ""
-                    readonly property int kind: index === 0 ? 0 : index === root.count - 1 ? 5
+                    readonly property int kind: index === 0 ? 0 : index === root.count - 1 ? 5 : index === root.count - 2 ? 6
                                               : token ? root.fixedTokens.indexOf(token) + 1 || -1 : -1
                     readonly property var app: kind === -1 && token ? apps.pinned.find(a => a.id === token) || null : null
-                    readonly property var run: kind === -1 && !token && index > 0 ? root.running[index - 1 - root.order.length] || null : null
+                    readonly property var run: kind === -1 && !token && index > 0 && index < root.count - 2 ? root.running[index - 1 - root.order.length] || null : null
                     // Décalage pendant un glisser-déposer : l'icône tirée suit le pointeur, les autres font place.
                     readonly property real shift: drag.active ? drag.translation.x
                         : root.dragFrom < 0 || pos < 0 ? 0
@@ -174,6 +175,7 @@ Item {
                     // Faux s'il n'y a rien à proposer (grille, session, icône d'essai sans fenêtre).
                     function openMenu() {
                         if (kind === 0 || kind === 5) return false
+                        if (kind === 6) { openActivities(); return true }
                         const id = app ? app.id : run ? run.id : root.fixedApps[kind] ? apps.entryFor(root.fixedApps[kind]).id || "" : ""
                         const actions = id ? apps.actionsFor(id) : []
                         const pinnable = !!id && kind === -1
@@ -184,6 +186,11 @@ Item {
                                        pinned: !!id && apps.isPinned(id), x: center(),
                                        windows: mine.map(w => ({id: w.id, title: w.title, active: !!w.active}))})
                         return true
+                    }
+                    // Activités (docs/KIOKU.md §8) : le menu agit sur l'écran de ce dock.
+                    function openActivities() {
+                        desktop.showHint("")
+                        dockMenu.show({kioku: true, title: "Activités", screen: Screen.name, x: center()})
                     }
                     // Lancement en cours : l'icône rebondit jusqu'à l'arrivée d'une fenêtre (6 s au plus).
                     property bool launching: false
@@ -246,6 +253,7 @@ Item {
                         desktop.showHint("")
                         if (kind !== 0) apps.close()
                         if (kind === 0) apps.toggle()
+                        else if (kind === 6) { if (dockMenu.open) dockMenu.close(); else openActivities() }
                         else if (kind === 4 && !client) { startBounce(); sessionSettings.openMusubi("") }
                         else if (kind === 5) { if (desktop.nativeSession) desktop.toggleSession(); else desktop.leave() }
                         else if (client && client.active && bridge.native && !fromOverview) bridge.minimize(client.id)

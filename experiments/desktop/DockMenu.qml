@@ -9,8 +9,45 @@ Item {
     readonly property var entry: dockMenu.entry
     readonly property var windows: entry.windows || []
     // Lignes du menu, groupes séparés par un trait.
+    // Activités (entry.kioku, docs/KIOKU.md §8) : "" liste, "options", "name" (mémoriser),
+    // "rename", "delete" (confirmation) ; target : activité visée.
+    property string mode: ""
+    property var target: null
+    readonly property var kiokuRows: {
+        if (mode === "options") return [{kind: "kioku-update", label: "Mettre à jour avec les fenêtres actuelles"},
+                                        {kind: "kioku-rename", label: "Renommer…"},
+                                        {kind: "kioku-delete", label: "Supprimer…"},
+                                        {kind: "line"}, {kind: "kioku-back", label: "Retour"}]
+        if (mode === "delete") return [{kind: "kioku-remove", label: "Supprimer", danger: true}, {kind: "kioku-back", label: "Annuler"}]
+        if (mode === "name" || mode === "rename")
+            return [{kind: "kioku-confirm", label: mode === "name" ? "Mémoriser" : "Renommer", enabled: name.text.trim() !== ""},
+                    {kind: "kioku-back", label: "Annuler"}]
+        const out = kioku.memories.map(m => ({kind: "kioku", label: m.name, id: m.id}))
+        if (!out.length) out.push({kind: "heading", label: "Aucune activité mémorisée"})
+        out.push({kind: "line"}, {kind: "kioku-save", label: "Mémoriser la disposition…"})
+        if (kioku.canUndo) out.push({kind: "kioku-undo", label: "Annuler le dernier rappel"})
+        for (const f of kioku.fullscreen)
+            out.push({kind: "kioku-reduce", label: "Réduire " + (apps.entryFor(f.app).name || f.app), screen: f.screen})
+        return out
+    }
+    readonly property string heading: !entry.kioku || !mode ? entry.title || ""
+        : mode === "name" ? "Mémoriser la disposition" : mode === "delete" ? "Supprimer « " + target.name + " » ?"
+        : target ? target.name : ""
+    function setMode(value, memory) {
+        mode = value
+        if (memory !== undefined) target = memory
+        current = -1
+        if (value === "name" || value === "rename") {
+            name.text = value === "rename" ? target.name : ""
+            name.focusAndSelect()
+        } else {
+            root.forceActiveFocus()
+            step(1)
+        }
+    }
     readonly property var rows: {
         if (entry.tray) return entry.rows || []
+        if (entry.kioku) return kiokuRows
         const groups = [], actions = (entry.actions || []).map(a => ({kind: "action", label: a.name, id: a.id}))
         if (actions.length) groups.push(actions)
         if (windows.length > 1) groups.push(windows.map(w => ({kind: "window", label: w.title || entry.title, id: w.id, active: w.active})))
@@ -47,13 +84,38 @@ Item {
         } else if (row.kind === "left" || row.kind === "right")
             apps.moveInDock(entry.token, entry.position + (row.kind === "left" ? -1 : 1))
         else if (row.kind === "close") for (const w of windows) bridge.closeWindow(w.id)
+        else if (row.kind.startsWith("kioku")) { if (!kiokuTrigger(row)) return }
         dockMenu.close()
+    }
+    // Vrai : le menu se ferme ; faux : il change de page.
+    function kiokuTrigger(row) {
+        switch (row.kind) {
+        case "kioku": kioku.Recall(row.id, entry.screen); return true
+        case "kioku-all": kioku.Recall(row.id, ""); return true
+        case "kioku-options": setMode("options", kioku.memories.find(m => m.id === row.id)); return false
+        case "kioku-save": setMode("name"); return false
+        case "kioku-undo": kioku.Undo(); return true
+        case "kioku-reduce": kioku.Reduce(row.screen); return true
+        case "kioku-update": kioku.Update(target.id); return true
+        case "kioku-rename": setMode("rename"); return false
+        case "kioku-delete": setMode("delete"); return false
+        case "kioku-remove": kioku.Remove(target.id); return true
+        case "kioku-back": setMode(mode === "options" || !target ? "" : mode === "name" ? "" : "options"); return false
+        case "kioku-confirm":
+            if (!name.text.trim()) return false
+            if (mode === "name") kioku.Save(name.text); else kioku.Rename(target.id, name.text)
+            return true
+        }
+        return true
     }
     Timer { id: clearHint; interval: 3500; onTriggered: if (desktop.hint === apps.error) desktop.showHint("") }
     Connections {
         target: dockMenu
         function onChanged() {
             if (!dockMenu.open) return
+            root.mode = ""
+            root.target = null
+            if (root.entry.kioku) kioku.Refresh()
             root.current = -1
             root.step(1)
             root.forceActiveFocus()
@@ -62,7 +124,7 @@ Item {
         }
     }
     focus: true
-    Keys.onEscapePressed: dockMenu.close()
+    Keys.onEscapePressed: if (entry.kioku && mode) trigger({kind: "kioku-back"}); else dockMenu.close()
     Keys.onUpPressed: step(-1)
     Keys.onDownPressed: step(1)
     Keys.onTabPressed: step(1)
@@ -78,7 +140,7 @@ Item {
     }
     Rectangle {
         id: panel
-        width: 260
+        width: root.entry.kioku ? 320 : 260
         height: content.implicitHeight + 12
         x: Math.max(8, Math.min(root.width - width - 8, (root.entry.x || root.width / 2) - width / 2))
         // Menu d'une icône de l'îlot : sous l'îlot ; sinon au-dessus du dock.
@@ -100,9 +162,23 @@ Item {
             Text {
                 width: parent.width; height: 30; leftPadding: 10; rightPadding: 10
                 verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight; textFormat: Text.PlainText
-                text: root.entry.title || ""
+                text: root.heading
                 font.family: S.Theme.font; font.pixelSize: S.Theme.fontSmall; font.weight: Font.DemiBold
                 color: S.Theme.textSecondary
+            }
+            // Nom d'une activité (mémoriser, renommer).
+            Item {
+                width: parent.width; height: visible ? 44 : 0
+                visible: root.mode === "name" || root.mode === "rename"
+                S.TextField {
+                    id: name
+                    x: 6; width: parent.width - 12; anchors.verticalCenter: parent.verticalCenter
+                    placeholder: "Nom"
+                    input.maximumLength: 60
+                    onAccepted: root.trigger(root.rows[0])
+                    Keys.onEscapePressed: root.trigger({kind: "kioku-back"})
+                    Keys.onDownPressed: { root.forceActiveFocus(); root.current = -1; root.step(1) }
+                }
             }
             Repeater {
                 model: root.rows
@@ -140,13 +216,14 @@ Item {
                     }
                     Text {
                         visible: !row.line
-                        anchors.fill: parent; leftPadding: row.heading ? 10 : 14; rightPadding: row.modelData.checkable ? 30 : 10
+                        anchors.fill: parent; leftPadding: row.heading ? 10 : 14
+                        rightPadding: row.modelData.kind === "kioku" ? 74 : row.modelData.checkable ? 30 : 10
                         opacity: row.active || row.heading ? 1 : .45
                         verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight; textFormat: Text.PlainText
                         text: row.modelData.label || ""
                         font.family: S.Theme.font; font.pixelSize: row.heading ? S.Theme.fontSmall : S.Theme.fontBody
                         font.weight: row.heading ? Font.DemiBold : Font.Normal
-                        color: row.heading ? S.Theme.textSecondary : S.Theme.text
+                        color: row.heading ? S.Theme.textSecondary : row.modelData.danger ? S.Theme.danger : S.Theme.text
                     }
                     HoverHandler {
                         enabled: row.active
@@ -154,6 +231,20 @@ Item {
                         onHoveredChanged: if (hovered) root.current = row.index
                     }
                     TapHandler { enabled: row.active; onTapped: root.trigger(row.modelData) }
+                    // Activité : tous les écrans, options (mettre à jour, renommer, supprimer).
+                    Row {
+                        visible: row.modelData.kind === "kioku"
+                        anchors.right: parent.right; anchors.rightMargin: 4; anchors.verticalCenter: parent.verticalCenter
+                        spacing: 2
+                        S.IconButton {
+                            icon: "screen"; name: "Tous les écrans"
+                            onClicked: root.trigger({kind: "kioku-all", id: row.modelData.id})
+                        }
+                        S.IconButton {
+                            icon: "more"; name: "Options"
+                            onClicked: root.trigger({kind: "kioku-options", id: row.modelData.id})
+                        }
+                    }
                 }
             }
         }

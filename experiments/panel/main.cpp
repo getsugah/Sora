@@ -406,6 +406,7 @@ int main(int argc, char **argv) {
         dockMenuView.rootContext()->setContextProperty("bridge", &bridge);
         dockMenuView.rootContext()->setContextProperty("desktop", &desktop);
         dockMenuView.rootContext()->setContextProperty("tray", &tray);
+        dockMenuView.rootContext()->setContextProperty("kioku", &kioku);
         dockMenuView.engine()->addImageProvider("apps", apps.icons());
         dockMenuView.setColor(Qt::transparent);
         dockMenuView.setResizeMode(QQuickView::SizeRootObjectToView);

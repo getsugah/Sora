@@ -826,11 +826,11 @@ JS
 script place
 capture windows
 grep -F "SORA_SURFACE sora-probe  true 0 0 1280 144" log
-grep -F "SORA_SURFACE sora-probe  true 440 636 400 84" log
-dockWidth=400
+grep -F "SORA_SURFACE sora-probe  true 408 636 463 84" log
+dockWidth=463
 if test -f /usr/share/applications/firefox-esr.desktop; then
     apps pin firefox-esr.desktop
-    dockWidth=463
+    dockWidth=526
     sleep .25
 fi
 control overview
@@ -1042,6 +1042,7 @@ x, y, w, h = map(float, sys.argv[1].split()[-4:])
 pins = [p.strip() for p in sys.argv[2].split("=", 1)[1].split(",")]
 icons = next(o["icons"] for o in json.loads(sys.argv[3]).values() if o["main"])
 slot = int(sys.argv[4]) if sys.argv[4] else 4 + pins.index("sora-actions.desktop")
+if slot < 0: slot += icons  # depuis la fin : -1 Session, -2 Activités
 print(round(x + 10 + (w - 20) / icons * (slot + .5)), round(y + h / 2))
 PY2
     }
@@ -1095,6 +1096,30 @@ EOF
     capture menu-dock-hako
     keys 'press escape' 'wait 40' 'release escape' 'wait 400'
     menu | grep -q '"open":false'
+    # Activités (Kioku) : bouton avant Session ; mémoriser au clavier, rappeler par Entrée, annuler.
+    kio() { qdbus6 org.sora.Probe /Kioku org.sora.Kioku.Describe; }
+    read -r cx cy < <(center -2)
+    lclick() { printf 'move %s %s\nwait 200\ndown\nwait 50\nup\nwait 500\n' "$cx" "$cy" | "$HOME/sora-pointer"; }
+    lclick
+    menu | grep -q '"kioku":true' || { echo "activités : menu non ouvert ($(menu))" >&2; exit 1; }
+    capture menu-activites
+    keys 'press enter' 'wait 40' 'release enter' 'wait 300'
+    menu | grep -q '"open":true'
+    capture activites-nom
+    keys 'press t' 'release t' 'press e' 'release e' 'press s' 'release s' 'press t' 'release t' 'wait 100' \
+         'press enter' 'wait 40' 'release enter' 'wait 800'
+    menu | grep -q '"open":false'
+    kio | grep -q '"name":"test"' || { echo "activités : non mémorisée ($(kio))" >&2; exit 1; }
+    grep -q '"name": *"test"' .config/Sora/Kioku.json
+    lclick
+    capture menu-activites-liste
+    keys 'press enter' 'wait 40' 'release enter' 'wait 800'
+    kio | grep -q '"canUndo":true' || { echo "activités : rappel sans effet ($(kio))" >&2; exit 1; }
+    lclick
+    keys 'press down' 'wait 40' 'release down' 'wait 60' 'press down' 'wait 40' 'release down' 'wait 60' \
+         'press enter' 'wait 40' 'release enter' 'wait 800'
+    kio | grep -q '"canUndo":false' || { echo "activités : annulation sans effet ($(kio))" >&2; exit 1; }
+    echo "SORA_KIOKU_DOCK_OK" >&2
     echo "SORA_DOCK_MENU_OK" >&2
 fi
 # Dispositions depuis la fenêtre : offer() (appelé par la décoration au survol d'agrandir)
@@ -1305,7 +1330,7 @@ qdbus6 org.sora.Probe /Panel org.sora.Probe.activateWindow "$hako"
 sleep .3
 control overview
 capture three
-grep -F 'SORA_VIEW 1280 720 3 400 84' log
+grep -F 'SORA_VIEW 1280 720 3 463 84' log
 # Énergie : profils lus, réglages refusés hors liste, verrou de KWin aligné, écran éteint
 # après inactivité (2 « minutes » = 2 s grâce à SORA_IDLE_UNIT_MS).
 preq() { qdbus6 org.sora.Settings1 /org/sora/Settings org.sora.Settings1.Request "$1"; }
