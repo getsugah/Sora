@@ -261,8 +261,10 @@ int main(int argc, char **argv) {
         return result;
     };
     const auto properties = inspect(false);
-    CHECK(properties["path"] == file.fileName() && properties["type"] == "text/plain");
-    CHECK(!properties.contains("text") && !properties["owner"].toString().isEmpty());
+    CHECK(properties["path"] == file.fileName() && properties["mime"] == "text/plain");
+    CHECK(!properties["type"].toString().isEmpty() && properties["you"] == "Lecture et modification");
+    CHECK(properties["size"].toString().startsWith("4") && !properties["modified"].toString().isEmpty());
+    CHECK(!properties.contains("text") && !properties["owner"].toString().isEmpty() && properties["mine"].toBool());
     CHECK(inspect(true)["text"] == "hako");
     CHECK(file.open(QIODevice::WriteOnly | QIODevice::Append));
     CHECK(file.write(QByteArray(70000, 'a')) == 70000);
@@ -346,6 +348,22 @@ int main(int argc, char **argv) {
         CHECK(trashDo("erase", {trash + "/Archives"}));
         CHECK(!QFileInfo::exists(trash + "/Archives") && !QFile::exists(trash + "/../info/Archives.trashinfo"));
         CHECK(trashDo("empty"));
+        // Maj+Suppr hors corbeille : supprimé sans passer par elle ; un lien part sans sa cible ;
+        // « delete » refusé dans la corbeille, « erase » refusé ailleurs.
+        h.open(docs);
+        CHECK(ready() && act("mkdir", {}, "Définitif"));
+        QFile inner(docs + "/Définitif/a.txt");
+        CHECK(inner.open(QIODevice::WriteOnly) && inner.write("x") == 1);
+        inner.close();
+        CHECK(QFile::link(docs + "/Définitif", docs + "/lien"));
+        h.refresh();
+        CHECK(ready() && trashDo("erase", {docs + "/lien"}) && QFileInfo(docs + "/lien").isSymLink());
+        CHECK(trashDo("delete", {docs + "/lien"}));
+        CHECK(!QFileInfo(docs + "/lien").isSymLink() && QFile::exists(docs + "/Définitif/a.txt"));
+        CHECK(trashDo("delete", {docs + "/Définitif"}) && !QFileInfo::exists(docs + "/Définitif"));
+        CHECK(QDir(trash).isEmpty());
+        h.open(trash);
+        CHECK(ready());
         qInfo("corbeille vérifiée");
         CHECK(QDir(trash).isEmpty() && QDir(trash + "/../info").isEmpty() && h.property("items").toList().isEmpty());
     }

@@ -48,6 +48,7 @@ public:
     QObject *transfers() const;
     Q_INVOKABLE void wallpaper(QString target);
     Q_INVOKABLE void inspect(QString target, bool preview);
+    Q_INVOKABLE void copyText(QString text);
     QString home() const { return QDir::homePath(); }
     bool back() const { return position > 0; }
     bool forward() const { return position + 1 < history.size(); }
@@ -73,7 +74,8 @@ public:
     // Archives (Tsutsumi) : extract-here, extract-folder, extract-to (dossier choisi), compress.
     Q_INVOKABLE void archive(QString action, QStringList targets);
     Q_INVOKABLE void ejectVolume(QString id);
-    // Corbeille : restore, erase (suppression définitive), empty. Seulement dans la corbeille.
+    // Corbeille : restore, erase (suppression définitive), empty, seulement dans la corbeille ;
+    // ailleurs : delete (Maj+Suppr, suppression définitive sans passer par la corbeille).
     Q_INVOKABLE void trashAction(QString action, QStringList targets);
 signals:
     void dragOutDone();

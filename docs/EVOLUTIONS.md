@@ -70,3 +70,4 @@ Codex et Claude Code travaillent successivement sur le même dépôt. Consulter 
 
 - Thème sombre par défaut (graphite), thème clair nacré proposé en option. Voir docs/DECISIONS.md.
 - Pas de modes Simple/Avancé dans Musubi : la phrase correspondante du §3 est annulée.
+- 29 décembre 2026, Getsugah : le Zen en vidéo (§2, scènes précalculées, « Shizuka ») est **annulé**. Le Zen reste la scène dessinée actuelle.

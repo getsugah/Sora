@@ -1,3 +1,4 @@
+#include <gio/gio.h>  // avant Qt : « signals » de GLib
 #include <QDBusConnection>
 #include <QDBusPendingReply>
 #include <QDBusMessage>
@@ -30,6 +31,10 @@
 #include <QTimer>
 #include <QUrl>
 #include <QtConcurrentRun>
+#include <QDirIterator>
+#include <QElapsedTimer>
+#include <QImageReader>
+#include <unistd.h>
 
 namespace {
 struct Listing {
@@ -484,6 +489,13 @@ QString trashExecute(const QString &action, const QStringList &targets) {
     }
     for (const auto &target : targets) {
         const QString name = QFileInfo(target).fileName();
+        // Hors corbeille (Maj+Suppr) : supprimé sans passer par elle ; un lien est retiré, pas sa cible.
+        if (action == "delete") {
+            std::error_code error;
+            std::filesystem::remove_all(std::filesystem::path(QFile::encodeName(target).toStdString()), error);
+            if (error) return "Suppression impossible pour " + name;
+            continue;
+        }
         if (action == "erase") {
             if (!erase(target)) return "Suppression impossible pour " + name;
             continue;
@@ -502,7 +514,7 @@ QString trashExecute(const QString &action, const QStringList &targets) {
 }
 
 void Hako::trashAction(QString action, QStringList targets) {
-    if (busy || !inTrash() || !QStringList{"restore", "erase", "empty"}.contains(action)) return;
+    if (busy || (inTrash() ? !QStringList{"restore", "erase", "empty"}.contains(action) : action != "delete")) return;
     for (const auto &target : targets)
         if (target != QDir(path).filePath(QFileInfo(target).fileName()) || target != QDir::cleanPath(target))
             return emit failed("Sélection invalide.");
@@ -628,16 +640,65 @@ bool HakoFavorites::toggle(const QString &path) {
     return true;
 }
 
+// Volet Propriétés (docs/APPLICATIONS.md) : faits en langage courant, détails techniques à part.
+static QString accessOf(bool read, bool write) {
+    return read && write ? QString("Lecture et modification") : read ? QString("Lecture seule") : QString("Aucun accès");
+}
 static QVariantMap describe(const QString &target, bool preview) {
     QFileInfo file(target);
     const QLocale locale(QLocale::French);
-    const auto type = QMimeDatabase().mimeTypeForFile(file, QMimeDatabase::MatchExtension);
-    QVariantMap result{{"name", file.fileName()}, {"path", target},
-                       {"type", file.isDir() ? QString("Dossier") : type.name()},
-                       {"size", file.isDir() ? QString("—") : locale.formattedDataSize(file.size())},
-                       {"modified", locale.toString(file.lastModified(), QLocale::ShortFormat)},
-                       {"owner", file.owner()},
-                       {"rights", QString("%1%2%3").arg((file.permissions().toInt() >> 12) & 7).arg((file.permissions().toInt() >> 4) & 7).arg(file.permissions().toInt() & 7)}};
+    const QMimeDatabase mimes;
+    const auto type = file.isDir() ? mimes.mimeTypeForName("inode/directory") : mimes.mimeTypeForFile(file, QMimeDatabase::MatchDefault);
+    const auto perms = file.permissions();
+    const int bits = ((perms.toInt() >> 12) & 7) * 64 + ((perms.toInt() >> 4) & 7) * 8 + (perms.toInt() & 7);
+    auto when = [&](const QDateTime &t) { return t.isValid() ? locale.toString(t, "d MMMM yyyy 'à' HH:mm") : QString(); };
+    QString kind = file.isDir() ? QString("Dossier") : type.comment();
+    if (!kind.isEmpty()) kind[0] = kind[0].toUpper();
+    QString rwx;
+    for (int i = 8; i >= 0; --i) rwx += (bits >> i) & 1 ? "rwx"[(8 - i) % 3] : '-';
+    QVariantMap result{{"name", file.fileName()}, {"path", target}, {"folder", file.absolutePath()},
+                       {"type", kind}, {"mime", type.name()},
+                       {"size", file.isDir() ? QString() : locale.formattedDataSize(file.size())
+                                + (file.size() >= 1024 ? " (" + locale.toString(file.size()) + " octets)" : QString())},
+                       {"created", when(file.birthTime())}, {"modified", when(file.lastModified())},
+                       {"read", when(file.lastRead())},
+                       {"owner", file.owner()}, {"group", file.group()}, {"mine", file.ownerId() == ::getuid()},
+                       {"you", accessOf(file.isReadable(), file.isWritable())},
+                       {"others", accessOf(bits & 04, bits & 02)},
+                       {"executable", file.isFile() && file.isExecutable()},
+                       {"rights", rwx + "  (" + QString::number(bits, 8) + ")"}};
+    if (file.isSymLink()) result["link"] = file.symLinkTarget();
+    if (file.isDir() && !preview) {
+        // Contenu : compté sans suivre les liens, 2 s au plus.
+        qint64 bytes = 0, files = 0, folders = 0;
+        bool partial = false;
+        QElapsedTimer clock;
+        clock.start();
+        QDirIterator it(target, QDir::AllEntries | QDir::Hidden | QDir::System | QDir::NoDotAndDotDot, QDirIterator::Subdirectories);
+        while (it.hasNext()) {
+            it.next();
+            const auto entry = it.fileInfo();
+            if (entry.isDir() && !entry.isSymLink()) ++folders; else { ++files; if (!entry.isSymLink()) bytes += entry.size(); }
+            if (clock.elapsed() > 2000) { partial = true; break; }
+        }
+        QStringList parts;
+        if (folders) parts << QString("%1 dossier%2").arg(locale.toString(folders), folders > 1 ? "s" : "");
+        if (files) parts << QString("%1 fichier%2").arg(locale.toString(files), files > 1 ? "s" : "");
+        result["content"] = parts.isEmpty() ? QString("Vide")
+            : (partial ? "Au moins " : "") + parts.join(", ") + " · " + locale.formattedDataSize(bytes);
+    }
+    if (file.isFile() && !preview) {
+        if (type.name().startsWith("image/")) {
+            QImageReader reader(target);
+            const auto dims = reader.size();
+            if (dims.isValid()) result["dimensions"] = QString("%1 × %2 pixels").arg(dims.width()).arg(dims.height());
+        }
+        // Application qui l'ouvre (associations XDG, comme un double clic).
+        if (auto app = g_app_info_get_default_for_type(type.name().toUtf8().constData(), FALSE)) {
+            result["opener"] = QString::fromUtf8(g_app_info_get_display_name(app));
+            g_object_unref(app);
+        }
+    }
     if (!file.exists()) result["error"] = "Élément introuvable";
     if (!preview || !file.isFile()) return result;
     if (type.name().startsWith("image/") && !type.name().contains("svg")) {
@@ -666,6 +727,10 @@ void Hako::inspect(QString target, bool preview) {
         job->deleteLater();
     });
     job->setFuture(QtConcurrent::run(describe, target, preview));
+}
+
+void Hako::copyText(QString text) {
+    if (!text.isEmpty()) QGuiApplication::clipboard()->setText(text);
 }
 
 void Hako::wallpaper(QString target) {

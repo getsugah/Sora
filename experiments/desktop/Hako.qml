@@ -101,11 +101,12 @@ Rectangle {
         if (!chosen) return
         details.preview = preview
         details.target = chosen.target
+        details.item = chosen
         details.info = {}
         details.open()
         browser.inspect(chosen.target, preview)
     }
-    HakoDetails { id: details }
+    HakoDetails { id: details; places: root.placeName }
     Shortcut {
         enabled: details.visible || (root.available && !!root.chosen)
         sequence: "Space"
@@ -243,7 +244,7 @@ Rectangle {
             return
         }
         if (action === "open" && selected.length === 1) browser.activate(selected[0])
-        else if (action === "mkdir" || action === "rename" || action === "trash") {
+        else if (action === "mkdir" || action === "rename" || action === "trash" || action === "delete") {
             if (action === "rename" && selected.length !== 1) return
             dialog.action = action
             dialog.targets = selected.slice()
@@ -371,6 +372,7 @@ Rectangle {
         Rule { visible: !menu.empty }
         Option { visible: menu.single; text: "Propriétés"; keyHint: "Alt+Entrée"; glyph: "document-properties-symbolic"; onTriggered: root.inspect(false) }
         Option { visible: !menu.empty; text: "Mettre à la corbeille"; keyHint: "Suppr"; caution: true; glyph: "user-trash-symbolic"; onTriggered: root.run("trash") }
+        Option { visible: !menu.empty; text: "Supprimer définitivement"; keyHint: "Maj+Suppr"; caution: true; glyph: "edit-delete-symbolic"; onTriggered: root.run("delete") }
     }
     HakoMenu {
         id: trashMenu
@@ -410,7 +412,7 @@ Rectangle {
         padding: 20; topPadding: 4
         title: action === "error" ? "Opération interrompue" : action === "info" ? "Applications"
                : action === "run" ? "Lancer ce programme ?" : action === "rename" ? "Renommer"
-               : action === "trash" ? "Mettre à la corbeille ?" : action === "erase" ? "Supprimer définitivement ?"
+               : action === "trash" ? "Mettre à la corbeille ?" : action === "erase" || action === "delete" ? "Supprimer définitivement ?"
                : action === "empty" ? "Vider la corbeille ?" : "Créer un dossier"
         background: Rectangle {
             color: S.Theme.window; radius: S.Theme.radiusWindow; border.color: S.Theme.border
@@ -436,7 +438,7 @@ Rectangle {
                 font.family: S.Theme.font; font.pixelSize: S.Theme.fontBody
                 text: ["error", "info", "run"].includes(dialog.action) ? dialog.reason
                       : (dialog.targets.length === 1 ? root.nameOf(dialog.targets[0]) : dialog.targets.length + " éléments")
-                        + (dialog.action === "erase" || dialog.action === "empty" ? "\nCette action est irréversible." : "")
+                        + (dialog.action === "erase" || dialog.action === "empty" || dialog.action === "delete" ? "\nCette action est irréversible." : "")
             }
         }
         footer: Item {
@@ -448,7 +450,7 @@ Rectangle {
                 S.Button {
                     primary: true
                     text: dialog.single ? "OK" : dialog.action === "trash" ? "Mettre à la corbeille"
-                        : dialog.action === "erase" ? "Supprimer" : dialog.action === "empty" ? "Vider"
+                        : dialog.action === "erase" || dialog.action === "delete" ? "Supprimer" : dialog.action === "empty" ? "Vider"
                         : dialog.action === "run" ? "Lancer" : dialog.action === "rename" ? "Renommer" : "Créer"
                     onClicked: dialog.accept()
                 }
@@ -457,7 +459,7 @@ Rectangle {
         onOpened: if (naming) field.focusAndSelect(); else dialogBody.forceActiveFocus()
         onAccepted: {
             if (action === "run") browser.allowRun(targets[0])
-            else if (action === "erase" || action === "empty") browser.trashAction(action, action === "empty" ? [] : targets)
+            else if (action === "erase" || action === "empty" || action === "delete") browser.trashAction(action, action === "empty" ? [] : targets)
             else if (action !== "error" && action !== "info") browser.act(action, targets, field.text)
         }
     }
@@ -476,6 +478,8 @@ Rectangle {
     Shortcut { enabled: root.available; sequence: "F2"; onActivated: root.run("rename") }
     Shortcut { enabled: root.available; sequence: "Return"; onActivated: root.run("open") }
     Shortcut { enabled: root.available && root.selected.length > 0; sequence: "Delete"; onActivated: root.run("trash") }
+    // Dans la corbeille, Maj+Suppr fait comme Suppr (suppression définitive).
+    Shortcut { enabled: root.available && root.selected.length > 0; sequence: "Shift+Delete"; onActivated: root.run(root.inTrash ? "trash" : "delete") }
     Shortcut { enabled: root.available; sequence: "Escape"; onActivated: root.searching ? root.clearSearch() : root.selected = [] }
     component Label: Text {
         color: S.Theme.text

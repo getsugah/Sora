@@ -251,3 +251,7 @@ Le shell déclare l'inactivité de la session à logind (`SetIdleHint true`) apr
 
 Constat (Getsugah, vidéo Prime dans le navigateur) : l'écran s'éteignait pendant la lecture. KIdleTime (6.13) suit l'inactivité du clavier et de la souris (`get_input_idle_notification`) et ignore les applications qui la bloquent ; Firefox appelle `org.freedesktop.ScreenSaver.Inhibit`, que le verrou d'écran de KWin relaie à `org.kde.Solid.PowerManagement.PolicyAgent.AddInhibition`, service de PowerDevil absent de Sora : la demande se perdait.
 Décision : le shell (power.h) fournit `org.kde.Solid.PowerManagement.PolicyAgent` et `org.freedesktop.PowerManagement.Inhibit`, et lit les verrous `idle` de logind. Tant qu'une demande tient : ni extinction, ni veille, ni marque d'inactivité ; à la levée de la dernière, le décompte repart de zéro. Le verrouillage automatique de KWin respecte déjà ses propres demandes. Eiga pose une demande pendant la lecture d'une vidéo. Non couvert : le protocole Wayland idle-inhibit seul (sans D-Bus), que KIdleTime ne voit pas.
+
+## 29 décembre 2026 — Zen vidéo annulé ; suppression définitive hors corbeille
+
+Getsugah annule les scènes vidéo du mode Zen (docs/EVOLUTIONS.md §2) : le Zen garde sa scène dessinée. Dans Hako, Maj+Suppr et l'entrée « Supprimer définitivement » du menu suppriment sans passer par la corbeille, après la même confirmation que dans la corbeille (« Cette action est irréversible »). Un lien est retiré sans toucher à sa cible.
