@@ -1520,3 +1520,5 @@ Icône « ne pas déranger » et historique (28 décembre 2026, preview114). Dem
 Commandes : cmake, ctest 64/64, check.sh (nouvel essai : historique lu, notification cachée par ne pas déranger présente, vidage) /tmp/tmp.evOcVr31AC, /tmp/tmp.khrXOmmjcW, /tmp/tmp.a7zVbF7fiD : trois success (un échec avant correction : Échap ne doit fermer directement que la page Notifications). VM : icône grisée/claire, historique avec heures, Tout effacer, thème clair vérifié. preview114 (sha256 d151942f…) publié et relu, installé depuis le dépôt (dpkg --verify OK). Non vérifié sur le PC. Limites : heure inconnue des notifications d'avant l'ouverture de session du shell ; historique vidé au redémarrage de mako.
 
 Tomo 0.12.0 (28 décembre 2026) : imprimante 3D suivie par Takumi (commit Tomo 343f72c), publié et relu.
+
+Saccade au déplacement des fenêtres (29 décembre 2026) : d'après Getsugah, elle n'est jamais revenue depuis le relevé du 19 décembre. Considérée comme disparue (cause jamais identifiée) ; à rouvrir seulement si elle réapparaît, avec le relevé décrit plus haut.

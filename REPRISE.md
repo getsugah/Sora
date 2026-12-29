@@ -1713,3 +1713,5 @@ Commandes : cmake, ctest 64/64, check.sh (nouvel essai : historique lu, notifica
 ## 28 décembre 2026 — Tomo 0.12.0 (imprimante 3D par Takumi)
 - ../Tomo 343f72c : observateur org.takumi.Takumi1 (Consultation), règles fixes (erreur, liaison perdue, pause > 15 min, progression figée 15 min, buse −15 °C / plateau −10 °C sur deux relevés), situations impression-3d, bouton « Proposer la pause à Takumi » (confirmée dans Takumi).
 - Essai avec un faux Takumi sur bus privé : suggestion et proposition transmises ; tests Tomo OK. tomo 0.12.0-1 publié, relu, installé sur Kaji. Non vérifié sur la vraie AD5M.
+
+Saccade au déplacement des fenêtres (29 décembre 2026) : d'après Getsugah, elle n'est jamais revenue depuis le relevé du 19 décembre. Considérée comme disparue (cause jamais identifiée) ; à rouvrir seulement si elle réapparaît, avec le relevé décrit plus haut.
