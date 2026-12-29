@@ -329,6 +329,30 @@ bool Applications::startAction(QString id, QString action) {
     g_object_unref(entry);
     return found;
 }
+bool Applications::reopen(const QString &appId, bool another) {
+    const QString id = entryFor(appId).value("id").toString();
+    if (id.isEmpty() || lookup(id).isEmpty()) return false;
+    auto entry = g_desktop_app_info_new(id.toUtf8().constData());
+    if (!entry) return false;
+    const QString categories = QString::fromUtf8(g_desktop_app_info_get_categories(entry) ? g_desktop_app_info_get_categories(entry) : "");
+    bool ok = g_app_info_should_show(G_APP_INFO(entry)) && !categories.split(';').contains("Game");
+    if (ok) {
+        auto context = launchContext();
+        if (another) {
+            bool found = false;
+            for (auto a = g_desktop_app_info_list_actions(entry); a && *a; ++a) found |= QByteArray(*a) == "new-window";
+            if (found) g_desktop_app_info_launch_action(entry, "new-window", context);
+            ok = found;
+        } else {
+            GError *error = nullptr;
+            ok = g_app_info_launch(G_APP_INFO(entry), nullptr, context, &error);
+            g_clear_error(&error);
+        }
+        g_object_unref(context);
+    }
+    g_object_unref(entry);
+    return ok;
+}
 bool Applications::openUri(const QString &uri) {
     auto context = launchContext();
     GError *error = nullptr;

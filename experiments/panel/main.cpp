@@ -20,6 +20,7 @@
 #include "dockmenu.h"
 #include "tray.h"
 #include "snap.h"
+#include "kioku.h"
 #include "clipboard.h"
 #include "controlcenter.h"
 #include "hoshi.h"
@@ -198,6 +199,8 @@ int main(int argc, char **argv) {
         activeApplication.update(bridge.snapshot());
         Snap snap;
         if (!bus.registerObject("/Snap", &snap, QDBusConnection::ExportAllSlots | QDBusConnection::ExportAllProperties)) return 5;
+        KiokuMemories kioku([&apps](const QString &app, bool another) { return apps.reopen(app, another); });
+        if (!bus.registerObject("/Kioku", &kioku, QDBusConnection::ExportAllSlots | QDBusConnection::ExportAllProperties)) return 5;
         Clipboard clipboard;
         if (!bus.registerObject("/Clipboard", &clipboard, QDBusConnection::ExportAllSlots)) return 5;
         // Clés et disques amovibles montés au branchement (UDisks2), visibles dans Hako.

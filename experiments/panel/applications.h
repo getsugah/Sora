@@ -48,6 +48,10 @@ public:
     QQuickImageProvider *icons();
     // Hoshi : applications triées (nom qui commence par le texte, puis mot, puis le reste).
     QVariantList match(const QString &text, int limit) const;
+    // Kioku : rouvre une application d'après l'identifiant de sa fenêtre, sans toucher au lanceur.
+    // another : une fenêtre de plus d'une application déjà ouverte, par l'action « new-window »
+    // de sa fiche seulement. Refusé sans fiche, pour une fiche cachée et pour les jeux.
+    bool reopen(const QString &appId, bool another);
     // Ouvre un fichier ou un dossier avec l'application par défaut, hors du rôle Layer Shell.
     bool openUri(const QString &uri);
 public slots:

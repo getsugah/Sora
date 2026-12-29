@@ -13,7 +13,7 @@ find_package(PolkitQt6-1 REQUIRED)
 set(CMAKE_AUTOMOC ON)
 find_package(PkgConfig REQUIRED)
 pkg_check_modules(GIO REQUIRED IMPORTED_TARGET gio-unix-2.0)
-add_executable(sora-probe main.cpp ../common/soratheme.h ../common/volumes.cpp ../common/volumes.h status.h desktop.h devices.cpp devices.h connections.cpp connections.h settings.h applications.cpp applications.h windowtracker.h audiodevices.h power.h preferences.h outputs.h dockmenu.h tray.h snap.h controlcenter.h hoshi.cpp hoshi.h hoshicalc.h clipboard.cpp clipboard.h polkitagent.cpp polkitagent.h toolkits.cpp toolkits.h)
+add_executable(sora-probe main.cpp ../common/soratheme.h ../common/volumes.cpp ../common/volumes.h status.h desktop.h devices.cpp devices.h connections.cpp connections.h settings.h applications.cpp applications.h windowtracker.h audiodevices.h power.h preferences.h outputs.h dockmenu.h tray.h snap.h kioku.h kiokucore.h controlcenter.h hoshi.cpp hoshi.h hoshicalc.h clipboard.cpp clipboard.h polkitagent.cpp polkitagent.h toolkits.cpp toolkits.h)
 # Presse-papiers suivi sans focus (wlr-data-control, accordé par KWin sans autorisation).
 qt6_generate_wayland_protocol_client_sources(sora-probe FILES
     ${CMAKE_CURRENT_SOURCE_DIR}/protocols/wlr-data-control-unstable-v1.xml
@@ -74,6 +74,11 @@ add_test(NAME mado COMMAND dbus-run-session -- $<TARGET_FILE:mado-test>)
 add_executable(hoshi-test hoshi-test.cpp)
 target_link_libraries(hoshi-test PRIVATE Qt6::Core)
 add_test(NAME hoshi COMMAND hoshi-test)
+add_executable(kioku-test kioku-test.cpp kiokucore.h)
+target_link_libraries(kioku-test PRIVATE Qt6::Core Qt6::Test)
+add_test(NAME kioku COMMAND kioku-test)
+add_executable(kioku-host ../kioku/kioku-host.cpp kioku.h kiokucore.h snap.h)
+target_link_libraries(kioku-host PRIVATE Qt6::Core Qt6::DBus)
 # Écran de connexion graphique (greetd + cage).
 add_executable(sora-greeter ../greeter/greeter.cpp)
 target_link_libraries(sora-greeter PRIVATE Qt6::Quick Qt6::DBus Qt6::Network)

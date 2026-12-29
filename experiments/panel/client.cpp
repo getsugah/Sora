@@ -59,6 +59,8 @@ private:
 
 int main(int argc, char **argv) {
     QGuiApplication app(argc, argv);
+    // Second argument : identifiant d'application (essais de Kioku : plusieurs applications).
+    if (argc > 2) QGuiApplication::setDesktopFileName(QString::fromLocal8Bit(argv[2]));
     Client window(app.arguments().value(1));
     window.setFlags(Qt::Window | Qt::FramelessWindowHint);
     window.resize(400, 300);
