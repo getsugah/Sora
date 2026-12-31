@@ -5,7 +5,7 @@
 #
 # Usage (en root) :
 #   installer-sora.sh [--utilisateur NOM] [--nvidia] [--verifier] DOSSIER
-#   DOSSIER contient musubi_*.deb, grub-btrfs_*.deb, sora-upscale_*.deb et sora-session.deb (copiés par scp par exemple).
+#   DOSSIER contient musubi_*.deb, grub-btrfs_*.deb, sora-upscale_*.deb, mako-notifier_*sora*.deb et sora-session.deb (copiés par scp par exemple).
 #   --utilisateur : compte qui ouvrira Sora (par défaut : le compte créé à l'installation).
 #   --nvidia      : pilote propriétaire NVIDIA (sinon nouveau, libre, est utilisé).
 #   --verifier    : contrôles seulement, aucune modification.
@@ -49,6 +49,9 @@ grubbtrfs=$(ls "$dir"/grub-btrfs_*.deb 2>/dev/null | sort -V | tail -n1 || true)
 # Dépendance de sora-session depuis la preview117 (agrandissement haute qualité de Karakuri).
 upscale=$(ls "$dir"/sora-upscale_*.deb 2>/dev/null | sort -V | tail -n1 || true)
 [[ -f $upscale ]] || fail "sora-upscale_*.deb absent de $dir (scripts/upscale/paquet.sh)."
+# mako corrigé (bulle figée), exigé par sora-session depuis la preview118.
+mako=$(ls "$dir"/mako-notifier_*sora*.deb 2>/dev/null | sort -V | tail -n1 || true)
+[[ -f $mako ]] || fail "mako-notifier_*sora*.deb absent de $dir (scripts/mako/paquet.sh)."
 if [[ -z $user ]]; then
     user=$(getent passwd | awk -F: '$3 >= 1000 && $3 < 60000 && $7 !~ /nologin|false/ {print $1; exit}')
 fi
@@ -118,7 +121,7 @@ packages=(
     gvfs-backends ntfs-3g exfatprogs dosfstools unzip
     # polices, icônes, outils de bureau
     fonts-inter fonts-dejavu-core fonts-noto-color-emoji adwaita-icon-theme hicolor-icon-theme
-    xdg-utils xdg-user-dirs mako-notifier libnotify-bin
+    xdg-utils xdg-user-dirs libnotify-bin
     # applications de départ
     firefox-esr firefox-esr-l10n-fr mousepad imv
     # Installation sans les paquets « recommandés » : ceux de KWin entraînaient tout Plasma
@@ -149,7 +152,7 @@ if $nvidia; then
 fi
 # Sora et Musubi dans la même opération : sora-session fournit l'agent polkit que réclame
 # nm-connection-editor ; séparément, apt en choisissait un autre (ukui-polkit, avec Qt 5 et OpenCV).
-apt-get install -y --no-install-recommends --no-install-suggests "${packages[@]}" "$musubi" "$grubbtrfs" "$upscale" "$session"
+apt-get install -y --no-install-recommends --no-install-suggests "${packages[@]}" "$musubi" "$grubbtrfs" "$upscale" "$mako" "$session"
 
 # ---------------------------------------------------------------- configuration
 say "Compte $user"

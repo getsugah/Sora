@@ -1,0 +1,65 @@
+--- a/include/mako.h
++++ b/include/mako.h
+@@ -31,6 +31,8 @@
+ 	struct zwlr_layer_surface_v1 *layer_surface;
+ 	struct mako_output *layer_surface_output;
+ 	struct wl_callback *frame_callback;
++	struct mako_timer *retry_timer; // redraw when no buffer was free
++	int retries; // consecutive frames without a free buffer
+ 	bool configured;
+ 	bool dirty; // Do we need to redraw?
+ 	int32_t scale;
+--- a/wayland.c
++++ b/wayland.c
+@@ -585,6 +585,15 @@
+ }
+ 
+ static void schedule_frame_and_commit(struct mako_surface *surface);
++static void send_frame(struct mako_surface *surface);
++
++static void retry_frame(void *data) {
++	struct mako_surface *surface = data;
++	surface->retry_timer = NULL; // the event loop frees fired timers
++	if (surface->dirty && surface->frame_callback == NULL) {
++		send_frame(surface);
++	}
++}
+ 
+ // Draw and commit a new frame.
+ static void send_frame(struct mako_surface *surface) {
+@@ -604,9 +613,22 @@
+ 		get_next_buffer(state->shm, surface->buffers,
+ 		surface->width * scale, surface->height * scale);
+ 	if (surface->current_buffer == NULL) {
+-		fprintf(stderr, "no buffer available\n");
++		// Both buffers are still held by the compositor. Keep the surface
++		// dirty and try again shortly: returning for good would leave a
++		// stale notification on screen and block every later redraw,
++		// since set_dirty() ignores surfaces that are already dirty.
++		// Log once per streak; slow down if the compositor keeps them
++		// (for instance while the output is off).
++		if (surface->retries++ == 0) {
++			fprintf(stderr, "no buffer available, retrying\n");
++		}
++		if (surface->retry_timer == NULL) {
++			surface->retry_timer = add_event_loop_timer(&state->event_loop,
++				surface->retries < 60 ? 16 : 250, retry_frame, surface);
++		}
+ 		return;
+ 	}
++	surface->retries = 0;
+ 
+ 	struct mako_output *output = get_configured_output(surface);
+ 	int width = 0, height = 0;
+--- a/surface.c
++++ b/surface.c
+@@ -14,6 +14,9 @@
+ 	if (surface->frame_callback != NULL) {
+ 		wl_callback_destroy(surface->frame_callback);
+ 	}
++	if (surface->retry_timer != NULL) {
++		destroy_timer(surface->retry_timer);
++	}
+ 	finish_buffer(&surface->buffers[0]);
+ 	finish_buffer(&surface->buffers[1]);
+ 

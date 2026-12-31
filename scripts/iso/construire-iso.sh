@@ -4,7 +4,7 @@
 #
 #   construire-iso.sh DEBIAN.iso PAQUETS SORTIE.iso [--essai]
 #
-# PAQUETS : dossier avec musubi_*.deb, grub-btrfs_*.deb, sora-upscale_*.deb et sora-session.deb.
+# PAQUETS : dossier avec musubi_*.deb, grub-btrfs_*.deb, sora-upscale_*.deb, mako-notifier_*sora*.deb et sora-session.deb.
 # --essai : ajoute preseed-essai.cfg (installation entièrement automatique, efface /dev/vda) :
 #           réservé aux machines virtuelles.
 # Outils : xorriso, cpio, gzip, iconv, police Inter (fonts-inter).
@@ -18,13 +18,14 @@ test=false
 musubi=$(ls "$packages"/musubi_*_amd64.deb | sort -V | tail -1)
 grubbtrfs=$(ls "$packages"/grub-btrfs_*_all.deb | sort -V | tail -1)
 upscale=$(ls "$packages"/sora-upscale_*_amd64.deb | sort -V | tail -1)
+mako=$(ls "$packages"/mako-notifier_*sora*_amd64.deb | sort -V | tail -1)
 session=$packages/sora-session.deb
-test -f "$musubi" && test -f "$grubbtrfs" && test -f "$upscale" && test -f "$session"
+test -f "$musubi" && test -f "$grubbtrfs" && test -f "$upscale" && test -f "$mako" && test -f "$session"
 work=$(mktemp -d -p "${TMPDIR:-/var/tmp}")
 trap 'rm -rf "$work"' EXIT
 new=$work/iso
 mkdir -p "$new"/{sora,isolinux,install.amd/gtk,boot/grub/sora} "$work/orig"
-cp "$musubi" "$grubbtrfs" "$upscale" "$session" "$scripts/installer-sora.sh" "$scripts/sora-instantanes" "$here/fin-installation.sh" "$new/sora/"
+cp "$musubi" "$grubbtrfs" "$upscale" "$mako" "$session" "$scripts/installer-sora.sh" "$scripts/sora-instantanes" "$here/fin-installation.sh" "$new/sora/"
 
 # --- ajouts aux initrd : réponses, sous-volumes, et apparence de l'installeur graphique
 # Chemins en usr/ : /lib et /bin sont des liens dans l'initrd, un vrai dossier les écraserait.
