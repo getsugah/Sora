@@ -319,6 +319,11 @@ public slots:
         else if (key == "screenOff" && val.isDouble()) energy.setScreenOff(val.toInt());
         else if (key == "suspend" && val.isDouble()) energy.setSuspend(val.toInt());
         else if (key == "autolock" && val.isBool()) energy.setLock(val.toBool(), energy.state()["lockOnResume"].toBool());
+        else if (key == "batterySaver" && val.isBool()) energy.setBatterySaver(val.toBool());
+        else if (key == "chargeLimit" && val.isBool()) {
+            const QString error = setChargeLimit(val.toBool());
+            if (!error.isEmpty()) report(error);
+        }
         else if (key == "lockOnResume" && val.isBool()) energy.setLock(energy.state()["autolock"].toBool(), val.toBool());
         else if (key == "keyboardLayouts" && val.isString()) {
             if (!keys.setLayouts(val.toString(), cmd.value("second").toString())) report("Disposition non reconnue.");

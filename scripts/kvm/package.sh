@@ -99,6 +99,8 @@ cp experiments/tana/Tana.qml "$lib/"
 install -D -m644 experiments/tana/catalogue/sora.xml "$root/usr/share/swcatalog/xml/sora.xml"
 install -D -m644 -t "$root/usr/share/swcatalog/icons/sora/128x128" experiments/tana/catalogue/icons/*.png
 install -D -m644 -t "$root/usr/share/sora/catalogue" experiments/tana/catalogue/captures/*.jpg
+install -m755 experiments/panel/sora-charge-limit "$lib/"
+install -D -m644 experiments/panel/org.sora.battery.policy "$root/usr/share/polkit-1/actions/org.sora.battery.policy"
 install -D -m644 experiments/tana/org.sora.tana.policy "$root/usr/share/polkit-1/actions/org.sora.tana.policy"
 # Icônes AppStream de Debian téléchargées avec les listes (les adresses distantes sont souvent périmées).
 install -D -m644 /dev/stdin "$root/etc/apt/apt.conf.d/60sora-appstream-icons" <<'EOT'
@@ -282,7 +284,7 @@ DesktopNames=Sora
 EOT
 cat > "$root/DEBIAN/control" <<'EOT'
 Package: sora-session
-Version: 0.1~preview121
+Version: 0.1~preview122
 Section: x11
 Priority: optional
 Architecture: amd64

@@ -1,0 +1,22 @@
+#!/bin/sh
+# Limite de charge de la batterie (pkexec, org.sora.battery.charge-limit). Usage : sora-charge-limit on|off
+# IdeaPad et Yoga : conservation_mode (vers 60 %) ; autres : charge_control_end_threshold (80 %).
+set -eu
+root=${SORA_CHARGE_LIMIT_ROOT:-/sys}
+case "${1:-}" in
+    on) mode=1; threshold=80 ;;
+    off) mode=0; threshold=100 ;;
+    *) echo "usage : sora-charge-limit on|off" >&2; exit 2 ;;
+esac
+for f in "$root"/bus/platform/drivers/ideapad_acpi/*/conservation_mode; do
+    [ -e "$f" ] || continue
+    echo "$mode" > "$f"
+    exit 0
+done
+done=1
+for f in "$root"/class/power_supply/BAT*/charge_control_end_threshold; do
+    [ -e "$f" ] || continue
+    echo "$threshold" > "$f"
+    done=0
+done
+exit $done

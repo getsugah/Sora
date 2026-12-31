@@ -14,7 +14,11 @@
 // - inactivité signalée à logind (IdleHint de la session) après 5 minutes, ou à l'extinction de
 //   l'écran si elle vient avant : lue par les services de la session (Tomo). logind n'en fait rien
 //   lui-même tant que IdleAction vaut « ignore » (défaut Debian).
+// - batterie : profil « économie » pris tout seul au débranchement, profil précédent rendu au
+//   rebranchement (s'il n'a pas été changé entre-temps) ; limite de charge (chargelimit.h).
 // SORA_IDLE_UNIT_MS (tests) remplace la minute par une durée plus courte.
+#include "battery.h"
+#include "chargelimit.h"
 #include <KIdleTime>
 #include <QDBusArgument>
 #include <QDBusConnection>
@@ -143,6 +147,13 @@ public:
         });
         setIdleHint(false);  // une marque laissée par un shell précédent
         arm();
+        // Branchement lu toutes les 15 s (quelques fichiers de /sys), seulement s'il y a une batterie.
+        if (!readBattery().isEmpty()) {
+            batteryWatch.setInterval(15000);
+            connect(&batteryWatch, &QTimer::timeout, this, &Power::checkBattery);
+            batteryWatch.start();
+            QTimer::singleShot(0, this, &Power::checkBattery);
+        }
     }
     QVariantMap state() const {
         QVariantMap s{{"screenOff", screenMinutes}, {"suspend", suspendMinutes}, {"autolock", autolock},
@@ -152,7 +163,16 @@ public:
         s["profile"] = ppd.value("active");
         s["degraded"] = ppd.value("degraded");
         s["inhibitedBy"] = inhibitions.apps();
+        s["battery"] = readBattery();
+        s["batterySaver"] = batterySaver;
+        const ChargeLimit limit = readChargeLimit();
+        if (!limit.file.isEmpty()) { s["chargeLimit"] = limit.on; s["chargeLevel"] = limit.level; }
         return s;
+    }
+    bool setBatterySaver(bool on) {
+        batterySaver = on;
+        if (on && onBattery == 1) { onBattery = -1; checkBattery(); }  // débranché : appliqué tout de suite
+        return save();
     }
     bool setProfile(const QString &name) {
         if (!profileNames.contains(name) || !profiles().value("profiles").toStringList().contains(name)) return false;
@@ -186,7 +206,29 @@ private:
     Inhibitions inhibitions;
     InhibitAgent agent{inhibitions};
     PowerInhibit fdoInhibit{inhibitions};
-    QTimer held;
+    QTimer held, batteryWatch;
+    bool batterySaver = true;
+    int onBattery = -1;        // -1 : pas encore lu
+    QString restoreProfile;    // profil à rendre au rebranchement (gardé si le shell redémarre)
+
+    void checkBattery() {
+        const int now = readBattery().value("state").toString() == "discharging" ? 1 : 0;
+        if (now == onBattery) return;
+        onBattery = now;
+        const QString active = profiles().value("active").toString();
+        if (now && batterySaver && restoreProfile.isEmpty() && !active.isEmpty() && active != "power-saver") {
+            if (setProfile("power-saver")) {
+                restoreProfile = active;
+                qInfo("SORA_POWER batterie : économie (avant : %s)", qUtf8Printable(active));
+                save();
+            }
+        } else if (!now && !restoreProfile.isEmpty()) {
+            if (active == "power-saver") setProfile(restoreProfile);
+            qInfo("SORA_POWER secteur : %s", qUtf8Printable(active == "power-saver" ? restoreProfile : active));
+            restoreProfile.clear();
+            save();
+        }
+    }
 
     bool inhibited() const { return inhibitions.active() || logindIdleBlocked(); }
     void recheck() {
@@ -226,7 +268,10 @@ private:
         suspendMinutes = config.value("suspend", 0).toInt();
         autolock = config.value("autolock", true).toBool();
         lockOnResume = config.value("lockOnResume", true).toBool();
+        batterySaver = config.value("batterySaver", true).toBool();
+        restoreProfile = config.value("restoreProfile").toString();
         config.endGroup();
+        if (!profileNames.contains(restoreProfile)) restoreProfile.clear();
         if (!screenChoices.contains(screenMinutes)) screenMinutes = 10;
         if (!suspendChoices.contains(suspendMinutes)) suspendMinutes = 0;
         writeLocker();
@@ -237,6 +282,9 @@ private:
         config.setValue("suspend", suspendMinutes);
         config.setValue("autolock", autolock);
         config.setValue("lockOnResume", lockOnResume);
+        config.setValue("batterySaver", batterySaver);
+        if (restoreProfile.isEmpty()) config.remove("restoreProfile");
+        else config.setValue("restoreProfile", restoreProfile);
         config.endGroup();
         config.sync();
         arm();

@@ -422,6 +422,28 @@ Rectangle {
                 Toggle { label: "Verrouiller à l’extinction de l’écran"; description: root.power.screenOff === 0 ? "L’écran ne s’éteint jamais." : ""; key: "autolock"; source: root.power }
                 Toggle { label: "Verrouiller au réveil"; key: "lockOnResume"; source: root.power }
             }
+            S.Title { visible: root.page === "power" && !!root.power.battery?.state; text: "Batterie" }
+            S.Card {
+                id: batteryCard
+                width: parent.width; visible: root.page === "power" && !!root.power.battery?.state
+                readonly property var cell: root.power.battery || ({})
+                S.SettingRow {
+                    first: true; label: "Charge"
+                    S.Label {
+                        color: S.Theme.textSecondary
+                        text: batteryCard.cell.percent + " %" + ({charging: " · en charge", discharging: " · sur batterie",
+                              full: " · chargée", idle: " · branchée"}[batteryCard.cell.state] || "")
+                    }
+                }
+                S.SettingRow {
+                    label: "Capacité par rapport à l’origine"; visible: batteryCard.cell.health > 0
+                    S.Label { color: S.Theme.textSecondary; text: batteryCard.cell.health + " %" }
+                }
+                Toggle { label: "Économie d’énergie sur batterie"; key: "batterySaver"; source: root.power
+                         description: "Profil Économie au débranchement, profil précédent au rebranchement." }
+                Toggle { label: "Limiter la charge"; key: "chargeLimit"; source: root.power; visible: root.power.chargeLimit !== undefined
+                         description: "Préserve la batterie : la charge s’arrête vers " + root.power.chargeLevel + " %." }
+            }
         }
     }
     S.NavButtons { onBack: root.back(); onForward: root.forward() }
