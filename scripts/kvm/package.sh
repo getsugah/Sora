@@ -170,12 +170,20 @@ install -D -m755 scripts/sora-instantanes "$root/usr/sbin/sora-instantanes"
 install -D -m644 /dev/stdin "$root/usr/lib/udev/rules.d/70-sora-rapl.rules" <<'EOT'
 SUBSYSTEM=="powercap", KERNEL=="intel-rapl:[0-9]*", ACTION=="add", RUN+="/bin/chmod 0444 /sys%p/energy_uj"
 EOT
+# Touches spéciales que KWin ne reçoit pas (codes au-delà de 255, specialkeys.h) : le shell lit
+# ce petit périphérique, qui ne porte que des touches de fonction du constructeur.
+install -D -m644 /dev/stdin "$root/usr/lib/udev/rules.d/70-sora-special-keys.rules" <<'EOT'
+SUBSYSTEM=="input", KERNEL=="event*", ATTRS{name}=="Ideapad extra buttons", TAG+="uaccess"
+EOT
 install -D -m755 /dev/stdin "$root/DEBIAN/postinst" <<'EOT'
 #!/bin/sh
 set -e
 if [ "$1" = configure ] && [ -d /run/systemd/system ]; then
     modprobe drivetemp 2>/dev/null || true
     udevadm trigger --subsystem-match=powercap --action=add 2>/dev/null || true
+    for e in /sys/class/input/event*; do
+        [ "$(cat "$e/device/name" 2>/dev/null)" = "Ideapad extra buttons" ] && udevadm trigger --action=change "$e" 2>/dev/null || true
+    done
     systemctl daemon-reload || true
     systemctl start sora-hardware-info.timer sora-hardware-info.service || true
 fi
@@ -274,7 +282,7 @@ DesktopNames=Sora
 EOT
 cat > "$root/DEBIAN/control" <<'EOT'
 Package: sora-session
-Version: 0.1~preview119
+Version: 0.1~preview120
 Section: x11
 Priority: optional
 Architecture: amd64

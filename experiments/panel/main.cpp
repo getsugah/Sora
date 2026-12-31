@@ -26,6 +26,8 @@
 #include "controlcenter.h"
 #include "hoshi.h"
 #include "keystate.h"
+#include "radiostate.h"
+#include "specialkeys.h"
 #include "mado.h"
 #include "tomo.h"
 #include "madomonitor.h"
@@ -314,6 +316,18 @@ int main(int argc, char **argv) {
         QObject::connect(&control, &ControlCenter::brightnessAdjusted, &osd, [&](int level) {
             showOsd(QStringLiteral("Luminosité"), {}, level, false, QStringLiteral("brightness"));
         });
+        // Touche avion des portables : le noyau bascule les radios, le shell l'annonce.
+        RadioState radios;
+        QObject::connect(&radios, &RadioState::airplaneChanged, &osd, [&](bool on) {
+            showOsd(on ? QStringLiteral("Mode avion activé") : QStringLiteral("Mode avion désactivé"), {}, -1, false,
+                    QStringLiteral("airplane"));
+        });
+        // F6 des IdeaPad et Yoga : le micrologiciel bloque le pavé tactile, le shell l'annonce.
+        SpecialKeys specialKeys;
+        QObject::connect(&specialKeys, &SpecialKeys::touchpadChanged, &osd, [&](bool on) {
+            showOsd(on ? QStringLiteral("Pavé tactile activé") : QStringLiteral("Pavé tactile désactivé"), {}, -1, false,
+                    QStringLiteral("touchpad"));
+        });
         KeyState keyState;
         QObject::connect(&keyState, &KeyState::lockChanged, &osd, [&](bool numeric, bool locked) {
             const auto key = numeric ? QStringLiteral("Verr. Num") : QStringLiteral("Verr. Maj");
@@ -323,7 +337,15 @@ int main(int argc, char **argv) {
         if (app.arguments().contains("--selftest") &&
             !bus.registerObject("/OutputTest", &outputs, QDBusConnection::ExportAllSlots)) return 5;
         // Écran principal changé dans la page Écrans : relire la priorité KScreen.
-        QObject::connect(&devices, &Devices::changed, &outputs, [&] { if (!devices.busy()) outputs.queryMain(); });
+        // Seulement si la liste des écrans a changé : chaque lecture lance kscreen-doctor.
+        QVariant knownScreens;
+        QObject::connect(&devices, &Devices::changed, &outputs, [&] {
+            if (devices.busy()) return;
+            const QVariant now = devices.state().value("screens");
+            if (now == knownScreens) return;
+            knownScreens = now;
+            outputs.queryMain();
+        });
         // KWin 6.3 donne le type « normal » à toute portée inconnue, et son effet Échelle agrandit
         // alors la surface plein écran depuis le centre : les menus arrivaient en biais. « utility »
         // n'est animé ni par Échelle ni par le fondu des menus ; seule reste l'animation de Sora.

@@ -44,7 +44,7 @@ class ControlCenter : public QObject {
 public:
     ControlCenter(SessionSettings &s, Devices &d) : settings(s), devices(d) {
         poll.setInterval(6000);
-        connect(&poll, &QTimer::timeout, &devices, &Devices::refresh);
+        connect(&poll, &QTimer::timeout, &devices, &Devices::refreshRadios);
         connect(&poll, &QTimer::timeout, this, [this] { if (current == "batterie") readBattery(); });
         connect(&devices, &Devices::changed, this, [this] {
             if (!shown) return;

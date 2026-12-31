@@ -20,6 +20,8 @@ public:
     int remaining() const { return seconds; }
     QString message() const { return feedback; }
     Q_INVOKABLE void refresh();
+    // Réseau et Bluetooth seulement (écrans et pointeurs gardés) : rafraîchissement périodique.
+    Q_INVOKABLE void refreshRadios();
     Q_INVOKABLE void radio(bool wifi, bool enabled);
     Q_INVOKABLE void connectDevice(bool wifi, int index, bool connect);
     Q_INVOKABLE void editor(bool wifi);
@@ -35,7 +37,7 @@ signals:
     void changed();
 private:
     void tryDisplay(QStringList next, QStringList old);
-    void run(std::function<bool()> task, QString success = {}, std::shared_ptr<QString> reason = {});
+    void run(std::function<bool()> task, QString success = {}, std::shared_ptr<QString> reason = {}, bool full = true);
     QVariantMap data;
     QString feedback;
     bool running = false;

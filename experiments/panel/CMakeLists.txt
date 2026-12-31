@@ -13,7 +13,7 @@ find_package(PolkitQt6-1 REQUIRED)
 set(CMAKE_AUTOMOC ON)
 find_package(PkgConfig REQUIRED)
 pkg_check_modules(GIO REQUIRED IMPORTED_TARGET gio-unix-2.0)
-add_executable(sora-probe main.cpp ../common/soratheme.h ../common/volumes.cpp ../common/volumes.h status.h desktop.h devices.cpp devices.h connections.cpp connections.h settings.h applications.cpp applications.h windowtracker.h audiodevices.h power.h preferences.h outputs.h dockmenu.h tray.h snap.h kioku.h kiokucore.h karakuri.cpp karakuri.h karakuricore.h battery.h controlcenter.h hoshi.cpp hoshi.h hoshicalc.h clipboard.cpp clipboard.h polkitagent.cpp polkitagent.h toolkits.cpp toolkits.h)
+add_executable(sora-probe main.cpp ../common/soratheme.h ../common/volumes.cpp ../common/volumes.h status.h desktop.h devices.cpp devices.h connections.cpp connections.h settings.h applications.cpp applications.h windowtracker.h audiodevices.h power.h preferences.h outputs.h dockmenu.h tray.h snap.h kioku.h kiokucore.h karakuri.cpp karakuri.h karakuricore.h battery.h radiostate.h specialkeys.h controlcenter.h hoshi.cpp hoshi.h hoshicalc.h clipboard.cpp clipboard.h polkitagent.cpp polkitagent.h toolkits.cpp toolkits.h)
 # Presse-papiers suivi sans focus (wlr-data-control, accordé par KWin sans autorisation).
 qt6_generate_wayland_protocol_client_sources(sora-probe FILES
     ${CMAKE_CURRENT_SOURCE_DIR}/protocols/wlr-data-control-unstable-v1.xml
@@ -85,6 +85,12 @@ add_test(NAME karakuri COMMAND karakuri-test)
 add_executable(battery-test battery-test.cpp battery.h)
 target_link_libraries(battery-test PRIVATE Qt6::Core Qt6::Test)
 add_test(NAME battery COMMAND battery-test)
+add_executable(radiostate-test radiostate-test.cpp radiostate.h)
+target_link_libraries(radiostate-test PRIVATE Qt6::Core Qt6::Test)
+add_test(NAME radiostate COMMAND radiostate-test)
+add_executable(specialkeys-test specialkeys-test.cpp specialkeys.h)
+target_link_libraries(specialkeys-test PRIVATE Qt6::Core Qt6::Test)
+add_test(NAME specialkeys COMMAND specialkeys-test)
 # Travaux internes de Karakuri dans un processus à part (archives, carte Vulkan) ; sans Qt.
 pkg_check_modules(LIBARCHIVE REQUIRED IMPORTED_TARGET libarchive)
 add_executable(sora-karakuri-task ../karakuri/karakuri-task.cpp)

@@ -66,6 +66,8 @@ Canvas {
         case "keyboard": R(2,4.5,12,7.5,1.5); L([5,9.5,11,9.5]); O(5,7,0.6,true); O(8,7,0.6,true); O(11,7,0.6,true); break
         case "wifi": c.beginPath(); c.arc(8,13,9,-2.3,-0.84); c.stroke(); c.beginPath(); c.arc(8,13,5.5,-2.3,-0.84); c.stroke(); O(8,12.3,1.2,true); break
         case "sound": L([2.5,6.5,5,6.5,8.5,3.5,8.5,12.5,5,9.5,2.5,9.5]); c.closePath(); c.beginPath(); c.arc(9,8,3.5,-0.9,0.9); c.stroke(); c.beginPath(); c.arc(9,8,6,-0.9,0.9); c.stroke(); break
+        case "touchpad": R(2.5,3,11,10,1.8); L([2.5,10,13.5,10]); L([8,10,8,13]); break
+        case "airplane": L([8,2, 9,3.5, 9,6.5, 14,9.5, 14,10.5, 9,9, 9,12, 10.8,13.5, 10.8,14.2, 8,13.4, 5.2,14.2, 5.2,13.5, 7,12, 7,9, 2,10.5, 2,9.5, 7,6.5, 7,3.5, 8,2]); break
         case "brightness": O(8,8,2.8); for (let i = 0; i < 8; ++i) { const a = i * Math.PI / 4; L([8 + 4.6 * Math.cos(a), 8 + 4.6 * Math.sin(a), 8 + 6.2 * Math.cos(a), 8 + 6.2 * Math.sin(a)]) } break
         case "battery": R(2,5,11,6,1.5); c.fillRect(3.5,6.5,6.5,3); c.fillRect(13.5,7,1.2,2); break
         case "power": c.beginPath(); c.arc(8,8.5,5,-1.05,4.19); c.stroke(); L([8,2.5,8,7.5]); break

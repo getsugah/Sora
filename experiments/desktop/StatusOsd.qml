@@ -32,7 +32,7 @@ Rectangle {
                 anchors.centerIn: parent
                 width: 22
                 height: 22
-                visible: card.level >= 0
+                visible: card.level >= 0 || card.indicator === ""
                 kind: card.glyph
             }
             Rectangle {
@@ -46,7 +46,7 @@ Rectangle {
             }
             Text {
                 anchors.centerIn: parent
-                visible: card.level < 0
+                visible: card.level < 0 && card.indicator !== ""
                 text: card.indicator
                 font.pixelSize: 15
                 font.weight: Font.DemiBold

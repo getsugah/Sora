@@ -104,10 +104,12 @@ QVariantList screens() {
     }
     return list;
 }
-QVariantMap readDevices() {
+// Sans « previous » : tout est relu. Avec : écrans et pointeurs repris tels quels (rafraîchissement
+// périodique du centre de contrôle, qui n'en a pas besoin : kscreen-doctor coûte un processus Qt).
+QVariantMap readDevices(const QVariantMap *previous = nullptr) {
     QVariantMap result;
-    result["screens"] = screens();
-    result["pointers"] = pointers();
+    result["screens"] = previous ? previous->value("screens") : QVariant(screens());
+    result["pointers"] = previous ? previous->value("pointers") : QVariant(pointers());
     QStringList layouts;
     const auto reply = keyboard("getLayoutsList");
     if (reply.type() == QDBusMessage::ReplyMessage && reply.signature() == "a(sss)") {
@@ -188,7 +190,7 @@ Devices::Devices() {
         else { --seconds; emit changed(); }
     });
 }
-void Devices::run(std::function<bool()> task, QString success, std::shared_ptr<QString> reason) {
+void Devices::run(std::function<bool()> task, QString success, std::shared_ptr<QString> reason, bool full) {
     if (running || seconds) return;
     running = true;
     feedback.clear();
@@ -207,14 +209,16 @@ void Devices::run(std::function<bool()> task, QString success, std::shared_ptr<Q
         }
         emit changed();
     });
-    job->setFuture(QtConcurrent::run([task, current = data, displayOnly = !previous.isEmpty()]() mutable {
+    job->setFuture(QtConcurrent::run([task, current = data, displayOnly = !previous.isEmpty(),
+                                      quick = !full && !data.isEmpty()]() mutable {
         const bool ok = task();
         if (displayOnly) current["screens"] = screens();
-        else current = readDevices();
+        else current = quick ? readDevices(&current) : readDevices();
         return qMakePair(ok, current);
     }));
 }
 void Devices::refresh() { run([] { return true; }); }
+void Devices::refreshRadios() { run([] { return true; }, {}, {}, false); }
 void Devices::radio(bool wifi, bool enabled) {
     if (!data.value(wifi ? "wifi" : "bt").toBool()) return;
     run([=] {
