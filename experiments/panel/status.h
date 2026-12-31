@@ -7,6 +7,7 @@
 #include <QRegularExpression>
 #include <QNetworkInterface>
 #include <QQueue>
+#include "battery.h"
 
 class QuickStatus : public QObject {
     Q_OBJECT
@@ -14,6 +15,8 @@ class QuickStatus : public QObject {
     Q_PROPERTY(QString network READ network NOTIFY changed)
     Q_PROPERTY(QString networkIcon READ networkIcon NOTIFY changed)
     Q_PROPERTY(QString battery READ battery NOTIFY changed)
+    // "charging", "discharging", "full" ou "idle" (branchée sans charger) ; vide sans batterie.
+    Q_PROPERTY(QString batteryState READ batteryState NOTIFY changed)
     Q_PROPERTY(int volume READ volume NOTIFY changed)
     Q_PROPERTY(bool muted READ muted NOTIFY changed)
     Q_PROPERTY(QString sound READ sound NOTIFY changed)
@@ -23,7 +26,7 @@ class QuickStatus : public QObject {
     QQueue<QStringList> commands;
     bool reading = false, silent = false, volumeFeedback = false;
     int level = -1;
-    QString link, icon, charge;
+    QString link, icon, charge, chargeState;
 
     void next() {
         if (audio.state()!=QProcess::NotRunning || commands.isEmpty()) return;
@@ -82,12 +85,9 @@ class QuickStatus : public QObject {
             link = wired ? "Wi-Fi connecté · Ethernet en secours" : "Wi-Fi connecté";
             icon = "network-wireless-symbolic";
         }
-        charge.clear();
-        QDir power("/sys/class/power_supply");
-        for (const auto &entry : power.entryList({"BAT*"},QDir::Dirs)) {
-            QFile f(power.filePath(entry + "/capacity"));
-            if (f.open(QIODevice::ReadOnly)) { charge = QString::number(f.readLine().toInt()) + " %"; break; }
-        }
+        const QVariantMap cell = readBattery();
+        charge = cell.isEmpty() ? QString() : QString::number(cell["percent"].toInt()) + " %";
+        chargeState = cell.value("state").toString();
         if (native && audio.state()==QProcess::NotRunning && commands.isEmpty()) {
             commands.enqueue({"get-volume","@DEFAULT_AUDIO_SINK@"});
             next();
@@ -131,6 +131,7 @@ public:
     QString network() const { return link; }
     QString networkIcon() const { return icon; }
     QString battery() const { return charge; }
+    QString batteryState() const { return chargeState; }
     int volume() const { return level; }
     bool muted() const { return silent; }
     QString sound() const { return level < 0 ? "Son indisponible" : silent ? "Son coupé" : QString::number(level) + " %"; }

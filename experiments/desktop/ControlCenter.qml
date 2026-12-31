@@ -39,7 +39,7 @@ Item {
     function focusPage() {
         if (control.page === "") (first.visible ? first.main : wired.main).forceActiveFocus()
         else if (control.page === "calendrier") calendar.forceActiveFocus()
-        else ({wifi: wifiHead, bluetooth: btHead, son: soundHead, tomo: tomoHead, notifications: noticeHead})[control.page].focusBack()
+        else ({wifi: wifiHead, bluetooth: btHead, son: soundHead, tomo: tomoHead, notifications: noticeHead, batterie: batteryHead})[control.page].focusBack()
     }
 
     function ask(object) { control.request(JSON.stringify(object)) }
@@ -58,7 +58,7 @@ Item {
         function onOpenChanged() {
             root.joining = ""
             if (!control.open) { wasOpen = false; return }
-            if (!wasOpen) { appear.restart(); root.direct = control.page === "notifications" }
+            if (!wasOpen) { appear.restart(); root.direct = control.page === "notifications" || control.page === "batterie" }
             else if (control.page === "") root.direct = false
             if (control.page === "calendrier") calendar.reset()
             wasOpen = true
@@ -466,11 +466,11 @@ Item {
                             text: "Réglages"; glyph: "preferences-system"
                             onClicked: { control.close(); sessionSettings.openMusubi("") }
                         }
-                        Label {
+                        Button {
                             id: battery
                             visible: quickStatus.battery.length > 0
-                            height: 34; verticalAlignment: Text.AlignVCenter
-                            text: "Batterie " + quickStatus.battery; color: S.Theme.textSecondary
+                            width: 112; text: "Batterie " + quickStatus.battery
+                            onClicked: control.setPage("batterie")
                         }
                     }
                 }
@@ -729,6 +729,66 @@ Item {
                             text: "Réglages…"; glyph: "preferences-system"
                             onClicked: { control.close(); sessionSettings.openMusubi("notifications") }
                         }
+                    }
+                }
+
+                // Batterie (battery.h) : état, temps, consommation, santé ; relue toutes les 6 s.
+                Column {
+                    id: batteryPage
+                    width: parent.width; spacing: 4
+                    visible: control.page === "batterie"
+                    readonly property var cell: control.battery
+                    function duration(m) {
+                        if (m < 0) return ""
+                        const h = Math.floor(m / 60), r = m % 60
+                        return h > 0 ? h + " h " + (r < 10 ? "0" : "") + r : r + " min"
+                    }
+                    PageHead { id: batteryHead; title: "Batterie" }
+                    Item {
+                        width: parent.width; height: 64
+                        Label {
+                            x: 10; y: 4; font.pixelSize: 28; font.weight: Font.DemiBold
+                            text: (batteryPage.cell.percent ?? 0) + " %"
+                        }
+                        Label {
+                            x: 10; y: 42; color: S.Theme.textSecondary
+                            text: ({charging: "En charge", discharging: "Sur batterie", full: "Chargée, branchée",
+                                    idle: "Branchée, sans charge"})[batteryPage.cell.state] || ""
+                        }
+                    }
+                    Rectangle {
+                        x: 10; width: parent.width - 20; height: 6; radius: 3; color: S.Theme.track
+                        Rectangle {
+                            width: parent.width * Math.min(100, batteryPage.cell.percent ?? 0) / 100; height: parent.height; radius: 3
+                            color: (batteryPage.cell.percent ?? 100) <= 15 && batteryPage.cell.state === "discharging" ? S.Theme.warm : S.Theme.accent
+                        }
+                    }
+                    Item { width: 1; height: 6 }
+                    Repeater {
+                        model: [
+                            [batteryPage.cell.state === "charging" ? "Charge complète dans" : "Temps restant",
+                             (batteryPage.cell.state === "charging" || batteryPage.cell.state === "discharging")
+                                 ? batteryPage.duration(batteryPage.cell.minutes ?? -1) : ""],
+                            [batteryPage.cell.state === "discharging" ? "Consommation" : "Puissance de charge",
+                             (batteryPage.cell.watts ?? -1) > 0 ? String(batteryPage.cell.watts).replace(".", ",") + " W" : ""],
+                            ["Capacité par rapport à l'origine", (batteryPage.cell.health ?? -1) >= 0 ? batteryPage.cell.health + " %" : ""],
+                            ["Cycles de charge", (batteryPage.cell.cycles ?? -1) > 0 ? String(batteryPage.cell.cycles) : ""]
+                        ].filter(r => r[1].length > 0)
+                        Item {
+                            required property var modelData
+                            width: batteryPage.width; height: 30
+                            Label { x: 10; anchors.verticalCenter: parent.verticalCenter; text: modelData[0]; color: S.Theme.textSecondary }
+                            Label { anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter; text: modelData[1] }
+                        }
+                    }
+                    Note {
+                        visible: (batteryPage.cell.minutes ?? -1) < 0 && batteryPage.cell.state === "discharging"
+                        text: "Estimation du temps restant en cours."
+                    }
+                    Item { width: 1; height: 4 }
+                    Button {
+                        width: parent.width; text: "Réglages d'énergie…"; glyph: "preferences-system"
+                        onClicked: { control.close(); sessionSettings.openMusubi("power") }
                     }
                 }
 

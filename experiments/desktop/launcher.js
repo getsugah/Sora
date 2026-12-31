@@ -54,3 +54,10 @@ function registerVolumeShortcut(id, label, key, method) {
 registerVolumeShortcut("SoraVolumeUp", "Sora — Monter le volume", "Volume Up", "increase");
 registerVolumeShortcut("SoraVolumeDown", "Sora — Baisser le volume", "Volume Down", "decrease");
 registerVolumeShortcut("SoraVolumeMute", "Sora — Couper le son", "Volume Mute", "toggleMute");
+// Touches de luminosité des portables (rétroéclairage par logind, comme le curseur du centre de contrôle).
+registerShortcut("SoraBrightnessUp", "Sora — Augmenter la luminosité", "Monitor Brightness Up", function() {
+    callDBus("org.sora.Probe", "/ControlCenter", "org.sora.ControlCenter", "brightnessUp");
+});
+registerShortcut("SoraBrightnessDown", "Sora — Diminuer la luminosité", "Monitor Brightness Down", function() {
+    callDBus("org.sora.Probe", "/ControlCenter", "org.sora.ControlCenter", "brightnessDown");
+});

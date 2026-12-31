@@ -5,6 +5,7 @@
 // (SessionSettings::Request) : mêmes vérifications, aucune commande arbitraire.
 #pragma once
 #include "settings.h"
+#include "battery.h"
 #include <QDBusConnection>
 #include <QDBusConnectionInterface>
 #include <QDBusMessage>
@@ -33,6 +34,8 @@ class ControlCenter : public QObject {
     Q_PROPERTY(QVariantMap media READ media NOTIFY mediaChanged)
     // Rétroéclairage en pour cent, -1 sans écran à rétroéclairage réglable.
     Q_PROPERTY(int brightness READ brightness NOTIFY brightnessChanged)
+    // Page Batterie : percent, state, watts, minutes, health, cycles (battery.h) ; vide sans batterie.
+    Q_PROPERTY(QVariantMap battery READ battery NOTIFY batteryChanged)
     // « Ne pas déranger », connu même centre fermé (icône de la barre du haut).
     Q_PROPERTY(bool quiet READ quiet NOTIFY quietChanged)
     // Notifications affichées puis passées (mako), la plus récente d'abord :
@@ -42,6 +45,7 @@ public:
     ControlCenter(SessionSettings &s, Devices &d) : settings(s), devices(d) {
         poll.setInterval(6000);
         connect(&poll, &QTimer::timeout, &devices, &Devices::refresh);
+        connect(&poll, &QTimer::timeout, this, [this] { if (current == "batterie") readBattery(); });
         connect(&devices, &Devices::changed, this, [this] {
             if (!shown) return;
             readState();
@@ -68,6 +72,7 @@ public:
     QVariantMap state() const { return data; }
     QVariantMap media() const { return playing; }
     int brightness() const { return level; }
+    QVariantMap battery() const { return cell; }
 
 public slots:
     // Réseau, Bluetooth, ne pas déranger, profil : même requête JSON que Musubi.
@@ -91,12 +96,16 @@ public slots:
         }
         if (level != percent) { level = percent; emit brightnessChanged(); }
     }
+    // Touches de luminosité (launcher.js) : pas de 5 %, relu d'abord (réglé ailleurs entre-temps).
+    void brightnessUp() { stepBrightness(1); }
+    void brightnessDown() { stepBrightness(-1); }
     void setPage(const QString &value) {
-        static const QStringList pages{"", "wifi", "bluetooth", "son", "calendrier", "tomo", "notifications"};
+        static const QStringList pages{"", "wifi", "bluetooth", "son", "calendrier", "tomo", "notifications", "batterie"};
         if (!pages.contains(value) || value == current) return;
         current = value;
         if (value == "wifi") scan();
         if (value == "notifications") readNotifications();
+        if (value == "batterie") readBattery();
         emit openChanged();
     }
     void toggle() { shown ? close() : show({}); }
@@ -139,7 +148,7 @@ public slots:
     // Essais : état affiché, en JSON.
     QString describe() const {
         const auto &hw = data.value("hardware").toMap();
-        QVariantMap map{{"open", shown}, {"page", current}, {"media", playing}, {"brightness", level},
+        QVariantMap map{{"open", shown}, {"page", current}, {"media", playing}, {"brightness", level}, {"battery", cell},
                         {"doNotDisturb", data.value("notifications").toMap().value("doNotDisturb")},
                         {"hardware", hw}, {"busy", data.value("busy")},
                         {"profile", data.value("power").toMap().value("profile")}, {"quiet", quietNow}};
@@ -168,6 +177,8 @@ signals:
     void stateChanged();
     void mediaChanged();
     void brightnessChanged();
+    void brightnessAdjusted(int level);
+    void batteryChanged();
     void quietChanged();
     void notificationsChanged();
 
@@ -262,11 +273,32 @@ private:
         playing = best;
         emit mediaChanged();
     }
+    void readBattery() {
+        const QVariantMap now = ::readBattery();
+        if (now != cell) { cell = now; emit batteryChanged(); }
+    }
+    void stepBrightness(int direction) {
+        readBrightness();
+        if (level < 0) return;
+        // Multiples de 5, et pas de 2 sous 10 %, où l'œil distingue mieux les écarts.
+        const int next = direction > 0 ? (level < 10 ? level + 2 : (level / 5 + 1) * 5)
+                                       : (level <= 10 ? level - 2 : ((level + 4) / 5 - 1) * 5);
+        setBrightness(std::clamp(next, 1, 100));
+        emit brightnessAdjusted(level);
+    }
     void readBrightness() {
         const QDir dir(testing ? backlight : QStringLiteral("/sys/class/backlight"));
         if (!testing) {
-            const auto entries = dir.entryList(QDir::Dirs | QDir::NoDotAndDotDot);
-            backlight = entries.isEmpty() ? QString() : dir.filePath(entries.first());
+            // Plusieurs réglages possibles (acpi_video0 et intel_backlight…) : ordre du noyau,
+            // firmware puis platform puis raw, comme les autres bureaux.
+            backlight.clear();
+            int best = 99;
+            for (const auto &entry : dir.entryList(QDir::Dirs | QDir::NoDotAndDotDot, QDir::Name)) {
+                QFile type(dir.filePath(entry + "/type"));
+                const QByteArray kind = type.open(QIODevice::ReadOnly) ? type.readAll().trimmed() : QByteArray();
+                const int rank = kind == "firmware" ? 0 : kind == "platform" ? 1 : kind == "raw" ? 2 : 3;
+                if (rank < best) { best = rank; backlight = dir.filePath(entry); }
+            }
         }
         auto read = [this](const char *file) {
             QFile f(backlight + "/" + file);
@@ -291,4 +323,5 @@ private:
     const bool testing = qEnvironmentVariableIsSet("SORA_BACKLIGHT_DIR");
     QString backlight = qEnvironmentVariable("SORA_BACKLIGHT_DIR");
     int maxLevel = 0, level = -1;
+    QVariantMap cell;   // page Batterie
 };

@@ -253,10 +253,25 @@ Item {
                 icon.color: control.quiet ? S.Theme.text : S.Theme.textDisabled
                 description: (control.quiet ? "Ne pas déranger activé" : "Notifications") + " · Historique"
             }
-            Text {
+            // Batterie : pourcentage, « + » en charge ; clic pour le détail (page Batterie).
+            C.ToolButton {
+                id: batteryKey
                 visible: quickStatus.battery.length > 0
+                readonly property bool plugged: quickStatus.batteryState !== "discharging"
+                height: 32; width: batteryText.implicitWidth + 16
                 anchors.verticalCenter: parent.verticalCenter
-                color: S.Theme.text; font.pixelSize: 12; text: quickStatus.battery
+                Accessible.name: "Batterie " + quickStatus.battery + (plugged ? ", branchée" : "")
+                contentItem: Text {
+                    id: batteryText
+                    horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter
+                    color: S.Theme.text; font.family: "Inter"; font.pixelSize: 12
+                    text: (batteryKey.plugged ? "+ " : "") + quickStatus.battery
+                }
+                background: Rectangle { radius: 9; color: batteryKey.hovered || batteryKey.visualFocus ? S.Theme.hover : "transparent" }
+                onClicked: {
+                    apps.close()
+                    control.open && control.page === "batterie" ? control.close() : control.show("batterie")
+                }
             }
             Key { glyph: "weather-clear-night-symbolic"; description: "Zen · Ne garder que le paysage (Super+Z)"; zen: true }
             Key { glyph: "avatar-default-symbolic"; description: quickStatus.user ? "Session de " + quickStatus.user : "Session Sora" }

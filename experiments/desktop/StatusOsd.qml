@@ -13,6 +13,7 @@ Rectangle {
     property string indicator: ""
     property int level: -1
     property bool muted: false
+    property string glyph: "sound"
 
     Accessible.role: Accessible.StaticText
     Accessible.name: label + " " + (level >= 0 ? (muted ? "Son coupé" : level + " %") : "")
@@ -32,7 +33,7 @@ Rectangle {
                 width: 22
                 height: 22
                 visible: card.level >= 0
-                kind: "sound"
+                kind: card.glyph
             }
             Rectangle {
                 anchors.centerIn: parent

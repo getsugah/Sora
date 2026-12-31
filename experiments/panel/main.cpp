@@ -295,19 +295,24 @@ int main(int argc, char **argv) {
         QTimer osdExpiry;
         osdExpiry.setSingleShot(true);
         QObject::connect(&osdExpiry, &QTimer::timeout, &osd, &QQuickView::hide);
-        auto showOsd = [&](const QString &label, const QString &indicator, int level, bool muted) {
+        auto showOsd = [&](const QString &label, const QString &indicator, int level, bool muted,
+                           const QString &glyph = QStringLiteral("sound")) {
             auto *card = osd.rootObject();
             if (!card) return;
             card->setProperty("label", label);
             card->setProperty("indicator", indicator);
             card->setProperty("level", level);
             card->setProperty("muted", muted);
+            card->setProperty("glyph", glyph);
             outputs.place(osd);
             osd.show();
             osdExpiry.start(1150);
         };
         QObject::connect(&status, &QuickStatus::volumeAdjusted, &osd, [&](int level, bool muted) {
             showOsd(QStringLiteral("Volume"), {}, level, muted);
+        });
+        QObject::connect(&control, &ControlCenter::brightnessAdjusted, &osd, [&](int level) {
+            showOsd(QStringLiteral("Luminosité"), {}, level, false, QStringLiteral("brightness"));
         });
         KeyState keyState;
         QObject::connect(&keyState, &KeyState::lockChanged, &osd, [&](bool numeric, bool locked) {
