@@ -98,6 +98,8 @@ public slots:
     }
     // Touches de luminosité (launcher.js) : pas de 5 %, relu d'abord (réglé ailleurs entre-temps).
     void brightnessUp() { stepBrightness(1); }
+    // Super+P (touche « projection » des portables, comme sous Windows) : page Écrans de Musubi.
+    void openScreens() { close(); settings.openMusubi(QStringLiteral("screens")); }
     void brightnessDown() { stepBrightness(-1); }
     void setPage(const QString &value) {
         static const QStringList pages{"", "wifi", "bluetooth", "son", "calendrier", "tomo", "notifications", "batterie"};

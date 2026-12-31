@@ -5,7 +5,7 @@ registerShortcut("SoraApplications", "Sora — Applications", "Meta+A", function
 // Super seul : KWin 6 traite la touche Meta seule comme un raccourci global ordinaire
 // (KGlobalAccel), déclenché au relâchement si aucune autre touche n'a été frappée.
 // Ouvre la vue des fenêtres ; affichée, elle reçoit Super elle-même et se referme en animant.
-registerShortcut("SoraOverview", "Sora — Fenêtres ouvertes", "Meta", function() {
+function showOverview() {
     const effects = ["org.kde.KWin", "/Effects"];
     callDBus(...effects, "org.freedesktop.DBus.Properties", "Get", "org.kde.kwin.Effects", "activeEffects", function(active) {
         if (active && active.indexOf("soraoverview") >= 0) return;
@@ -13,6 +13,13 @@ registerShortcut("SoraOverview", "Sora — Fenêtres ouvertes", "Meta", function
             callDBus(...effects, "org.kde.kwin.Effects", "loadEffect", "soraoverview");
         });
     });
+}
+registerShortcut("SoraOverview", "Sora — Fenêtres ouvertes", "Meta", showOverview);
+// Ctrl+Alt+Tab : envoyée par la touche « fenêtres » de certains portables (Lenovo) ; même vue.
+registerShortcut("SoraOverviewKey", "Sora — Fenêtres ouvertes (touche des portables)", "Ctrl+Alt+Tab", showOverview);
+// Super+P : touche « écran externe » des portables ; ouvre la page Écrans.
+registerShortcut("SoraScreens", "Sora — Écrans", "Meta+P", function() {
+    callDBus("org.sora.Probe", "/ControlCenter", "org.sora.ControlCenter", "openScreens");
 });
 
 registerShortcut("SoraZen", "Sora — Zen", "Meta+Z", function() {
