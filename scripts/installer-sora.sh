@@ -144,7 +144,8 @@ packages=(
     libfuse2t64 gstreamer1.0-plugins-good
 )
 case $cpu in
-    GenuineIntel) packages+=(intel-microcode intel-media-va-driver firmware-intel-graphics) ;;
+    # i965 : vidéo matérielle jusqu'à la 4ᵉ génération (Haswell) ; intel-media : 5ᵉ génération et après.
+    GenuineIntel) packages+=(intel-microcode intel-media-va-driver i965-va-driver firmware-intel-graphics) ;;
     AuthenticAMD) packages+=(amd64-microcode) ;;
 esac
 if $nvidia; then
