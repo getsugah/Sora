@@ -155,6 +155,15 @@ fi
 # nm-connection-editor ; séparément, apt en choisissait un autre (ukui-polkit, avec Qt 5 et OpenCV).
 apt-get install -y --no-install-recommends --no-install-suggests "${packages[@]}" "$musubi" "$grubbtrfs" "$upscale" "$mako" "$session"
 
+# Mises à jour de Sora : dépôt APT Sora (réseau local de Getsugah, docs/DEPOT.md). Clé fournie à côté
+# du script, vérifiée par son empreinte ; hors du réseau local, apt le signalera sans bloquer le reste.
+say "Dépôt Sora (mises à jour)"
+if [[ -f $here/configurer.sh ]]; then
+    sh "$here/configurer.sh" || echo "Dépôt Sora non configuré : relancer plus tard configurer.sh en root." >&2
+else
+    echo "configurer.sh absent à côté du script : dépôt Sora non configuré." >&2
+fi
+
 # ---------------------------------------------------------------- configuration
 say "Compte $user"
 usermod -aG sudo,video,render,audio,plugdev,netdev,bluetooth "$user" 2>/dev/null ||

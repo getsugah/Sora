@@ -25,7 +25,7 @@ work=$(mktemp -d -p "${TMPDIR:-/var/tmp}")
 trap 'rm -rf "$work"' EXIT
 new=$work/iso
 mkdir -p "$new"/{sora,isolinux,install.amd/gtk,boot/grub/sora} "$work/orig"
-cp "$musubi" "$grubbtrfs" "$upscale" "$mako" "$session" "$scripts/installer-sora.sh" "$scripts/sora-instantanes" "$here/fin-installation.sh" "$new/sora/"
+cp "$musubi" "$grubbtrfs" "$upscale" "$mako" "$session" "$scripts/installer-sora.sh" "$scripts/sora-instantanes" "$scripts/depot/configurer.sh" "$scripts/depot/sora-archive-key.asc" "$here/fin-installation.sh" "$new/sora/"
 
 # --- ajouts aux initrd : réponses, sous-volumes, et apparence de l'installeur graphique
 # Chemins en usr/ : /lib et /bin sont des liens dans l'initrd, un vrai dossier les écraserait.
