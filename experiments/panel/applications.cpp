@@ -85,6 +85,13 @@ Applications::Applications() {
     reload();
 }
 
+// Outils d'appoint que Sora pilote lui-même ou ouvre depuis Musubi (boutons « avancé ») : installés,
+// mais absents de la grille et de la recherche.
+static const QSet<QString> supportTools{
+    "qt6ct.desktop",                       // thème des applications Qt, réglé par Sora
+    "org.xfce.mousepad-settings.desktop",  // aussi dans le menu de Mousepad
+    "blueman-manager.desktop", "blueman-adapters.desktop", "nm-connection-editor.desktop"};
+
 void Applications::reload() {
     QVariantList next;
     GList *all = g_app_info_get_all();
@@ -94,7 +101,7 @@ void Applications::reload() {
         auto entry = G_DESKTOP_APP_INFO(app);
         QString id = QString::fromUtf8(g_app_info_get_id(app));
         QString name = QString::fromUtf8(g_app_info_get_name(app));
-        if (id.isEmpty() || name.isEmpty()) continue;
+        if (id.isEmpty() || name.isEmpty() || supportTools.contains(id)) continue;
         QString icon;
         auto *gicon = g_app_info_get_icon(app);
         if (G_IS_THEMED_ICON(gicon)) icon = QString::fromUtf8(g_themed_icon_get_names(G_THEMED_ICON(gicon))[0]);

@@ -100,6 +100,13 @@ install -D -m644 experiments/tana/catalogue/sora.xml "$root/usr/share/swcatalog/
 install -D -m644 -t "$root/usr/share/swcatalog/icons/sora/128x128" experiments/tana/catalogue/icons/*.png
 install -D -m644 -t "$root/usr/share/sora/catalogue" experiments/tana/catalogue/captures/*.jpg
 install -m755 experiments/panel/sora-charge-limit "$lib/"
+# Applet Blueman (et son icône de zone de notification, absente de Sora) : environ 100 Mo de mémoire
+# en permanence. Pas lancé dans une session Sora ; Musubi gère le Bluetooth et ouvre Blueman au besoin,
+# l'applet démarrant alors par D-Bus.
+install -D -m644 /dev/stdin "$root/usr/lib/systemd/user/app-blueman@autostart.service.d/sora.conf" <<'EOT'
+[Unit]
+ConditionEnvironment=!XDG_CURRENT_DESKTOP=Sora
+EOT
 install -D -m644 experiments/panel/org.sora.battery.policy "$root/usr/share/polkit-1/actions/org.sora.battery.policy"
 install -D -m644 experiments/tana/org.sora.tana.policy "$root/usr/share/polkit-1/actions/org.sora.tana.policy"
 # Icônes AppStream de Debian téléchargées avec les listes (les adresses distantes sont souvent périmées).
@@ -284,14 +291,14 @@ DesktopNames=Sora
 EOT
 cat > "$root/DEBIAN/control" <<'EOT'
 Package: sora-session
-Version: 0.1~preview122
+Version: 0.1~preview123
 Section: x11
 Priority: optional
 Architecture: amd64
 Maintainer: Sora <sora@localhost>
 Depends: musubi (>= 0.5.7), grub-btrfs (>= 4.14-0sora1), cage, kwin-wayland, kwin-common, kwin-data, xwayland, qdbus-qt6, libkscreen-bin, layer-shell-qt, liblayershellqtinterface6, qt6-wayland, libqt6waylandclient6, libqt6svg6, qt6-svg-plugins, qml6-module-qtquick, qml6-module-qtquick-controls, qml6-module-qtquick-templates, qml6-module-qtquick-window, qml6-module-qtqml-workerscript, libgdk-pixbuf-2.0-0, libkwaylandclient6, libkf6service-bin, libkdecorations3-6, libkf6idletime6, libqtermwidget6-2, libkf6syntaxhighlighting6, libexiv2-28, kimageformat6-plugins, qt6-image-formats-plugins, libheif-plugin-libde265, libmpv2, ffmpeg, mesa-va-drivers, libarchive13t64, 7zip, qml6-module-qtquick-dialogs, qt6ct, qt6-xdgdesktopportal-platformtheme, fonts-jetbrains-mono, qt6-translations-l10n, nano, squashfs-tools, dbus-user-session, xdg-user-dirs, wl-clipboard, libkpipewirerecord6, packagekit, libpackagekitqt6-1, libappstreamqt3, appstream, flatpak, libflatpak0, extrepo, curl, gpg, pkexec, libqt6opengl6, libdrm-amdgpu1, libpolkit-qt6-1-1, polkitd, libvips-tools, libheif-plugin-aomenc, libheif-plugin-x265, libimage-exiftool-perl, tesseract-ocr, tesseract-ocr-fra, tesseract-ocr-eng, tesseract-ocr-osd, ocrmypdf, poppler-utils, libreoffice-writer-nogui | libreoffice-writer, libreoffice-calc-nogui | libreoffice-calc, libreoffice-impress-nogui | libreoffice-impress, b3sum, sora-upscale, mako-notifier (>= 1.10.0-1sora1)
 Provides: polkit-1-auth-agent
-Recommends: plymouth-label, unattended-upgrades, smartmontools, dmidecode, libfuse2t64, wireplumber, pipewire-pulse, sound-theme-freedesktop, pulseaudio-utils, fonts-inter, bluez, network-manager, wpasupplicant, power-profiles-daemon, network-manager-gnome, blueman, gvfs-backends
+Recommends: plymouth-label, unattended-upgrades, smartmontools, dmidecode, libfuse2t64, wireplumber, pipewire-pulse, sound-theme-freedesktop, pulseaudio-utils, fonts-inter, bluez, network-manager, wpasupplicant, power-profiles-daemon, nm-connection-editor, blueman, gvfs-backends
 Description: Experimental Sora Wayland session with Musubi on Debian 13
 EOT
 # Dossiers en 755 quel que soit le masque de la machine de construction (sinon écriture pour le groupe).
